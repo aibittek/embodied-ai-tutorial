@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>具身智能课程 · 教程首页 | Embodied AI Tutorial</title>
+<style>
+:root{
+  --bg-base:#f8fafc;--bg-card:#fff;--bg-soft:#f1f5f9;--bg-tint:#eef4ff;
+  --border:#e2e8f0;--border-hover:#94a3b8;
+  --accent-blue:#2563eb;--accent-cyan:#0891b2;--accent-teal:#0d9488;
+  --accent-indigo:#4f46e5;--accent-amber:#d97706;--accent-rose:#e11d48;--accent-violet:#7c3aed;
+  --text-primary:#0f172a;--text-body:#334155;--text-secondary:#64748b;--text-muted:#94a3b8;
+  --shadow-glow:0 8px 24px rgba(37,99,235,.10);
+  --font-mono:'Cascadia Code','JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-base);color:var(--text-body);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% -5%,rgba(37,99,235,.05),transparent),
+    radial-gradient(ellipse 50% 35% at 100% 5%,rgba(13,148,136,.04),transparent);}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text-primary);font-size:15px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent-blue);animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav a{font-size:13.5px;color:var(--text-secondary);text-decoration:none;margin-left:22px;transition:.28s}
+.nav a:hover{color:var(--accent-blue)}
+
+/* Hero */
+.hero{max-width:960px;margin:0 auto;padding:56px 40px 8px;text-align:center}
+.hero .eyebrow{display:inline-block;font-size:12.5px;letter-spacing:.14em;color:var(--accent-blue);
+  background:var(--bg-tint);border:1px solid #dbeafe;border-radius:100px;padding:5px 14px;font-family:var(--font-mono)}
+.hero h1{margin:18px 0 14px;font-size:40px;line-height:1.2;color:var(--text-primary);font-weight:800}
+.hero h1 .grad{background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan),var(--accent-teal));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:740px;margin:0 auto;font-size:16px;line-height:1.8;color:var(--text-secondary)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 0}
+.badge{font-size:12.5px;padding:5px 12px;border-radius:100px;background:var(--bg-card);
+  border:1px solid var(--border);color:var(--text-secondary)}
+
+/* Stats */
+.stats{max-width:960px;margin:34px auto 0;padding:0 40px}
+.stats-inner{display:flex;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden}
+.stat{flex:1;text-align:center;padding:20px 8px}
+.stat+.stat{border-left:1px solid var(--border)}
+.stat .num{font-size:34px;font-weight:800;color:var(--accent-blue)}
+.stat .num.c{color:var(--accent-cyan)}.stat .num.t{color:var(--accent-teal)}.stat .num.a{color:var(--accent-amber)}
+.stat .lbl{font-size:13px;color:var(--text-secondary);margin-top:3px}
+
+/* Section */
+.section{max-width:1200px;margin:0 auto;padding:54px 40px 6px;scroll-margin-top:72px}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:22px;color:var(--text-primary);display:flex;align-items:center;gap:10px}
+.section-head h2 .idx{font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;
+  background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));border-radius:7px;padding:3px 9px}
+.section-head .sub{font-size:13.5px;color:var(--text-muted)}
+
+.section .desc{font-size:14px;color:var(--text-secondary);line-height:1.8;margin:8px 0 20px;max-width:860px}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.card{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 24px 18px;display:flex;flex-direction:column;overflow:hidden;
+  transition:.28s cubic-bezier(.4,0,.2,1)}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;transform:scaleX(0);transform-origin:left;
+  background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-glow);border-color:var(--border-hover)}
+.card:hover::before{transform:scaleX(1)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .code{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent-blue);
+  background:var(--bg-tint);border-radius:6px;padding:3px 8px}
+.card h3{margin:14px 0 8px;font-size:17.5px;color:var(--text-primary);line-height:1.4}
+.card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--text-secondary);flex:1}
+.card .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12px;padding:3px 10px;border-radius:100px;background:var(--bg-soft);
+  border:1px solid var(--border);color:var(--text-secondary)}
+.tag.violet{color:var(--accent-violet);border-color:#ede9fe;background:#f5f3ff}
+.tag.teal{color:var(--accent-teal);border-color:#ccfbf1;background:#f0fdfa}
+.tag.amber{color:var(--accent-amber);border-color:#fef3c7;background:#fffbeb}
+.card .foot{margin-top:13px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-muted)}
+.card .foot .go{font-weight:600}
+
+/* Technology */
+.tech{max-width:1200px;margin:0 auto;padding:52px 40px 8px}
+.tech h2{font-size:22px;color:var(--text-primary);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.tech h2 .idx{font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;
+  background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));border-radius:7px;padding:3px 9px}
+.tech .tech-sub{font-size:13.5px;color:var(--text-muted);margin:0 0 26px}
+.layer{display:grid;grid-template-columns:132px 1fr;gap:20px;align-items:start;
+  padding:18px 0;border-top:1px solid var(--border)}
+.layer:first-of-type{border-top:none}
+.layer-name{display:flex;flex-direction:column;gap:3px;padding-top:6px}
+.layer-name b{font-size:14px;color:var(--text-primary);font-weight:700}
+.layer-name span{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-muted)}
+.layer-name em{font-style:normal;font-size:11.5px;color:var(--text-muted);line-height:1.5;margin-top:3px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-secondary);
+  background:var(--bg-card);border:1px solid var(--border);border-radius:100px;padding:7px 15px;transition:.28s}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--accent-cyan);flex:none}
+.pill:hover{border-color:var(--accent-blue);color:var(--accent-blue);transform:translateY(-2px)}
+.pill.blue i{background:var(--accent-blue)}
+.pill.teal i{background:var(--accent-teal)}
+.pill.amber i{background:var(--accent-amber)}
+.pill.violet i{background:var(--accent-violet)}
+
+footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px solid var(--border);
+  text-align:center;font-size:12.5px;color:var(--text-muted)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .layer{grid-template-columns:1fr;gap:10px}
+  .layer-name{flex-direction:row;align-items:baseline;gap:9px;padding-top:0;flex-wrap:wrap}
+  .layer-name em{flex-basis:100%;margin-top:0}
+}
+@media (max-width:760px){
+  .topbar,.hero,.stats,.section,.tech,footer{padding-left:20px;padding-right:20px}
+  .nav{display:none}.hero h1{font-size:29px}
+  .stats-inner{flex-wrap:wrap}.stat{flex:1 1 50%;border-left:none!important}
+}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>具身智能课程</a>
+  <nav class="nav">
+    <a href="#fundamentals">基础课程</a>
+    <a href="#core-courses">核心课程</a>
+    <a href="#practical-labs">实践课程</a>
+    <a href="https://github.com/aibittek/embodied-ai-tutorial" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <span class="eyebrow">EMBODIED AI · OPEN CURRICULUM</span>
+  <h1>具身智能课程 <span class="grad">教程首页</span></h1>
+  <p>一站渐进式学习方案，从基础课程到核心课程再到实践产品，覆盖电子信息工程、机器人工程、人工智能三大方向。</p>
+  <div class="badges">
+    <span class="badge">🧭 3 大方向</span>
+    <span class="badge">📚 15 基础 + 14 核心 + 4 实践</span>
+    <span class="badge">🌐 中文 / English</span>
+  </div>
+</header>
+
+<section class="stats reveal">
+  <div class="stats-inner">
+    <div class="stat"><div class="num">15</div><div class="lbl">基础课程</div></div>
+    <div class="stat"><div class="num c">14</div><div class="lbl">核心课程</div></div>
+    <div class="stat"><div class="num t">4</div><div class="lbl">实践产品</div></div>
+    <div class="stat"><div class="num a">3</div><div class="lbl">大方向</div></div>
+  </div>
+</section>
+
+<!-- ============ 基础课程（三方向入口）放前面 ============ -->
+<section class="section" id="fundamentals">
+  <div class="section-head">
+    <h2><span class="idx">BASE</span>基础课程 · 3个方向</h2>
+    <span class="sub">电子信息工程 · 机器人工程 · 人工智能</span>
+  </div>
+  <p class="desc">基础课程按三大方向分入口：点击进入对应方向后，才是该方向的基础课程列表。</p>
+
+  <div class="grid">
+    <article class="card reveal">
+      <div class="top"><span class="code">BASE-EI</span></div>
+      <h3>电子信息工程方向</h3>
+      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">BASE-RB</span></div>
+      <h3>机器人工程方向</h3>
+      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">BASE-AI</span></div>
+      <h3>人工智能方向</h3>
+      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 核心课程（三方向入口） ============ -->
+<section class="section" id="core-courses">
+  <div class="section-head">
+    <h2><span class="idx">CORE</span>核心课程 · 3个方向</h2>
+    <span class="sub">电子信息工程 · 机器人工程 · 人工智能</span>
+  </div>
+  <p class="desc">核心课程按三大方向分入口：点击进入对应方向后，才是该方向的核心课程列表。</p>
+
+  <div class="grid">
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-EI</span></div>
+      <h3>电子信息工程方向 · 5门</h3>
+      <p>该方向的核心课程：C语言、嵌入式系统、传感器技术、电机驱动控制（FOC）、原理图与PCB设计。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">C语言</span><span class="tag teal">嵌入式系统</span><span class="tag amber">传感器技术</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-RB</span></div>
+      <h3>机器人工程方向 · 4门</h3>
+      <p>该方向的核心课程：机器人学/运动学与动力学、ROS、SLAM与导航、机械臂控制。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">机器人学</span><span class="tag teal">ROS</span><span class="tag amber">SLAM与导航</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-AI</span></div>
+      <h3>人工智能方向 · 5门</h3>
+      <p>该方向的核心课程：数据分析、机器学习（含强化学习）、深度学习（含Transformer）、计算机视觉、自然语言处理。点击进去查看课程列表。</p>
+      <div class="meta">
+        <span class="tag">数据分析</span><span class="tag teal">机器学习</span><span class="tag amber">深度学习</span>
+      </div>
+      <div class="foot"><span>方向入口 · <a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 实践课程（4个产品） ============ -->
+<section class="section" id="practical-labs">
+  <div class="section-head">
+    <h2><span class="idx">LAB</span>实践课程 · 4个产品</h2>
+    <span class="sub">FOC电机 → 桌面机器人 → 智能机械臂小车 → 人形陪伴机器人</span>
+  </div>
+  <p class="desc">四个渐进式实践产品：从电机控制到桌面机器人，再到机械臂小车，最后到人形陪伴机器人。</p>
+
+  <div class="grid">
+    <article class="card reveal">
+      <div class="top"><span class="code">LAB-01</span></div>
+      <h3>1. FOC电机（STM32）</h3>
+      <p>FOC电机控制实验：STM32的定时器中断、PWM输出适合FOC控制。BLDC motor三相控制，电机驱动板设计。</p>
+      <div class="meta">
+        <span class="tag">STM32F407</span><span class="tag teal">BLDC motor</span><span class="tag amber">电机驱动板</span>
+      </div>
+      <div class="foot"><span>执行层实践</span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">LAB-02</span></div>
+      <h3>2. 桌面机器人（对话聊天机器人）</h3>
+      <p>ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。</p>
+      <div class="meta">
+        <span class="tag">ESP32</span><span class="tag teal">Python服务端</span><span class="tag amber">微信小程序</span>
+      </div>
+      <div class="foot"><span>交互层实践</span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">LAB-03</span></div>
+      <h3>3. 智能机械臂小车</h3>
+      <p>下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</p>
+      <div class="meta">
+        <span class="tag">STM32</span><span class="tag teal">RK3566/RK3576</span><span class="tag amber">ROS2</span>
+      </div>
+      <div class="foot"><span>综合系统实践</span></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">LAB-04</span></div>
+      <h3>4. 人形陪伴机器人（具身智能最难最全的部分）</h3>
+      <p>1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</p>
+      <div class="meta">
+        <span class="tag">人形本体</span><span class="tag teal">灵巧手</span><span class="tag amber">WBC/MPC + VLA</span>
+      </div>
+      <div class="foot"><span>全栈具身智能实践</span></div>
+    </article>
+  </div>
+</section>
+
+
+<!-- ============ 技术栈总览 ============ -->
+<section class="tech" id="tech">
+  <h2><span class="idx">TECH</span>技术栈总览</h2>
+  <p class="tech-sub">按「从底到上」六层梳理，课程用到的技术都能在某一层里找到位置。</p>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>硬件平台</b><span>HARDWARE</span>
+      <em>课程跑在哪些设备上</em>
+    </div>
+    <div class="pills">
+      <span class="pill blue"><i></i>STM32F407</span>
+      <span class="pill blue"><i></i>ESP32 DevKit</span>
+      <span class="pill blue"><i></i>RK3566/RK3576</span>
+      <span class="pill blue"><i></i>BLDC motor</span>
+      <span class="pill blue"><i></i>激光雷达 RPLidar</span>
+      <span class="pill blue"><i></i>深度相机 RealSense D435i</span>
+      <span class="pill blue"><i></i>6自由度机械臂</span>
+      <span class="pill blue"><i></i>人形本体 + 灵巧手</span>
+    </div>
+  </div>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>系统底座</b><span>FOUNDATION</span>
+      <em>整套课程的统一底座</em>
+    </div>
+    <div class="pills">
+      <span class="pill teal"><i></i>FreeRTOS</span>
+      <span class="pill teal"><i></i>ROS2 Humble</span>
+      <span class="pill teal"><i></i>DDS 通信</span>
+      <span class="pill teal"><i></i>话题 / 服务 / 动作</span>
+      <span class="pill teal"><i></i>Linux / SSH 部署</span>
+    </div>
+  </div>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>感知与定位</b><span>PERCEPTION</span>
+      <em>让机器人看得见、知道自己在哪</em>
+    </div>
+    <div class="pills">
+      <span class="pill amber"><i></i>I2C/SPI 传感器驱动</span>
+      <span class="pill amber"><i></i>IMU 数据标定</span>
+      <span class="pill amber"><i></i>OpenCV 图像处理</span>
+      <span class="pill amber"><i></i>SLAM Toolbox</span>
+      <span class="pill amber"><i></i>Nav2 路径规划</span>
+    </div>
+  </div>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>决策与规划</b><span>DECISION</span>
+      <em>知道要做什么、怎么走过去</em>
+    </div>
+    <div class="pills">
+      <span class="pill rose"><i></i>FOC 电机控制算法</span>
+      <span class="pill rose"><i></i>轨迹规划</span>
+      <span class="pill rose"><i></i>FK / IK 运动学</span>
+      <span class="pill rose"><i></i>抓取位姿规划</span>
+    </div>
+  </div>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>模型与算法</b><span>MODELS</span>
+      <em>AI 能力从哪来</em>
+    </div>
+    <div class="pills">
+      <span class="pill violet"><i></i>PyTorch / TensorFlow</span>
+      <span class="pill violet"><i></i>机器学习算法</span>
+      <span class="pill violet"><i></i>强化学习 Q-learning</span>
+      <span class="pill violet"><i></i>深度学习 Transformer</span>
+      <span class="pill violet"><i></i>计算机视觉</span>
+      <span class="pill violet"><i></i>NLP 对话生成</span>
+    </div>
+  </div>
+
+  <div class="layer reveal">
+    <div class="layer-name">
+      <b>训练与仿真</b><span>TRAINING</span>
+      <em>策略怎么练出来、怎么落到实机</em>
+    </div>
+    <div class="pills">
+      <span class="pill indigo"><i></i>KiCad / Altium Designer</span>
+      <span class="pill indigo"><i></i>原理图绘制</span>
+      <span class="pill indigo"><i></i>PCB布局布线</span>
+      <span class="pill indigo"><i></i>电路仿真</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 4 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial<br>
+  License: MIT | Language: 中文 / English | Visibility: Public
+</footer>
+
+<script>
+/* 滚动显现 */
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>

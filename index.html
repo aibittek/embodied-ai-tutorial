@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embodied AI Tutorial - 具身智能教程仓库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 3px solid #22d3ee;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            color: #22d3ee;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            color: #94a3b8;
+        }
+        
+        .section {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 4px solid #22d3ee;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .section h2 {
+            color: #22d3ee;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #22d3ee;
+            padding-bottom: 10px;
+        }
+        
+        .course-card {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 3px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+        
+        .course-card:hover {
+            border-left-color: #22d3ee;
+            box-shadow: 0 6px 12px rgba(34,211,238,0.2);
+        }
+        
+        .course-title {
+            color: #22d3ee;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .course-content {
+            color: #94a3b8;
+            font-size: 0.95em;
+        }
+        
+        .hardware-tag {
+            background: #3b82f6;
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .footer {
+            background: #1a1a2e;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 3px solid #22d3ee;
+            margin-top: 40px;
+        }
+        
+        .footer p {
+            color: #94a3b8;
+        }
+        
+        .badge {
+            background: #22d3ee;
+            color: #0a0e1a;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 5px;
+        }
+        
+        .direction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .direction-card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 25px;
+            border-top: 4px solid #22d3ee;
+        }
+        
+        .direction-title {
+            color: #22d3ee;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+        
+        .course-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .course-item {
+            background: #0f172a;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .course-item:hover {
+            border-left-color: #22d3ee;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .direction-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Embodied AI Tutorial</h1>
+            <p>开源具身智能课程体系 | Open-source Embodied AI Curriculum</p>
+            <div style="margin-top: 20px;">
+                <span class="badge">中文 / Chinese</span>
+                <span class="badge">English</span>
+                <span class="badge">MIT License</span>
+                <span class="badge">Public Repository</span>
+            </div>
+        </header>
+
+        <!-- Three Major Directions Overview -->
+        <div class="section">
+            <h2>三大方向 / Three Major Directions</h2>
+            <div class="direction-grid">
+                <div class="direction-card">
+                    <div class="direction-title">电子信息工程 / Electronic Information</div>
+                    <ul class="course-list">
+                        <li class="course-item">C语言（第1位）</li>
+                        <li class="course-item">嵌入式系统（含中断/RTOS）</li>
+                        <li class="course-item">传感器技术</li>
+                        <li class="course-item">电机驱动控制（FOC）</li>
+                        <li class="course-item">原理图与PCB设计</li>
+                    </ul>
+                </div>
+                
+                <div class="direction-card">
+                    <div class="direction-title">机器人工程 / Robotics</div>
+                    <ul class="course-list">
+                        <li class="course-item">机器人学/运动学与动力学</li>
+                        <li class="course-item">ROS（机器人操作系统）</li>
+                        <li class="course-item">SLAM与导航</li>
+                        <li class="course-item">机械臂控制</li>
+                    </ul>
+                </div>
+                
+                <div class="direction-card">
+                    <div class="direction-title">人工智能 / Artificial Intelligence</div>
+                    <ul class="course-list">
+                        <li class="course-item">数据分析</li>
+                        <li class="course-item">机器学习（含强化学习）</li>
+                        <li class="course-item">深度学习（含Transformer）</li>
+                        <li class="course-item">计算机视觉</li>
+                        <li class="course-item">自然语言处理</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Courses Section -->
+        <div class="section">
+            <h2>核心课程 / Core Courses (14门)</h2>
+            
+            <div class="course-card">
+                <div class="course-title">电子信息工程 - C语言</div>
+                <div class="course-content">具身智能的"软件基础层"——先学C语言，才能上嵌入式系统</div>
+                <span class="hardware-tag">STM32 + C语言开发环境</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">电子信息工程 - 嵌入式系统</div>
+                <div class="course-content">具身智能的"硬件层"基础——在C语言基础上，学习嵌入式开发、中断处理、RTOS</div>
+                <span class="hardware-tag">STM32 + FreeRTOS</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">电子信息工程 - 传感器技术</div>
+                <div class="course-content">具身智能的"感知层"核心——在嵌入式系统基础上，学习传感器驱动电路设计</div>
+                <span class="hardware-tag">STM32 + 传感器（IMU、摄像头、激光雷达）</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">电子信息工程 - 电机驱动控制（FOC）</div>
+                <div class="course-content">具身智能的"执行层"核心——在传感器技术基础上，学习电机驱动控制算法</div>
+                <span class="hardware-tag">STM32 + BLDC motor</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">电子信息工程 - 原理图与PCB设计</div>
+                <div class="course-content">具身智能的"硬件设计层"核心——在电机驱动控制基础上，学习原理图绘制和PCB设计</div>
+                <span class="hardware-tag">KiCad / Altium Designer</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">机器人工程 - 机器人学/运动学与动力学</div>
+                <div class="course-content">具身智能的"本体层"核心——先讲机器人学/运动学与动力学，才能上ROS</div>
+                <span class="hardware-tag">机器人本体 + 关节模组</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">机器人工程 - ROS</div>
+                <div class="course-content">具身智能的"系统层"核心——在机器人学基础上，学习ROS框架</div>
+                <span class="hardware-tag">上位机（RK3566/RK3576）跑ROS2</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">机器人工程 - SLAM与导航</div>
+                <div class="course-content">具身智能的"导航层"核心——在ROS基础上，学习SLAM与导航</div>
+                <span class="hardware-tag">激光雷达 + 深度相机 + ROS2</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">机器人工程 - 机械臂控制</div>
+                <div class="course-content">具身智能的"机械臂层"核心——在SLAM与导航基础上，学习机械臂控制</div>
+                <span class="hardware-tag">6自由度机械臂 + 总线舵机</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">人工智能 - 数据分析</div>
+                <div class="course-content">具身智能的"数据处理层"基础——先讲数据分析，才能上机器学习</div>
+                <span class="hardware-tag">Python服务端 + 数据分析工具</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">人工智能 - 机器学习（含强化学习）</div>
+                <div class="course-content">具身智能的"决策层"基础——在数据分析基础上，学习机器学习算法（包含强化学习）</div>
+                <span class="hardware-tag">Python服务端 + AI算法</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">人工智能 - 深度学习（含Transformer）</div>
+                <div class="course-content">具身智能的"深度决策层"核心——在机器学习基础上，学习深度学习框架和Transformer</div>
+                <span class="hardware-tag">PyTorch / TensorFlow</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">人工智能 - 计算机视觉</div>
+                <div class="course-content">具身智能的"感知层"核心——在深度学习基础上，学习计算机视觉</div>
+                <span class="hardware-tag">深度相机 + 计算机视觉算法</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">人工智能 - 自然语言处理</div>
+                <div class="course-content">具身智能的"交互层"核心——在计算机视觉基础上，学习自然语言处理</div>
+                <span class="hardware-tag">AI服务器 + NLP算法</span>
+            </div>
+        </div>
+
+        <!-- Practical Labs Section -->
+        <div class="section">
+            <h2>实践课程 / Practical Labs (4个产品)</h2>
+            
+            <div class="course-card">
+                <div class="course-title">1. FOC电机（STM32）</div>
+                <div class="course-content">FOC电机控制实验：STM32的定时器中断、PWM输出适合FOC控制。BLDC motor三相控制，电机驱动板设计。</div>
+                <span class="hardware-tag">STM32F407 + BLDC motor</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">2. 桌面机器人（对话聊天机器人）</div>
+                <div class="course-content">ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。</div>
+                <span class="hardware-tag">ESP32 + Python服务端 + 小程序</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">3. 智能机械臂小车</div>
+                <div class="course-content">下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</div>
+                <span class="hardware-tag">STM32 + RK3566/RK3576 + ROS2</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">4. 人形陪伴机器人（具身智能最难最全的部分）</div>
+                <div class="course-content">1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</div>
+                <span class="hardware-tag">人形本体 + 灵巧手 + WBC/MPC + VLA</span>
+            </div>
+        </div>
+
+        <!-- Fundamentals Section -->
+        <div class="section">
+            <h2>基础课程 / Fundamentals (15门)</h2>
+            
+            <div class="course-card">
+                <div class="course-title">数学基础</div>
+                <div class="course-content">高等数学（微积分、常微分方程）、线性代数（矩阵运算、向量空间）、概率论（随机变量、概率分布）</div>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">电路分析</div>
+                <div class="course-content">电路理论（基尔霍夫定律）、模拟电子技术（放大器、滤波器）、数字电子技术（逻辑门、时序电路）</div>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">程序设计</div>
+                <div class="course-content">Python编程（基础语法、数据结构）、C++编程（指针、内存管理）、算法基础（排序、搜索、复杂度分析）</div>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">信号与系统</div>
+                <div class="course-content">信号处理（傅里叶变换、滤波）、数字信号处理（采样、量化、离散信号）</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>GitHub Repository: <a href="https://github.com/aibittek/embodied-ai-tutorial" style="color: #22d3ee;">github.com/aibittek/embodied-ai-tutorial</a></p>
+            <p>License: MIT | Language: 中文 / English | Visibility: Public</p>
+        </footer>
+    </div>
+</body>
+</html>
