@@ -73,20 +73,28 @@ body{margin:0;background:var(--bg-base);color:var(--text-body);
 .nav a{font-size:13.5px;color:var(--text-secondary);text-decoration:none;margin-left:22px;transition:.28s}
 .nav a:hover{color:var(--accent-blue)}
 
-/* Controls（右上角下拉切换器：风格 + 语言） */
+/* Controls（右上角自定义下拉切换器：风格 + 语言） */
 .controls{display:flex;align-items:center;gap:10px;margin-left:auto}
-.ctrl-group{display:flex;align-items:center;gap:8px}
+.ctrl-group{display:flex;align-items:center;gap:8px;position:relative}
 .ctrl-label{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
-.select{font-size:12px;padding:6px 10px;border-radius:8px;background:var(--bg-card);
+/* 自定义下拉触发器 */
+.dd-trigger{font-size:12px;padding:6px 10px;border-radius:8px;background:var(--bg-card);
   border:1px solid var(--border);color:var(--text-primary);cursor:pointer;transition:.28s;
-  appearance:none;-webkit-appearance:none;-moz-appearance:none}
-.select:hover{border-color:var(--accent-blue);color:var(--accent-blue)}
-.select:focus{border-color:var(--accent-blue)}
-/* 下拉箭头跟随主题 */
-.select::after{content:"▾";font-size:10px;color:var(--text-secondary);margin-left:4px}
-/* 弹出的下拉选项跟随主题配色 */
-select option{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border)}
-select option:checked{background:var(--bg-tint);color:var(--accent-blue)}
+  display:flex;align-items:center;gap:6px}
+.dd-trigger:hover{border-color:var(--accent-blue);color:var(--accent-blue)}
+.dd-trigger.open{border-color:var(--accent-blue)}
+.dd-arrow{font-size:10px;color:var(--text-secondary);margin-left:4px}
+/* 自定义弹出面板（跟随主题配色） */
+.dd-panel{position:absolute;top:62px;left:0;min-width:170px;background:var(--bg-card);
+  border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-glow);
+  display:flex;flex-direction:column;padding:4px;z-index:60;opacity:0;transform:translateY(-8px);
+  transition:opacity .25s,transform .25s;pointer-events:none}
+.dd-panel.open{opacity:1;transform:none;pointer-events:auto}
+/* 弹出面板选项跟随主题配色 */
+.dd-item{font-size:12.5px;padding:8px 12px;border-radius:7px;color:var(--text-secondary);
+  cursor:pointer;transition:.22s}
+.dd-item:hover{background:var(--bg-soft);color:var(--text-primary)}
+.dd-item.sel{background:var(--bg-tint);color:var(--accent-blue);font-weight:600}
 
 /* Hero */
 .hero{max-width:960px;margin:0 auto;padding:56px 40px 8px;text-align:center}
@@ -202,20 +210,28 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
   <div class="controls">
     <div class="ctrl-group">
       <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
-      <select class="select" id="themeSelect" data-zh-label="风格" data-en-label="Theme">
-        <option value="slate" selected>浅色</option>
-        <option value="midnight">暗色</option>
-        <option value="cyberpunk">赛博</option>
-        <option value="aurora">极光</option>
-        <option value="terminal">终端</option>
-      </select>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
     </div>
     <div class="ctrl-group">
       <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
-      <select class="select" id="langSelect" data-zh-label="语言" data-en-label="Language">
-        <option value="zh" selected>中文</option>
-        <option value="en">English</option>
-      </select>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
     </div>
   </div>
 </div>
@@ -338,20 +354,20 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 <section class="section" id="practical-labs">
   <div class="section-head">
     <h2><span class="idx">LAB</span><span data-zh="实践课程 · 4个产品" data-en="Practical Labs · 4 products">实践课程 · 4个产品</span></h2>
-    <span class="sub" data-zh="电机驱动控制板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人"
-         data-en="Motor Driver Control Board → Desktop Robot → Smart Robot Arm Car → Embodied AI Humanoid Companion">电机驱动控制板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
+    <span class="sub" data-zh="电机驱动开发板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人"
+         data-en="Motor Driver Development Board → Desktop Robot → Smart Robot Arm Car → Embodied AI Humanoid Companion">电机驱动开发板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
   </div>
-  <p class="desc" data-zh="四个渐进式实践产品：从电机驱动控制板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。"
-     data-en="Four progressive practical products: from motor driver control board to desktop robot, to robot arm car, finally to embodied AI humanoid companion.">四个渐进式实践产品：从电机驱动控制板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
+  <p class="desc" data-zh="四个渐进式实践产品：从电机驱动开发板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。"
+     data-en="Four progressive practical products: from motor driver development board to desktop robot, to robot arm car, finally to embodied AI humanoid companion.">四个渐进式实践产品：从电机驱动开发板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
 
   <div class="grid">
     <article class="card reveal">
       <div class="top"><span class="code">LAB-01</span></div>
-      <h3 data-zh="1. 电机驱动控制板（STM32G）" data-en="1. Motor Driver Control Board (STM32G)">1. 电机驱动控制板（STM32G）</h3>
-      <p data-zh="电机驱动控制板：STM32G的定时器中断、PWM输出适合电机驱动控制。BLDC motor三相控制，电机驱动板设计。"
-         data-en="Motor driver control board: STM32G timer interrupts, PWM output suitable for motor control. BLDC motor three-phase control, motor driver board design.">电机驱动控制板：STM32G的定时器中断、PWM输出适合电机驱动控制。BLDC motor三相控制，电机驱动板设计。</p>
+      <h3 data-zh="1. 电机驱动开发板（STM32G）" data-en="1. Motor Driver Development Board (STM32G)">1. 电机驱动开发板（STM32G）</h3>
+      <p data-zh="电机驱动开发板（确定方案：火柴FOC G431板）：G431板的专用电机定时器、HRTIM 184ps、CORDIC/FMAC加速适合电机驱动开发。三相半桥栅驱+MOS，无感FOC算法学习。"
+         data-en="Motor driver development board (confirmed: Match FOC G431 board): G431 board's dedicated motor timers, HRTIM 184ps, CORDIC/FMAC acceleration suitable for motor driver development. Three-phase half-bridge gate driver + MOS, sensorless FOC algorithm learning.">电机驱动开发板（确定方案：火柴FOC G431板）：G431板的专用电机定时器、HRTIM 184ps、CORDIC/FMAC加速适合电机驱动开发。三相半桥栅驱+MOS，无感FOC算法学习。</p>
       <div class="meta">
-        <span class="tag" data-zh="STM32G474" data-en="STM32G474">STM32G474</span><span class="tag teal" data-zh="BLDC motor" data-en="BLDC motor">BLDC motor</span><span class="tag amber" data-zh="电机驱动板" data-en="Motor Driver Board">电机驱动板</span>
+        <span class="tag" data-zh="火柴FOC G431" data-en="Match FOC G431">火柴FOC G431</span><span class="tag teal" data-zh="BLDC motor" data-en="BLDC motor">BLDC motor</span><span class="tag amber" data-zh="无感FOC" data-en="Sensorless FOC">无感FOC</span>
       </div>
       <div class="foot"><span data-zh="执行层实践" data-en="Execution layer practice">执行层实践</span></div>
     </article>
@@ -499,16 +515,59 @@ var io=new IntersectionObserver(function(es){
 },{threshold:.12});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 
-/* 风格切换（下拉） */
-var themeSelect=document.getElementById('themeSelect');
-themeSelect.addEventListener('change',function(){
-  document.documentElement.setAttribute('data-theme',themeSelect.value);
+/* 自定义下拉：风格切换 */
+var themeTrigger=document.getElementById('themeTrigger');
+var themePanel=document.getElementById('themePanel');
+function toggleThemePanel(){
+  themePanel.classList.toggle('open');
+  themeTrigger.classList.toggle('open');
+}
+themeTrigger.addEventListener('click',toggleThemePanel);
+document.addEventListener('click',function(ev){
+  if(!themePanel.contains(ev.target)&&!themeTrigger.contains(ev.target)){
+    themePanel.classList.remove('open');
+    themeTrigger.classList.remove('open');
+  }
 });
 
-/* 语言切换（下拉） */
-var langSelect=document.getElementById('langSelect');
+/* 风格选项点击 */
+var themeItems=themePanel.querySelectorAll('.dd-item');
+themeItems.forEach(function(item){
+  item.addEventListener('click',function(){
+    var theme=item.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme',theme);
+    themeTrigger.setAttribute('data-theme',theme);
+    var key=document.documentElement.getAttribute('data-lang')==='zh'?'data-label-zh':'data-label-en';
+    var label=item.getAttribute(key);
+    if(label){themeTrigger.querySelector('.dd-value').textContent=label;}
+    /* 高亮选中项 */
+    themeItems.forEach(function(i){i.classList.remove('sel')});
+    item.classList.add('sel');
+    /* 关闭面板 */
+    themePanel.classList.remove('open');
+    themeTrigger.classList.remove('open');
+  });
+});
+
+/* 自定义下拉：语言切换 */
+var langTrigger=document.getElementById('langTrigger');
+var langPanel=document.getElementById('langPanel');
+function toggleLangPanel(){
+  langPanel.classList.toggle('open');
+  langTrigger.classList.toggle('open');
+}
+langTrigger.addEventListener('click',toggleLangPanel);
+document.addEventListener('click',function(ev){
+  if(!langPanel.contains(ev.target)&&!langTrigger.contains(ev.target)){
+    langPanel.classList.remove('open');
+    langTrigger.classList.remove('open');
+  }
+});
+
+/* 语言选项点击 */
+var langItems=langPanel.querySelectorAll('.dd-item');
 function applyLang(){
-  var lang=langSelect.value;
+  var lang=langTrigger.getAttribute('data-lang');
   document.documentElement.setAttribute('data-lang',lang);
   document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
   var nodes=document.querySelectorAll('[data-zh],[data-en]');
@@ -524,37 +583,56 @@ function applyLang(){
     var attr=el.getAttribute(key);
     if(attr){el.textContent=attr;}
   });
-  /* 下拉 option 标签同步 */
-  var options=themeSelect.querySelectorAll('option');
-  var optLang=lang==='zh'?'zh':'en';
+  /* 风格下拉标签同步 */
   var zhOpts=["浅色","暗色","赛博","极光","终端"];
   var enOpts=["Light","Dark","Cyber","Aurora","Terminal"];
-  var list=optLang==='zh'?zhOpts:enOpts;
-  options.forEach(function(opt,idx){
-    opt.textContent=list[idx];
+  var list=lang==='zh'?zhOpts:enOpts;
+  var themeItems2=themePanel.querySelectorAll('.dd-item');
+  themeItems2.forEach(function(item,idx){
+    var key=lang==='zh'?'data-label-zh':'data-label-en';
+    var label=item.getAttribute(key);
+    if(label){item.textContent=label;}
+    item.querySelector('.dd-value').textContent=label;
   });
-  /* 语言下拉 option 标签 */
-  var langOpts=langSelect.querySelectorAll('option');
+  /* 语言下拉标签同步 */
   var langZh=["中文","English"];
   var langEn=["Chinese","English"];
-  var lList=optLang==='zh'?langZh:langEn;
-  langOpts.forEach(function(opt,idx){
-    opt.textContent=lList[idx];
+  var lList=lang==='zh'?langZh:langEn;
+  var langItems2=langPanel.querySelectorAll('.dd-item');
+  langItems2.forEach(function(item,idx){
+    var key=lang==='zh'?'data-label-zh':'data-label-en';
+    var label=item.getAttribute(key);
+    if(label){item.textContent=label;}
+    item.querySelector('.dd-value').textContent=label;
   });
 }
+
+/* 语言选项点击 */
+langItems.forEach(function(item){
+  item.addEventListener('click',function(){
+    var lang=item.getAttribute('data-lang');
+    langTrigger.setAttribute('data-lang',lang);
+    /* 高亮选中项 */
+    langItems.forEach(function(i){i.classList.remove('sel')});
+    item.classList.add('sel');
+    /* 应用语言 */
+    applyLang();
+    /* 关闭面板 */
+    langPanel.classList.remove('open');
+    langTrigger.classList.remove('open');
+  });
+});
 
 /* 根据系统语言自动判断中文/英文 */
 var userLang=navigator.language;
 var isChinese=userLang==='zh'||userLang==='zh-CN'||userLang==='zh-TW';
 /* 默认中文，系统判断：如果是英文系统则自动切到英文 */
 if(isChinese===false){
-  langSelect.value='en';
+  langTrigger.setAttribute('data-lang','en');
   applyLang();
 }
-/* 用户手动切换时重新应用 */
-langSelect.addEventListener('change',applyLang);
 /* 初始化应用当前语言 */
 applyLang();
-</script>
+</script></script>
 </body>
 </html>
