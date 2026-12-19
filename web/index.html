@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>具身智能课程 · 教程首页 | Embodied AI Tutorial</title>
 <style>
-:root{
+/* ============ 主题变量：默认 slate（浅色科技风） ============ */
+:root,
+[data-theme="slate"]{
   --bg-base:#f8fafc;--bg-card:#fff;--bg-soft:#f1f5f9;--bg-tint:#eef4ff;
   --border:#e2e8f0;--border-hover:#94a3b8;
   --accent-blue:#2563eb;--accent-cyan:#0891b2;--accent-teal:#0d9488;
@@ -14,6 +16,47 @@
   --shadow-glow:0 8px 24px rgba(37,99,235,.10);
   --font-mono:'Cascadia Code','JetBrains Mono',Consolas,monospace;
 }
+
+/* 主题：midnight（深色科技风 · 你偏好的暗色主题） */
+[data-theme="midnight"]{
+  --bg-base:#020617;--bg-card:#0f172a;--bg-soft:#1e293b;--bg-tint:#13223a;
+  --border:#1e293b;--border-hover:#334155;
+  --accent-blue:#22d3ee;--accent-cyan:#22d3ee;--accent-teal:#0d9488;
+  --accent-indigo:#818cf8;--accent-amber:#fbbf24;--accent-rose:#fb7294;--accent-violet:#a78bfa;
+  --text-primary:#e2e8f0;--text-body:#cbd5e1;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --shadow-glow:0 8px 24px rgba(34,211,238,.16);
+}
+
+/* 主题：cyberpunk（赛博朋克风 · 霓虹青紫） */
+[data-theme="cyberpunk"]{
+  --bg-base:#0a0e1a;--bg-card:#111726;--bg-soft:#1a1a2e;--bg-tint:#16213e;
+  --border:#2a3f5f;--border-hover:#3b82f6;
+  --accent-blue:#3b82f6;--accent-cyan:#22d3ee;--accent-teal:#00ffcc;
+  --accent-indigo:#8b5cf6;--accent-amber:#ff6b35;--accent-rose:#ff3e7f;--accent-violet:#c084fc;
+  --text-primary:#e2e8f0;--text-body:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --shadow-glow:0 8px 24px rgba(34,211,238,.20);
+}
+
+/* 主题：aurora（极光渐变风 · 柔和多彩） */
+[data-theme="aurora"]{
+  --bg-base:#fefce8;--bg-card:#fff;--bg-soft:#f0fdf4;--bg-tint:#ecfdf5;
+  --border:#e5e7eb;--border-hover:#9ca3af;
+  --accent-blue:#0ea5e9;--accent-cyan:#06b6d4;--accent-teal:#10b981;
+  --accent-indigo:#6366f1;--accent-amber:#f59e0b;--accent-rose:#f43f5e;--accent-violet:#8b5cf6;
+  --text-primary:#111827;--text-body:#374151;--text-secondary:#6b7280;--text-muted:#9ca3af;
+  --shadow-glow:0 8px 24px rgba(16,185,129,.10);
+}
+
+/* 主题：terminal（终端黑客风 · 黑底绿字） */
+[data-theme="terminal"]{
+  --bg-base:#000;--bg-card:#0a0a0a;--bg-soft:#111;--bg-tint:#1a1a1a;
+  --border:#22d3ee;--border-hover:#00ff41;
+  --accent-blue:#00ff41;--accent-cyan:#00ff41;--accent-teal:#00ff41;
+  --accent-indigo:#00ff41;--accent-amber:#ffb000;--accent-rose:#ff3e7f;--accent-violet:#00ff41;
+  --text-primary:#00ff41;--text-body:#00ff41;--text-secondary:#39ff14;--text-muted:#20e020;
+  --shadow-glow:0 8px 24px rgba(0,255,65,.18);
+}
+
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg-base);color:var(--text-body);
   font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
@@ -23,17 +66,32 @@ body{margin:0;background:var(--bg-base);color:var(--text-body);
 
 /* Topbar */
 .topbar{position:sticky;top:0;z-index:50;height:60px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 40px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  padding:0 40px;background:var(--bg-soft);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text-primary);font-size:15px}
 .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent-blue);animation:pulse 2.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .nav a{font-size:13.5px;color:var(--text-secondary);text-decoration:none;margin-left:22px;transition:.28s}
 .nav a:hover{color:var(--accent-blue)}
 
+/* Controls（右上角下拉切换器：风格 + 语言） */
+.controls{display:flex;align-items:center;gap:10px;margin-left:auto}
+.ctrl-group{display:flex;align-items:center;gap:8px}
+.ctrl-label{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.select{font-size:12px;padding:6px 10px;border-radius:8px;background:var(--bg-card);
+  border:1px solid var(--border);color:var(--text-primary);cursor:pointer;transition:.28s;
+  appearance:none;-webkit-appearance:none;-moz-appearance:none}
+.select:hover{border-color:var(--accent-blue);color:var(--accent-blue)}
+.select:focus{border-color:var(--accent-blue)}
+/* 下拉箭头跟随主题 */
+.select::after{content:"▾";font-size:10px;color:var(--text-secondary);margin-left:4px}
+/* 弹出的下拉选项跟随主题配色 */
+select option{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border)}
+select option:checked{background:var(--bg-tint);color:var(--accent-blue)}
+
 /* Hero */
 .hero{max-width:960px;margin:0 auto;padding:56px 40px 8px;text-align:center}
 .hero .eyebrow{display:inline-block;font-size:12.5px;letter-spacing:.14em;color:var(--accent-blue);
-  background:var(--bg-tint);border:1px solid #dbeafe;border-radius:100px;padding:5px 14px;font-family:var(--font-mono)}
+  background:var(--bg-tint);border:1px solid var(--border);border-radius:100px;padding:5px 14px;font-family:var(--font-mono)}
 .hero h1{margin:18px 0 14px;font-size:40px;line-height:1.2;color:var(--text-primary);font-weight:800}
 .hero h1 .grad{background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan),var(--accent-teal));
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -59,7 +117,6 @@ body{margin:0;background:var(--bg-base);color:var(--text-body);
 .section-head h2 .idx{font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;
   background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));border-radius:7px;padding:3px 9px}
 .section-head .sub{font-size:13.5px;color:var(--text-muted)}
-
 .section .desc{font-size:14px;color:var(--text-secondary);line-height:1.8;margin:8px 0 20px;max-width:860px}
 
 /* Cards */
@@ -79,9 +136,9 @@ body{margin:0;background:var(--bg-base);color:var(--text-body);
 .card .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tag{font-size:12px;padding:3px 10px;border-radius:100px;background:var(--bg-soft);
   border:1px solid var(--border);color:var(--text-secondary)}
-.tag.violet{color:var(--accent-violet);border-color:#ede9fe;background:#f5f3ff}
-.tag.teal{color:var(--accent-teal);border-color:#ccfbf1;background:#f0fdfa}
-.tag.amber{color:var(--accent-amber);border-color:#fef3c7;background:#fffbeb}
+.tag.violet{color:var(--accent-violet);border-color:var(--border);background:var(--bg-tint)}
+.tag.teal{color:var(--accent-teal);border-color:var(--border);background:var(--bg-tint)}
+.tag.amber{color:var(--accent-amber);border-color:var(--border);background:var(--bg-tint)}
 .card .foot{margin-top:13px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-muted)}
 .card .foot .go{font-weight:600}
 
@@ -107,6 +164,8 @@ body{margin:0;background:var(--bg-base);color:var(--text-body);
 .pill.teal i{background:var(--accent-teal)}
 .pill.amber i{background:var(--accent-amber)}
 .pill.violet i{background:var(--accent-violet)}
+.pill.rose i{background:var(--accent-rose)}
+.pill.indigo i{background:var(--accent-indigo)}
 
 footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px solid var(--border);
   text-align:center;font-size:12.5px;color:var(--text-muted)}
@@ -117,11 +176,13 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
   .layer{grid-template-columns:1fr;gap:10px}
   .layer-name{flex-direction:row;align-items:baseline;gap:9px;padding-top:0;flex-wrap:wrap}
   .layer-name em{flex-basis:100%;margin-top:0}
+  .controls{flex-wrap:wrap}
 }
 @media (max-width:760px){
   .topbar,.hero,.stats,.section,.tech,footer{padding-left:20px;padding-right:20px}
   .nav{display:none}.hero h1{font-size:29px}
   .stats-inner{flex-wrap:wrap}.stat{flex:1 1 50%;border-left:none!important}
+  .controls{gap:8px}
 }
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 </style>
@@ -129,72 +190,101 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 <body>
 
 <div class="topbar">
-  <a class="logo" href="index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>具身智能课程</a>
+  <a class="logo" href="index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
   <nav class="nav">
-    <a href="#fundamentals">基础课程</a>
-    <a href="#core-courses">核心课程</a>
-    <a href="#practical-labs">实践课程</a>
+    <a href="#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+    <a href="#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+    <a href="#practical-labs" data-zh="实践课程" data-en="Practical Labs">实践课程</a>
     <a href="https://github.com/aibittek/embodied-ai-tutorial" target="_blank" rel="noopener">GitHub</a>
   </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <select class="select" id="themeSelect" data-zh-label="风格" data-en-label="Theme">
+        <option value="slate" selected>浅色</option>
+        <option value="midnight">暗色</option>
+        <option value="cyberpunk">赛博</option>
+        <option value="aurora">极光</option>
+        <option value="terminal">终端</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <select class="select" id="langSelect" data-zh-label="语言" data-en-label="Language">
+        <option value="zh" selected>中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </div>
 </div>
 
 <header class="hero">
-  <span class="eyebrow">EMBODIED AI · OPEN CURRICULUM</span>
-  <h1>具身智能课程 <span class="grad">教程首页</span></h1>
-  <p>一站渐进式学习方案，从基础课程到核心课程再到实践产品，覆盖电子信息工程、机器人工程、人工智能三大方向。</p>
+  <span class="eyebrow" data-zh="EMBODIED AI · OPEN CURRICULUM" data-en="EMBODIED AI · OPEN CURRICULUM">EMBODIED AI · OPEN CURRICULUM</span>
+  <h1>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+    <span class="grad" data-zh="教程首页" data-en="Tutorial Homepage">教程首页</span>
+  </h1>
+  <p data-zh="一站渐进式学习方案，从基础课程到核心课程再到实践产品，覆盖电子信息工程、机器人工程、人工智能三大方向。"
+     data-en="A one-stop progressive learning path, from fundamentals to core courses to practical products, covering electronic information, robotics, and AI — three major directions.">一站渐进式学习方案，从基础课程到核心课程再到实践产品，覆盖电子信息工程、机器人工程、人工智能三大方向。</p>
   <div class="badges">
-    <span class="badge">🧭 3 大方向</span>
-    <span class="badge">📚 15 基础 + 14 核心 + 4 实践</span>
-    <span class="badge">🌐 中文 / English</span>
+    <span class="badge" data-zh="🧭 3 大方向" data-en="🧭 3 Directions">🧭 3 大方向</span>
+    <span class="badge" data-zh="📚 15 基础 + 14 核心 + 4 实践" data-en="📚 15 Fundamentals + 14 Core + 4 Labs">📚 15 基础 + 14 核心 + 4 实践</span>
+    <span class="badge" data-zh="🌐 中文 / English" data-en="🌐 Chinese / English">🌐 中文 / English</span>
   </div>
 </header>
 
 <section class="stats reveal">
   <div class="stats-inner">
-    <div class="stat"><div class="num">15</div><div class="lbl">基础课程</div></div>
-    <div class="stat"><div class="num c">14</div><div class="lbl">核心课程</div></div>
-    <div class="stat"><div class="num t">4</div><div class="lbl">实践产品</div></div>
-    <div class="stat"><div class="num a">3</div><div class="lbl">大方向</div></div>
+    <div class="stat"><div class="num">15</div><div class="lbl" data-zh="基础课程" data-en="Fundamentals">基础课程</div></div>
+    <div class="stat"><div class="num c">14</div><div class="lbl" data-zh="核心课程" data-en="Core Courses">核心课程</div></div>
+    <div class="stat"><div class="num t">4</div><div class="lbl" data-zh="实践产品" data-en="Practical Products">实践产品</div></div>
+    <div class="stat"><div class="num a">3</div><div class="lbl" data-zh="大方向" data-en="Directions">大方向</div></div>
   </div>
 </section>
 
 <!-- ============ 基础课程（三方向入口）放前面 ============ -->
 <section class="section" id="fundamentals">
   <div class="section-head">
-    <h2><span class="idx">BASE</span>基础课程 · 3个方向</h2>
-    <span class="sub">电子信息工程 · 机器人工程 · 人工智能</span>
+    <h2><span class="idx">BASE</span><span data-zh="基础课程 · 3个方向" data-en="Fundamentals · 3 Directions">基础课程 · 3个方向</span></h2>
+    <span class="sub" data-zh="电子信息工程 · 机器人工程 · 人工智能" data-en="Electronic Information · Robotics · AI">电子信息工程 · 机器人工程 · 人工智能</span>
   </div>
-  <p class="desc">基础课程按三大方向分入口：点击进入对应方向后，才是该方向的基础课程列表。</p>
+  <p class="desc" data-zh="基础课程按三大方向分入口：点击进入对应方向后，才是该方向的基础课程列表。"
+     data-en="Fundamentals are split into three direction entries: click into the corresponding direction to see that direction's course list.">基础课程按三大方向分入口：点击进入对应方向后，才是该方向的基础课程列表。</p>
 
   <div class="grid">
     <article class="card reveal">
       <div class="top"><span class="code">BASE-EI</span></div>
-      <h3>电子信息工程方向</h3>
-      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <h3 data-zh="电子信息工程方向" data-en="Electronic Information Direction">电子信息工程方向</h3>
+      <p data-zh="该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。"
+         data-en="This direction's fundamentals: math, circuit analysis, programming, signals & systems. Click in to view the course list.">该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+        <span class="tag" data-zh="数学基础" data-en="Math">数学基础</span><span class="tag teal" data-zh="电路分析" data-en="Circuits">电路分析</span><span class="tag amber" data-zh="程序设计" data-en="Programming">程序设计</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">BASE-RB</span></div>
-      <h3>机器人工程方向</h3>
-      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <h3 data-zh="机器人工程方向" data-en="Robotics Direction">机器人工程方向</h3>
+      <p data-zh="该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。"
+         data-en="This direction's fundamentals: math, circuit analysis, programming, signals & systems. Click in to view the course list.">该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+        <span class="tag" data-zh="数学基础" data-en="Math">数学基础</span><span class="tag teal" data-zh="电路分析" data-en="Circuits">电路分析</span><span class="tag amber" data-zh="程序设计" data-en="Programming">程序设计</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">BASE-AI</span></div>
-      <h3>人工智能方向</h3>
-      <p>该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
+      <h3 data-zh="人工智能方向" data-en="AI Direction">人工智能方向</h3>
+      <p data-zh="该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。"
+         data-en="This direction's fundamentals: math, circuit analysis, programming, signals & systems. Click in to view the course list.">该方向的基础课程：数学基础、电路分析、程序设计、信号与系统。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">数学基础</span><span class="tag teal">电路分析</span><span class="tag amber">程序设计</span>
+        <span class="tag" data-zh="数学基础" data-en="Math">数学基础</span><span class="tag teal" data-zh="电路分析" data-en="Circuits">电路分析</span><span class="tag amber" data-zh="程序设计" data-en="Programming">程序设计</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
   </div>
 </section>
@@ -202,40 +292,44 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 <!-- ============ 核心课程（三方向入口） ============ -->
 <section class="section" id="core-courses">
   <div class="section-head">
-    <h2><span class="idx">CORE</span>核心课程 · 3个方向</h2>
-    <span class="sub">电子信息工程 · 机器人工程 · 人工智能</span>
+    <h2><span class="idx">CORE</span><span data-zh="核心课程 · 3个方向" data-en="Core Courses · 3 Directions">核心课程 · 3个方向</span></h2>
+    <span class="sub" data-zh="电子信息工程 · 机器人工程 · 人工智能" data-en="Electronic Information · Robotics · AI">电子信息工程 · 机器人工程 · 人工智能</span>
   </div>
-  <p class="desc">核心课程按三大方向分入口：点击进入对应方向后，才是该方向的核心课程列表。</p>
+  <p class="desc" data-zh="核心课程按三大方向分入口：点击进入对应方向后，才是该方向的核心课程列表。"
+     data-en="Core courses are split into three direction entries: click into the corresponding direction to see that direction's course list.">核心课程按三大方向分入口：点击进入对应方向后，才是该方向的核心课程列表。</p>
 
   <div class="grid">
     <article class="card reveal">
       <div class="top"><span class="code">CORE-EI</span></div>
-      <h3>电子信息工程方向 · 5门</h3>
-      <p>该方向的核心课程：C语言、嵌入式系统、传感器技术、电机驱动控制、原理图与PCB设计。点击进去查看课程列表。</p>
+      <h3 data-zh="电子信息工程方向 · 5门" data-en="Electronic Information Direction · 5 courses">电子信息工程方向 · 5门</h3>
+      <p data-zh="该方向的核心课程：C语言、嵌入式系统、传感器技术、电机驱动控制、原理图与PCB设计。点击进去查看课程列表。"
+         data-en="This direction's core courses: C language, embedded systems, sensor technology, motor driving control, schematic & PCB design. Click in to view the course list.">该方向的核心课程：C语言、嵌入式系统、传感器技术、电机驱动控制、原理图与PCB设计。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">C语言</span><span class="tag teal">嵌入式系统</span><span class="tag amber">传感器技术</span>
+        <span class="tag" data-zh="C语言" data-en="C Language">C语言</span><span class="tag teal" data-zh="嵌入式系统" data-en="Embedded Systems">嵌入式系统</span><span class="tag amber" data-zh="传感器技术" data-en="Sensor Tech">传感器技术</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/electronic-info-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">CORE-RB</span></div>
-      <h3>机器人工程方向 · 4门</h3>
-      <p>该方向的核心课程：机器人学/运动学与动力学、ROS、SLAM与导航、机械臂控制。点击进去查看课程列表。</p>
+      <h3 data-zh="机器人工程方向 · 4门" data-en="Robotics Direction · 4 courses">机器人工程方向 · 4门</h3>
+      <p data-zh="该方向的核心课程：机器人学/运动学与动力学、ROS、SLAM与导航、机械臂控制。点击进去查看课程列表。"
+         data-en="This direction's core courses: robotics/kinematics & dynamics, ROS, SLAM & navigation, robotic arm control. Click in to view the course list.">该方向的核心课程：机器人学/运动学与动力学、ROS、SLAM与导航、机械臂控制。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">机器人学</span><span class="tag teal">ROS</span><span class="tag amber">SLAM与导航</span>
+        <span class="tag" data-zh="机器人学" data-en="Robotics">机器人学</span><span class="tag teal" data-zh="ROS" data-en="ROS">ROS</span><span class="tag amber" data-zh="SLAM与导航" data-en="SLAM & Nav">SLAM与导航</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/robotics-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">CORE-AI</span></div>
-      <h3>人工智能方向 · 5门</h3>
-      <p>该方向的核心课程：数据分析、机器学习（含强化学习）、深度学习（含Transformer）、计算机视觉、自然语言处理。点击进去查看课程列表。</p>
+      <h3 data-zh="人工智能方向 · 5门" data-en="AI Direction · 5 courses">人工智能方向 · 5门</h3>
+      <p data-zh="该方向的核心课程：数据分析、机器学习（含强化学习）、深度学习（含Transformer）、计算机视觉、自然语言处理。点击进去查看课程列表。"
+         data-en="This direction's core courses: data analysis, machine learning (incl. RL), deep learning (incl. Transformer), computer vision, NLP. Click in to view the course list.">该方向的核心课程：数据分析、机器学习（含强化学习）、深度学习（含Transformer）、计算机视觉、自然语言处理。点击进去查看课程列表。</p>
       <div class="meta">
-        <span class="tag">数据分析</span><span class="tag teal">机器学习</span><span class="tag amber">深度学习</span>
+        <span class="tag" data-zh="数据分析" data-en="Data Analysis">数据分析</span><span class="tag teal" data-zh="机器学习" data-en="Machine Learning">机器学习</span><span class="tag amber" data-zh="深度学习" data-en="Deep Learning">深度学习</span>
       </div>
-      <div class="foot"><span>方向入口 · <a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none">进入方向 →</a></span></div>
+      <div class="foot"><span data-zh="方向入口 · " data-en="Direction entry · ">方向入口 · </span><a href="docs/ai-fundamentals.md" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="进入方向 →" data-en="Enter direction →">进入方向 →</a></span></div>
     </article>
   </div>
 </section>
@@ -243,50 +337,56 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 <!-- ============ 实践课程（4个产品） ============ -->
 <section class="section" id="practical-labs">
   <div class="section-head">
-    <h2><span class="idx">LAB</span>实践课程 · 4个产品</h2>
-    <span class="sub">电机驱动控制板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
+    <h2><span class="idx">LAB</span><span data-zh="实践课程 · 4个产品" data-en="Practical Labs · 4 products">实践课程 · 4个产品</span></h2>
+    <span class="sub" data-zh="电机驱动控制板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人"
+         data-en="Motor Driver Control Board → Desktop Robot → Smart Robot Arm Car → Embodied AI Humanoid Companion">电机驱动控制板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
   </div>
-  <p class="desc">四个渐进式实践产品：从电机驱动控制板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
+  <p class="desc" data-zh="四个渐进式实践产品：从电机驱动控制板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。"
+     data-en="Four progressive practical products: from motor driver control board to desktop robot, to robot arm car, finally to embodied AI humanoid companion.">四个渐进式实践产品：从电机驱动控制板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
 
   <div class="grid">
     <article class="card reveal">
       <div class="top"><span class="code">LAB-01</span></div>
-      <h3>1. 电机驱动控制板（STM32G）</h3>
-      <p>电机驱动控制板：STM32G的定时器中断、PWM输出适合电机驱动控制。BLDC motor三相控制，电机驱动板设计。</p>
+      <h3 data-zh="1. 电机驱动控制板（STM32G）" data-en="1. Motor Driver Control Board (STM32G)">1. 电机驱动控制板（STM32G）</h3>
+      <p data-zh="电机驱动控制板：STM32G的定时器中断、PWM输出适合电机驱动控制。BLDC motor三相控制，电机驱动板设计。"
+         data-en="Motor driver control board: STM32G timer interrupts, PWM output suitable for motor control. BLDC motor three-phase control, motor driver board design.">电机驱动控制板：STM32G的定时器中断、PWM输出适合电机驱动控制。BLDC motor三相控制，电机驱动板设计。</p>
       <div class="meta">
-        <span class="tag">STM32G474</span><span class="tag teal">BLDC motor</span><span class="tag amber">电机驱动板</span>
+        <span class="tag" data-zh="STM32G474" data-en="STM32G474">STM32G474</span><span class="tag teal" data-zh="BLDC motor" data-en="BLDC motor">BLDC motor</span><span class="tag amber" data-zh="电机驱动板" data-en="Motor Driver Board">电机驱动板</span>
       </div>
-      <div class="foot"><span>执行层实践</span></div>
+      <div class="foot"><span data-zh="执行层实践" data-en="Execution layer practice">执行层实践</span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">LAB-02</span></div>
-      <h3>2. 桌面机器人（对话聊天机器人）</h3>
-      <p>ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。</p>
+      <h3 data-zh="2. 桌面机器人（对话聊天机器人）" data-en="2. Desktop Robot (Dialogue Chatbot)">2. 桌面机器人（对话聊天机器人）</h3>
+      <p data-zh="ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。"
+         data-en="ESP32 WiFi suitable for connecting AI servers (e.g. OpenAI API). Python server suitable for AI algorithm implementation. Mini-program interface for user interaction.">ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。</p>
       <div class="meta">
-        <span class="tag">ESP32</span><span class="tag teal">Python服务端</span><span class="tag amber">微信小程序</span>
+        <span class="tag" data-zh="ESP32" data-en="ESP32">ESP32</span><span class="tag teal" data-zh="Python服务端" data-en="Python Server">Python服务端</span><span class="tag amber" data-zh="微信小程序" data-en="WeChat Mini-Program">微信小程序</span>
       </div>
-      <div class="foot"><span>交互层实践</span></div>
+      <div class="foot"><span data-zh="交互层实践" data-en="Interaction layer practice">交互层实践</span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">LAB-03</span></div>
-      <h3>3. 智能机械臂小车</h3>
-      <p>下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</p>
+      <h3 data-zh="3. 智能机械臂小车" data-en="3. Smart Robot Arm Car">3. 智能机械臂小车</h3>
+      <p data-zh="下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。"
+         data-en="Lower computer STM32: 4 mecanum wheel brushless motors + 6-DOF robot arm bus servos. Upper computer RK3566/RK3576 runs ROS2, visual grasping, SLAM navigation planning.">下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</p>
       <div class="meta">
-        <span class="tag">STM32</span><span class="tag teal">RK3566/RK3576</span><span class="tag amber">ROS2</span>
+        <span class="tag" data-zh="STM32" data-en="STM32">STM32</span><span class="tag teal" data-zh="RK3566/RK3576" data-en="RK3566/RK3576">RK3566/RK3576</span><span class="tag amber" data-zh="ROS2" data-en="ROS2">ROS2</span>
       </div>
-      <div class="foot"><span>综合系统实践</span></div>
+      <div class="foot"><span data-zh="综合系统实践" data-en="Integrated system practice">综合系统实践</span></div>
     </article>
 
     <article class="card reveal">
       <div class="top"><span class="code">LAB-04</span></div>
-      <h3>4. 具身智能人形陪伴机器人</h3>
-      <p>1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</p>
+      <h3 data-zh="4. 具身智能人形陪伴机器人" data-en="4. Embodied AI Humanoid Companion Robot">4. 具身智能人形陪伴机器人</h3>
+      <p data-zh="1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。"
+         data-en="~1m humanoid body + dexterous hand. Whole-body control (WBC/MPC), multimodal perception fusion, VLA algorithm.">1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</p>
       <div class="meta">
-        <span class="tag">人形本体</span><span class="tag teal">灵巧手</span><span class="tag amber">WBC/MPC + VLA</span>
+        <span class="tag" data-zh="人形本体" data-en="Humanoid Body">人形本体</span><span class="tag teal" data-zh="灵巧手" data-en="Dexterous Hand">灵巧手</span><span class="tag amber" data-zh="WBC/MPC + VLA" data-en="WBC/MPC + VLA">WBC/MPC + VLA</span>
       </div>
-      <div class="foot"><span>全栈具身智能实践</span></div>
+      <div class="foot"><span data-zh="全栈具身智能实践" data-en="Full-stack embodied AI practice">全栈具身智能实践</span></div>
     </article>
   </div>
 </section>
@@ -294,13 +394,14 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
 <!-- ============ 技术栈总览 ============ -->
 <section class="tech" id="tech">
-  <h2><span class="idx">TECH</span>技术栈总览</h2>
-  <p class="tech-sub">按「从底到上」六层梳理，课程用到的技术都能在某一层里找到位置。</p>
+  <h2><span class="idx">TECH</span><span data-zh="技术栈总览" data-en="Tech Stack Overview">技术栈总览</span></h2>
+  <p class="tech-sub" data-zh="按「从底到上」六层梳理，课程用到的技术都能在某一层里找到位置。"
+     data-en="Six-layer breakdown from bottom to top, every technology used in the courses can be located in some layer.">按「从底到上」六层梳理，课程用到的技术都能在某一层里找到位置。</p>
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>硬件平台</b><span>HARDWARE</span>
-      <em>课程跑在哪些设备上</em>
+      <b data-zh="硬件平台" data-en="Hardware Platform">硬件平台</b><span>HARDWARE</span>
+      <em data-zh="课程跑在哪些设备上" data-en="What devices the courses run on">课程跑在哪些设备上</em>
     </div>
     <div class="pills">
       <span class="pill blue"><i></i>STM32F407</span>
@@ -316,8 +417,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>系统底座</b><span>FOUNDATION</span>
-      <em>整套课程的统一底座</em>
+      <b data-zh="系统底座" data-en="System Foundation">系统底座</b><span>FOUNDATION</span>
+      <em data-zh="整套课程的统一底座" data-en="Unified foundation for the whole curriculum">整套课程的统一底座</em>
     </div>
     <div class="pills">
       <span class="pill teal"><i></i>FreeRTOS</span>
@@ -330,8 +431,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>感知与定位</b><span>PERCEPTION</span>
-      <em>让机器人看得见、知道自己在哪</em>
+      <b data-zh="感知与定位" data-en="Perception & Localization">感知与定位</b><span>PERCEPTION</span>
+      <em data-zh="让机器人看得见、知道自己在哪" data-en="Let the robot see and know where it is">让机器人看得见、知道自己在哪</em>
     </div>
     <div class="pills">
       <span class="pill amber"><i></i>I2C/SPI 传感器驱动</span>
@@ -344,8 +445,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>决策与规划</b><span>DECISION</span>
-      <em>知道要做什么、怎么走过去</em>
+      <b data-zh="决策与规划" data-en="Decision & Planning">决策与规划</b><span>DECISION</span>
+      <em data-zh="知道要做什么、怎么走过去" data-en="Know what to do and how to get there">知道要做什么、怎么走过去</em>
     </div>
     <div class="pills">
       <span class="pill rose"><i></i>电机驱动控制算法</span>
@@ -357,8 +458,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>模型与算法</b><span>MODELS</span>
-      <em>AI 能力从哪来</em>
+      <b data-zh="模型与算法" data-en="Models & Algorithms">模型与算法</b><span>MODELS</span>
+      <em data-zh="AI 能力从哪来" data-en="Where AI capabilities come from">AI 能力从哪来</em>
     </div>
     <div class="pills">
       <span class="pill violet"><i></i>PyTorch / TensorFlow</span>
@@ -372,8 +473,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 
   <div class="layer reveal">
     <div class="layer-name">
-      <b>训练与仿真</b><span>TRAINING</span>
-      <em>策略怎么练出来、怎么落到实机</em>
+      <b data-zh="训练与仿真" data-en="Training & Simulation">训练与仿真</b><span>TRAINING</span>
+      <em data-zh="策略怎么练出来、怎么落到实机" data-en="How policies are trained and deployed to real hardware">策略怎么练出来、怎么落到实机</em>
     </div>
     <div class="pills">
       <span class="pill indigo"><i></i>KiCad / Altium Designer</span>
@@ -385,8 +486,10 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 </section>
 
 <footer>
-  具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 4 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial<br>
-  License: MIT | Language: 中文 / English | Visibility: Public
+  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 4 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 4 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 4 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
+        data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: 中文 / English | Visibility: Public</span>
 </footer>
 
 <script>
@@ -395,6 +498,63 @@ var io=new IntersectionObserver(function(es){
   es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} });
 },{threshold:.12});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+
+/* 风格切换（下拉） */
+var themeSelect=document.getElementById('themeSelect');
+themeSelect.addEventListener('change',function(){
+  document.documentElement.setAttribute('data-theme',themeSelect.value);
+});
+
+/* 语言切换（下拉） */
+var langSelect=document.getElementById('langSelect');
+function applyLang(){
+  var lang=langSelect.value;
+  document.documentElement.setAttribute('data-lang',lang);
+  document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+  var nodes=document.querySelectorAll('[data-zh],[data-en]');
+  nodes.forEach(function(node){
+    var key=lang==='zh'?'zh':'en';
+    var attr=node.getAttribute('data-'+key);
+    if(attr){node.textContent=attr;}
+  });
+  /* 下拉标签同步 */
+  var labels=document.querySelectorAll('.ctrl-label');
+  labels.forEach(function(el){
+    var key=lang==='zh'?'data-zh':'data-en';
+    var attr=el.getAttribute(key);
+    if(attr){el.textContent=attr;}
+  });
+  /* 下拉 option 标签同步 */
+  var options=themeSelect.querySelectorAll('option');
+  var optLang=lang==='zh'?'zh':'en';
+  var zhOpts=["浅色","暗色","赛博","极光","终端"];
+  var enOpts=["Light","Dark","Cyber","Aurora","Terminal"];
+  var list=optLang==='zh'?zhOpts:enOpts;
+  options.forEach(function(opt,idx){
+    opt.textContent=list[idx];
+  });
+  /* 语言下拉 option 标签 */
+  var langOpts=langSelect.querySelectorAll('option');
+  var langZh=["中文","English"];
+  var langEn=["Chinese","English"];
+  var lList=optLang==='zh'?langZh:langEn;
+  langOpts.forEach(function(opt,idx){
+    opt.textContent=lList[idx];
+  });
+}
+
+/* 根据系统语言自动判断中文/英文 */
+var userLang=navigator.language;
+var isChinese=userLang==='zh'||userLang==='zh-CN'||userLang==='zh-TW';
+/* 默认中文，系统判断：如果是英文系统则自动切到英文 */
+if(isChinese===false){
+  langSelect.value='en';
+  applyLang();
+}
+/* 用户手动切换时重新应用 */
+langSelect.addEventListener('change',applyLang);
+/* 初始化应用当前语言 */
+applyLang();
 </script>
 </body>
 </html>
