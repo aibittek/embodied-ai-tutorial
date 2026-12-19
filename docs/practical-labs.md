@@ -1,0 +1,193 @@
+# 实践课程 / Practical Labs
+
+## 中文版本
+
+### 4个实践产品（路线B：软件先学）
+
+---
+
+### 1. FOC电机（STM32）
+
+#### 技术栈
+- **硬件**：STM32 + BLDC motor
+- **软件**：FOC算法实现、PWM控制
+- **算法层**：电机驱动控制算法
+
+#### 实践内容
+- **FOC电机控制实验**：STM32的定时器中断、PWM输出适合FOC控制
+- **BLDC motor三相控制**：STM32的PWM输出适合BLDC motor的三相控制
+- **电机驱动板设计**：PCB设计（原理图绘制、PCB布局）
+
+#### 硬件清单
+- STM32开发板（STM32F407）
+- BLDC motor（无刷电机）
+- 电机驱动板（L298N、DRV8825）
+- PCB设计工具（KiCad、Altium Designer）
+
+---
+
+### 2. 桌面机器人（对话聊天机器人）
+
+#### 技术栈
+- **硬件**：ESP32 + Python服务端 + 小程序界面端
+- **软件**：WiFi连接、语音交互
+- **算法层**：AI算法（语音识别、对话生成）
+
+#### 实践内容
+- **桌面机器人实验**：ESP32的WiFi能力适合连接AI服务器（如OpenAI API）
+- **Python服务端**：Python服务端适合AI算法实现（如语音识别、对话生成）
+- **小程序界面端**：小程序界面端适合用户交互
+- **电机放在桌面硬件的关节上**：STM32 + 舵机/伺服电机，运动控制、轨迹规划
+
+#### 硬件清单
+- ESP32开发板（ESP32 DevKit）
+- Python服务端（PyTorch/TensorFlow）
+- 小程序界面端（微信小程序）
+- AI服务器（OpenAI API或其他AI服务）
+- STM32开发板（用于桌面硬件关节的电机控制）
+- 舵机（SG90、MG996R）或伺服电机（Dynamixel AX-18、AX-12）
+
+---
+
+### 3. 智能机械臂小车
+
+#### 技术栈
+- **硬件**：下位机STM32 + 上位机RK3566/RK3576
+- **软件**：ROS2、视觉抓取、SLAM导航规划
+- **算法层**：计算机视觉算法、SLAM算法
+
+#### 实践内容
+- **智能机械臂小车实验**：
+  - 下位机STM32：4麦克纳姆轮的无刷电机 + 6自由度机械臂的总线舵机 → STM32的PWM输出适合电机驱动控制
+  - 上位机RK3566/RK3576：跑ROS2 → RK3566/RK3576的算力适合ROS2运行（视觉抓取、SLAM导航规划）
+  - 激光雷达 + 深度相机：SLAM导航规划 + 视觉抓取 → 上位机的算力适合处理点云数据和图像数据
+
+#### 硬件清单
+- 下位机STM32开发板（STM32F407）
+- 上位机RK3566/RK3576开发板
+- 4麦克纳姆轮的无刷电机
+- 6自由度机械臂的总线舵机
+- 激光雷达（RPLidar A1/A2）
+- 深度相机（RealSense D435i）
+- ROS2框架
+
+---
+
+### 4. 人形陪伴机器人（具身智能最难最全的部分）
+
+#### 技术栈
+- **硬件**：1米左右的人形本体 + 灵巧手
+- **软件**：全身控制（WBC/MPC）、多模态感知融合、VLA算法
+- **算法层**：VLA算法、世界模型
+
+#### 实践内容
+- **人形陪伴机器人实验**：
+  - 人形本体：1米左右的人形本体 → 需要机器人学/运动学与动力学（本体结构设计）
+  - 灵巧手：灵巧手 → 需要精密传动设计（行星滚柱丝杠、直线执行器）
+  - 全身控制：WBC/MPC → 需要运动控制（轨迹规划、力控、全身平衡）
+  - 多模态感知融合：视觉+触觉+本体感知 → 需要多模态感知融合算法
+  - VLA算法：视觉语言模型 → 需要人工智能算法（VLA模型、世界模型）
+
+#### 硬件清单
+- 1米左右的人形本体
+- 灵巧手（精密传动组件）
+- 全身控制算法（WBC/MPC）
+- 多模态传感器（视觉+触觉+本体感知）
+- VLA算法（AI服务器 + VLA模型）
+
+---
+
+## English Version
+
+### 4 Practical Products (Path B: Software First)
+
+---
+
+### 1. FOC Motor (STM32)
+
+#### Tech Stack
+- **Hardware**: STM32 + BLDC motor
+- **Software**: FOC algorithm implementation, PWM control
+- **Algorithm Layer**: Motor driving control algorithms
+
+#### Practical Content
+- **FOC Motor Control Lab**: STM32's timer interrupts and PWM output suitable for FOC control
+- **BLDC Motor Three-Phase Control**: STM32's PWM output suitable for BLDC motor three-phase control
+- **Motor Driver Board Design**: PCB design (schematic drawing, PCB layout)
+
+#### Hardware List
+- STM32 development board (STM32F407)
+- BLDC motor (brushless motor)
+- Motor driver board (L298N, DRV8825)
+- PCB design tools (KiCad, Altium Designer)
+
+---
+
+### 2. Desktop Robot (Dialogue Chatbot)
+
+#### Tech Stack
+- **Hardware**: ESP32 + Python server + mini-program interface
+- **Software**: WiFi connection, voice interaction
+- **Algorithm Layer**: AI algorithms (speech recognition, dialogue generation)
+
+#### Practical Content
+- **Desktop Robot Lab**: ESP32's WiFi capability suitable for connecting to AI servers (e.g., OpenAI API)
+- **Python Server**: Python server suitable for AI algorithm implementation (e.g., speech recognition, dialogue generation)
+- **Mini-Program Interface**: Mini-program interface suitable for user interaction
+- **Motor on desktop hardware joint**: STM32 + servo motors/servo actuators, motion control, trajectory planning
+
+#### Hardware List
+- ESP32 development board (ESP32 DevKit)
+- Python server (PyTorch/TensorFlow)
+- Mini-program interface (WeChat mini program)
+- AI server (OpenAI API or other AI services)
+- STM32 development board (for desktop hardware joint motor control)
+- Servo motors (SG90, MG996R) or servo actuators (Dynamixel AX-18, AX-12)
+
+---
+
+### 3. Intelligent Robot Arm Car
+
+#### Tech Stack
+- **Hardware**: Lower computer STM32 + Upper computer RK3566/RK3576
+- **Software**: ROS2, visual grasping, SLAM navigation planning
+- **Algorithm Layer**: Computer vision algorithms, SLAM algorithms
+
+#### Practical Content
+- **Intelligent Robot Arm Car Lab**:
+  - Lower computer STM32: 4 Mecanum wheel brushless motors + 6-DOF robot arm bus servos → STM32's PWM output suitable for motor driving control
+  - Upper computer RK3566/RK3576: Running ROS2 → RK3566/RK3576's computing power suitable for ROS2 operation (visual grasping, SLAM navigation planning)
+  - LiDAR + Depth camera: SLAM navigation planning + visual grasping → Upper computer's computing power suitable for processing point cloud data and image data
+
+#### Hardware List
+- Lower computer STM32 development board (STM32F407)
+- Upper computer RK3566/RK3576 development board
+- 4 Mecanum wheel brushless motors
+- 6-DOF robot arm bus servos
+- LiDAR (RPLidar A1/A2)
+- Depth camera (RealSense D435i)
+- ROS2 framework
+
+---
+
+### 4. Humanoid Companion Robot (Hardest and Most Comprehensive Part of Embodied AI)
+
+#### Tech Stack
+- **Hardware**: 1-meter humanoid body + dexterous hand
+- **Software**: Whole-body control (WBC/MPC), multimodal perception fusion, VLA algorithms
+- **Algorithm Layer**: VLA algorithms, world models
+
+#### Practical Content
+- **Humanoid Companion Robot Lab**:
+  - Humanoid body: 1-meter humanoid body → requires robot kinematics/dynamics (body structure design)
+  - Dexterous hand: dexterous hand → requires precision transmission design (planetary roller screws, linear actuators)
+  - Whole-body control: WBC/MPC → requires motion control (trajectory planning, force control, whole-body balance)
+  - Multimodal perception fusion: vision + tactile + proprioceptive → requires multimodal perception fusion algorithms
+  - VLA algorithm: vision language model → requires AI algorithms (VLA model, world model)
+
+#### Hardware List
+- 1-meter humanoid body
+- Dexterous hand (precision transmission components)
+- Whole-body control algorithms (WBC/MPC)
+- Multimodal sensors (vision + tactile + proprioceptive)
+- VLA algorithm (AI server + VLA model)
