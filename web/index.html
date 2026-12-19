@@ -353,12 +353,12 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
 <!-- ============ 实践课程（4个产品） ============ -->
 <section class="section" id="practical-labs">
   <div class="section-head">
-    <h2><span class="idx">LAB</span><span data-zh="实践课程 · 4个产品" data-en="Practical Labs · 4 products">实践课程 · 4个产品</span></h2>
-    <span class="sub" data-zh="电机驱动开发板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人"
-         data-en="Motor Driver Development Board → Desktop Robot → Smart Robot Arm Car → Embodied AI Humanoid Companion">电机驱动开发板 → 桌面机器人 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
+    <h2><span class="idx">LAB</span><span data-zh="实践课程 · 5个产品" data-en="Practical Labs · 5 products">实践课程 · 5个产品</span></h2>
+    <span class="sub" data-zh="电机驱动开发板 → 桌面机器人 → 平衡车 → 智能机械臂小车 → 具身智能人形陪伴机器人"
+         data-en="Motor Driver Development Board → Desktop Robot → Balance Car → Smart Robot Arm Car → Embodied AI Humanoid Companion">电机驱动开发板 → 桌面机器人 → 平衡车 → 智能机械臂小车 → 具身智能人形陪伴机器人</span>
   </div>
-  <p class="desc" data-zh="四个渐进式实践产品：从电机驱动开发板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。"
-     data-en="Four progressive practical products: from motor driver development board to desktop robot, to robot arm car, finally to embodied AI humanoid companion.">四个渐进式实践产品：从电机驱动开发板到桌面机器人，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
+  <p class="desc" data-zh="五个渐进式实践产品：从电机驱动开发板到桌面机器人，再到平衡车，再到机械臂小车，最后到具身智能人形陪伴机器人。"
+     data-en="Five progressive practical products: from motor driver development board to desktop robot, to balance car, to robot arm car, finally to embodied AI humanoid companion.">五个渐进式实践产品：从电机驱动开发板到桌面机器人，再到平衡车，再到机械臂小车，最后到具身智能人形陪伴机器人。</p>
 
   <div class="grid">
     <article class="card reveal">
@@ -381,11 +381,24 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
         <span class="tag" data-zh="小智AI方案" data-en="XiaoZhi AI Solution">小智AI方案</span><span class="tag teal" data-zh="ESP32-S3" data-en="ESP32-S3">ESP32-S3</span><span class="tag amber" data-zh="语音交互" data-en="Voice Interaction">语音交互</span>
       </div>
       <div class="foot"><span data-zh="交互层实践" data-en="Interaction layer practice">交互层实践</span></div>
-    </article>
+    </article
 
     <article class="card reveal">
       <div class="top"><span class="code">LAB-03</span></div>
-      <h3 data-zh="3. 智能机械臂小车" data-en="3. Smart Robot Arm Car">3. 智能机械臂小车</h3>
+      <h3 data-zh="3. 平衡车（电机驱动控制实验）" data-en="3. Balance Car (Motor Driver Control Experiment)">3. 平衡车（电机驱动控制实验）</h3>
+      <p data-zh="平衡车（确定方案：参考平衡车开源方案）：2个无刷电机/直流电机驱动控制，电机驱动板设计，PID控制算法。上位机ESP32-S3/RK3566的WiFi远程操控、小程序交互、状态显示。"
+         data-en="Balance car (confirmed: reference balance car open-source solution): 2 brushless/DC motors driver control, motor driver board design, PID control algorithm. Upper computer ESP32-S3/RK3566 WiFi remote control, mini-program interaction, status display.">平衡车（确定方案：参考平衡车开源方案）：2个无刷电机/直流电机驱动控制，电机驱动板设计，PID控制算法。上位机ESP32-S3/RK3566的WiFi远程操控、小程序交互、状态显示。</p>
+      <div class="meta">
+        <span class="tag" data-zh="平衡车方案" data-en="Balance Car Solution">平衡车方案</span><span class="tag teal" data-zh="PID控制" data-en="PID Control">PID控制</span><span class="tag amber" data-zh="电机驱动" data-en="Motor Driver">电机驱动</span>
+      </div>
+      <div class="foot"><span data-zh="电机驱动控制实践" data-en="Motor driver control practice">电机驱动控制实践</span></div>
+    </article>
+
+>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">LAB-04</span></div>
+      <h3 data-zh="4. 智能机械臂小车" data-en="4. Smart Robot Arm Car">4. 智能机械臂小车</h3>
       <p data-zh="下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。"
          data-en="Lower computer STM32: 4 mecanum wheel brushless motors + 6-DOF robot arm bus servos. Upper computer RK3566/RK3576 runs ROS2, visual grasping, SLAM navigation planning.">下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</p>
       <div class="meta">
@@ -395,8 +408,8 @@ footer{max-width:1200px;margin:56px auto 0;padding:24px 40px 40px;border-top:1px
     </article>
 
     <article class="card reveal">
-      <div class="top"><span class="code">LAB-04</span></div>
-      <h3 data-zh="4. 具身智能人形陪伴机器人" data-en="4. Embodied AI Humanoid Companion Robot">4. 具身智能人形陪伴机器人</h3>
+      <div class="top"><span class="code">LAB-05</span></div>
+      <h3 data-zh="5. 具身智能人形陪伴机器人" data-en="5. Embodied AI Humanoid Companion Robot">5. 具身智能人形陪伴机器人</h3>
       <p data-zh="1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。"
          data-en="~1m humanoid body + dexterous hand. Whole-body control (WBC/MPC), multimodal perception fusion, VLA algorithm.">1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</p>
       <div class="meta">
