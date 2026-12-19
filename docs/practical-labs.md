@@ -125,7 +125,7 @@
 
 ## English Version
 
-### 4 Practical Products (Path B: Software First)
+### 5 Practical Products (Path B: Software First)
 
 ---
 
@@ -175,7 +175,29 @@
 
 ---
 
-### 3. Intelligent Robot Arm Car
+### 3. Balance Car (Motor Driver Control Experiment)
+
+#### Tech Stack
+- **Hardware**: Lower computer STM32 + Upper computer ESP32-S3/RK3566/RK3576
+- **Software**: Motor driving control algorithm, PID control algorithm, upper computer control (WiFi remote control)
+- **Algorithm Layer**: Motor driving control algorithms, PID control algorithms, upper computer control algorithms
+
+#### Practical Content
+- **Balance Car Lab**: 2 brushless/DC motors driver control (STM32's PWM output suitable for motor driving control), motor driver board design (PCB design/schematic drawing), PID control algorithm (position loop/speed loop cascade PID)
+- **Upper Computer Control**: ESP32-S3/RK3566/RK3576's WiFi capability suitable for remote control, mini-program interaction, status display
+- **Motor Driver Control Continuity**: First experiment's motor driving control algorithm foundation directly connects to balance car's motor driving control
+
+#### Hardware List (Confirmed: Reference Balance Car Open-Source Solution)
+- Lower computer: STM32 development board (STM32F407 or Match FOC G431 board, motor driving control dedicated)
+- Motor: 2 brushless/DC motors (BLDC motor with Hall sensor)
+- Driver board: Motor driver board (L298N/DRV8825/TB6612FNG/DRV8833, selected by power)
+- Wheels: 2 wheels (balance car wheels, or mecanum wheels for differential control)
+- Upper computer: ESP32-S3 development board (WiFi remote control) or RK3566/RK3576 development board (ROS2/upper computer control)
+- Dev environment: STM32CubeMX + FreeRTOS (lower computer) + ESP-IDF (upper computer)
+
+---
+
+### 4. Intelligent Robot Arm Car
 
 #### Tech Stack
 - **Hardware**: Lower computer STM32 + Upper computer RK3566/RK3576
@@ -199,7 +221,7 @@
 
 ---
 
-### 4. Humanoid Companion Robot (Hardest and Most Comprehensive Part of Embodied AI)
+### 5. Humanoid Companion Robot (Hardest and Most Comprehensive Part of Embodied AI)
 
 #### Tech Stack
 - **Hardware**: 1-meter humanoid body + dexterous hand

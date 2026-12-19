@@ -312,28 +312,34 @@
 
         <!-- Practical Labs Section -->
         <div class="section">
-            <h2>实践课程 / Practical Labs (4个产品)</h2>
+            <h2>实践课程 / Practical Labs (5个产品)</h2>
             
             <div class="course-card">
-                <div class="course-title">1. FOC电机（STM32）</div>
-                <div class="course-content">FOC电机控制实验：STM32的定时器中断、PWM输出适合FOC控制。BLDC motor三相控制，电机驱动板设计。</div>
-                <span class="hardware-tag">STM32F407 + BLDC motor</span>
+                <div class="course-title">1. 电机驱动开发板（STM32G）</div>
+                <div class="course-content">电机驱动开发实验（确定方案：火柴FOC G431板）：G431板的专用电机定时器、HRTIM 184ps、CORDIC/FMAC加速适合电机驱动开发。三相半桥栅驱+MOS，无感FOC算法学习。</div>
+                <span class="hardware-tag">火柴FOC G431 + BLDC motor + 无感FOC</span>
             </div>
             
             <div class="course-card">
                 <div class="course-title">2. 桌面机器人（对话聊天机器人）</div>
-                <div class="course-content">ESP32的WiFi能力适合连接AI服务器（如OpenAI API）。Python服务端适合AI算法实现。小程序界面端适合用户交互。</div>
-                <span class="hardware-tag">ESP32 + Python服务端 + 小程序</span>
+                <div class="course-content">桌面机器人（确定方案：参考小智AI开源方案）：ESP32-S3的WiFi/BLE能力适合连接AI服务器。端侧做唤醒词检测、麦克风采集、Opus编码、播放、屏幕显示；服务端做ASR、LLM、TTS。MCP协议控制舵机/GPIO/灯光。</div>
+                <span class="hardware-tag">小智AI方案 + ESP32-S3 + 语音交互</span>
             </div>
             
             <div class="course-card">
-                <div class="course-title">3. 智能机械臂小车</div>
+                <div class="course-title">3. 平衡车（电机驱动控制实验）</div>
+                <div class="course-content">平衡车（确定方案：参考平衡车开源方案）：2个无刷电机/直流电机驱动控制，电机驱动板设计，PID控制算法。上位机ESP32-S3/RK3566的WiFi远程操控、小程序交互、状态显示。</div>
+                <span class="hardware-tag">平衡车方案 + PID控制 + 电机驱动</span>
+            </div>
+            
+            <div class="course-card">
+                <div class="course-title">4. 智能机械臂小车</div>
                 <div class="course-content">下位机STM32：4麦克纳姆轮无刷电机 + 6自由度机械臂总线舵机。上位机RK3566/RK3576跑ROS2，视觉抓取、SLAM导航规划。</div>
                 <span class="hardware-tag">STM32 + RK3566/RK3576 + ROS2</span>
             </div>
             
             <div class="course-card">
-                <div class="course-title">4. 人形陪伴机器人（具身智能最难最全的部分）</div>
+                <div class="course-title">5. 具身智能人形陪伴机器人</div>
                 <div class="course-content">1米左右的人形本体 + 灵巧手。全身控制（WBC/MPC）、多模态感知融合、VLA算法。</div>
                 <span class="hardware-tag">人形本体 + 灵巧手 + WBC/MPC + VLA</span>
             </div>
