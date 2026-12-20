@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工智能方向 · 基础课程 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+    <a href="../../index.html#practical-labs" data-zh="实践课程" data-en="Practical Labs">实践课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2><span class="idx">BASE</span><span data-zh="人工智能方向 · 基础课程" data-en="Artificial Intelligence · Fundamentals">人工智能方向 · 基础课程</span></h2>
+    <span class="sub" data-zh="高等数学 → 线性代数 → 概率论与数理统计 → Python编程 → C++编程" data-en="Advanced Mathematics → Linear Algebra → Probability &amp; Statistics → Python → C++">高等数学 → 线性代数 → 概率论与数理统计 → Python编程 → C++编程</span>
+  </div>
+  <p class="desc" data-zh="高数、线代、概率三门数学，加上 Python 与 C++ 两门编程语言，是 AI 方向的共同地基。" data-en="Calculus, linear algebra, probability, plus Python and C++ — the shared foundation of the AI track.">高数、线代、概率三门数学，加上 Python 与 C++ 两门编程语言，是 AI 方向的共同地基。</p>
+
+  <div class="switcher">
+      <a href="electronic-information.html" data-zh="电子信息方向" data-en="Electronics">电子信息方向</a>
+      <a href="robotics.html" data-zh="机器人方向" data-en="Robotics">机器人方向</a>
+      <a href="ai.html" class="on" data-zh="人工智能方向" data-en="AI">人工智能方向</a>
+  </div>
+
+  <div class="grid">
+<article class="card reveal">
+      <div class="top"><span class="code">AI-B01</span></div>
+      <h3 data-zh="高等数学" data-en="Advanced Mathematics">高等数学</h3>
+      <p data-zh="微积分、常微分方程。深度学习算法的数学基础——梯度下降、优化算法。"
+         data-en="Calculus, ordinary differential equations. Mathematical basis of deep learning — gradient descent, optimization.">微积分、常微分方程。深度学习算法的数学基础——梯度下降、优化算法。</p>
+      <div class="meta"><span class="tag" data-zh="微积分" data-en="Calculus">微积分</span><span class="tag teal" data-zh="常微分方程" data-en="ODEs">常微分方程</span></div>
+      <div class="foot"><span data-zh="优化算法基础" data-en="Optimization basis">优化算法基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">AI-B02</span></div>
+      <h3 data-zh="线性代数" data-en="Linear Algebra">线性代数</h3>
+      <p data-zh="矩阵运算、向量空间。神经网络的核心——矩阵乘法、卷积运算。"
+         data-en="Matrix operations, vector spaces. Core of neural networks — matrix multiplication, convolution.">矩阵运算、向量空间。神经网络的核心——矩阵乘法、卷积运算。</p>
+      <div class="meta"><span class="tag" data-zh="矩阵运算" data-en="Matrix Ops">矩阵运算</span><span class="tag teal" data-zh="向量空间" data-en="Vector Spaces">向量空间</span></div>
+      <div class="foot"><span data-zh="神经网络数学基础" data-en="Neural network math">神经网络数学基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">AI-B03</span></div>
+      <h3 data-zh="概率论与数理统计" data-en="Probability &amp; Statistics">概率论与数理统计</h3>
+      <p data-zh="随机变量、概率分布。强化学习的数学基础——策略评估、期望计算。"
+         data-en="Random variables, probability distributions. Mathematical basis of reinforcement learning — policy evaluation, expectation.">随机变量、概率分布。强化学习的数学基础——策略评估、期望计算。</p>
+      <div class="meta"><span class="tag" data-zh="随机变量" data-en="Random Variables">随机变量</span><span class="tag teal" data-zh="概率分布" data-en="Distributions">概率分布</span></div>
+      <div class="foot"><span data-zh="强化学习数学基础" data-en="RL math basis">强化学习数学基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">AI-B04</span></div>
+      <h3 data-zh="Python编程" data-en="Python Programming">Python编程</h3>
+      <p data-zh="基础语法、数据结构。AI 开发的主要语言——PyTorch、TensorFlow 的 Python 接口。"
+         data-en="Syntax and data structures. The main language for AI development — Python APIs of PyTorch and TensorFlow.">基础语法、数据结构。AI 开发的主要语言——PyTorch、TensorFlow 的 Python 接口。</p>
+      <div class="meta"><span class="tag" data-zh="基础语法" data-en="Syntax">基础语法</span><span class="tag teal" data-zh="数据结构" data-en="Data Structures">数据结构</span></div>
+      <div class="foot"><span data-zh="AI开发语言" data-en="AI development language">AI开发语言</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">AI-B05</span></div>
+      <h3 data-zh="C++编程" data-en="C++ Programming">C++编程</h3>
+      <p data-zh="指针、内存管理。高性能计算的基础——嵌入式算法实现、实时系统开发。"
+         data-en="Pointers, memory management. Basis of high-performance computing — embedded algorithm implementation, real-time systems.">指针、内存管理。高性能计算的基础——嵌入式算法实现、实时系统开发。</p>
+      <div class="meta"><span class="tag" data-zh="指针" data-en="Pointers">指针</span><span class="tag teal" data-zh="内存管理" data-en="Memory Management">内存管理</span></div>
+      <div class="foot"><span data-zh="高性能计算基础" data-en="HPC basis">高性能计算基础</span></div>
+    </article>
+  </div>
+
+  <div class="cross"><a class="cross-link" href="../core/ai.html" data-zh="查看该方向的核心课程 →" data-en="View Core Courses for this direction →">查看该方向的核心课程 →</a></div>
+</section>
+
+<footer>
+  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
+        data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: Chinese / English | Visibility: Public</span>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -32,13 +32,13 @@
 
 ### 专业方向硬件清单
 
-#### 电子信息工程硬件需求
+#### 电子信息方向硬件需求
 - **开发板**： STM32F407（电路分析实验）、STM32F103（模电/数电实验）
 - **传感器**： IMU（MPU6050，信号与系统实验）、摄像头（视觉识别实验）
 - **电机驱动板**： L298N、DRV8825（FOC算法实现实验）
 - **扩展板**： I2C/SPI扩展板（传感器连接实验）
 
-#### 机器人工程硬件需求
+#### 机器人方向硬件需求
 - **开发板**： Arduino Uno（机械设计实验）、树莓派（ROS实验）
 - **执行器**： Dynamixel AX-18（机器人关节实验）、行星滚柱丝杠（精密传动实验）
 - **电机**： 步进电机（42BYG，运动控制实验）、无刷电机（BLDC motor，高级运动控制实验）
@@ -81,15 +81,15 @@
 
 ---
 
-### Major-Specific Hardware Requirements
+### Direction-Specific Hardware Requirements
 
-#### Electronic Information Hardware Needs
+#### Electronic Information Direction Hardware Needs
 - **Development Boards**: STM32F407 (circuit analysis labs), STM32F103 (analog/digital electronics labs)
 - **Sensors**: IMU (MPU6050, signal systems labs), Camera (visual recognition labs)
 - **Motor Driver Boards**: L298N, DRV8825 (FOC algorithm implementation labs)
 - **Expansion Boards**: I2C/SPI expansion boards (sensor connection labs)
 
-#### Robotics Hardware Needs
+#### Robotics Direction Hardware Needs
 - **Development Boards**: Arduino Uno (mechanical design labs), Raspberry Pi (ROS labs)
 - **Actuators**: Dynamixel AX-18 (robot joint labs), Planetary roller screws (precision transmission labs)
 - **Motors**: Stepper motors (42BYG, motion control labs), Brushless motors (BLDC motor, advanced motion control labs)

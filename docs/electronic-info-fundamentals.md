@@ -1,61 +1,41 @@
-# 电子信息工程基础课程 / Electronic Information Fundamentals
+# 电子信息方向基础课程 / Electronic Information Direction Fundamentals
 
 ## 中文版本
 
-### 必修课程（5门）
+### 电子信息方向必修课程（1门）
 
-#### 1. 电路分析
-- **课程内容**：基尔霍夫定律、电路定理、电路分析
-- **必上理由**：传感器驱动电路设计的基础——具身智能的"感知层"需要电路知识
-- **学习资源**：电路分析教材、实验电路搭建
+> ★ 重点基础课：1. 电子技术基础（先认识电子电路 → 数电模电 → 信号与滤波基础）
 
-#### 2. 模拟电子技术
-- **课程内容**：放大器、滤波器、运算放大器
-- **必上理由**：电机驱动电路（FOC控制）的核心——伺服电机驱动板设计必须
-- **学习资源**：模电教材、运放电路实验
-
-#### 3. 数字电子技术
-- **课程内容**：逻辑门、时序电路、寄存器
-- **必上理由**：嵌入式系统开发的基础——STM32/Arduino的GPIO、I2C、SPI配置
-- **学习资源**：数电教材、数字电路实验
-
-#### 4. 信号与系统
-- **课程内容**：傅里叶变换、滤波、采样
-- **必上理由**：传感器数据处理的核心——视觉信号、触觉信号、IMU数据的处理
-- **学习资源**：信号与系统教材、信号处理实验
-
-#### 5. 数字信号处理（DSP）
-- **课程内容**：离散信号处理、FFT、滤波算法
-- **必上理由**：电机控制算法的实现——FOC算法需要DSP知识
-- **学习资源**：DSP教材、FFT算法实现实验
+#### 1. ★ 电子技术基础
+- **课程内容**：
+  - **电路分析**：电子元器件识别（电阻、电容、电感、二极管、三极管）、基础电路分析（欧姆定律、基尔霍夫定律、串联并联电路分析）
+  - **模拟电子**：放大器、滤波器、运算放大器
+  - **数字电子**：逻辑门、时序电路、寄存器
+  - **信号与滤波基础**：采样定理、滤波实现、FFT 基础
+- **必上理由**：具身智能的"电子入门 + 电路层"基础——先认元器件和电路，再学数电模电；采样/滤波基础直接服务传感器采样与电机控制（ADC/编码器/音频）
+- **学习资源**：
+  - 教材（应用导向，主推）：《Practical Electronics for Inventors》(Paul Scherz)（元器件 + 电路分析 + 数模电简介，偏应用与动手）；《Make: Electronics》/《电子制作》(Charles Platt)（实验驱动，适合零基础入门）
+  - 教材（系统参考）：康华光《电子技术基础（模拟部分/数字部分）》；童诗白/华成英《模拟电子技术基础》；阎石《数字电子技术基础》
+  - 在线课程：中国大学MOOC 搜索「电工电子技术」/「电子技术基础」（含电路分析 + 模电 + 数电的紧凑入门课）
+  - 仿真/实验工具：Tinkercad Circuits、立创EDA、Multisim/LTspice；配合元器件识别、LED/按键/RC 滤波/运放/逻辑门小实验
 
 ---
 
 ## English Version
 
-### Required Courses (5 courses)
+### Electronic Information Direction Required Courses (1 course)
 
-#### 1. Circuit Analysis
-- **Course Content**: Kirchhoff's laws, circuit theorems, circuit analysis
-- **Why Required**: Foundation for sensor driving circuit design — embodied AI's "perception layer" needs circuit knowledge
-- **Learning Resources**: Circuit analysis textbooks, experimental circuit building
+> ★ Key fundamentals: 1. Electronic Technology Basics (know circuits first → analog/digital electronics → signal & filtering basics)
 
-#### 2. Analog Electronics
-- **Course Content**: Amplifiers, filters, operational amplifiers
-- **Why Required**: Core of motor driving circuits (FOC control) — servo motor driver board design is essential
-- **Learning Resources**: Analog electronics textbooks, op-amp circuit experiments
-
-#### 3. Digital Electronics
-- **Course Content**: Logic gates, sequential circuits, registers
-- **Why Required**: Foundation for embedded system development — STM32/Arduino GPIO, I2C, SPI configuration
-- **Learning Resources**: Digital electronics textbooks, digital circuit experiments
-
-#### 4. Signal Systems
-- **Course Content**: Fourier transform, filtering, sampling
-- **Why Required**: Core of sensor data processing — visual signals, tactile signals, IMU data processing
-- **Learning Resources**: Signal systems textbooks, signal processing experiments
-
-#### 5. Digital Signal Processing (DSP)
-- **Course Content**: Discrete signal processing, FFT, filtering algorithms
-- **Why Required**: Implementation of motor control algorithms — FOC algorithm requires DSP knowledge
-- **Learning Resources**: DSP textbooks, FFT algorithm implementation experiments
+#### 1. ★ Electronic Technology Basics
+- **Course Content**:
+  - **Circuit Analysis**: Electronic component identification (resistors, capacitors, inductors, diodes, transistors), basic circuit analysis (Ohm's law, Kirchhoff's laws, series/parallel circuit analysis)
+  - **Analog Electronics**: Amplifiers, filters, operational amplifiers
+  - **Digital Electronics**: Logic gates, sequential circuits, registers
+  - **Signal & Filtering Basics**: Sampling theorem, filter implementation, FFT basics
+- **Why Required**: Foundation for embodied AI's "electronics entry + circuit layer" — learn components and circuits first, then analog/digital electronics; sampling/filtering basics directly serve sensor sampling and motor control (ADC/encoders/audio)
+- **Learning Resources**:
+  - Textbooks (application-oriented, primary): *Practical Electronics for Inventors* (Paul Scherz) — components + circuit analysis + analog/digital electronics intro, hands-on; *Make: Electronics* (Charles Platt) — experiment-driven, zero-foundation friendly
+  - Textbooks (systematic reference): Kang Huaguang *Fundamentals of Electronic Technology (Analog/Digital)*; Tong Shibai / Hua Chengying *Fundamentals of Analog Electronics*; Yan Shi *Fundamentals of Digital Electronics*
+  - Online courses: search "电工电子技术" / "电子技术基础" on China University MOOC (a compact intro covering circuit analysis + analog + digital electronics)
+  - Simulation/lab tools: Tinkercad Circuits, EasyEDA (立创EDA), Multisim/LTspice; with component identification, LED/button/RC filter/op-amp/logic-gate mini experiments

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电子信息方向 · 核心课程 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+    <a href="../../index.html#practical-labs" data-zh="实践课程" data-en="Practical Labs">实践课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2><span class="idx">CORE</span><span data-zh="电子信息方向 · 核心课程" data-en="Electronic Information · Core Courses">电子信息方向 · 核心课程</span></h2>
+    <span class="sub" data-zh="C语言 → 嵌入式系统 → 传感器技术 → 电机驱动控制（FOC） → 原理图与PCB设计" data-en="C Language → Embedded Systems → Sensor Technology → Motor Driving Control (FOC) → Schematic &amp; PCB Design">C语言 → 嵌入式系统 → 传感器技术 → 电机驱动控制（FOC） → 原理图与PCB设计</span>
+  </div>
+  <p class="desc" data-zh="从 C语言 起步，依次进入 嵌入式系统 → 传感器技术 → 电机驱动控制（FOC）→ 原理图与PCB设计，形成完整的硬件开发链路。" data-en="Start from C language, then embedded systems → sensor technology → motor driving control (FOC) → schematic &amp; PCB design, forming a complete hardware development chain.">从 C语言 起步，依次进入 嵌入式系统 → 传感器技术 → 电机驱动控制（FOC）→ 原理图与PCB设计，形成完整的硬件开发链路。</p>
+
+  <div class="switcher">
+      <a href="electronic-information.html" class="on" data-zh="电子信息方向" data-en="Electronics">电子信息方向</a>
+      <a href="robotics.html" data-zh="机器人方向" data-en="Robotics">机器人方向</a>
+      <a href="ai.html" data-zh="人工智能方向" data-en="AI">人工智能方向</a>
+  </div>
+
+  <div class="grid">
+<article class="card reveal">
+      <div class="top"><span class="code">EI-C01</span></div>
+      <h3 data-zh="C语言（第1位）" data-en="C Language (1st)">C语言（第1位）</h3>
+      <p data-zh="具身智能的“软件基础层”——先学C语言，才能上嵌入式系统。指针、内存管理、数据结构。"
+         data-en="The software foundation of embodied AI — learn C first, then embedded systems. Pointers, memory management, data structures.">具身智能的“软件基础层”——先学C语言，才能上嵌入式系统。指针、内存管理、数据结构。</p>
+      <div class="meta"><span class="tag" data-zh="C语言基础" data-en="C Basics">C语言基础</span><span class="tag teal" data-zh="指针" data-en="Pointers">指针</span><span class="tag amber" data-zh="STM32开发环境" data-en="STM32 Toolchain">STM32开发环境</span></div>
+      <div class="foot"><span data-zh="软件基础层" data-en="Software base layer">软件基础层</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">EI-C02</span></div>
+      <h3 data-zh="嵌入式系统（第2位）" data-en="Embedded Systems (2nd)">嵌入式系统（第2位）</h3>
+      <p data-zh="具身智能的“硬件层”基础——在C语言基础上，学习嵌入式开发、中断处理、RTOS（FreeRTOS）。"
+         data-en="The hardware layer basis — embedded development, interrupt handling, RTOS (FreeRTOS) on top of C.">具身智能的“硬件层”基础——在C语言基础上，学习嵌入式开发、中断处理、RTOS（FreeRTOS）。</p>
+      <div class="meta"><span class="tag">STM32/Arduino</span><span class="tag teal" data-zh="中断处理" data-en="Interrupts">中断处理</span><span class="tag violet">FreeRTOS</span></div>
+      <div class="foot"><span data-zh="硬件层基础" data-en="Hardware layer basis">硬件层基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">EI-C03</span></div>
+      <h3 data-zh="传感器技术（第3位）" data-en="Sensor Technology (3rd)">传感器技术（第3位）</h3>
+      <p data-zh="具身智能的“感知层”核心——在嵌入式系统基础上，学习传感器驱动电路设计、数据标定校准。"
+         data-en="The perception layer core — sensor driver circuit design and data calibration on top of embedded systems.">具身智能的“感知层”核心——在嵌入式系统基础上，学习传感器驱动电路设计、数据标定校准。</p>
+      <div class="meta"><span class="tag">I2C/SPI</span><span class="tag teal">IMU</span><span class="tag amber" data-zh="摄像头/激光雷达" data-en="Camera / LiDAR">摄像头/激光雷达</span></div>
+      <div class="foot"><span data-zh="感知层核心" data-en="Perception layer core">感知层核心</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">EI-C04</span></div>
+      <h3 data-zh="电机驱动控制（FOC）（第4位）" data-en="Motor Driving Control (FOC) (4th)">电机驱动控制（FOC）（第4位）</h3>
+      <p data-zh="具身智能的“执行层”核心——在传感器技术基础上，学习电机驱动控制算法、伺服电机控制。"
+         data-en="The execution layer core — motor drive control algorithms and servo motor control on top of sensors.">具身智能的“执行层”核心——在传感器技术基础上，学习电机驱动控制算法、伺服电机控制。</p>
+      <div class="meta"><span class="tag" data-zh="FOC算法" data-en="FOC Algorithm">FOC算法</span><span class="tag teal">BLDC motor</span><span class="tag violet" data-zh="PWM控制" data-en="PWM Control">PWM控制</span></div>
+      <div class="foot"><span data-zh="执行层核心" data-en="Execution layer core">执行层核心</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">EI-C05</span></div>
+      <h3 data-zh="原理图与PCB设计（第5位）" data-en="Schematic &amp; PCB Design (5th)">原理图与PCB设计（第5位）</h3>
+      <p data-zh="具身智能的“硬件设计层”核心——在电机驱动控制基础上，学习原理图绘制和PCB设计。"
+         data-en="The hardware design layer core — schematic drawing and PCB design on top of motor drive control.">具身智能的“硬件设计层”核心——在电机驱动控制基础上，学习原理图绘制和PCB设计。</p>
+      <div class="meta"><span class="tag">KiCad</span><span class="tag teal">Altium Designer</span><span class="tag amber" data-zh="电路仿真" data-en="Circuit Simulation">电路仿真</span></div>
+      <div class="foot"><span data-zh="硬件设计层核心" data-en="Hardware design layer core">硬件设计层核心</span></div>
+    </article>
+  </div>
+
+  <div class="cross"><a class="cross-link" href="../fundamentals/electronic-information.html" data-zh="查看该方向的基础课程 →" data-en="View Fundamentals for this direction →">查看该方向的基础课程 →</a></div>
+</section>
+
+<footer>
+  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
+        data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: Chinese / English | Visibility: Public</span>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>

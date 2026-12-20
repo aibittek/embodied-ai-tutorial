@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器人方向 · 基础课程 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+    <a href="../../index.html#practical-labs" data-zh="实践课程" data-en="Practical Labs">实践课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2><span class="idx">BASE</span><span data-zh="机器人方向 · 基础课程" data-en="Robotics · Fundamentals">机器人方向 · 基础课程</span></h2>
+    <span class="sub" data-zh="机械设计基础 → 工程制图（CAD） → 理论力学/材料力学 → 自动控制原理 → 电机学" data-en="Mechanical Design → CAD → Mechanics → Automatic Control → Electric Machines">机械设计基础 → 工程制图（CAD） → 理论力学/材料力学 → 自动控制原理 → 电机学</span>
+  </div>
+  <p class="desc" data-zh="机械设计、制图、力学、自动控制原理、电机学，是机器人本体与控制方向的共同地基。" data-en="Mechanical design, CAD, mechanics, control theory and electric machines are the shared foundation of the robotics track.">机械设计、制图、力学、自动控制原理、电机学，是机器人本体与控制方向的共同地基。</p>
+
+  <div class="switcher">
+      <a href="electronic-information.html" data-zh="电子信息方向" data-en="Electronics">电子信息方向</a>
+      <a href="robotics.html" class="on" data-zh="机器人方向" data-en="Robotics">机器人方向</a>
+      <a href="ai.html" data-zh="人工智能方向" data-en="AI">人工智能方向</a>
+  </div>
+
+  <div class="grid">
+<article class="card reveal">
+      <div class="top"><span class="code">RB-B01</span></div>
+      <h3 data-zh="机械设计基础" data-en="Mechanical Design Fundamentals">机械设计基础</h3>
+      <p data-zh="机构学、零件设计、轴承选型。机器人本体结构设计的核心——关节模组、减速器、传动组件。"
+         data-en="Mechanism theory, component design, bearing selection. Core of robot body structure — joint modules, reducers, transmissions.">机构学、零件设计、轴承选型。机器人本体结构设计的核心——关节模组、减速器、传动组件。</p>
+      <div class="meta"><span class="tag" data-zh="机构学" data-en="Mechanisms">机构学</span><span class="tag teal" data-zh="零件设计" data-en="Component Design">零件设计</span><span class="tag amber" data-zh="轴承选型" data-en="Bearings">轴承选型</span></div>
+      <div class="foot"><span data-zh="本体结构设计基础" data-en="Body structure basis">本体结构设计基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-B02</span></div>
+      <h3 data-zh="工程制图（CAD）" data-en="Engineering Drawing (CAD)">工程制图（CAD）</h3>
+      <p data-zh="三维绘图、工程图纸。机器人本体外壳设计必备，结构设计工程师必须掌握的技能。"
+         data-en="3D modeling and engineering drawings. Essential for robot shell design and structural engineering.">三维绘图、工程图纸。机器人本体外壳设计必备，结构设计工程师必须掌握的技能。</p>
+      <div class="meta"><span class="tag" data-zh="三维绘图" data-en="3D Modeling">三维绘图</span><span class="tag teal" data-zh="工程图纸" data-en="Drawings">工程图纸</span></div>
+      <div class="foot"><span data-zh="外壳结构设计" data-en="Shell structure design">外壳结构设计</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-B03</span></div>
+      <h3 data-zh="理论力学 / 材料力学" data-en="Theoretical / Material Mechanics">理论力学 / 材料力学</h3>
+      <p data-zh="静力学、动力学、应力分析。机器人本体强度验算的基础，也是有限元分析的前提。"
+         data-en="Statics, dynamics, stress analysis. Basis for robot body strength verification and finite element analysis.">静力学、动力学、应力分析。机器人本体强度验算的基础，也是有限元分析的前提。</p>
+      <div class="meta"><span class="tag" data-zh="静力学" data-en="Statics">静力学</span><span class="tag teal" data-zh="动力学" data-en="Dynamics">动力学</span><span class="tag amber" data-zh="应力分析" data-en="Stress Analysis">应力分析</span></div>
+      <div class="foot"><span data-zh="强度验算基础" data-en="Strength verification basis">强度验算基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-B04</span></div>
+      <h3 data-zh="自动控制原理" data-en="Automatic Control Theory">自动控制原理</h3>
+      <p data-zh="反馈系统、PID控制、稳定性分析。运动控制的核心——轨迹规划、力控、全身平衡的控制理论。"
+         data-en="Feedback systems, PID control, stability analysis. Core of motion control — trajectory planning, force control, whole-body balance.">反馈系统、PID控制、稳定性分析。运动控制的核心——轨迹规划、力控、全身平衡的控制理论。</p>
+      <div class="meta"><span class="tag" data-zh="反馈系统" data-en="Feedback">反馈系统</span><span class="tag teal">PID</span><span class="tag amber" data-zh="稳定性分析" data-en="Stability">稳定性分析</span></div>
+      <div class="foot"><span data-zh="运动控制理论基础" data-en="Motion control theory">运动控制理论基础</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-B05</span></div>
+      <h3 data-zh="电机学" data-en="Electric Machines">电机学</h3>
+      <p data-zh="直流电机、交流电机、电机原理。电机驱动控制的基础——伺服电机、步进电机的原理理解。"
+         data-en="DC motors, AC motors, motor principles. Foundation of motor drive control — servo and stepper motor principles.">直流电机、交流电机、电机原理。电机驱动控制的基础——伺服电机、步进电机的原理理解。</p>
+      <div class="meta"><span class="tag" data-zh="直流电机" data-en="DC Motors">直流电机</span><span class="tag teal" data-zh="交流电机" data-en="AC Motors">交流电机</span><span class="tag amber" data-zh="伺服/步进" data-en="Servo / Stepper">伺服/步进</span></div>
+      <div class="foot"><span data-zh="电机驱动控制基础" data-en="Motor drive basis">电机驱动控制基础</span></div>
+    </article>
+  </div>
+
+  <div class="cross"><a class="cross-link" href="../core/robotics.html" data-zh="查看该方向的核心课程 →" data-en="View Core Courses for this direction →">查看该方向的核心课程 →</a></div>
+</section>
+
+<footer>
+  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
+        data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: Chinese / English | Visibility: Public</span>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>

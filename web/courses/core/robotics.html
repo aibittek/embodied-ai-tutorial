@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器人方向 · 核心课程 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+    <a href="../../index.html#practical-labs" data-zh="实践课程" data-en="Practical Labs">实践课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2><span class="idx">CORE</span><span data-zh="机器人方向 · 核心课程" data-en="Robotics · Core Courses">机器人方向 · 核心课程</span></h2>
+    <span class="sub" data-zh="机器人学/运动学与动力学 → ROS → SLAM与导航 → 机械臂控制" data-en="Robotics: Kinematics &amp; Dynamics → ROS → SLAM &amp; Navigation → Robot Arm Control">机器人学/运动学与动力学 → ROS → SLAM与导航 → 机械臂控制</span>
+  </div>
+  <p class="desc" data-zh="从 机器人学/运动学与动力学 起步，依次进入 ROS → SLAM与导航 → 机械臂控制，形成完整的机器人软件与运动控制链路。" data-en="Start from robotics kinematics &amp; dynamics, then ROS → SLAM &amp; navigation → robot arm control, forming a complete robotics motion-control chain.">从 机器人学/运动学与动力学 起步，依次进入 ROS → SLAM与导航 → 机械臂控制，形成完整的机器人软件与运动控制链路。</p>
+
+  <div class="switcher">
+      <a href="electronic-information.html" data-zh="电子信息方向" data-en="Electronics">电子信息方向</a>
+      <a href="robotics.html" class="on" data-zh="机器人方向" data-en="Robotics">机器人方向</a>
+      <a href="ai.html" data-zh="人工智能方向" data-en="AI">人工智能方向</a>
+  </div>
+
+  <div class="grid">
+<article class="card reveal">
+      <div class="top"><span class="code">RB-C01</span></div>
+      <h3 data-zh="机器人学/运动学与动力学（第1位）" data-en="Robotics: Kinematics &amp; Dynamics (1st)">机器人学/运动学与动力学（第1位）</h3>
+      <p data-zh="具身智能的“本体层”核心——先讲机器人学/运动学与动力学，才能上ROS。关节模组设计、运动学分析。"
+         data-en="The body layer core — study robotics, kinematics and dynamics before ROS. Joint module design, kinematic analysis.">具身智能的“本体层”核心——先讲机器人学/运动学与动力学，才能上ROS。关节模组设计、运动学分析。</p>
+      <div class="meta"><span class="tag" data-zh="机器人本体" data-en="Robot Body">机器人本体</span><span class="tag teal" data-zh="关节模组" data-en="Joint Modules">关节模组</span><span class="tag violet" data-zh="运动学/动力学" data-en="Kinematics / Dynamics">运动学/动力学</span></div>
+      <div class="foot"><span data-zh="本体层核心" data-en="Body layer core">本体层核心</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-C02</span></div>
+      <h3 data-zh="ROS（机器人操作系统）（第2位）" data-en="ROS (Robot Operating System) (2nd)">ROS（机器人操作系统）（第2位）</h3>
+      <p data-zh="具身智能的“系统层”核心——在机器人学基础上，学习ROS框架。节点、消息、服务、导航框架。"
+         data-en="The system layer core — the ROS framework on top of robotics: nodes, messages, services, navigation.">具身智能的“系统层”核心——在机器人学基础上，学习ROS框架。节点、消息、服务、导航框架。</p>
+      <div class="meta"><span class="tag">ROS2</span><span class="tag teal" data-zh="话题/服务" data-en="Topics / Services">话题/服务</span><span class="tag amber">RK3566/RK3576</span></div>
+      <div class="foot"><span data-zh="系统层核心" data-en="System layer core">系统层核心</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-C03</span></div>
+      <h3 data-zh="SLAM与导航（第3位）" data-en="SLAM &amp; Navigation (3rd)">SLAM与导航（第3位）</h3>
+      <p data-zh="具身智能的“导航层”核心——在ROS基础上，学习SLAM与导航。路径规划、SLAM算法。"
+         data-en="The navigation layer core — SLAM and navigation on top of ROS: path planning, SLAM algorithms.">具身智能的“导航层”核心——在ROS基础上，学习SLAM与导航。路径规划、SLAM算法。</p>
+      <div class="meta"><span class="tag" data-zh="激光雷达" data-en="LiDAR">激光雷达</span><span class="tag teal" data-zh="深度相机" data-en="Depth Camera">深度相机</span><span class="tag violet">Nav2</span></div>
+      <div class="foot"><span data-zh="导航层核心" data-en="Navigation layer core">导航层核心</span></div>
+    </article>
+
+<article class="card reveal">
+      <div class="top"><span class="code">RB-C04</span></div>
+      <h3 data-zh="机械臂控制（第4位）" data-en="Robot Arm Control (4th)">机械臂控制（第4位）</h3>
+      <p data-zh="具身智能的“机械臂层”核心——在SLAM与导航基础上，学习机械臂控制。轨迹规划、抓取控制。"
+         data-en="The arm layer core — robot arm control on top of SLAM and navigation: trajectory planning, grasping control.">具身智能的“机械臂层”核心——在SLAM与导航基础上，学习机械臂控制。轨迹规划、抓取控制。</p>
+      <div class="meta"><span class="tag" data-zh="6自由度机械臂" data-en="6-DOF Arm">6自由度机械臂</span><span class="tag teal" data-zh="总线舵机" data-en="Bus Servos">总线舵机</span><span class="tag violet" data-zh="IK解算" data-en="IK Solver">IK解算</span></div>
+      <div class="foot"><span data-zh="机械臂层核心" data-en="Arm layer core">机械臂层核心</span></div>
+    </article>
+  </div>
+
+  <div class="cross"><a class="cross-link" href="../fundamentals/robotics.html" data-zh="查看该方向的基础课程 →" data-en="View Fundamentals for this direction →">查看该方向的基础课程 →</a></div>
+</section>
+
+<footer>
+  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
+        data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: Chinese / English | Visibility: Public</span>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>
