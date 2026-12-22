@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章 嵌入式系统是什么 · 嵌入式系统</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">CORE-EI-01 · 嵌入式系统 · 第 1 章 / 共 12 章</div>
+    <h1 data-i="1">嵌入式系统是什么：<br>一块永远在“值班”的小电脑</h1>
+    <p class="sub" data-i="2">电脑的程序会结束、会等你点鼠标；单片机的程序<b>上电就跑、永不结束</b>，一直盯着引脚、读传感器、输出控制量。这一章建立上电后到底发生了什么的心智模型——后面所有外设，都是在这个骨架里插进去的。</p>
+    <div class="meta" data-i="3">建议 40 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">和你笔记本上的程序，差别在哪</h2>
+    <p data-i="5">你在 Python 里写 <code>print("hi")</code>，程序打印完就退出了，等下一次运行。单片机上不是：它没有操作系统帮你“运行/退出”，只有一个 <b>main 函数从头跑到尾</b>——所以最后一定有一个死循环，叫<b>主循环</b>，程序永远待在里面。</p>
+    <ul>
+      <li data-i="6">没有硬盘、没有键盘：只有 Flash（存程序）和 RAM（存变量）、一堆引脚。</li>
+      <li data-i="7">没有“打开程序”：<b>上电就是运行</b>，断电就停，再上电又从复位开始。</li>
+      <li data-i="8">资源很小：几 KB~几百 KB 内存，所以要用 C 语言、自己管内存和时序。</li>
+    </ul>
+    <div class="why" data-i="9">这个“上电→初始化→while(1)”的骨架，是后面所有实验的地基：Lab1 的 FOC 控制、Lab2 的平衡车串级 PID、Lab3 的语音采集，都是在这个骨架里加任务。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="10">上电之后，芯片到底先做什么？</h2>
+    <p data-i="11">按下电源键（或者插上 USB）的那毫秒里，芯片不是直接跳到你的 <code>main</code>。它先执行一段“启动代码”：设置栈、把时钟调到正确频率、把中断向量表放好，才进入 <code>main</code>。然后就是你的初始化（GPIO、定时器…），最后进入主循环。</p>
+    <div class="try" data-i="12"><b>试一试：</b>点「下一步」一步步走，看每一步做了什么、之后进入主循环是怎么“转圈”的。</div>
+    <div class="pbtns">
+      <button id="next" class="pri" data-i="13">下一步 ▶</button>
+      <button id="reset" data-i="14">重置</button>
+      <button id="spin" class="pri" data-i="15">让主循环转 3 圈</button>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 340"></svg>
+      <figcaption data-i="16"><span>上电启动与主循环</span><span>图中显示：<b>当前停在哪一步</b></span></figcaption>
+    </figure>
+    <div class="fb" id="msg">上电前：一切静止。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="17">主循环：一边“读”，一边“写”</h2>
+    <p data-i="18">主循环里通常只有两件事反复循环：<b>读</b>（按键、传感器、串口）和<b>写</b>（LED、PWM、通信）。下面是最小版本：</p>
+    <div class="code"><span class="kw">int</span> main(<span class="kw">void</span>) {
+    HAL_Init();                 <span class="cm">// 芯片底层初始化</span>
+    SystemClock_Config();       <span class="cm">// 配时钟（跑到 170MHz）</span>
+    MX_GPIO_Init();             <span class="cm">// 初始化 LED/按键引脚</span>
+
+    <span class="kw">while</span> (1) {                  <span class="cm">// 主循环：永不退出</span>
+        <span class="kw">if</span> (read_key() == 1) {
+            toggle_led();       <span class="cm">// 读 → 判断 → 写</span>
+        }
+    }
+}</div>
+    <p data-i="19">看起来“停在这等”？其实不是：<b>循环转得极快</b>（几十万次每秒），人的手指按下一次要几毫秒，它一定能抓到。但也因此——如果循环里做了一件很慢的事（比如 <code>delay_ms(1000)</code>），整个系统的反应就会变慢。这是以后要引入<b>中断</b>和<b>RTOS</b>的原因。</p>
+    <div class="why" data-i="20">以后学到「中断」时回来看这里：中断就是允许“主循环正在转圈时，被打断去做一件更紧急的事”。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="21">为什么嵌入式要用 C，而不是 Python？</h2>
+    <p data-i="22">不是因为 C 更“高级”，而是因为它<b>可控</b>：内存多大、什么时候分配、一个循环跑多少微秒，你都看得见、算得出。电机电流环每 50 微秒就要算一次，差一点就震荡——这时候需要“确定的时间”，这是 Python 给不了的；而 C 配合定时器中断，可以做到微秒级准时。</p>
+    <p data-i="23">但 C 也麻烦：所有东西都要自己管。后面的课程会一路教你这些“麻烦”怎么变成掌控力：时钟、GPIO、中断、定时器、ADC、总线，最后到 RTOS 把任务分好优先级。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="24">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="25">程序不会“结束”</span><span class="cx" data-i="26">单片机的 main 一般不会 return；<code>while(1)</code> 退出意味着芯片“死”了（看不到反应）。</span></div>
+      <div class="card warn"><span class="ct" data-i="27">初始化顺序不能乱</span><span class="cx" data-i="28">时钟没配好就初始化外设、引脚没配好就写电平，都会“没反应”。先时钟、再外设、再主循环。</span></div>
+      <div class="card warn"><span class="ct" data-i="29">轮询 ≠ 实时</span><span class="cx" data-i="30">主循环里一旦有 delay 或耗时操作，“实时”就没了。后面要靠中断、定时器、RTOS 解决。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="31">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="32"><span class="pno">1</span><span class="pt">单片机程序为什么一定要有 <code>while(1)</code>？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="33"><span class="pno">2</span><span class="pt">上电后先跑 main 还是先跑启动代码？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="34"><span class="pno">3</span><span class="pt">主循环里写 <code>delay_ms(1000)</code> 会有什么后果？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="35">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-02</div><div class="nn" data-i="36">开发环境与工具链：CubeMX、编译下载、调试</div></div>
+      <a href="../embedded.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="37">具身智能课程 · 嵌入式系统 · 第 1 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var ST={step:0,turns:0};
+var NODE=[
+ {t:T('上电 / 复位','Power on / reset'),d:T('Flash 里的程序准备执行','The program in Flash is ready to execute')},
+ {t:T('启动代码','startup code'),d:T('设置栈、配时钟到 170MHz、准备中断向量','Set up the stack, configure the clock to 170MHz, and prepare the interrupt vector')},
+ {t:T('HAL_Init / 时钟','HAL_Init / clock'),d:T('芯片底层初始化，时钟就绪','The bottom layer of the chip is initialized and the clock is ready')},
+ {t:'MX_GPIO_Init',d:T('把 LED/按键的引脚配成输入/输出','Configure LED/button pins as input/output')},
+ {t:T('进入 while(1) 主循环','Enter the while(1) main loop'),d:T('读按键 → 判断 → 翻灯 → 回来再读','Read the button → judge → turn the light → come back and read again')}
+];
+var f1=E.fig('f1',{w:660,h:340,state:ST,draw:function(S){
+ var s='', n=S.step;
+ for(var i=0;i<5;i++){
+  var y=28+i*56, on=(i===n), done=(i<n);
+  s+=E.box(80,y,300,42,done?'var(--bg-soft)':(on?'var(--bg-tint)':'var(--bg-card)'),on?'var(--accent-blue)':(done?'var(--accent-teal)':'var(--border)'),10);
+  s+=E.txt(100,y+27,(i+1)+'. '+NODE[i].t,on?'a':(done?'muted':'pri'),null,13);
+  if(i<4) s+=E.arrow(230,y+42,230,y+56,'var(--text-muted)',1.6);
+ }
+ /* 说明卡 */
+ s+=E.box(404,28,232,92,'var(--bg-soft)','var(--border)',12);
+ s+=E.txt(420,52,T('这一步在做什么','What are you doing in this step?'),'muted',null,11);
+ s+=E.txt(420,76,NODE[Math.min(n,4)].t,'pri',null,12.5);
+ s+=E.txt(420,100,T('（看左边高亮）','(See highlight on the left)'),'muted',null,11);
+ /* 主循环回路 */
+ s+=E.arrow(380,254,470,254,'var(--accent-amber)',2);
+ s+=E.arrow(470,254,470,150,'var(--accent-amber)',2);
+ s+=E.arrow(470,150,384,150,'var(--accent-amber)',2);
+ s+=E.txt(486,210,T('主循环','main loop'),'am',null,12);
+ s+=E.txt(486,228,T('已转 ','rotated ')+S.turns+T(' 圈','lock up'),'muted',null,11.5);
+ s+=E.txt(330,320,T('芯片没有“退出程序”这件事：主循环一圈一圈永远转下去','There is no such thing as "exiting the program" in the chip: the main loop goes round and round forever.'),'muted','middle',12);
+ return s;
+}});
+function msg(){ document.getElementById('msg').innerHTML = ST.step<4 ? (T('第 ','No.')+(ST.step+1)+T(' 步：','step:')+NODE[ST.step].t+' — '+NODE[ST.step].d) : (T('主循环运行中：已转 ','Main loop running: rotated ')+ST.turns+T(' 圈。每一圈都「读按键→判断→翻灯」，然后回到起点继续。','lock up. In each circle, "read the buttons → judge → turn the lights", and then return to the starting point to continue.')); }
+document.getElementById('next').addEventListener('click',function(){ if(ST.step<4){ST.step++;} else {ST.step=4;ST.turns++;} f1.render(); msg(); });
+document.getElementById('spin').addEventListener('click',function(){ ST.step=4; ST.turns+=3; f1.render(); msg(); });
+document.getElementById('reset').addEventListener('click',function(){ ST.step=0; ST.turns=0; f1.render(); msg(); });
+msg();
+
+var ans=[T('因为单片机<b>没有“程序结束”的概念</b>：main 返回后没有系统接手，芯片就失去信息。while(1) 让主循环永远干活着，这才是嵌入式程序的样子。','Because the microcontroller <b>does not have the concept of "program end"</b>: after main returns and no system takes over, the chip loses information. while(1) lets the main loop work forever. This is what an embedded program looks like.'),
+ T('先跑<b>启动代码</b>（设栈、时钟、向量表），再跳到 main。你在 main 里写的时钟初始化其实是在启动代码之后“再配一次”。','First run the <b>startup code</b> (set up the stack, clock, vector table), and then jump to main. The clock initialization you wrote in main is actually "reconfiguring" after starting the code.'),
+ T('整个系统会被卡住 1 秒：期间按键不响应、传感器不采样、电机控制也停——这就是“轮询实时性差”。解决方向是中断/定时器/RTOS。','The entire system will be stuck for 1 second: during this period, the buttons will not respond, the sensors will not sample, and the motor control will also stop — this is "poor real-time polling". The solution direction is interrupts/timers/RTOS.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"37": "Embodied Intelligence Course · Embedded Systems · Chapter 1 / 12 chapters in total", "36": "Development environment and tool chain: CubeMX, compilation and download, debugging", "35": "Next chapter", "34": "<span class=\"pno\">3<\/span><span class=\"pt\">What are the consequences of writing <code>delay_ms(1000)<\/code> in the main loop? <\/span><span class=\"pn\"><\/span>", "33": "<span class=\"pno\">2<\/span><span class=\"pt\">Run main or startup code first after power on? <\/span><span class=\"pn\"><\/span>", "32": "<span class=\"pno\">1<\/span><span class=\"pt\">Why does the microcontroller program have to have <code>while(1)<\/code>? <\/span><span class=\"pn\"><\/span>", "31": "Self-test (click to see answers)", "30": "Once there is a delay or time-consuming operation in the main loop, \"real-time\" is gone. The solution later depends on interrupts, timers, and RTOS.", "29": "Polling ≠ real time", "28": "Initializing peripherals before the clock is properly configured, and writing levels before the pins are properly configured will result in \"no response\". Clock first, then peripherals, then main loop.", "27": "The initialization sequence cannot be messed up", "26": "The main of the microcontroller generally does not return; <code>while(1)<\/code> exiting means that the chip is \"dead\" (no response can be seen).", "25": "The program does not \"end\"", "24": "The three most common mistakes", "23": "But C is also troublesome: you have to take care of everything yourself. The following courses will teach you how to turn these \"trouble\" into control: clock, GPIO, interrupt, timer, ADC, bus, and finally RTOS to prioritize tasks.", "22": "Not because C is more \"advanced\", but because it is <b>controllable<\/b>: you can see and calculate how big the memory is, when it is allocated, and how many microseconds a loop runs. The motor current loop counts every 50 microseconds and almost oscillates - this requires \"determined time\", which Python cannot provide; and C, combined with timer interrupts, can achieve microsecond-level punctuality.", "21": "Why should embedded use C instead of Python?", "20": "Come back and read here when you learn about \"interruption\" in the future: Interruption is to allow \"when the main loop is spinning, it can be interrupted to do a more urgent thing.\"", "19": "Looks like \"stop here and wait\"? Actually it's not: <b>The loop rotates extremely fast<\/b> (hundreds of thousands of times per second). It takes a few milliseconds for a human finger to press it once, so it will definitely catch it. But that's why - if you do something very slow in the loop (such as <code>delay_ms(1000)<\/code>), the entire system will slow down. This is the reason why <b>interrupts<\/b> and <b>RTOS<\/b> will be introduced in the future.", "18": "There are usually only two things in the main loop that loop repeatedly: <b>Read<\/b> (buttons, sensors, serial ports) and <b>Write<\/b> (LED, PWM, communication). Here is the minimal version:", "17": "Main loop: \"reading\" at the same time and \"writing\" at the same time", "16": "<span>Power-on startup and main loop<\/span><span>The picture shows: <b>Which step is currently stopped<\/b><\/span>", "15": "Let the main loop rotate 3 times", "14": "reset", "13": "Next ▶", "12": "<b>Try it:<\/b> Click \"Next\" and walk step by step to see what each step does and how it \"turns around\" when entering the main loop.", "11": "In the milliseconds when you press the power button (or plug in USB), the chip does not jump directly to your <code>main<\/code>. It first executes a section of \"startup code\": setting up the stack, adjusting the clock to the correct frequency, placing the interrupt vector table, and then entering <code>main<\/code>. Then comes your initialization (GPIO, timer...), and finally enters the main loop.", "10": "After powering on, what does the chip do first?", "9": "This \"power on → initialization → while (1)\" skeleton is the foundation for all subsequent experiments: Lab1's FOC control, Lab2's balancing car cascade PID, and Lab3's voice collection are all tasks added to this skeleton.", "8": "The resources are very small: a few KB to hundreds of KB of memory, so you have to use C language and manage the memory and timing yourself.", "7": "There is no \"open program\": <b>it runs when it is powered on<\/b>, stops when it is powered off, and starts from reset when it is powered on again.", "6": "There is no hard disk, no keyboard: only Flash (to store programs), RAM (to store variables), and a bunch of pins.", "5": "If you write <code>print(\"hi\")<\/code> in Python, the program will exit after printing and wait for the next run. Not on the microcontroller: it doesn't have an operating system to help you \"run/exit\", there is only one <b>main function that runs from beginning to end<\/b> - so there must be an infinite loop in the end, called <b>main loop<\/b>, and the program stays in it forever.", "4": "What's the difference from the program on your laptop?", "3": "Recommended 40 minutes · <b>Try it<\/b> First", "2": "The computer program will end and wait for you to click the mouse; the microcontroller program <b>runs as soon as it is powered on and never ends<\/b>, always staring at the pins, reading the sensor, and outputting the control quantity. This chapter establishes a mental model of what exactly happens after power is turned on - all subsequent peripherals are inserted into this skeleton.", "1": "What is an embedded system:<br>A small computer that is always “on duty”", "0": "CORE-EI-01 · Embedded Systems · Chapter 1 / 12 chapters in total"};window.__ZH_TITLE = "第1章 嵌入式系统是什么 · 嵌入式系统";window.__EN_TITLE = "Chapter 1 What is an embedded system · Embedded system";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

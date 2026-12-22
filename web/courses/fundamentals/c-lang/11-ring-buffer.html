@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 队列与环形缓冲区 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 队列与环形缓冲区 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 11 章 / 共 13 章</div>
+    <h1>队列与环形缓冲区</h1>
+    <p class="sub">中断里每来一个字节就调用一次回调，主循环处理得没那么快。怎么存？用一块固定大小的数组，写指针跑到头就绕回开头——这就是环形缓冲区，嵌入式最常用的数据结构。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>head 和 tail 追上了意味着什么</h2>
+    <p>想象 8 格缓冲，head 是「下一个写的位置」，tail 是「下一个读的位置」。点「下一步」写入两个字节、读出一个，再写满看 head 追上 tail。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="队列与环形缓冲区"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>串口来的数据不能丢：转着圈存</h2>
+    <p>环形缓冲用两个下标在固定数组里转圈：<b>head 写、tail 读</b>，都按 <code>(i+1) % N</code> 前进。空 / 满的判断有两种做法：另存一个 <code>count</code>（最不容易错），或故意留一格空（<code>head+1==tail</code> 为满）。它在中断与主循环之间传递字节、在 RTOS 里当队列，是「生产者—消费者」模型的最小实现。</p>
+    <div class="fml">buf[head] = c;  head = (head + 1) % N;  count++;      读：c = buf[tail];  tail = (tail + 1) % N;  count--;<i>head 写指针、tail 读指针、count 计数（用来区分空和满）</i></div>
+    <ul><li>中断里只做「写一格、移 head」，不做耗时处理</li><li>主循环里「按 count>0 就读一格、移 tail」</li><li>共享的 head/tail/count 在中断与主循环都改写时，要加 <code>volatile</code> 并按需关中断</li><li>满时给明确策略：丢新数据（保留旧）或丢旧数据</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用 <code>head == tail</code> 判断满：空的时候也是这个条件，会误判。</li><li>忘了 <code>volatile</code>：编译器把变量缓存进寄存器，主循环永远看不到中断改的新值。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>8 格缓冲、count=0 时 tail=3，连续写 3 个字节后 count、head、tail 各是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">count=<b>3</b>，head=6，tail 保持 3。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的串口收发、<b>ROS2</b> 的话题队列、<b>电机驱动控制</b> 的采样缓冲都用它。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-debug-build.html">← 上一讲 · 调试与工程习惯</a><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="12-data-structures.html">下一讲 · 常见数据结构：栈、队列、链表 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "head==tail 有两种可能：空 或 满（要靠计数或多留一格区分）", "steps": [{"t": "① 初始：head=0, tail=0, count=0（空）", "d": {"head": 0, "tail": 0, "count": 0, "状态": "空"}, "hi": ["状态"]}, {"t": "② 写入 A、B：先放 buf[head] 再 head=(head+1)%8", "d": {"head": 2, "tail": 0, "count": 2, "buf[0]": "A", "buf[1]": "B"}, "hi": ["head", "count"]}, {"t": "③ 读出：取 buf[tail]，tail=(tail+1)%8", "d": {"head": 2, "tail": 1, "count": 1, "读出": "A"}, "hi": ["tail", "读出"]}, {"t": "④ 一直写：head 走到 8 就回到 0，不会越界", "d": {"head": "8→0", "tail": 1, "count": "继续增长", "关键": "取模 % 8"}, "hi": ["head"]}, {"t": "⑤ 写满（count==8）时再写就丢数据，要报溢出", "d": {"count": 8, "再写": "丢弃/报错", "处理": "上游降速或加大缓冲"}, "hi": ["再写"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Queues and Ring Buffers · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 11 of 13</div>
+    <h1>Queues and Ring Buffers</h1>
+    <p class="sub">A callback is called every time a byte comes in the interrupt, and the main loop does not process it so fast. How to save? Use a fixed-size array, and the write pointer wraps around to the beginning when it reaches the end - this is the ring buffer, the most commonly used embedded data structure.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does it mean when head and tail catch up?</h2>
+    <p>Imagine an 8-cell buffer, head is the "next writing position", and tail is the "next reading position". Click "Next" to write two bytes, read one, and then wait until the head catches up with the tail.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Queues and Ring Buffers"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The data from the serial port cannot be lost: rotate it and store it</h2>
+    <p>The ring buffer uses two subscripts to rotate in the fixed array: <b>head writes, tail reads</b>, both advance according to <code>(i+1) % N</code>. There are two ways to judge empty/full: save another <code>count</code> (least error-prone), or deliberately leave a space empty (<code>head+1==tail</code> is full). It transfers bytes between interrupts and the main loop and serves as a queue in RTOS. It is the minimal implementation of the "producer-consumer" model.</p>
+    <div class="fml">buf[head] = c; head = (head + 1) % N; count++; Read: c = buf[tail]; tail = (tail + 1) % N; count--;<i>head write pointer, tail read pointer, count count (used to distinguish empty and full)</i></div>
+    <ul><li>In the interrupt, only "write one cell and move the head" is done, and no time-consuming processing is done.</li><li>In the main loop, "Press count>0 to read one cell and move tail"</li><li>When the shared head/tail/count is rewritten with both interrupts and main loop, <code>volatile</code> should be added and interrupts should be turned off as needed.</li><li>Give a clear strategy when full: throw new data (keep old) or throw away old data</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use <code>head == tail</code> to determine if it is full: the same condition applies when it is empty, and it will be misjudged.</li><li>Forget <code>volatile</code>: the compiler caches variables in registers, and the main loop never sees the new value changed by the interrupt.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>8-cell buffer, count=0, tail=3, what are the count, head, and tail after writing 3 bytes continuously?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">count=<b>3</b>, head=6, tail remains 3.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>It is used for serial port transceiver of <b>embedded system</b>, topic queue of <b>ROS2</b>, and sampling buffer of <b>motor drive control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-debug-build.html">← Previous · Debugging and Engineering Habits</a><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="12-data-structures.html">Next · Common data structures: stack, queue, linked list →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "head==tail has two possibilities: empty or full (it depends on counting or leaving one more space to distinguish)", "steps": [{"t": "① Initial: head=0, tail=0, count=0 (empty)", "d": {"head": 0, "tail": 0, "count": 0, "state": "null"}, "hi": ["state"]}, {"t": "② Write A and B: first put buf[head] and then head=(head+1)%8", "d": {"head": 2, "tail": 0, "count": 2, "buf[0]": "A", "buf[1]": "B"}, "hi": ["head", "count"]}, {"t": "③ Read out: take buf[tail], tail=(tail+1)%8", "d": {"head": 2, "tail": 1, "count": 1, "read out": "A"}, "hi": ["tail", "read out"]}, {"t": "④ Keep writing: head will return to 0 when it reaches 8, and it will not cross the boundary.", "d": {"head": "8→0", "tail": 1, "count": "continue to grow", "key": "Modulo % 8"}, "hi": ["head"]}, {"t": "⑤ If you write again when it is full (count==8), the data will be lost and an overflow will be reported.", "d": {"count": 8, "Write again": "discard/report error", "deal with": "Slow down the upstream speed or increase buffering"}, "hi": ["Write again"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

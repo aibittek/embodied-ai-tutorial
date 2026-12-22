@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 多模态模型（VLM）基础 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 多模态模型（VLM）基础 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 11 章 / 共 12 章</div>
+    <h1>多模态模型（VLM）基础</h1>
+    <p class="sub">VLM 把图像编码成向量，与文本编码对齐，于是可以问「这是什么颜色的杯子」并得到文字回答。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>图文是怎么对齐到同一空间的</h2>
+    <p>点「下一步」看图文双编码器与对齐训练的思路。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="多模态模型（VLM）基础"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>让模型同时「看图」和「读字」</h2>
+    <p>VLM（视觉语言模型）两个常见结构：<b>双塔对比学习</b>（CLIP 类，图文各编码到同一空间，零样本分类/检索）与<b>生成式</b>（图像特征接到 LLM，输出文本回答，如 LLaVA 类）。对机器人有用的是「开放词汇」：不限定固定类别表，可以用自然语言描述目标（红色杯子、桌上的扳手）。代价是推理成本高、定位精度不如专用检测器。</p>
+    <ul><li>先用现成 VLM 做描述/问答</li><li>用它生成的文本作为检索/规划输入</li><li>需要精确位置时仍用检测/分割</li><li>端侧要考虑量化和推理时延</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 VLM 当检测器：定位不精确，框会偏。</li><li>VLM 输出「可能错」：要加校验（置信度、交叉验证）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>CLIP 类模型为什么能做「零样本分类」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">它把类别名也编码成文本向量，与图像向量比相似度——不需要为每个类别训练分类头。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>VLA</b> 的视觉-语言部分、<b>VLN</b> 的指令理解、<b>机器人</b> 的开放词汇抓取。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-visual-servo.html">← 上一讲 · 视觉伺服与抓取位姿</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="12-cv-grasp-capstone.html">下一讲 · 综合：识别 → 定位 → 抓取 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "对比学习：配对的图文向量靠近，不配对的推远", "nodes": [{"n": "图像编码器", "d": "ViT/CNN"}, {"n": "文本编码器", "d": "Transformer"}, {"n": "对齐空间", "d": "向量相似度"}, {"n": "任务头", "d": "分类/问答/定位"}], "steps": [{"hi": [0, 1], "msg": "① 图像走视觉编码器，文本走语言编码器，各得一个向量"}, {"hi": [2], "msg": "② 对齐训练（对比学习）：正确配对的相似度高，错配的低"}, {"hi": [3], "msg": "③ 零样本分类：把类别名写成文本，比相似度；问答：把图像向量喂给 LLM"}, {"hi": [3], "msg": "④ 用到机器人：比检测器更开放词汇（能认没见过的新物体名）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Multimodal Model (VLM) Basics · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 11 of 12</div>
+    <h1>Multimodal Model (VLM) Basics</h1>
+    <p class="sub">VLM encodes the image into a vector, aligned with the text encoding, so you can ask "what color cup is this" and get a text answer.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to align images and text into the same space</h2>
+    <p>Click "Next" to see the idea of ​​image and text dual encoder and alignment training.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Multimodal Model (VLM) Basics"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Let the model "see pictures" and "read words" at the same time</h2>
+    <p>There are two common structures of VLM (Visual Language Model): <b>Two Towers Contrastive Learning</b> (CLIP class, images and texts are encoded in the same space, zero-sample classification/retrieval) and <b>Generative</b> (image features are connected to LLM, and text answers are output, such as LLaVA class). What is useful for robots is an "open vocabulary": it is not limited to a fixed list of categories and can describe objects (red cup, wrench on the table) in natural language. The price is high inference cost and lower positioning accuracy than dedicated detectors.</p>
+    <ul><li>First use the ready-made VLM for description/Q&A</li><li>Use the text it generates as retrieval/planning input</li><li>Still use detection/segmentation when precise location is required</li><li>Quantization and inference delays must be considered on the client side</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use VLM as a detector: the positioning is not accurate and the frame will be offset.</li><li>VLM output "may be wrong": verification (confidence, cross-validation) is required.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can CLIP model do "zero-sample classification"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">It also encodes category names into text vectors that are similar to image vectors - no need to train a classification head for each category.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The visual-linguistic part of <b>VLA</b>, the instruction understanding of <b>VLN</b>, and the open vocabulary crawling of <b>Robot</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-visual-servo.html">← Previous · Visual servoing and grasping pose</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="12-cv-grasp-capstone.html">Next · Comprehensive: recognition → positioning → crawling →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Comparative learning: paired image and text vectors are closer, and unpaired ones are pushed farther away", "nodes": [{"n": "image encoder", "d": "ViT/CNN"}, {"n": "text encoder", "d": "Transformer"}, {"n": "Align space", "d": "vector similarity"}, {"n": "Task header", "d": "Classification/Q&A/Positioning"}], "steps": [{"hi": [0, 1], "msg": "① The image goes through the visual encoder, the text goes through the language encoder, and each gets a vector"}, {"hi": [2], "msg": "② Alignment training (contrast learning): The similarity of correct pairings is high, and the similarity of mismatchings is low."}, {"hi": [3], "msg": "③ Zero sample classification: write the category name as text and compare the similarity; Q&A: feed the image vector to LLM"}, {"hi": [3], "msg": "④ Use of robots: more open vocabulary than detectors (can recognize the names of new objects that have never been seen before)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

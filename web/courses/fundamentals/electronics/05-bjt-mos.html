@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 三极管与 MOS：用小电流控制大电流 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 三极管与 MOS：用小电流控制大电流 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 5 章 / 共 12 章</div>
+    <h1>三极管与 MOS：用小电流控制大电流</h1>
+    <p class="sub">单片机 IO 只能输出几毫安，电机要几安。中间的「开关」就是 MOS 管：栅极给个电压，沟道就通了。先看它最关键的三个区。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>「导通」和「放大」到底差在哪</h2>
+    <p>下图是 MOS 的漏极电流随漏源电压的变化。拖动 <b>Vgs</b>（栅极电压）看曲线怎么整体抬高；拖动探针看当前工作点。<b>Vth</b> 是开启门槛。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="三极管与 MOS：用小电流控制大电流"></svg>
+      <figcaption><span>把 Vth 拖到 3.5，看曲线起点右移（更难导通）</span><b id="cap">Vth=2.0V · k=1.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>MOS 有三个工作区，开关只用两头</h2>
+    <p>MOS 分三个区：<b>截止</b>（Vgs 小于阈值 Vth，沟道没形成，Id≈0，相当于断开）、<b>线性/欧姆区</b>（Vds 小，Id 随 Vds 近似线性，相当于一个小电阻 Rds(on)）、<b>饱和区</b>（Vds 继续增大 Id 变化很小）。做<b>开关</b>时让它在截止与欧姆区之间切换（导通电阻很小，几乎不发热）；做<b>放大</b>时才工作在饱和区。这就是为什么电机驱动用 MOS：导通时 Rds(on) 只有几十毫欧，几安培电流也几乎不烫。</p>
+    <div class="fml">Vgs &lt; Vth → 截止（断开）；Vgs 够大 → 导通（Rds(on) 很小）；Id ≈ k(Vgs − Vth)²（饱和区）<i>Vgs 栅源电压；Vth 阈值；Rds(on) 导通电阻；P = I²·Rds(on) 是导通损耗</i></div>
+    <ul><li>做开关：只让它开（Vgs 远大于 Vth）或关（Vgs=0）</li><li>算发热：P = I² × Rds(on)，选 Rds(on) 小的管</li><li>栅极要串电阻、并给充放电通路（下一章驱动板会用）</li><li>注意体二极管方向：反接会一直导通</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>以为栅极电流大：MOS 是<b>电压</b>控制，栅极几乎不吃电流，但栅极要「充电」所以需要驱动能力。</li><li>导通压降按 0 算：大电流下 Rds(on) 的损耗不可忽略，会发热。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>Rds(on)=20mΩ 的 MOS 过 5A 电流，导通损耗是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">P = I²R = 25 × 0.02 = <b>0.5W</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的三相半桥、<b>嵌入式系统</b> 的 GPIO 驱动蜂鸣器/继电器都用 MOS 开关。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../electronics.html">返回课程目录</a><a class="btn pri" href="06-opamp.html">下一讲 · 运算放大器：放大与比较 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))", "xr": [0, 10], "params": [{"k": "vth", "l": "阈值 Vth (V)", "min": 0.5, "max": 4, "step": 0.1, "v": 2}, {"k": "k", "l": "跨导系数 k", "min": 0.2, "max": 2, "step": 0.1, "v": 1}], "probe": {"x": 6}, "xlab": "Vds（漏源电压 V）", "ylab": "Id（漏极电流 A）", "ro": [{"l": "Id", "e": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))", "d": 2, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Transistor and MOS: Use small current to control large current · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 5 of 12</div>
+    <h1>Transistor and MOS: Use small current to control large current</h1>
+    <p class="sub">The microcontroller IO can only output a few milliamps, and the motor needs a few amps. The "switch" in the middle is a MOS tube: when the gate is given a voltage, the channel is open. Let’s look at its three most critical areas first.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the difference between "conduction" and "amplification"?</h2>
+    <p>The figure below shows the drain current of the MOS as a function of the drain-source voltage. Drag <b>Vgs</b> (gate voltage) to see how the curve rises as a whole; drag the probe to see the current operating point. <b>Vth</b> is the opening threshold.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Transistor and MOS: Use small current to control large current"></svg>
+      <figcaption><span>Drag Vth to 3.5 and watch the starting point of the curve move to the right (more difficult to conduct)</span><b id="cap_en">Vth=2.0V · k=1.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>MOS has three working areas, and only two ends are used for switches.</h2>
+    <p>MOS is divided into three regions: <b>cutoff</b> (Vgs is less than the threshold Vth, the channel is not formed, Id≈0, equivalent to disconnection), <b>linear/ohmic region</b> (Vds is small, Id is approximately linear with Vds, equivalent to a small resistance Rds(on)), <b>saturation region</b> (Vds continues to increase and Id changes very little). When doing <b>switching</b>, let it switch between the cut-off and ohmic regions (the on-resistance is very small and generates almost no heat); when doing <b>amplification</b>, make it work in the saturation region. This is why MOS is used for motor drives: when turned on, the Rds(on) is only a few tens of milliohms, and the current of several amps is hardly hot.</p>
+    <div class="fml">Vgs &lt; Vth → cut off (disconnected); Vgs is large enough → turned on (Rds(on) is very small); Id ≈ k(Vgs − Vth)² (saturation zone)<i>Vgs gate-source voltage; Vth threshold; Rds(on) on-resistance; P = I²·Rds(on) is conduction loss</i></div>
+    <ul><li>Make a switch: just make it on (Vgs is much greater than Vth) or off (Vgs=0)</li><li>Calculate heat: P = I² × Rds(on), choose a tube with a smaller Rds(on)</li><li>The gate must be connected with a resistor and provide a charging and discharging path (the driver board will use it in the next chapter)</li><li>Pay attention to the direction of the body diode: reverse connection will always conduct</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>I think the gate current is large: MOS is <b>voltage</b> controlled. The gate draws almost no current, but the gate needs to be "charged" so it needs driving capability.</li><li>The conduction voltage drop is calculated as 0: the loss of Rds(on) under large current cannot be ignored and it will generate heat.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If a MOS with Rds(on)=20mΩ passes a current of 5A, what is the conduction loss?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">P = I²R = 25 × 0.02 = <b>0.5W</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The three-phase half-bridge of <b>motor drive control</b> and the GPIO driver buzzer/relay of <b>embedded system</b> all use MOS switches.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../electronics.html">Course outline</a><a class="btn pri" href="06-opamp.html">Next · Op Amp: Amplification and Comparison →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))", "xr": [0, 10], "params": [{"k": "vth", "l": "Threshold Vth (V)", "min": 0.5, "max": 4, "step": 0.1, "v": 2}, {"k": "k", "l": "Transconductance coefficient k", "min": 0.2, "max": 2, "step": 0.1, "v": 1}], "probe": {"x": 6}, "xlab": "Vds (drain-source voltage V)", "ylab": "Id (drain current A)", "ro": [{"l": "Id", "e": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))", "d": 2, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 WBC 与 MPC 概览 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 WBC 与 MPC 概览 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 11 章 / 共 12 章</div>
+    <h1>WBC 与 MPC 概览</h1>
+    <p class="sub">人形要同时「站稳」「看人」「挥手」「端杯」。不能一个一个调 PID——要用分层优化：先保平衡，再管任务。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>WBC 和 MPC 分别管什么层次</h2>
+    <p>点「下一步」看分层结构：MPC 定质心轨迹，WBC 把任务分给各关节力矩。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="WBC 与 MPC 概览"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>全身几十个关节，怎么分优先级</h2>
+    <p><b>MPC</b>：带模型预测 + 滚动优化，能处理约束（摩擦锥、力矩上限、接触序列），通常用简化模型（质心/倒立摆）保证可解，频率几十 Hz。<b>WBC</b>（全身控制）：在动力学约束下解一个二次规划，把多个任务按优先级/权重分给各关节力矩，频率几百 Hz~1kHz。两者组合是腿式机器人与人的控制骨架。</p>
+    <ul><li>先做「站立」：WBC 保平衡（重心投影在支撑面内）</li><li>再加「行走」：MPC 生成质心轨迹与落脚</li><li>再加「上肢任务」：作为低优先级软任务</li><li>全程看硬约束（摩擦、力矩、限位）是否满足</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 WBC 当「更复杂的 PID」：它是带约束的优化问题（QP）。</li><li>MPC 不处理接触：脚离地/着地要作为约束或切换模型。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>MPC 与 WBC 的频率差别为什么大？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">MPC 要在线解带预测的优化（重），WBC 是每毫秒解一个 QP 做力矩分配（轻）——分工不同。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的全身控制（Lab5）、<b>四足/腿式</b> 平衡、<b>机器人技术基础</b> 第 10~11 章。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-singularity-redundancy.html">← 上一讲 · 避奇异与冗余</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="12-arm-pipeline.html">下一讲 · 综合：6 轴臂抓取流水线 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "MPC 慢（几十 ms，预测未来）；WBC 快（1ms，分配力矩）", "nodes": [{"n": "任务", "d": "站稳/行走/挥手"}, {"n": "MPC", "d": "质心轨迹+接触力"}, {"n": "WBC", "d": "关节力矩分配"}, {"n": "电机", "d": "力矩指令"}, {"n": "传感器", "d": "IMU/关节反馈"}], "steps": [{"hi": [0, 1], "msg": "① MPC 用简化模型（倒立摆/质心动力学）预测未来 N 步，算出质心轨迹与落脚点"}, {"hi": [2], "msg": "② WBC 把多个任务按优先级排成 QP：硬约束（动力学/摩擦/限位）+ 软任务（跟踪）"}, {"hi": [3], "msg": "③ 解出每个关节的力矩指令，交给电机（1kHz 级）"}, {"hi": [4], "msg": "④ 传感器反馈（IMU、关节角）闭环修正，MPC 滚动重算"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 WBC and MPC Overview · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 11 of 12</div>
+    <h1>WBC and MPC Overview</h1>
+    <p class="sub">The human figure should "stand firm", "look at people", "wave hands" and "hold a cup" at the same time. You cannot adjust PIDs one by one - you need to use hierarchical optimization: ensure balance first, and then manage tasks.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What levels do WBC and MPC govern respectively?</h2>
+    <p>Click "Next" to see the hierarchical structure: MPC determines the trajectory of the center of mass, and WBC assigns the task to each joint torque.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="WBC and MPC Overview"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>There are dozens of joints in the whole body, how to prioritize them?</h2>
+    <p><b>MPC</b>: With model prediction + rolling optimization, it can handle constraints (friction cone, upper limit of torque, contact sequence), usually a simplified model (center of mass/inverted pendulum) is used to ensure solvability, and the frequency is tens of Hz. <b>WBC</b> (Whole Body Control): Solve a quadratic planning under dynamic constraints and assign multiple tasks to each joint torque according to priority/weight, with a frequency of several hundred Hz~1kHz. The combination of the two is a legged robot and a human control skeleton.</p>
+    <ul><li>Do "standing" first: WBC to maintain balance (the center of gravity is projected into the support surface)</li><li>Add "walking": MPC generates center of mass trajectory and footing</li><li>Plus "upper body tasks": as low-priority soft tasks</li><li>Check whether the hard constraints (friction, torque, limit) are met throughout the process</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of WBC as "a more complex PID": it is a constrained optimization problem (QP).</li><li>MPC does not handle contact: foot lift/foot landing is used as a constraint or to switch models.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is the frequency difference between MPC and WBC so large?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">MPC needs to solve the optimization of band prediction online (heavy), while WBC needs to solve one QP every millisecond for torque distribution (light) - the division of labor is different.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Full body control of humanoid</b> (Lab5), <b>Quadrupedal/legged</b> balance, <b>Basics of robotics technology</b> Chapter 10~11.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-singularity-redundancy.html">← Previous · Avoid strangeness and redundancy</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="12-arm-pipeline.html">Next · Comprehensive: 6-axis arm grabbing assembly line →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "MPC is slow (tens of ms, predicts the future); WBC is fast (1ms, distributes torque)", "nodes": [{"n": "Task", "d": "stand still/walk/wave"}, {"n": "MPC", "d": "Center of mass trajectory + contact force"}, {"n": "WBC", "d": "Joint moment distribution"}, {"n": "motor", "d": "Torque command"}, {"n": "sensor", "d": "IMU/joint feedback"}], "steps": [{"hi": [0, 1], "msg": "① MPC uses a simplified model (inverted pendulum/center of mass dynamics) to predict the next N steps and calculate the trajectory and foothold of the center of mass."}, {"hi": [2], "msg": "② WBC arranges multiple tasks into QP according to priority: hard constraints (dynamics/friction/limiting) + soft tasks (tracking)"}, {"hi": [3], "msg": "③ Solve the torque command of each joint and give it to the motor (1kHz level)"}, {"hi": [4], "msg": "④ Sensor feedback (IMU, joint angle) closed-loop correction, MPC rolling recalculation"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

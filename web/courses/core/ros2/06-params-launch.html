@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 参数与 launch：启动与配置 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 参数与 launch：启动与配置 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 6 章 / 共 12 章</div>
+    <h1>参数与 launch：启动与配置</h1>
+    <p class="sub">调试时要同时开雷达、感知、规划、控制四五个节点，手动开太累；参数写死在代码里改一次要重编。launch 与参数就是解决这两件事。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>launch 文件怎么写、参数怎么传</h2>
+    <p>点「下一步」看 launch 启动多个节点、并把 YAML 参数传进去。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="参数与 launch：启动与配置"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一键启动十个节点，还能改参数</h2>
+    <p><b>参数</b>是节点的配置项：代码里要 <code>declare_parameter</code> 声明并给默认值，然后 <code>get_parameter</code> 读取；启动时由 YAML 覆盖，运行时可用 <code>ros2 param set</code> 改（调 PID 增益特别方便）。<b>launch</b> 是 Python 脚本，声明节点、参数、命名空间、重映射关系，一次拉起整个系统。问题排查用 <code>ros2 topic list</code>、<code>ros2 node list</code>、<code>ros2 param dump</code>。</p>
+    <ul><li>节点里先 declare_parameter 再 get_parameter</li><li>把默认值写进参数 YAML</li><li>launch 里用 Node(...) 组合，必要时加命名空间</li><li>调参时用 ros2 param set 热改</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>没声明就直接 get：抛异常（ParameterNotDeclared）。</li><li>YAML 层级与命名空间写错：参数没生效（ros2 param dump 核对）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么调 PID 时更推荐用参数而不是改代码重编？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">参数可以在运行时用 <code>ros2 param set</code> 即时生效，调参快、还能回读确认。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂小车</b> 的 bringup、<b>导航</b> 的 Nav2 参数文件、<b>人形</b> 的启动编排。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-services-actions.html">← 上一讲 · 服务与动作</a><a class="btn" href="../ros2.html">返回课程目录</a><a class="btn pri" href="07-tf2.html">下一讲 · tf2：坐标系树 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "参数要声明（declare）后才能用；launch 里可以覆盖", "nodes": [{"n": "launch.py", "d": "声明节点清单"}, {"n": "参数 YAML", "d": "各组参数值"}, {"n": "节点 A", "d": "感知"}, {"n": "节点 B", "d": "规划"}, {"n": "节点 C", "d": "控制"}], "steps": [{"hi": [1], "msg": "① YAML 里按节点分组写参数：controller: {kp: 1.2, ki: 0.05}"}, {"hi": [0], "msg": "② launch 里：Node(package=..., executable=..., parameters=[yaml])"}, {"hi": [2, 4], "msg": "③ ros2 launch my_pkg bringup.launch.py 一次起多个节点"}, {"hi": [1], "msg": "④ 运行时改参：ros2 param set /controller kp 1.6（热调 PID）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Parameters and launch: startup and configuration · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 6 of 12</div>
+    <h1>Parameters and launch: startup and configuration</h1>
+    <p class="sub">During debugging, four or five nodes must be turned on for radar, sensing, planning, and control at the same time. It is too tiring to turn them on manually. The parameters are hard-coded in the code and must be reprogrammed once changed. launch and parameters solve these two things.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to write launch file and how to pass parameters</h2>
+    <p>Click "Next" to see launch start multiple nodes and pass in YAML parameters.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Parameters and launch: startup and configuration"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Start ten nodes with one click and change parameters</h2>
+    <p><b>Parameter</b> is the configuration item of the node: <code>declare_parameter</code> should be declared and given a default value in the code, and then <code>get_parameter</code> should be read; it is covered by YAML at startup and can be changed by <code>ros2 param set</code> during runtime (it is especially convenient to adjust PID gain). <b>launch</b> is a Python script that declares nodes, parameters, namespaces, and remapping relationships, and launches the entire system at once. Use <code>ros2 topic list</code>, <code>ros2 node list</code>, and <code>ros2 param dump</code> for troubleshooting.</p>
+    <ul><li>In the node, declare_parameter first and then get_parameter</li><li>Write default values ​​into parameter YAML</li><li>Use Node(...) combination in launch and add namespace if necessary</li><li>Use ros2 param set hot modification when adjusting parameters</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Get directly without declaration: throw exception (ParameterNotDeclared).</li><li>The YAML level and namespace are written incorrectly: the parameters are not effective (check with ros2 param dump).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is it recommended to use parameters instead of modifying the code when adjusting PID?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Parameters can be used to take effect immediately at runtime using <code>ros2 param set</code>. Parameter adjustment is fast and can be read back for confirmation.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The bringup of <b>robot car</b>, the Nav2 parameter file of <b>navigation</b>, and the startup arrangement of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-services-actions.html">← Previous · services and actions</a><a class="btn" href="../ros2.html">Course outline</a><a class="btn pri" href="07-tf2.html">Next · tf2: coordinate system tree →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Parameters must be declared before they can be used; they can be overridden in launch", "nodes": [{"n": "launch.py", "d": "Declare node list"}, {"n": "Parameter YAML", "d": "Each group of parameter values"}, {"n": "Node A", "d": "Perception"}, {"n": "Node B", "d": "planning"}, {"n": "Node C", "d": "control"}], "steps": [{"hi": [1], "msg": "① Write parameters by node group in YAML: controller: {kp: 1.2, ki: 0.05}"}, {"hi": [0], "msg": "② In launch: Node(package=..., executable=..., parameters=[yaml])"}, {"hi": [2, 4], "msg": "③ ros2 launch my_pkg bringup.launch.py ​​to start multiple nodes at one time"}, {"hi": [1], "msg": "④ Change parameters during runtime: ros2 param set /controller kp 1.6 (hot adjustment PID)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

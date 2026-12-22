@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 轨迹规划、力控与全身控制 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 轨迹规划、力控与全身控制 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 11 章 / 共 12 章</div>
+    <h1>轨迹规划、力控与全身控制</h1>
+    <p class="sub">知道目标位置还不够：机械臂要走一条不撞东西、不甩飞杯子的路。轨迹规划管「怎么走」，力控管「碰到东西使多大劲」，WBC 管「全身怎么配合」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么不能直接一步跳到目标关节角</h2>
+    <p>拖动<b>进度</b>滑块，看两关节从起点平滑插值到终点。注意角速度不是突变，而是 S 型加速—匀速—减速（三次/五次多项式或 S 曲线）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="轨迹规划、力控与全身控制"></svg>
+      <figcaption><span>慢慢拖进度，感受「两端慢、中间快」</span><b id="cap">起点→终点，进度 0.50</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从「平滑地走过去」到「接触时该用多大力」</h2>
+    <p>三块内容：① <b>轨迹规划</b>——在关节空间或笛卡尔空间插值，配速度曲线（梯形/S 曲线）保证加速度连续，避免抖动；有障碍时先在构型空间找无碰撞路径。② <b>力控/阻抗控制</b>——位置控制遇到硬物会「顶死」；阻抗控制把末端等效成「弹簧+阻尼」（F = K(x−x₀) + D·ẋ），接触时柔顺。③ <b>WBC 全身控制</b>——人形有几十个关节、多个任务（站稳、挥手、看目标），按优先级排成优化问题一次解出所有力矩。</p>
+    <div class="fml">插值：θ(u) = θ_start + (θ_end − θ_start)·s(u)，s 为 S 曲线（3u²−2u³）       阻抗：F = K(x − x₀) + D ẋ<i>关节空间插值简单但末端走弧线；笛卡尔空间插值末端走直线但需每步逆解</i></div>
+    <ul><li>定起点/终点与时间，选速度曲线（梯形或 S 曲线）</li><li>检查关节限位、自碰、奇异</li><li>若任务需要接触（擦、抓），在末端加阻抗/力控</li><li>全身任务按优先级做 WBC 分层</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只插位置不管速度：位置连续但速度跳变，实物会「咔」一下。</li><li>用位置控制去接触硬物：力会瞬间冲上去，可能损坏末端或关节。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么机械臂要避免「速度突变」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">速度突变意味着加速度无穷大，需要力矩无穷大，实际表现为抖动、冲击和机械损伤。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的抓取流水线、<b>人形陪伴机器人</b> 的 WBC/MPC、<b>智能感知与导航</b> 的路径跟踪。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-mpc-state-estimation.html">← 上一讲 · MPC 与状态估计：预测与「看不清时猜」</a><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="12-mechanism-structure.html">下一讲 · 机械结构与综合项目：把机器人造出来 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "traj", "L1": 2, "L2": 1.5, "t1": 0.4, "t2": 0.2, "to1": 1.9, "to2": -0.8};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Trajectory planning, force control and whole body control · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 11 of 12</div>
+    <h1>Trajectory planning, force control and whole body control</h1>
+    <p class="sub">Knowing the target location isn't enough: the robotic arm needs to follow a path that doesn't hit things or knock cups flying. Trajectory planning governs "how to walk", force control governs "how hard to use when hitting something", and WBC governs "how the whole body cooperates".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t I jump directly to the target joint angle in one step?</h2>
+    <p>Drag the <b>Progress</b> slider to watch the two joints interpolate smoothly from the starting point to the end point. Note that the angular velocity is not a sudden change, but an S-shaped acceleration-constant-deceleration (cubic/quintic polynomial or S-curve).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Trajectory planning, force control and whole body control"></svg>
+      <figcaption><span>Slowly drag the progress and feel "slow at both ends and fast in the middle"</span><b id="cap_en">Starting point→End point, progress 0.50</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>From "walk over smoothly" to "how much force to use when making contact"</h2>
+    <p>Three pieces of content: ① <b>Trajectory planning</b> - Interpolation in joint space or Cartesian space, matching velocity curve (trapezoid/S curve) to ensure continuous acceleration and avoid jitter; when there are obstacles, first find a collision-free path in the configuration space. ② <b>Force control/impedance control</b> - The position control will be "stuck" when encountering hard objects; the impedance control equates the end to "spring + damping" (F = K(x−x₀) + D·ẋ), making it soft when in contact. ③ <b>WBC Whole Body Control</b> - The humanoid has dozens of joints and multiple tasks (standing steady, waving, looking at the target). It is organized into optimization problems according to priority and solves all the torques at once.</p>
+    <div class="fml">Interpolation: θ(u) = θ_start + (θ_end − θ_start)·s(u), s is the S-curve (3u²−2u³) Impedance: F = K(x − x₀) + D ẋ<i>Joint space interpolation is simple but the end is an arc; Cartesian space interpolation is a straight line at the end but requires an inverse solution at each step.</i></div>
+    <ul><li>Set the starting point/end point and time, and select the speed curve (trapezoid or S curve)</li><li>Check joint limits, self-collision, and oddities</li><li>If the task requires contact (wiping, grabbing), add resistance/force control at the end</li><li>WBC layering of whole body tasks by priority</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only insert the position regardless of the speed: if the position is continuous but the speed jumps, the object will "click".</li><li>Use position control to touch hard objects: the force will rush up instantly, possibly damaging the ends or joints.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why should robotic arms avoid "speed mutations"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">A sudden change in speed means infinite acceleration and requires infinite torque, which actually manifests as jitter, impact and mechanical damage.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robot drive and control</b>'s grasping pipeline, <b>Humanoid companion robot</b>'s WBC/MPC, <b>Intelligent perception and navigation</b>'s path tracking.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-mpc-state-estimation.html">← Previous · MPC and state estimation: prediction and "guessing when you can't see clearly"</a><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="12-mechanism-structure.html">Next · Mechanical Structures and Integrated Projects: Building the Robot →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "traj", "L1": 2, "L2": 1.5, "t1": 0.4, "t2": 0.2, "to1": 1.9, "to2": -0.8, "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

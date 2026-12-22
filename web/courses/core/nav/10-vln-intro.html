@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 视觉语言导航（VLN）入门 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 视觉语言导航（VLN）入门 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 10 章 / 共 12 章</div>
+    <h1>视觉语言导航（VLN）入门</h1>
+    <p class="sub">导航目标不一定是坐标，也可能是「一句话」。VLN 的任务是：把自然语言拆成地标与航点，再交给导航栈执行。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一句话怎么变成一条可执行的路径</h2>
+    <p>点「下一步」看「指令 → 地标 → 航点 → 目标点」的拆解。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="视觉语言导航（VLN）入门"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>「去桌子旁边的沙发」——听指令导航</h2>
+    <p>VLN 的关键是<b>把语言里的指代与空间关系映射到地图</b>：物体检测 + 语义地图 + 关系解析。规则/模板法上手快（适合 Lab 里的「去 XX」），端到端方法用 VLM/VLA 直接从图像+指令输出动作或航点，但需要数据与算力。<b>VLA</b> 更进一步：把语言直接映射到动作（底盘速度、关节），是后面人形实践的目标。</p>
+    <ul><li>先做「关键词 → 目标点」的规则版</li><li>加语义地图：识别到的物体带坐标</li><li>把航点序列交给 Nav2</li><li>记录失败案例：指代错误、地图没更新</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 VLN 当成单纯给坐标：没处理「旁边的」「最左边的」这类关系。</li><li>语义地图不更新：物体挪了还往旧位置走。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>「去桌子旁边的沙发」里，VLN 最先要解析出什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">目标物（沙发）与空间关系（桌子旁边），再从语义地图定位成航点。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>智能机械臂小车</b> 的语言指令导航雏形、<b>人形</b> 的 VLA/VLN 任务。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-sensor-fusion.html">← 上一讲 · 多传感器融合</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="11-nav2-troubleshooting.html">下一讲 · Nav2 调参与故障排查 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "早期靠规则+语义地图，现在有端到端 VLM/VLA 方案", "nodes": [{"n": "指令", "d": "去桌边的沙发"}, {"n": "解析", "d": "地标/关系"}, {"n": "语义地图", "d": "物体在哪"}, {"n": "航点", "d": "路径点"}, {"n": "Nav2", "d": "执行"}], "steps": [{"hi": [0, 1], "msg": "① 解析指令：目标物「沙发」、关系「桌子旁边」"}, {"hi": [2], "msg": "② 在语义地图里找到物体位置（视觉检测 + 地图标注）"}, {"hi": [3, 4], "msg": "③ 定航点：先到房间、再到桌旁、最后接近沙发"}, {"hi": [4], "msg": "④ 交给 Nav2 的 NavigateToPose 执行，失败则重试/换地标"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Getting Started with Visual Language Navigation (VLN) · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 10 of 12</div>
+    <h1>Getting Started with Visual Language Navigation (VLN)</h1>
+    <p class="sub">The navigation target is not necessarily coordinates, it may also be "a sentence". The task of VLN is to split natural language into landmarks and waypoints, and then hand them over to the navigation stack for execution.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to turn a sentence into an executable path</h2>
+    <p>Click "Next" to see the disassembly of "Command → Landmark → Waypoint → Target Point".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Getting Started with Visual Language Navigation (VLN)"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>"Go to the sofa next to the table" - follow the instructions to navigate</h2>
+    <p>The key to VLN is to <b>map reference and spatial relationships in language to maps</b>: object detection + semantic map + relationship parsing. The rule/template method is quick to get started (suitable for "Go to XX" in the Lab), and the end-to-end method uses VLM/VLA to directly output actions or waypoints from images + instructions, but it requires data and computing power. <b>VLA</b> goes one step further: mapping language directly to actions (chassis speed, joints) is the goal of subsequent humanoid practice.</p>
+    <ul><li>First make the rules version of "keyword → target point"</li><li>Add semantic map: recognized objects with coordinates</li><li>Hand the waypoint sequence to Nav2</li><li>Recording failure cases: wrong reference, map not updated</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat VLN as simply giving coordinates: it does not deal with relationships such as "next to" and "leftmost".</li><li>The semantic map is not updated: the object moves to its old location.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>In "Go to the sofa next to the table", what should VLN parse out first?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The target object (sofa) and the spatial relationship (next to the table) are then positioned into waypoints from the semantic map.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The prototype of language command navigation for <b>intelligent robotic arm car</b> and the VLA/VLN task for <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-sensor-fusion.html">← Previous · Multi-sensor fusion</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="11-nav2-troubleshooting.html">Next · Nav2 tunes into troubleshooting →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "In the early days, we relied on rules + semantic maps, but now we have an end-to-end VLM/VLA solution.", "nodes": [{"n": "instruction", "d": "Go to the sofa at the table"}, {"n": "parse", "d": "landmark/relationship"}, {"n": "semantic map", "d": "where is the object"}, {"n": "waypoint", "d": "waypoint"}, {"n": "Nav2", "d": "implement"}], "steps": [{"hi": [0, 1], "msg": "① Analysis command: target object \"sofa\", relationship \"beside the table\""}, {"hi": [2], "msg": "② Find the object location in the semantic map (visual detection + map annotation)"}, {"hi": [3, 4], "msg": "③ Set the waypoint: first to the room, then to the table, and finally to the sofa"}, {"hi": [4], "msg": "④ Leave it to NavigateToPose of Nav2 for execution. If it fails, try again/change the landmark."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

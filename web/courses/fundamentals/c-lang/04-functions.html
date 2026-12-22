@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 函数 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-02 · C语言基础 · 第 4 章 / 共 12 章</div>
+    <h1 data-i="1">函数：<br>把一段工作「打包」起来</h1>
+    <p class="sub" data-i="2">程序越写越长，如果所有代码都挤在 main 里，读起来就像一团乱麻。函数让你把「做一件事」的几行代码起个名字、装进盒子，用的时候喊一声就行——这也是以后你能用别人写的驱动库（<code>HAL_GPIO_WritePin()</code>）的原因。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">为什么要把代码「打包」</h2>
+    <p data-i="5">上一章那个「按键翻转 LED」的程序里，如果想让 LED 闪三次、每次间隔 200ms，你可能会复制粘贴三遍同样的三行代码。函数让你只写一遍：</p>
+    <div class="code"><span class="kw">void</span> blink(<span class="kw">int</span> times) {          <span class="cm">// 把“闪 N 次”这件事起个名字叫 blink</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; times; i++) {
+        set_led(1); delay_ms(200);
+        set_led(0); delay_ms(200);
+    }
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    blink(3);                  <span class="cm">// 喊一声就行：闪 3 次</span>
+}</div>
+    <div class="why" data-i="6">函数有三大好处：<b>好读</b>（名字说明意图）、<b>好改</b>（改一处，所有调用都变）、<b>能复用</b>（别的项目也能拷过去用）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="7">调用的时候，机器里发生了什么？（调用栈）</h2>
+    <p data-i="8">C 程序执行函数调用时，会开一块新的“工作台”（叫<b>栈帧</b>）给被调用的函数：把参数放进去、在函数里跑、算完把结果带回来、然后这块工作台就收掉。下面一步步看：</p>
+    <div class="code"><span class="kw">int</span> add(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> r = add(2, 3);      <span class="cm">// 调用 add，参数 2、3</span>
+    printf(<span class="st">"%d\n"</span>, r);      <span class="cm">// 打印 5</span>
+}</div>
+    <div class="pbtns">
+      <button id="call" class="pri" data-i="9">执行 int r = add(2, 3) ▶</button>
+      <button id="ret" class="pri" data-i="10">从 add 返回</button>
+      <button id="reset" data-i="11">重置</button>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="12"><span>栈帧一层层叠上去再收回来</span><span>图中显示：<b>当前在哪个函数里</b></span></figcaption>
+    </figure>
+    <div class="fb" id="msg">main 正在运行，下一步要调用 add(2, 3)。</div>
+    <div class="why" data-i="13">如果函数里又调用函数，栈帧就一层层叠上去（像叠盘子），返回时从最上面开始收。程序崩溃时看到的 “stack overflow（栈溢出）” 多数就是**递归没停下**，栈被叠爆了。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="14">参数是「复印件」：函数改了，外面不变</h2>
+    <p data-i="15">把 a 传给函数，函数拿到的是 a 的<b>值的一份拷贝</b>。所以函数里改参数，原变量不受影响——这是 C 语言的规矩（叫“值传递”）：</p>
+    <div class="code"><span class="kw">void</span> try_change(<span class="kw">int</span> x) { x = 999; }   <span class="cm">// 改的是复印件</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> a = 5;
+    try_change(a);          <span class="cm">// 调用之后 a 还是 5</span>
+}</div>
+    <div class="why" data-i="16">初学者常问“为什么我函数里改了，外面没变？”——就是这条规则。想在函数里改外面的变量，要用<b>指针</b>（第 7 章），那时会看到 <code>try_change(&amp;a)</code>。现在先记住：<b>C 的参数默认是复印件</b>。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="17">作用域：局部变量是「一次性的」，static 会记住</h2>
+    <p data-i="18">在函数里定义的变量叫局部变量，它只活在这个函数的一次调用里——每次调用都重新开始。但如果在前面加 <code>static</code>，它就变成“整个程序只造一次，并且记得上一次的值”。</p>
+    <div class="try" data-i="19"><b>试一试：</b>看两个函数各调用 3 次的结果——<code>normal()</code> 每次都从 0 开始，<code>counter()</code> 却会数到 1、2、3。区别只在 <code>static</code> 这一个词。</div>
+    <div class="pbtns">
+      <button id="n1" class="pri" data-i="20">normal() 第 1 次</button>
+      <button id="st1" class="pri" data-i="21">counter() 第 1 次</button>
+      <button id="st2" class="pri" data-i="22">再调用一次</button>
+      <button id="rs" data-i="23">重置次数</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 270"></svg>
+      <figcaption data-i="24"><span>普通局部 vs static 局部</span><span>图中显示：<b>每次调用后的值</b></span></figcaption>
+    </figure>
+    <div class="code"><span class="kw">void</span> normal()  { <span class="kw">int</span> c = 0; c++; printf(<span class="st">"%d\n"</span>, c); } <span class="cm">// 每次都是 1</span>
+<span class="kw">void</span> counter() { <span class="kw">static</span> <span class="kw">int</span> c = 0; c++; printf(<span class="st">"%d\n"</span>, c); } <span class="cm">// 1, 2, 3…</span></div>
+    <div class="why" data-i="25"><code>static</code> 局部变量在嵌入式里很常见：比如“某函数被调用了多少次”“状态机上次在哪一步”，都要跨调用记住。不过别滥用——状态放全局更容易看不懂。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="26">函数原型与分文件：大一点的工程都这么做</h2>
+    <p data-i="27">如果函数定义写在 main 后面，编译器看到 main 里的调用时会说“不认识这个函数”。解决办法是在前面写一句<b>函数原型</b>（声明），告诉编译器“有这么个函数，签名是这样”；真正的实现在后面或在另一个 .c 文件里：</p>
+    <div class="code"><span class="cm">// led.h（头文件：只放声明）</span>
+<span class="kw">void</span> led_init(<span class="kw">void</span>);
+<span class="kw">void</span> led_toggle(<span class="kw">void</span>);
+
+<span class="cm">// led.c（源文件：放实现）</span>
+<span class="kw">void</span> led_init(<span class="kw">void</span>) { <span class="cm">/* … */</span> }
+<span class="kw">void</span> led_toggle(<span class="kw">void</span>) { <span class="cm">/* … */</span> }
+
+<span class="cm">// main.c</span>
+<span class="kw">#include</span> <span class="st">"led.h"</span>    <span class="cm">// 声明拿过来，main 里就能用</span>
+<span class="kw">int</span> main(<span class="kw">void</span>) { led_init(); led_toggle(); … }</div>
+    <div class="why" data-i="28">以后 STM32 工程里你看到的 <code>stm32g4xx_hal_gpio.h</code>（声明）和 <code>.c</code>（实现），就是这个套路。现在懂“头文件 = 菜单，源文件 = 后厨”，看到就一点都不慌。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="29">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="30">函数返回值类型要写对</span><span class="cx" data-i="31"><code>void</code> 表示“不返回东西”；如果声明 <code>int</code> 却忘了 <code>return</code>，调用者拿到的是垃圾值，编译器会警告。</span></div>
+      <div class="card warn"><span class="ct" data-i="32">参数是复印件，改不到原件</span><span class="cx" data-i="33">要在函数里改调用者的变量，传指针（第 7 章）。<code>void f(int x){x=9;}</code> 不会改变外面。</span></div>
+      <div class="card warn"><span class="ct" data-i="34">同名变量别乱起</span><span class="cx" data-i="35">函数内外的变量名相同会“遮蔽”，看起来像同一个、其实是两个。命名清晰一点（<code>motor_speed</code>）能省很多调试。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="36">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="37"><span class="pno">1</span><span class="pt"><code>int f(int x){return x*2;} int a=3; f(a);</code> 之后 a 是多少？返回值是多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="38"><span class="pno">2</span><span class="pt"><code>void g(void)</code> 里的 <code>void</code> 是什么意思？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="39"><span class="pno">3</span><span class="pt">什么时候该用 <code>static</code> 局部变量？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="40">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-05</div><div class="nn" data-i="41">数组与字符串：一排格子与「\0 结尾的文字」</div></div>
+      <a href="../c-lang.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="42">具身智能课程 · C语言基础 · 第 4 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 调用栈 ---------- */
+var CS={stage:0}; /* 0: main only; 1: in add; 2: returned */
+var f1=E.fig('f1',{w:660,h:300,state:CS,draw:function(S){
+ var s='';
+ s+=E.txt(30,26,T('调用栈（从下往上叠）','Call stack (stacked from bottom to top)'),'muted',null,11.5);
+ /* main 帧（底） */
+ s+=E.box(60,180,540,92,'var(--bg-soft)','var(--accent-blue)',12);
+ s+=E.txt(80,208,T('main() 的栈帧','stack frame of main()'),'a',null,13);
+ s+=E.txt(80,236,'r = '+(S.stage>=2?'5':T('（还没算出来）','(Not calculated yet)'))+T('　　正在执行：','Executing:')+(S.stage>=2?'printf("%d\\n", r)':'int r = add(2, 3);'),'pri',null,12);
+ if(S.stage===1){
+  s+=E.box(60,60,540,100,'var(--bg-tint)','var(--accent-teal)',12);
+  s+=E.txt(80,88,T('add(a=2, b=3) 的栈帧','Stack frame of add(a=2, b=3)'),'b',null,13);
+  s+=E.txt(80,114,T('参数 a = 2，b = 3　（从调用处复制进来）','Parameters a = 2, b = 3 (copied from the calling site)'),'pri',null,12);
+  s+=E.txt(80,140,T('return a + b;　→ 5　准备返回','return a + b; → 5 Prepare to return'),'pri',null,12);
+  s+=E.arrow(330,160,330,180,'var(--text-muted)',1.8);
+ }else if(S.stage===2){
+  s+=E.txt(330,120,T('add 的栈帧已收回，结果 5 写进 main 的 r','The stack frame of add has been recovered, and the result 5 is written into r of main'),'b','middle',12.5);
+ }else{
+  s+=E.txt(330,124,T('（调用时，这块会临时叠上一个 add 的栈帧）','(When called, this block will be temporarily stacked with an add stack frame)'),'muted','middle',12);
+ }
+ return s;
+}});
+function csMsg(){
+ var m=document.getElementById('msg');
+ if(CS.stage===0) m.innerHTML=T('main 正在运行，下一步要调用 <code>add(2, 3)</code>。','main is running, and the next step is to call <code>add(2, 3)</code>.');
+ else if(CS.stage===1) m.innerHTML=T('调用发生：为 add 开一块新栈帧，把参数 <b>2、3 复制</b>进去；add 里算 2+3=5，准备 return。','The call occurs: open a new stack frame for add, copy parameters <b>2, 3</b> into it; calculate 2+3=5 in add, and prepare to return.');
+ else m.innerHTML=T('add 返回：结果 <b>5</b> 写进 main 的 r，add 的栈帧被收回（打印 5）。','add returns: The result <b>5</b> is written into r of main, and the stack frame of add is recovered (print 5).');
+}
+document.getElementById('call').addEventListener('click',function(){ CS.stage=1; f1.render(); csMsg(); });
+document.getElementById('ret').addEventListener('click',function(){ if(CS.stage===1){CS.stage=2;f1.render();csMsg();} });
+document.getElementById('reset').addEventListener('click',function(){ CS.stage=0; f1.render(); csMsg(); });
+
+/* ---------- f2 static ---------- */
+var ST={normal:0,counter:0};
+var f2=E.fig('f2',{w:660,h:270,state:ST,draw:function(S){
+ var s='';
+ s+=E.box(40,50,260,150,'var(--bg-soft)','var(--accent-blue)',12);
+ s+=E.txt(60,78,'normal()  int c = 0','a',null,12.5);
+ s+=E.txt(60,110,T('每次进函数：c 重新变成 0','Each time you enter the function: c becomes 0 again'),'muted',null,11.5);
+ s+=E.txt(60,150,T('上次打印：','Last printed:')+(S.normal?S.normal:T('（还没调用）','(Not called yet)')),'pri',null,14);
+ s+=E.txt(60,178,T('再调用只会再打印 1','Calling it again will only print 1 more'),'muted',null,11);
+ s+=E.box(350,50,270,150,'var(--bg-soft)','var(--accent-teal)',12);
+ s+=E.txt(370,78,'counter()  static int c = 0','b',null,12.5);
+ s+=E.txt(370,110,T('c 只造一次，值被保留下来','c is only created once, the value is retained'),'muted',null,11.5);
+ s+=E.txt(370,150,T('上次打印：','Last printed:')+(S.counter?S.counter:T('（还没调用）','(Not called yet)')),'pri',null,14);
+ s+=E.txt(370,178,T('每次调用 +1：1, 2, 3…','+1 for each call: 1, 2, 3…'),'muted',null,11);
+ return s;
+}});
+document.getElementById('n1').addEventListener('click',function(){ ST.normal=1; f2.render(); });
+document.getElementById('st1').addEventListener('click',function(){ ST.counter=1; f2.render(); });
+document.getElementById('st2').addEventListener('click',function(){ ST.counter++; f2.render(); });
+document.getElementById('rs').addEventListener('click',function(){ ST.normal=0; ST.counter=0; f2.render(); });
+
+/* 自测 */
+var ans=[T('a 还是 <b>3</b>（值传递，函数改的是副本）；返回值是 <b>6</b>。','a is still <b>3</b> (passed by value, the function changes the copy); the return value is <b>6</b>.'),
+ T('<b>没有参数、也没有返回值</b>：第一个 void 是返回值类型，括号里的 void 是“参数表为空”（C 里写 <code>g()</code> 也可，但 <code>g(void)</code> 更明确）。','<b>No parameters and no return value</b>: The first void is the return value type, and the void in parentheses means "the parameter list is empty" (it is also possible to write <code>g()</code> in C, but <code>g(void)</code> is clearer).'),
+ T('当你想让某个局部变量<b>跨多次调用保留值</b>时（例如计数器、状态机的上一步）。代价是它像“隐藏的全局状态”，会让函数不那么好懂，别滥用。','When you want a local variable to <b>retain its value</b> across multiple calls (e.g. counter, previous step of a state machine). The price is that it is like a "hidden global state", which makes the function less easy to understand, so don\'t abuse it.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"42": "Embodied Intelligence Course · C Language Basics · Chapter 4 / 12 chapters in total", "41": "Arrays and strings: a row of grids and \"\\0-terminated text\"", "40": "Next chapter", "39": "<span class=\"pno\">3<\/span><span class=\"pt\">When should I use <code>static<\/code> local variables? <\/span><span class=\"pn\"><\/span>", "38": "<span class=\"pno\">2<\/span><span class=\"pt\">What does <code>void<\/code> in <code>void g(void)<\/code> mean? <\/span><span class=\"pn\"><\/span>", "37": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>int f(int x){return x*2;} int a=3; f(a);<\/code> What is a after that? What is the return value? <\/span><span class=\"pn\"><\/span>", "36": "Self-test (click to see answers)", "35": "Variables with the same names inside and outside the function will be \"shadowed\" and look like one, but are actually two. A clearer naming (<code>motor_speed<\/code>) can save a lot of debugging.", "34": "Don’t mix up variables with the same name", "33": "To change the caller's variables in a function, pass a pointer (Chapter 7). <code>void f(int x){x=9;}<\/code> does not change the outside.", "32": "The parameters are copies and cannot be changed from the originals.", "31": "<code>void<\/code> means \"return nothing\"; if you declare <code>int<\/code> but forget <code>return<\/code>, the caller will get a garbage value, and the compiler will warn.", "30": "The function return value type must be written correctly", "29": "The three most common mistakes", "28": "The <code>stm32g4xx_hal_gpio.h<\/code> (declaration) and <code>.c<\/code> (implementation) you see in the STM32 project in the future is this routine. Now I understand \"header file = menu, source file = kitchen\", and I don't panic at all when I see it.", "27": "If the function definition is written after main, the compiler will say \"it does not recognize this function\" when it sees the call in main. The solution is to write a <b>function prototype<\/b> (declaration) in front to tell the compiler \"there is such a function and the signature is like this\"; the real implementation is later or in another .c file:", "26": "Function prototypes and sub-files: This is what larger projects do", "25": "<code>static<\/code> Local variables are very common in embedded systems: for example, \"how many times a function has been called\" and \"which step the state machine was at last time\" must be remembered across calls. But don't abuse it - it's easier to understand the state if it's the whole picture.", "24": "<span>Normal local vs static local<\/span><span>The picture shows: <b>The value after each call<\/b><\/span>", "23": "Number of resets", "22": "call again", "21": "counter() 1st time", "20": "normal() 1st time", "19": "<b>Try this:<\/b> Look at the results of calling the two functions three times each - <code>normal()<\/code> starts from 0 every time, but <code>counter()<\/code> counts to 1, 2, and 3. The only difference is the word <code>static<\/code>.", "18": "Variables defined in a function are called local variables, and they only live in one call of the function - starting again with each call. But if you add <code>static<\/code> in front, it becomes \"the entire program is only created once, and the last value is remembered.\"", "17": "Scope: local variables are \"disposable\", static will remember", "16": "Beginners often ask \"Why have I changed something inside my function but not the outside?\" - this is the rule. If you want to change external variables in a function, you need to use <b>pointers<\/b> (Chapter 7), then you will see <code>try_change(&a)<\/code>. Remember for now: <b>C's argument defaults to copy<\/b>.", "15": "Pass a to the function, and the function gets a copy of a's <b>value<\/b>. Therefore, if the parameters are changed in the function, the original variables will not be affected - this is the rule of C language (called \"value transfer\"):", "14": "The parameter is a \"copy\": the function has changed, but the outside remains unchanged.", "13": "If the function calls another function, the stack frames will be stacked one on top (like stacking plates), and will be collected from the top when returning. Most of the \"stack overflow\" seen when the program crashes is that the recursion did not stop and the stack was exploded.", "12": "<span>Stack frames are stacked one after another and then taken back<\/span><span>The picture shows: <b>Which function you are currently in<\/b><\/span>", "11": "reset", "10": "Return from add", "9": "Execute int r = add(2, 3) ▶", "8": "When a C program executes a function call, it will open a new \"workbench\" (called a <b>stack frame<\/b>) for the called function: put the parameters in, run in the function, bring back the result after calculation, and then close the workbench. Let’s look at it step by step:", "7": "What happens in the machine when it is called? (call stack)", "6": "Functions have three major advantages: <b>easy to read<\/b> (the name indicates the intention), <b>easy to change<\/b> (if you change one place, all calls will change), and <b>reusable<\/b> (can be copied and used in other projects).", "5": "In the \"button flip LED\" program in the previous chapter, if you want the LED to flash three times with an interval of 200ms each time, you may copy and paste the same three lines of code three times. Functions let you write just once:", "4": "Why should we \"package\" our code?", "3": "Recommended 45 minutes · <b>Give it a try<\/b> Get started", "2": "The longer the program is written, the longer it gets. If all the code is squeezed into main, it will read like a mess. The function allows you to name a few lines of code that \"do one thing\", put it into a box, and just shout it when you use it - this is why you can use the driver library (<code>HAL_GPIO_WritePin()<\/code>) written by others in the future.", "1": "Function:<br>\"Package\" a piece of work", "0": "FND-02 · Basics of C Language · Chapter 4 / 12 chapters in total"};window.__ZH_TITLE = "第4章 函数 · C语言基础";window.__EN_TITLE = "Chapter 4 Function · C Language Basics";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

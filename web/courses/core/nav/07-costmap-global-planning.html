@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 代价地图与全局路径规划 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 代价地图与全局路径规划 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 7 章 / 共 12 章</div>
+    <h1>代价地图与全局路径规划</h1>
+    <p class="sub">地图只说「占用/空闲」。实际规划要在障碍周围加一圈「代价」，离墙越近代价越高——这就是代价地图的膨胀层。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>膨胀半径怎么影响路径</h2>
+    <p>看同一张地图上不同<b>膨胀半径</b>下的最短路径：半径小贴墙走、半径大绕远路。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="代价地图与全局路径规划"></svg>
+      <figcaption><span>看：紧贴障碍代价接近 1，远离后衰减为 0</span><b id="cap">距离 0.5 时代价约 0.5</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>不是能不能走，而是「离墙多远才安全」</h2>
+    <p>代价地图 = 多层叠加：<b>静态层</b>（地图）、<b>障碍层</b>（实时传感器）、<b>膨胀层</b>（离障碍越近代价越高）、<b>voxel 层</b>（3D 障碍）。全局规划在代价地图上跑 A*/Dijkstra，路径尽量避开高代价格子——这样机器人不会贴墙擦过。代价地图分辨率（如 5cm）与膨胀半径决定了「能不能过窄门」。</p>
+    <div class="fml">代价：c(d) 随离障碍距离 d 衰减（如指数/线性），膨胀半径 R 内代价 &gt; 0<i>A*：f(n) = g(n) + h(n)，h 用欧氏/曼哈顿距离</i></div>
+    <ul><li>建静态层 + 障碍层 + 膨胀层</li><li>定膨胀半径（≥ 机器人内切半径 + 安全余量）</li><li>设机器人足迹与全局规划器（Smac/A*）</li><li>RViz 看代价地图，调膨胀半径看路径变化</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>膨胀半径过小：路径贴墙蹭过去，实车刮擦。</li><li>地图与实时障碍不叠加：突然出现的物体不避。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>膨胀半径设得比走廊半宽还大，会怎样？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">所有格子的代价都过高、没有可行路径，规划失败（要调小半径或改代价衰减）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>Nav2</b> planner、<b>机械臂小车</b> 的通道通行、<b>平衡车</b> 的避障。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-filter-localization.html">← 上一讲 · 滤波定位：EKF 与粒子滤波</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="08-local-planning.html">下一讲 · 局部规划与轨迹跟踪 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1/(1+exp(-(x-0.5)*20))", "xr": [0, 1], "params": [], "probe": {"x": 0.5}, "xlab": "离障碍的距离（归一化）", "ylab": "代价（归一化）", "ro": [{"l": "代价", "e": "1/(1+exp(-(x-0.5)*20))", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Cost map and global path planning · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 7 of 12</div>
+    <h1>Cost map and global path planning</h1>
+    <p class="sub">The map just says "occupied/free". The actual plan requires adding a "cost" around the obstacle. The closer to the wall, the higher the cost - this is the expansion layer of the cost map.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How expansion radius affects path</h2>
+    <p>Look at the shortest path under different <b>expansion radii</b> on the same map: if the radius is small, go close to the wall, if the radius is large, take a long way around.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Cost map and global path planning"></svg>
+      <figcaption><span>Look: the cost of staying close to an obstacle is close to 1, and the cost decays to 0 when moving away from it.</span><b id="cap_en">The price is about 0.5 when the distance is 0.5</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>It’s not about whether you can walk, but “how far away from the wall is it safe?”</h2>
+    <p>Cost map = multi-layer stacking: <b>static layer</b> (map), <b>obstacle layer</b> (real-time sensors), <b>inflation layer</b> (the closer to the obstacle, the higher the cost), <b>voxel layer</b> (3D obstacle). The global planning runs A*/Dijkstra on the cost map, and the path tries to avoid high-cost particles - so that the robot will not scrape against the wall. The resolution of the cost map (such as 5cm) and the expansion radius determine whether it can pass through the narrow door.</p>
+    <div class="fml">Cost: c(d) decays (such as exponential/linear) with the distance d from the obstacle, and the cost within the expansion radius R &gt; 0<i>A*: f(n) = g(n) + h(n), h uses Euclidean/Manhattan distance</i></div>
+    <ul><li>Build static layer + barrier layer + expansion layer</li><li>Fixed expansion radius (≥ robot inscribed radius + safety margin)</li><li>Set robot footprint and global planner (Smac/A*)</li><li>RViz looks at the cost map and adjusts the expansion radius to see the path changes.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The expansion radius is too small: the path rubs against the wall and the actual vehicle is scratched.</li><li>The map and real-time obstacles do not overlap: objects that appear suddenly are not avoided.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What happens if the expansion radius is set larger than half the width of the corridor?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The cost of all grids is too high, there is no feasible path, and the planning fails (the radius needs to be adjusted smaller or the cost attenuation needs to be changed).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Nav2</b> planner, <b>robot car</b> channel passage, <b>balance car</b> obstacle avoidance.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-filter-localization.html">← Previous · Filter positioning: EKF and particle filtering</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="08-local-planning.html">Next · Local planning and trajectory tracking →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1/(1+exp(-(x-0.5)*20))", "xr": [0, 1], "params": [], "probe": {"x": 0.5}, "xlab": "Distance from obstacle (normalized)", "ylab": "Cost (normalized)", "ro": [{"l": "cost", "e": "1/(1+exp(-(x-0.5)*20))", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

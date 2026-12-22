@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 旋转的多种表示 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-06 · 机器人技术基础 · 第 3 章 / 共 12 章</div>
+    <h1 data-i="1">旋转的多种表示：<br>旋转矩阵、欧拉角、四元数</h1>
+    <p class="sub" data-i="2">上一章你用旋转矩阵转动平面。三维里「朝向」还有别的记法：欧拉角（好读）、四元数（好用）。这一章你要亲手拖一个 3D 方块，感受三种表示各自的优缺点，并且撞上一次飞行器/机器人真的会遇到的麻烦——<b>万向节锁</b>。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">为什么「朝向」需要好几种记法</h2>
+    <ul>
+      <li data-i="5"><b>旋转矩阵 R（3×3）</b>：算起来最直接（乘向量就行），但 9 个数里只有 3 个独立，存储浪费、人看也费劲。</li>
+      <li data-i="6"><b>欧拉角（3 个数）</b>：偏航 yaw（绕 z 转）、俯仰 pitch（绕 y 转）、滚转 roll（绕 x 转）。好读、好调，但<b>有顺序问题、有万向节锁</b>。</li>
+      <li data-i="7"><b>四元数（4 个数）</b>：没有锁死、能平滑插值、计算机里最常用（IMU 姿态数据、ROS2 的 <code>tf</code> 都用它）。</li>
+    </ul>
+    <div class="why" data-i="8">工程里最自然的工作流是：<b>人用欧拉角理解、机器内部用四元数存储、需要计算时再转成矩阵</b>。别指望只学一种就吃遍天下。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="9">欧拉角：三个角，顺序很重要</h2>
+    <p data-i="10">把一个方块（像无人机机身）想象成先滚转、再俯仰、最后偏航：<code>R = Rz(yaw)·Ry(pitch)·Rx(roll)</code>。拖下面三个滑块，看方块怎么翻。</p>
+    <div class="try" data-i="11"><b>试一试：</b>先只把 pitch 拖到 45° 看它抬头；再把 yaw 拖 360° 看它绕竖轴转一整圈。记住各自是绕哪根轴。</div>
+    <div class="ctrls">
+      <div class="ctrl">yaw（偏航） <input type="range" id="yw" min="-180" max="180" step="1" value="30"><span class="val" id="ywv">30°</span></div>
+      <div class="ctrl">pitch（俯仰） <input type="range" id="pt" min="-90" max="90" step="1" value="20"><span class="val" id="ptv">20°</span></div>
+      <div class="ctrl">roll（滚转） <input type="range" id="rl" min="-180" max="180" step="1" value="0"><span class="val" id="rlv">0°</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="12"><span>拖动三个滑块转动方块</span><span>图中显示：<b>当前欧拉角与姿态</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="why" data-i="13">注意顺序：<b>先滚后俯最后偏</b>（R = Rz·Ry·Rx）。换一个顺序（如 Rx·Ry·Rz）同一个三角度会得到不同姿态——所以读 IMU 数据或配 ROS2 时，一定要确认对方用的顺序（ZYX vs XYZ）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="14">万向节锁：一个真实会遇到的坑</h2>
+    <p data-i="15">看公式你可能会想：那我把 pitch 拖到 <b>90°</b>（机头竖直朝上）会怎样？此时 yaw 和 roll 转到最后其实在绕<b>同一根轴</b>——少了一个可以独立控制的方向，这就是<b>万向节锁（gimbal lock）</b>。</p>
+    <div class="try" data-i="16"><b>试一试：</b>pitch 已经固定成 90°。先点「yaw +10°」记下方块的样子，再点「roll +10°」——方块转动的效果是完全一样的吗？</div>
+    <div class="pbtns">
+      <button id="yawStep" class="pri">yaw +10°</button>
+      <button id="rollStep" class="pri">roll +10°</button>
+      <button id="reset90" data-i="17">重置</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="18"><span>pitch = 90° 时</span><span>图中显示：<b>yaw 与 roll 变同一个转动</b></span></figcaption>
+    </figure>
+    <div class="fb" id="gimbalMsg"></div>
+    <div class="why" data-i="19">这不是数学家的玩具问题：无人机航拍、机械臂腕部、机器人姿态控制，在接近 ±90° 俯仰时都会失去一个自由度，控制会突然变得别扭。工程上的对策就是<b>不用欧拉角做内部存储，改用四元数</b>。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="20">四元数：四个数，够用又安全</h2>
+    <p data-i="21">四元数长这样：<code>q = w + x·i + y·j + z·k</code>，常用 <code>(w, x, y, z)</code> 四个数表示，并且约定「单位四元数」（w²+x²+y²+z²=1）才表示旋转。你不需要现在会算它，先记住它对你有用的四条性质：</p>
+    <ul>
+      <li data-i="22"><b>没有万向节锁</b>：任何姿态都能平滑表示。</li>
+      <li data-i="23"><b>插值平滑</b>：两个姿态之间可以做“球面线性插值（slerp）”，机器人转头不会抽搐——这就是 ROS2 / 3D 动画都用它的原因。</li>
+      <li data-i="24"><b>存储省</b>：4 个数 vs 矩阵 9 个数。</li>
+      <li data-i="25"><b>IMU 直接给四元数</b>：你以后读 MPU6050/BNO080，模块输出的就是四元数。</li>
+    </ul>
+    <div class="fml" data-i="26">(w, x, y, z)　单位四元数　↔　3×3 旋转矩阵　↔　(roll, pitch, yaw)<i>三者是同一个东西的不同写法，库函数里通常三对转换都有：quat_to_matrix / matrix_to_euler 等</i></div>
+    <div class="why" data-i="27">如果只想“转一个向量”或“做坐标变换”，用矩阵最方便；如果“要存姿态、发出去、插值”，用四元数；如果“要给人看、给人调参”，用欧拉角。知道三者的分工，用 ROS2 的 <code>tf2</code> 时就不会看到四元数就发懵了。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="28">一句话对照表</h2>
+    <ul>
+      <li data-i="29">要<b>算</b>（把点转过去、连乘变换）→ 旋转矩阵 3×3。</li>
+      <li data-i="30">要<b>读/调</b>（人设定目标姿态）→ 欧拉角（注意顺序）。</li>
+      <li data-i="31">要<b>存/传/插值</b>（IMU 输出、ROS2 消息、动画）→ 四元数。</li>
+    </ul>
+    <div class="why" data-i="32">后面讲正运动学时，D-H 参数里用的就是“绕 z 转 θ、绕 x 转 α”的连续旋转——本质还是这几种表示。你现在把「表示不同，但描述的是同一个朝向」这件事想清楚，后面才不会被符号绕晕。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="33">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="34">欧拉角必须说明顺序</span><span class="cx" data-i="35">“yaw=90, pitch=30” 在不同顺序下是不同姿态。写代码时统一用 ZYX（偏航-俯仰-滚转）并注明。</span></div>
+      <div class="card warn"><span class="ct" data-i="36">四元数不是“四个角度”</span><span class="cx" data-i="37">(w,x,y,z) 里只有 3 个独立量（单位约束去掉了 1 个）；它也不是“绕 x,y,z 分别转 w,x,y,z 度”。</span></div>
+      <div class="card warn"><span class="ct" data-i="38">四元数 q 和 −q 表示同一个旋转</span><span class="cx" data-i="39">因为转 θ 与转 360−θ 一样；做插值时要选“走短的那条路”，否则机器人会突然转一大圈。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="40">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="41"><span class="pno">1</span><span class="pt">为什么机器人内部多用四元数而不是欧拉角？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="42"><span class="pno">2</span><span class="pt">万向节锁发生在什么情况？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="43"><span class="pno">3</span><span class="pt">给你一个 3×3 旋转矩阵，要把它发给 ROS2 消息里的姿态，应该转成什么？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="44">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-04</div><div class="nn" data-i="45">正运动学：关节角 → 末端位置（D-H 参数表）</div></div>
+      <a href="../robotics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="46">具身智能课程 · 机器人技术基础 · 第 3 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* 3D 工具：R = Rz(yaw) Ry(pitch) Rx(roll)，正交投影到 2D */
+function mul3(A,B){var C=[[0,0,0],[0,0,0],[0,0,0]];for(var i=0;i<3;i++)for(var j=0;j<3;j++){var s=0;for(var k=0;k<3;k++)s+=A[i][k]*B[k][j];C[i][j]=s;}return C;}
+function rotM(yaw,pitch,roll){
+ var y=yaw*Math.PI/180,p=pitch*Math.PI/180,r=roll*Math.PI/180;
+ var Rz=[[Math.cos(y),-Math.sin(y),0],[Math.sin(y),Math.cos(y),0],[0,0,1]];
+ var Ry=[[Math.cos(p),0,Math.sin(p)],[0,1,0],[-Math.sin(p),0,Math.cos(p)]];
+ var Rx=[[1,0,0],[0,Math.cos(r),-Math.sin(r)],[0,Math.sin(r),Math.cos(r)]];
+ return mul3(Rz,mul3(Ry,Rx));
+}
+function ap(M,v){return [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2], M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];}
+
+var V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+var EDGES=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+/* 面（带法向，用于背面剔除的简单排序：不剔除，按 z 平均值画线就够看） */
+function drawCube(S,cx,cy,sc,opts){
+ opts=opts||{};
+ var M=rotM(S.yaw,S.pitch,S.roll), s='', i;
+ var P=[];
+ for(i=0;i<8;i++){
+  var q=ap(M,V[i]);
+  P.push({x:cx+q[0]*sc, y:cy-q[1]*sc, z:q[2]});
+ }
+ /* 顶点按 z 排序后画线，视觉上前后有别 */
+ var es=EDGES.slice().sort(function(a,b){
+  return ((P[a[0]].z+P[a[1]].z)/2) - ((P[b[0]].z+P[b[1]].z)/2);
+ });
+ for(i=0;i<es.length;i++){
+  var e=es[i], z=(P[e[0]].z+P[e[1]].z)/2;
+  var col=(i<es.length/2)?'var(--border-hover)':'var(--accent-blue)';
+  s+=E.line(P[e[0]].x,P[e[0]].y,P[e[1]].x,P[e[1]].y,col,z>0?2.2:1.2,null,z>0?1:'.5');
+ }
+ /* 机身坐标轴：机头方向 = 局部 +x 的像 */
+ var ax=[ap(M,[1.6,0,0]),ap(M,[0,1.4,0]),ap(M,[0,0,1.4])];
+ var cols=['var(--accent-rose)','var(--accent-teal)','var(--accent-amber)'],names=[T('机头 x','Machine head x'),'y','z'];
+ for(i=0;i<3;i++) s+=E.arrow(cx,cy,cx+ax[i][0]*sc,cy-ax[i][1]*sc,cols[i],2);
+ return s;
+}
+
+/* ---------- f1 ---------- */
+var EU={yaw:30,pitch:20,roll:0};
+var f1=E.fig('f1',{w:660,h:320,state:EU,draw:function(S){
+ var s=drawCube(S,330,160,64);
+ s+=E.txt(330,304,T('红=机头方向 · 青=y 轴 · 橙=z 轴（绕 z 偏航、绕 y 俯仰、绕 x 滚转）','Red = nose direction · Cyan = y axis · Orange = z axis (yaw around z, pitch around y, roll around x)'),'muted','middle',11.5);
+ return s;
+}});
+function upd1(){
+ EU.yaw=+document.getElementById('yw').value; EU.pitch=+document.getElementById('pt').value; EU.roll=+document.getElementById('rl').value;
+ document.getElementById('ywv').textContent=EU.yaw+'°'; document.getElementById('ptv').textContent=EU.pitch+'°'; document.getElementById('rlv').textContent=EU.roll+'°';
+ document.getElementById('r1').innerHTML='<span class="chip am">yaw = <b>'+EU.yaw+'°</b></span><span class="chip t">pitch = <b>'+EU.pitch+'°</b></span><span class="chip">roll = <b>'+EU.roll+'°</b></span>'+
+  '<span class="chip '+(Math.abs(EU.pitch)>=89?'ro':'')+'">'+(Math.abs(EU.pitch)>=89?T('⚠ 接近万向节锁！','⚠ Approaching the gimbal lock!'):T('顺序：Rz(yaw)·Ry(pitch)·Rx(roll)','Order: Rz(yaw)·Ry(pitch)·Rx(roll)'))+'</span>';
+ f1.render();
+}
+['yw','pt','rl'].forEach(function(id){document.getElementById(id).addEventListener('input',upd1);});
+upd1();
+
+/* ---------- f2 万向节锁 ---------- */
+var GL={yaw:0,pitch:90,roll:0,last:''};
+var f2=E.fig('f2',{w:660,h:300,state:GL,draw:function(S){
+ var s=drawCube(S,240,150,58);
+ s+=E.txt(500,110,T('pitch 固定 = 90°','pitch fixed = 90°'),'muted','middle',12);
+ s+=E.txt(500,140,'yaw = '+S.yaw+'°　roll = '+S.roll+'°','pri','middle',13);
+ if(S.last) s+=E.txt(500,180,S.last,'am','middle',12.5);
+ s+=E.txt(240,290,T('机头竖直朝上时，偏航与滚转绕的是同一根竖轴','When the nose of the aircraft is pointed vertically upward, yaw and roll revolve around the same vertical axis.'),'muted','middle',11.5);
+ return s;
+}});
+document.getElementById('yawStep').addEventListener('click',function(){ GL.yaw+=10; GL.last='yaw +10°'; f2.render(); document.getElementById('gimbalMsg').innerHTML=T('yaw +10°：方块绕竖轴转了一点。现在点「roll +10°」对比——会转到同一个姿态。','yaw +10°: The block rotates a little around the vertical axis. Now click "roll +10°" to compare — it will go to the same posture.'); });
+document.getElementById('rollStep').addEventListener('click',function(){ GL.roll+=10; GL.last='roll +10°'; f2.render(); document.getElementById('gimbalMsg').innerHTML=T('roll +10°：<b>转出来的姿态和 yaw +10° 一模一样</b>（都只是在绕竖轴转）。两个本来独立的角，在这里退化成同一个——自由度从 3 变成 2，这就是万向节锁。','roll +10°: <b>The posture of the roll is exactly the same as yaw +10°</b> (both are just rotating around the vertical axis). The two originally independent angles degenerate into the same one here — the degree of freedom changes from 3 to 2. This is the universal joint lock.'); });
+document.getElementById('reset90').addEventListener('click',function(){ GL.yaw=0;GL.roll=0;GL.last='';f2.render(); document.getElementById('gimbalMsg').textContent=T('已重置：pitch=90°，yaw=roll=0。先点 yaw +10° 再点 roll +10° 对比。','Reset: pitch=90°, yaw=roll=0. First click yaw +10° and then click roll +10° to compare.'); });
+
+/* 自测 */
+var ans=[T('因为四元数<b>没有万向节锁</b>、可以<b>平滑插值</b>（slerp），而且 IMU 与 ROS2 的消息本身就用四元数——省去来回转换和边界处理。','Because quaternions <b>have no gimbal lock</b>, can <b>smooth interpolation</b> (slerp), and the messages between IMU and ROS2 itself use quaternions — eliminating the need for round-trip conversion and boundary processing.'),
+ T('当俯仰角接近 ±90°（机头竖直向上/下）时，偏航和滚转绕同一根轴，<b>丢失一个自由度</b>，姿态无法独立控制。','When the pitch angle is close to ±90° (the nose is vertically up/down), yaw and roll rotate around the same axis, <b>losing one degree of freedom</b>, and the attitude cannot be controlled independently.'),
+ T('转成<b>四元数</b>（ROS2 的 <code>geometry_msgs/Pose</code> 里的 <code>orientation</code> 是 <code>(x, y, z, w)</code> 四元数；注意它把 w 放最后）。','Convert to <b>quaternion</b> (<code>orientation</code> in ROS2\'s <code>geometry_msgs/Pose</code> is <code>(x, y, z, w)</code> quaternion; note that it puts w at the end).')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"46": "Embodied Intelligence Course · Fundamentals of Robotics · Chapter 3 / 12 chapters in total", "45": "Forward kinematics: joint angle → end position (D-H parameter table)", "44": "Next chapter", "43": "<span class=\"pno\">3<\/span><span class=\"pt\">Give you a 3×3 rotation matrix. If you want to send it to ROS2, what should the posture in the message be converted into? <\/span><span class=\"pn\"><\/span>", "42": "<span class=\"pno\">2<\/span><span class=\"pt\">What happens to the universal joint lock? <\/span><span class=\"pn\"><\/span>", "41": "<span class=\"pno\">1<\/span><span class=\"pt\">Why are quaternions used inside robots instead of Euler angles? <\/span><span class=\"pn\"><\/span>", "40": "Self-test (click to see answers)", "39": "Because turning θ is the same as turning 360−θ; when doing interpolation, you must choose \"the shortest path\", otherwise the robot will suddenly turn in a large circle.", "38": "Quaternions q and −q represent the same rotation", "37": "There are only 3 independent quantities in (w,x,y,z) (one is removed by the unit constraint); it is not \"rotate w,x,y,z degrees around x,y,z respectively\".", "36": "Quaternions are not \"four angles\"", "35": "\"yaw=90, pitch=30\" are different postures in different orders. When writing code, always use ZYX (yaw-pitch-roll) and indicate it.", "34": "Euler angles must be stated in order", "33": "The three most common mistakes", "32": "When we talk about forward kinematics later, the D-H parameters used are continuous rotations of \"rotate θ around z and α around x\" - the essence is still these representations. If you think clearly about \"it means different things but describes the same orientation\" now, you won't be confused by symbols later.", "31": "To <b>save/transmit/interpolate<\/b> (IMU output, ROS2 messages, animation) → quaternion.", "30": "To <b>read/adjust<\/b> (people set target posture) → Euler angles (note the order).", "29": "To <b>calculate<\/b> (rotate the points, multiply the transformations) → rotate the matrix 3×3.", "28": "one sentence comparison table", "27": "If you just want to \"turn a vector\" or \"do coordinate transformation\", it is most convenient to use a matrix; if you \"want to save the attitude, send it out, and interpolate\", use quaternions; if you \"want to show it to others and adjust parameters\", use Euler angles. Knowing the division of labor between the three, you will not be confused when you see quaternions when using ROS2's <code>tf2<\/code>.", "26": "(w, x, y, z) unit quaternion ↔ 3×3 rotation matrix ↔ (roll, pitch, yaw)<i>The three are different ways of writing the same thing. There are usually three pairs of conversions in the library function: quat_to_matrix / matrix_to_euler, etc.<\/i>", "25": "<b>IMU directly gives quaternions<\/b>: When you read MPU6050/BNO080 in the future, the module outputs quaternions.", "24": "<b>Memory province<\/b>: 4 numbers vs 9 numbers in matrix.", "23": "<b>Interpolation smoothing<\/b>: \"Spherical linear interpolation (slerp)\" can be done between two postures, and the robot will not twitch when turning its head - this is why ROS2/3D animations use it.", "22": "<b>No gimbal lock<\/b>: any pose can be represented smoothly.", "21": "The quaternion looks like this: <code>q = w + x·i + y·j + z·k<\/code>. It is often represented by four numbers <code>(w, x, y, z)<\/code>, and it is agreed that \"unit quaternion\" (w²+x²+y²+z²=1) represents rotation. You don’t need to know how to calculate it now. First, remember the four properties that will be useful to you:", "20": "Quaternions: four numbers, sufficient and safe", "19": "This is not a toy problem for mathematicians: UAV aerial photography, robotic arm wrists, and robot attitude control all lose a degree of freedom when approaching ±90° pitch, and control suddenly becomes awkward. The engineering countermeasure is to <b>not use Euler angles for internal storage but instead use quaternions<\/b>.", "18": "<span>When pitch = 90°<\/span><span>The picture shows: <b>yaw and roll become the same rotation<\/b><\/span>", "17": "reset", "16": "<b>Try this:<\/b> The pitch is already fixed at 90°. First click \"yaw +10°\" to note the appearance of the square, and then click \"roll +10°\" - will the effect of rotating the square be exactly the same?", "15": "Looking at the formula, you may be thinking: What will happen if I drag the pitch to <b>90°<\/b> (the nose of the aircraft is pointed vertically upward)? At this time, yaw and roll are actually revolving around the <b>same axis<\/b> - there is one less direction that can be controlled independently. This is the <b>gimbal lock<\/b>.", "14": "Universal joint lock: a real pitfall", "13": "Pay attention to the order: <b>First roll, then lean and finally deflect<\/b> (R = Rz·Ry·Rx). Changing the order (such as Rx·Ry·Rz) will result in different postures for the same three angles - so when reading IMU data or configuring ROS2, be sure to confirm the order used by the other party (ZYX vs XYZ).", "12": "<span>Drag the three sliders to rotate the box<\/span><span>The picture shows: <b>The current Euler angle and attitude<\/b><\/span>", "11": "<b>Try this:<\/b> First drag pitch to 45° and watch it raise its head; then drag yaw 360° and watch it rotate around the vertical axis. Remember which axis each revolves around.", "10": "Think of a block (like a drone body) rolling first, then pitching, and finally yawing: <code>R = Rz(yaw)·Ry(pitch)·Rx(roll)<\/code>. Drag the three sliders below to see how the blocks flip.", "9": "Euler angles: three angles, the order is important", "8": "The most natural workflow in engineering is: <b>People use Euler angles to understand, the machine uses quaternions to store them internally, and then converts them into matrices when calculations are needed<\/b>. Don't expect to learn just one thing and be able to eat it all over the world.", "7": "<b>Quaternion (4 numbers)<\/b>: No locking, smooth interpolation, most commonly used in computers (IMU attitude data, ROS2's <code>tf<\/code> all use it).", "6": "<b>Euler angles (3 numbers)<\/b>: yaw (rotate around z), pitch (rotate around y), roll (rotate around x). Easy to read and easy to tune, but <b>there are order problems and gimbal locks<\/b>.", "5": "<b>Rotation matrix R (3×3)<\/b>: The calculation is the most straightforward (just multiply the vectors), but only 3 of the 9 numbers are independent, which is a waste of storage and difficult to read.", "4": "Why does \"orientation\" require several notations?", "3": "Recommended 50 minutes · <b>Try it<\/b> First", "2": "In the previous chapter you used a rotation matrix to rotate the plane. There are other ways to notate \"orientation\" in three dimensions: Euler angles (easy to read) and quaternions (easy to use). In this chapter, you have to drag a 3D block with your own hands, feel the advantages and disadvantages of the three representations, and encounter a real trouble that an aircraft/robot will encounter - <b>Gimbal Lock<\/b>.", "1": "Various representations of rotation:<br>Rotation matrix, Euler angles, quaternions", "0": "FND-06 · Basics of Robotics · Chapter 3 / 12 chapters in total"};window.__ZH_TITLE = "第3章 旋转的多种表示 · 机器人技术基础";window.__EN_TITLE = "Chapter 3 Multiple representations of rotation·Basics of robotics technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

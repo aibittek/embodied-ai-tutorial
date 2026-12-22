@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第13章 小项目：串口命令行控制 LED · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第13章 小项目：串口命令行控制 LED · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 13 章 / 共 13 章</div>
+    <h1>小项目：串口命令行控制 LED</h1>
+    <p class="sub">上位机发一行文字 <code>led on</code>，板子点亮 LED 并回一句 <code>OK</code>。这个 20 行的小项目用到了数组、指针、结构体、状态机、环形缓冲和 printf。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一行命令从串口到 LED 要经过哪几段</h2>
+    <p>点「下一步」看字节怎么被搬进缓冲、怎么被切成命令、怎么被执行并回显。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="小项目：串口命令行控制 LED"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把前面 11 讲拼成一个能跑的小系统</h2>
+    <p>这个项目的结构是所有嵌入式命令行的原型：<b>中断只收字节 → 环形缓冲转运 → 主循环切行 → 解析器分派 → 执行器动作 → 回显反馈</b>。把「解析」和「执行」分开，是后续写状态机、写协议、写 RTOS 任务的基础。命令表用一个 <code>struct { const char *name; void (*fn)(void); }</code> 数组，加命令只要加一行。</p>
+    <ul><li>先写「收字节 + 回显」的最小版本</li><li>加环形缓冲，把中断和主循环解耦</li><li>按 \n 切行，用 strcmp 匹配命令</li><li>把动作写成函数，用命令表注册，最后加 help 输出</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在中断里直接解析整条命令：耗时长，会把别的中断拖掉。</li><li>用全局变量到处传状态：改成「谁拥有这个状态谁改它」，否则后面加功能互相打架。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>如果命令表用结构体数组 + 函数指针，新增一条 <code>blink</code> 命令要改几处？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">只要在命令表里<b>加一行</b>，解析和执行代码都不用动——这就是表驱动的好处。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的串口协议、<b>ROS2</b> 的节点命令行参数、<b>机器人驱动控制</b> 的调试接口都会用这套结构。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="12-data-structures.html">← 上一讲 · 常见数据结构：栈、队列、链表</a><a class="btn" href="../c-lang.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "每一段只做一件事，出错才好定位", "nodes": [{"n": "UART 中断", "d": "收到 1 字节"}, {"n": "环形缓冲", "d": "暂存未处理字节"}, {"n": "逐行解析", "d": "遇 \\n 切一行"}, {"n": "命令匹配", "d": "led / help"}, {"n": "执行", "d": "GPIO 写 1/0"}, {"n": "回显", "d": "printf OK"}], "steps": [{"hi": [0], "msg": "① UART 收到一个字节触发中断：只做「存起来」，不清洗、不解析"}, {"hi": [1], "msg": "② 存进环形缓冲——这就是第 11 讲的用法，中断和主循环靠它解耦"}, {"hi": [2], "msg": "③ 主循环不断取字节拼成行，遇到换行符 \\n 就切出完整命令（第 5 讲的 char 数组）"}, {"hi": [3], "msg": "④ 用 strcmp 比较命令字符串（第 7 讲），匹配则进入对应动作"}, {"hi": [4], "msg": "⑤ 执行：写 GPIO。注意用状态变量记录 LED 当前状态，而不是反推硬件"}, {"hi": [5], "msg": "⑥ 回显 OK / ERROR，让上位机知道结果；这一步让调试变简单"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 13 Small project: Serial port command line control LED · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 13 of 13</div>
+    <h1>Small project: Serial port command line control LED</h1>
+    <p class="sub">The host computer sends a line of text <code>led on</code>, and the board lights up the LED and replies with <code>OK</code>. This 20-line little project uses arrays, pointers, structures, state machines, ring buffers, and printf.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How many stages does a line of command go through from the serial port to the LED?</h2>
+    <p>Click "Next" to see how bytes are moved into the buffer, how they are cut into commands, how they are executed and echoed.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Small project: Serial port command line control LED"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Turn the previous 11 lectures into a small system that can run</h2>
+    <p>The structure of this project is the prototype of all embedded command lines: <b>Interrupt only receives bytes → Ring buffer transfer → Main loop line cutting → Parser dispatch → Executor action → Echo feedback</b>. Separating "parsing" and "execution" is the basis for subsequent writing state machines, protocols, and RTOS tasks. The command table uses a <code>struct { const char *name; void (*fn)(void); }</code> array. To add a command, you only need to add one line.</p>
+    <ul><li>First write the minimum version of "collect bytes + echo"</li><li>Add a ring buffer to decouple interrupts from the main loop</li><li>Press \n to cut lines and use strcmp to match commands</li><li>Write the action as a function, register it with the command table, and finally add help output</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Parse the entire command directly in the interrupt: it takes a long time and will drag out other interrupts.</li><li>Use global variables to pass status everywhere: Change it to "Whoever owns this status can change it", otherwise functions will be added later to fight with each other.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If the command list uses structure array + function pointer, how many changes should be made to add a new <code>blink</code> command?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">As long as you <b>add a row</b> to the command table, the code will be parsed and executed without touching it - this is the benefit of table driving.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The serial port protocol of <b>embedded system</b>, the node command line parameters of <b>ROS2</b>, and the debugging interface of <b>robot driver control</b> all use this structure.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="12-data-structures.html">← Previous · Common data structures: stack, queue, linked list</a><a class="btn" href="../c-lang.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Only do one thing in each paragraph, only when mistakes are made can it be easily positioned", "nodes": [{"n": "UART interrupt", "d": "1 byte received"}, {"n": "ring buffer", "d": "Temporary storage of unprocessed bytes"}, {"n": "Parse line by line", "d": "If \\n occurs, cut to one line"}, {"n": "command matching", "d": "led / help"}, {"n": "implement", "d": "GPIO write 1/0"}, {"n": "echo", "d": "printf OK"}], "steps": [{"hi": [0], "msg": "① UART receives a byte to trigger an interrupt: only \"save\", no cleaning or parsing"}, {"hi": [1], "msg": "② Store in the ring buffer - this is the usage in Lecture 11. It decouples the interrupt and the main loop."}, {"hi": [2], "msg": "③ The main loop continuously fetches bytes to form lines. When encountering the newline character \\n, it cuts out the complete command (char array in Lecture 5)."}, {"hi": [3], "msg": "④ Use strcmp to compare command strings (Lecture 7). If they match, enter the corresponding action."}, {"hi": [4], "msg": "⑤ Execution: Write GPIO. Note that state variables are used to record the current state of the LED, rather than inferring the hardware."}, {"hi": [5], "msg": "⑥ Echo OK / ERROR to let the host computer know the result; this step makes debugging easier"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

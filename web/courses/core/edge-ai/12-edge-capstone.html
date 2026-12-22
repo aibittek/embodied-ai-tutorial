@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：端侧跑通感知-决策链路 · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：端侧跑通感知-决策链路 · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 12 章 / 共 12 章</div>
+    <h1>综合：端侧跑通感知-决策链路</h1>
+    <p class="sub">最后把整条链串起来：采集 → 推理 → 决策 → 控制，并算清每一段时延与安全兜底。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>端到端链路怎么保证「不会因为模型崩了而失控」</h2>
+    <p>点「下一步」看完整链路与安全设计。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：端侧跑通感知-决策链路"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>摄像头看到红灯 → 减速</h2>
+    <p>端侧感知-决策链路的交付标准：<b>功能通、延迟稳（看 P99 而不只平均）、异常可安全停</b>。安全兜底必须独立于模型（硬件看门狗、超时判定、限速/急停）。压测看：长时间运行的内存增长、延迟分布、丢帧率。把这些指标写进 README，才算「能交付」。</p>
+    <ul><li>分段测延迟，算端到端 P99</li><li>加超时与低置信度保守策略</li><li>长时间压测看稳定性</li><li>写清指标与已知限制</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只报平均延迟：P99 才决定会不会「偶尔撞」。</li><li>模型异常没有兜底：崩了就撞/失控。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么说「安全兜底不能依赖模型」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">模型可能输出错误或超时；兜底要用独立机制（看门狗、超时、限速、急停）保证最坏情况仍安全。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧部署</b> 交付；<b>智能机械臂小车</b> 与 <b>人形</b> 的端侧感知部分。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-data-loop.html">← 上一讲 · 训练-量化-部署的数据闭环</a><a class="btn" href="../edge-ai.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "安全兜底必须是「不依赖模型」的独立路径", "nodes": [{"n": "采集", "d": "V4L2/双缓冲"}, {"n": "预处理", "d": "letterbox"}, {"n": "推理", "d": "NPU 模型"}, {"n": "后处理", "d": "解码/NMS"}, {"n": "决策+控制", "d": "限速/停车"}], "steps": [{"hi": [0, 1, 2], "msg": "① 采集+预处理+推理：双缓冲流水，跑满帧率"}, {"hi": [3], "msg": "② 后处理：解码、阈值、坐标还原；低置信度→保守策略"}, {"hi": [4], "msg": "③ 决策：看到障碍/红灯 → 限速/停车（带速度/加速度约束）"}, {"hi": [4], "msg": "④ 安全：模型异常/超时/无输入 → 立即停车（硬件看门狗也要有）"}, {"hi": [3], "msg": "⑤ 压测：长时间跑、看延迟分布（P99）与内存是否泄漏"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: End-side run-through sensing-decision-making link · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 12 of 12</div>
+    <h1>Comprehensive: End-side run-through sensing-decision-making link</h1>
+    <p class="sub">Finally, the entire chain is strung together: collection → reasoning → decision-making → control, and the delay and security details of each section are calculated.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to ensure that the end-to-end link "will not lose control due to model collapse"</h2>
+    <p>Click "Next" to see the complete link and security design.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: End-side run-through sensing-decision-making link"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The camera sees a red light → slow down</h2>
+    <p>Delivery standards for end-side sensing-decision-making links: <b>functionality, stable latency (see P99, not just average), and safe shutdown when exceptions occur</b>. Safety measures must be independent of the model (hardware watchdog, timeout, speed limit/emergency stop). Stress test to see: long-running memory growth, latency distribution, and frame loss rate. Only by writing these indicators into the README can it be considered "deliverable".</p>
+    <ul><li>Measure delay in segments and calculate end-to-end P99</li><li>Add timeout and low confidence conservative strategy</li><li>Long-term pressure test to see stability</li><li>Write down the metrics and known limitations</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only report the average delay: P99 to determine whether there will be "occasional collisions".</li><li>There is no guarantee when the model is abnormal: if it collapses, it will crash/lose control.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is it said that "safety cannot rely on models"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The model may output errors or timeout; independent mechanisms (watchdog, timeout, speed limit, emergency stop) must be used to ensure that the worst case scenario is still safe.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>End-side deployment</b> delivery; <b>Intelligent robotic arm car</b> and <b>Humanoid</b> end-side sensing part.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-data-loop.html">← Previous · Data closed loop of training-quantification-deployment</a><a class="btn" href="../edge-ai.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The safety net must be an independent path that is “not dependent on the model”", "nodes": [{"n": "collection", "d": "V4L2/double buffering"}, {"n": "preprocessing", "d": "letterbox"}, {"n": "reasoning", "d": "NPU model"}, {"n": "Post-processing", "d": "Decode/NMS"}, {"n": "Decision+Control", "d": "Speed ​​limit/parking"}], "steps": [{"hi": [0, 1, 2], "msg": "① Acquisition + preprocessing + inference: double buffering pipeline, running at full frame rate"}, {"hi": [3], "msg": "② Post-processing: decoding, thresholding, coordinate restoration; low confidence → conservative strategy"}, {"hi": [4], "msg": "③ Decision: see obstacle/red light → speed limit/stop (with speed/acceleration constraints)"}, {"hi": [4], "msg": "④ Safety: Model exception/timeout/no input → stop immediately (hardware watchdog is also required)"}, {"hi": [3], "msg": "⑤ Stress test: run for a long time to see whether the delay distribution (P99) and memory leaks"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

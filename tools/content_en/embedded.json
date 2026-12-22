@@ -1,0 +1,1031 @@
+{
+ "course": {
+  "slug": "embedded",
+  "code": "CORE-EI-01",
+  "name": "嵌入式系统（含C语言基础）",
+  "dir": "core",
+  "total": 13
+ },
+ "chapters": [
+  {
+   "no": "02",
+   "slug": "toolchain",
+   "t": "Development environment and tool chain",
+   "h2": "From one line of code to running on the board",
+   "hook": "Once the code is written on the computer, how can it be turned into machine code on the board? There are four stages to go through: compilation, linking, downloading, and running. Use CubeMX to build a project, click \"Download\" once, and these four steps will be completed automatically.",
+   "q": "What exactly happens when you click \"Burn\"?",
+   "why": "Click \"Next\" to see the complete chain of downloads and the typical symptoms of problems in each link.",
+   "fig": {
+    "k": "blocks",
+    "hint": "When reporting an error, first check which level it is: compilation error, link error, or download failure.",
+    "nodes": [
+     {
+      "n": "write code",
+      "d": "main.c / .h"
+     },
+     {
+      "n": "CubeMX",
+      "d": "Generate initialization code"
+     },
+     {
+      "n": "compile",
+      "d": "arm-none-eabi-gcc"
+     },
+     {
+      "n": "download",
+      "d": "ST-Link / SWD"
+     },
+     {
+      "n": "run",
+      "d": "Execute in Flash"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       1
+      ],
+      "msg": "① CubeMX selects the chip, configures the clock and peripherals, and generates the initialization code (no need to check the manual to configure the register)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Compile: C → object file, a syntax/type error is reported, see the first line"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Download: Burn into Flash through SWD, connect the three wires GND, SWDIO and SWCLK"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Run: After power-on reset, fetch the instruction from Flash and execute it. Use the serial port to print to see if it is alive."
+     }
+    ]
+   },
+   "idea": "Four-piece tool chain set: <b>IDE/editor + compiler (arm-none-eabi-gcc) + downloader (ST-Link) + debugger</b>. The verification sequence is always \"first print, then light, then function\": printing a line of hello on the serial port is the fastest way to confirm that the clock, download, and operation are all correct. When debugging, use <b>breakpoint</b> to stop and look at variables, which is much faster than repeatedly burning and guessing the cause.",
+   "steps": [
+    "Install the compiler/IDE and downloader driver",
+    "CubeMX construction project, only open the clock and serial port",
+    "Compile and download, check if there is hello on the serial port",
+    "Add GPIO lighting, and finally add breakpoint verification"
+   ],
+   "pit": [
+    "Clock mismatching (the external crystal oscillator is not started but is counted as external): the serial port becomes garbled and the delay is inaccurate.",
+    "There is a problem with the BOOT pin or reset circuit: it can be downloaded but not run, or it cannot be connected at all."
+   ],
+   "quiz": [
+    "The compilation passes but the board does not respond. Which troubleshooting step should be done first?",
+    "First confirm whether the program is running: use the serial port to print or flip a GPIO to connect to the LED (first confirm that the clock and download are normal)."
+   ],
+   "app": "Each subsequent chapter runs on this environment; the FOC firmware of <b>Motor Drive Control</b> is also the same tool chain."
+  },
+  {
+   "no": "03",
+   "slug": "gpio",
+   "t": "GPIO: input and output and pull-down",
+   "h2": "A pin either talks or listens",
+   "hook": "The LED is connected to the pin, and when you write 1, it turns on, and when you write 0, it turns off; the button is connected to the pin, and you can read it to know whether it has been pressed. The most basic peripheral and the prototype of all drivers.",
+   "q": "Why do buttons need to be pulled up and down, and why do they need to be “anti-shaked”?",
+   "why": "Look at the connection method of a button: the pin is configured as an input pull-up. It reads 1 when it is not pressed, and reads 0 when it is pulled to ground when pressed. Click \"Next\" to see what the jitter looks like.",
+   "fig": {
+    "k": "steps",
+    "hint": "The mechanical button will vibrate for 5~20ms when pressed/released.",
+    "steps": [
+     {
+      "t": "① GPIO equipped with input pull-up: reads 1 when not pressed (pulled high)",
+      "d": {
+       "pin mode": "input+pull-up",
+       "Release the button": "Reading 1",
+       "level": "3.3V"
+      },
+      "hi": [
+       "Release the button"
+      ]
+     },
+     {
+      "t": "② Press: the pin is shorted to ground and the reading is 0",
+      "d": {
+       "reading": 0,
+       "level": "0V",
+       "action": "\"Push\" detected"
+      },
+      "hi": [
+       "reading"
+      ]
+     },
+     {
+      "t": "③ Real waveform: jitter for 5ms when pressed, and the reading jumps between 0/1",
+      "d": {
+       "Jitter": "0,1,0,1,0…",
+       "continued": "5~20ms",
+       "Misjudgment": "will be treated as if it has been pressed multiple times."
+      },
+      "hi": [
+       "Jitter"
+      ]
+     },
+     {
+      "t": "④ Software debounce: Delay 20ms after detecting changes and read again",
+      "d": {
+       "delay": "20ms",
+       "Read again": "Confirm level",
+       "result": "Only recognize it once"
+      },
+      "hi": [
+       "Read again"
+      ]
+     },
+     {
+      "t": "⑤ Output driver LED: push-pull output write 0/1",
+      "d": {
+       "model": "push-pull output",
+       "write 1": "LED on",
+       "write 0": "LED off",
+       "Series current limiting resistor": "220Ω~1kΩ"
+      },
+      "hi": [
+       "write 1"
+      ]
+     }
+    ]
+   },
+   "idea": "GPIO has four commonly used modes: <b>push-pull output</b> (can actively output high and low, driving LED), <b>open-drain output</b> (can only be pulled low and relies on external pull-up, suitable for I2C), <b>input floating</b> (the pin is not connected to a resistor and is easy to jump randomly), <b>input pull-up/pull-down</b> (internal resistor stabilizes the level, most commonly used for buttons). Use <code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1)</code> to write the register, and <code>HAL_GPIO_ReadPin</code> to read.",
+   "fml": [
+    "Write: HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1); Read: x = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);",
+    "Push-pull = active output high and low; open drain = only pull low; pull-up/pull-down = give the input a default level"
+   ],
+   "steps": [
+    "First configure the pins in CubeMX to the required mode and turn on the clock",
+    "Before writing code, confirm whether \"high level is valid or low level is valid\"",
+    "All input types must be debounced (software delay or RC hardware)",
+    "Use macros to encapsulate pins and don’t scatter the magic numbers"
+   ],
+   "pit": [
+    "Forgot to enable the GPIO clock: no response after writing to the register.",
+    "Floating input is used as a key press: your fingers jump randomly when approaching (susceptible to interference)."
+   ],
+   "quiz": [
+    "The button is connected between the pin and ground. Should it be equipped with an input pull-up or pull-down?",
+    "<b>Pull-up</b>: When released, it is pulled up to read 1, and when pressed to ground, it reads 0."
+   ],
+   "app": "<b>Motor drive control</b> Measure motor direction/enabling foot, <b>Robot drive and control</b> limit switch and LED indication."
+  },
+  {
+   "no": "04",
+   "slug": "interrupts",
+   "t": "Interrupts and external interrupts",
+   "h2": "Put down what you are doing and respond immediately",
+   "hook": "The main loop polls the keys, and the pressed one may happen to be missed (in delay). Interrupts allow the hardware to call the CPU directly: if there is an event, it will be processed immediately.",
+   "q": "Why is interrupt faster than polling and what is the cost?",
+   "why": "Click \"Next\" to see the timing of the main loop being interrupted by an interrupt, and why slow work cannot be done during the interrupt.",
+   "fig": {
+    "k": "steps",
+    "hint": "The interrupt service function should be short: easy to get in and easy to get out.",
+    "steps": [
+     {
+      "t": "① The main loop is busy: delay or calculating data",
+      "d": {
+       "CPU": "main loop",
+       "event": "The button is coming",
+       "state": "Polling will be missed"
+      },
+      "hi": [
+       "event"
+      ]
+     },
+     {
+      "t": "② Event triggered interrupt: CPU saves the scene and jumps to ISR",
+      "d": {
+       "action": "save register",
+       "Jump": "EXTI0_IRQHandler",
+       "time consuming": "About tens of ns"
+      },
+      "hi": [
+       "Jump"
+      ]
+     },
+     {
+      "t": "③ Only do the minimum thing in the ISR: set the flag bit",
+      "d": {
+       "ISR content": "flag = 1;",
+       "time consuming": "< 1µs",
+       "prohibit": "long delay/print"
+      },
+      "hi": [
+       "ISR content"
+      ]
+     },
+     {
+      "t": "④ Return to the main loop to continue. The main loop sees the flag and then processes it.",
+      "d": {
+       "main loop": "if(flag) processing",
+       "benefit": "Fast response",
+       "Division of labor": "ISR is fast, main loop is slow"
+      },
+      "hi": [
+       "benefit"
+      ]
+     },
+     {
+      "t": "⑤ Priority: Multiple interrupts come at the same time, high priority responds first",
+      "d": {
+       "NVIC": "Configurable preemption priority",
+       "in principle": "Motor/Safety > Communication > Display"
+      },
+      "hi": [
+       "in principle"
+      ]
+     }
+    ]
+   },
+   "idea": "Three elements of interrupt: <b>Interrupt source</b> (external pin transition, timer overflow, serial port reception), <b>Vector table</b> (which interrupt goes to which function), <b>Priority</b> (who is configured first by NVIC). The discipline of the interrupt service function (ISR): <b>Fast in and fast out</b>, only \"record flags/move data\", leaving complex logic to the main loop or task. Variables shared between the interrupt and the main loop must be added <code>volatile</code>, otherwise the main loop cannot read the new value after the compiler optimizes it.",
+   "fml": [
+    "void HAL_GPIO_EXTI_Callback(uint16_t pin){ if(pin == GPIO_PIN_0) flag = 1; }      volatile int flag;",
+    "HAL style: EXTI0_IRQHandler -> HAL_GPIO_EXTI_IRQHandler() clears the pending bit for you -> callback HAL_GPIO_EXTI_Callback(). If you write the register-level ISR yourself, you must clear the interrupt flag by hand, or it fires again immediately on return."
+   ],
+   "steps": [
+    "Enable interrupts, configure priorities, and write ISR",
+    "The ISR only sets the flag or puts the data into the buffer.",
+    "Process business in the main loop",
+    "Add <code>volatile</code> to shared variables; turn off interrupts to perform atomic operations when necessary"
+   ],
+   "pit": [
+    "Printf/delay in ISR: other interrupts are stuck, and the system seems to freeze.",
+    "In a hand-written ISR, forgetting to clear the interrupt flag makes it re-enter at once, so the program looks stuck in the ISR. With HAL, HAL_GPIO_EXTI_IRQHandler clears the flag for you."
+   ],
+   "quiz": [
+    "Why can't delay_ms(100) be called in ISR?",
+    "During the delay period, other interrupts cannot come in, the main loop is stopped, and the system will lose events (and blocking delays will completely invalidate real-time performance)."
+   ],
+   "app": "<b>Embedded system</b>'s encoder counting and serial port reception; <b>Motor drive control</b>'s PWM update and over-current protection all rely on interrupts."
+  },
+  {
+   "no": "05",
+   "slug": "timers-pwm",
+   "t": "Timer: timing, PWM, input capture",
+   "h2": "Turn time into a countable grid",
+   "hook": "Using delay for delay will \"stuck\" the CPU; the timer lets the hardware count the clock by itself and notify you when the count is up. The same timer can also output a square wave - adjusting the duty cycle can adjust the LED brightness and motor speed.",
+   "q": "How does the duty cycle of PWM become \"half voltage\"?",
+   "why": "Look at a PWM waveform: the period is fixed, and the high level ratio (duty cycle) can be adjusted. Next, use the duty cycle slider to see how the average value of the equivalent output changes.",
+   "fig": {
+    "k": "plot",
+    "fx": "x< p.d?1:0",
+    "xr": [
+     0,
+     1
+    ],
+    "yr": [
+     -0.1,
+     1.3
+    ],
+    "params": [
+     {
+      "k": "d",
+      "l": "duty cycle",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.05,
+      "v": 0.5
+     }
+    ],
+    "n": 800,
+    "probe": {
+     "x": 0.4
+    },
+    "marks": [
+     {
+      "x": 0,
+      "l": "",
+      "c": "var(--accent-teal)"
+     }
+    ],
+    "xlab": "Position within the cycle (0~1)",
+    "ylab": "level",
+    "ro": [
+     {
+      "l": "average (equivalent)",
+      "e": "p.d",
+      "c": "am"
+     }
+    ],
+    "cap": "Duty cycle 50%",
+    "tip": "Drag the duty cycle to 20%, and the average value will become 0.2"
+   },
+   "idea": "The core of the timer is three numbers: <b>Prescaler PSC</b> (reduce the main frequency), <b>Auto-reload value ARR</b> (count up to one cycle), <b>Count CNT</b>. Timing = (PSC+1)(ARR+1)/clock frequency. When doing PWM: <b>Frequency = clock/((PSC+1)(ARR+1))</b>, <b>Duty cycle = CCR/(ARR+1)</b>. The same average voltage is given to the motor. The higher the frequency, the smoother it will be, but if it is too high, the switching loss will be large; the steering gear needs 50Hz, and the motor commonly uses 10~20kHz.",
+   "fml": [
+    "f_pwm = f_clk / ((PSC+1)*(ARR+1))        duty = CCR / (ARR+1)",
+    "PSC prescaler; ARR automatic reload; CCR comparison value (determines duty cycle)"
+   ],
+   "steps": [
+    "Calculate: How much frequency is required → Determine PSC and ARR",
+    "Enable timer interrupt to do 1ms beat, instead of delay",
+    "If you want PWM, open the corresponding channel and set CCR to change the duty cycle.",
+    "To measure pulse width, use input capture (record edge time)"
+   ],
+   "pit": [
+    "Frequency and resolution conflict: A small ARR means low resolution (thick duty cycle steps), and a large ARR means low frequency.",
+    "Think of PWM as \"analog voltage\": it just switches quickly and the load side is smoothed by inertia/inductance."
+   ],
+   "quiz": [
+    "What is the frequency of PWM at 48MHz, PSC=47, ARR=999?",
+    "48MHz/(48×1000) = <b>1000Hz = 1kHz</b>。"
+   ],
+   "app": "Three-phase PWM and SVPWM for <b>Motor drive control</b>, 50Hz servo signal for <b>Robot drive and control</b>, and LED dimming."
+  },
+  {
+   "no": "06",
+   "slug": "encoder",
+   "t": "Encoder interface and speed measurement",
+   "h2": "Know how fast the motor turns and where it turns",
+   "hook": "Just by looking at the PWM, you don't know how much the motor is really rotating - it will stall or slip. Each time the encoder rotates a series of pulses, you can use the encoder mode of the timer to count the pulses to know how much and in what direction it has rotated.",
+   "q": "How to determine the direction of the phase difference between A/B two phases",
+   "why": "Look at the two square waves of A and B: A leads B by 90°, which is forward rotation, and B leads A, which is reverse rotation. Click \"Next\" to see how the count increases and decreases with the edge.",
+   "fig": {
+    "k": "steps",
+    "hint": "Quadruple frequency: both the rising and falling edges of A and B are counted, and the accuracy is increased by 4 times.",
+    "steps": [
+     {
+      "t": "① Forward rotation: B is low when A rises → count +1",
+      "d": {
+       "A": "↑",
+       "B": 0,
+       "direction": "just",
+       "count": 1
+      },
+      "hi": [
+       "count"
+      ]
+     },
+     {
+      "t": "② Move one more grid: A is high when B rises → count +1 → 2",
+      "d": {
+       "A": 1,
+       "B": "↑",
+       "direction": "just",
+       "count": 2
+      },
+      "hi": [
+       "count"
+      ]
+     },
+     {
+      "t": "③ Reverse: B is high when A rises → count −1",
+      "d": {
+       "A": "↑",
+       "B": 1,
+       "direction": "opposite",
+       "count": "2→1"
+      },
+      "hi": [
+       "direction"
+      ]
+     },
+     {
+      "t": "④ After quadrupling the frequency, 4×line counts per revolution (1000 lines → 4000)",
+      "d": {
+       "Number of lines": 1000,
+       "quadruple frequency": "4×",
+       "count per revolution": 4000,
+       "resolution": "0.09°"
+      },
+      "hi": [
+       "count per revolution"
+      ]
+     },
+     {
+      "t": "⑤ Speed ​​measurement (M method): Δcnt within fixed period T, speed = Δcnt/(4N·T)",
+      "d": {
+       "T": "10ms",
+       "Δcnt": 400,
+       "rpm": "about 600"
+      },
+      "hi": [
+       "rpm"
+      ]
+     }
+    ]
+   },
+   "idea": "Incremental encoder outputs <b>A/B two-channel orthogonal square waves</b>: the phase difference determines the direction, and the number of pulses determines the displacement. The \"encoder mode\" hardware of the STM32 timer automatically counts and determines the direction without software intervention. There are two methods for measuring speed: <b>M method</b> (timing pulses, accurate at high speeds, large quantization error at low speeds), <b>T method</b> (measuring the time between two pulses, accurate at low speeds). Absolute/magnetic encoders (AS5600, etc.) know the absolute angle when powered on, suitable for joints.",
+   "fml": [
+    "Counts per revolution = 4 × number of lines Rotation speed = Δcnt / (4N·T) T method: ω = Δθ / Δt",
+    "The quadruple frequency uses the rising + falling edges of A and B; the direction is determined by the phase relationship of the two phases."
+   ],
+   "steps": [
+    "The timer is equipped with an encoder mode and can directly read the CNT to obtain the position.",
+    "Open another timer to set a 10ms beat, and calculate the difference Δcnt to get the speed.",
+    "Use T method to measure cycle more accurately in low-speed scenarios",
+    "After powering on, perform zero point/direction calibration first and write it into the calibration process."
+   ],
+   "pit": [
+    "If the direction is reversed and not checked: the speed loop becomes positive feedback, and the car will fly as soon as the loop is closed.",
+    "The counting overflow is not processed: the 16-bit counter wraps around after a few turns, and the position is accumulated according to the difference."
+   ],
+   "quiz": [
+    "After quadrupling the frequency of the 1000-line encoder, how many counts will the motor produce per revolution?",
+    "4×1000 = <b>4000</b> counts (corresponds to 0.09° resolution)."
+   ],
+   "app": "FOC sensory feedback and speed loop of <b>Motor drive control</b>, joint position closed loop of <b>Robot drive and control</b>, odometer of <b>embedded system</b>."
+  },
+  {
+   "no": "07",
+   "slug": "adc-dac",
+   "t": "ADC and DAC: reading analog quantities",
+   "h2": "Cut 0~3.3V into 4096 steps",
+   "hook": "Battery voltage, current sampling, and temperature are all continuous voltages, and the microcontroller can read numbers. The ADC quantizes the voltage into a 12-bit integer; in turn, the DAC/PWM converts the digital back into an analog quantity.",
+   "q": "How quantization error and sampling time affect results",
+   "why": "The figure below is the transfer curve of the ADC (horizontal axis input voltage, vertical axis code value). The one-stop difference between the steps is the quantization error; drag the reference voltage Vref to see how the range changes.",
+   "fig": {
+    "k": "plot",
+    "fx": "floor(x/p.vref*4095)",
+    "xr": [
+     0,
+     3.6
+    ],
+    "params": [
+     {
+      "k": "vref",
+      "l": "Reference voltage Vref (V)",
+      "min": 2.5,
+      "max": 3.6,
+      "step": 0.1,
+      "v": 3.3
+     }
+    ],
+    "probe": {
+     "x": 1.8
+    },
+    "marks": [
+     {
+      "x": 0,
+      "l": "",
+      "c": "var(--accent-teal)"
+     }
+    ],
+    "xlab": "Input voltage (V)",
+    "ylab": "ADC code value (12 bits)",
+    "ro": [
+     {
+      "l": "code value",
+      "e": "floor(x/p.vref*4095)",
+      "d": 0,
+      "c": "am"
+     },
+     {
+      "l": "Voltage",
+      "e": "x",
+      "d": 2
+     }
+    ],
+    "cap": "Vref=3.3V",
+    "tip": "Drag the probe to 3.3V, the code value should be 4095"
+   },
+   "idea": "The 12-bit ADC divides 0~Vref into 4096 levels, <b>voltage = code value/4095 × Vref</b>, and the minimum resolvable voltage = Vref/4096 (about 0.8mV at 3.3V). To read accurately: ① <b>Reference voltage</b> must be stable; ② <b>Sampling time</b> must be long enough (to allow the internal capacitance to be fully charged, longer when the source impedance is large); ③ <b>Calibration</b> (two-point method to eliminate zero bias and gain errors). For current sampling, op amps are commonly used to amplify and then send to ADC, or use on-chip op amps; continuous sampling is done using DMA, which does not occupy the CPU.",
+   "fml": [
+    "V = code / 4095 × Vref resolution = Vref / 4096 I = V_shunt / R_shunt",
+    "Vref determines the range; the sampling time is determined by the source impedance and sampling capacitance; DMA is used for continuous sampling"
+   ],
+   "steps": [
+    "First make sure the input range does not exceed Vref. If it exceeds Vref, voltage divider/amplification is required.",
+    "Select the sampling time (check the formula in the data sheet, it is better to be long than short)",
+    "Use DMA to move samples continuously and calculate the average value in advance.",
+    "Do two-point calibration: zero offset + gain"
+   ],
+   "pit": [
+    "The reference voltage is incorrectly connected or unstable: the overall reading drifts (this is the most common pitfall of current sampling).",
+    "The sampling time is too short: the reading is lower than the true value or jumps."
+   ],
+   "quiz": [
+    "Vref=3.3V, 12-bit ADC, how many volts does the code value 1024 correspond to?",
+    "1024/4095×3.3 ≈ <b>0.825V</b> (about 1/4 range)."
+   ],
+   "app": "Three-phase current sampling and bus voltage detection for <b>motor drive control</b>, and battery/temperature monitoring for <b>embedded systems</b>."
+  },
+  {
+   "no": "08",
+   "slug": "uart",
+   "t": "Serial UART: Let the board talk",
+   "h2": "Two lines, you can talk at an agreed speed",
+   "hook": "The most practical peripheral for debugging: the board sends a line of text to the computer, and you immediately know what it is thinking. UART is as simple as just two wires, but the baud rate of both parties must match.",
+   "q": "What does a frame of UART look like?",
+   "why": "Click \"Next\" to see the bit sequence of a frame of 8N1: start bit, 8-bit data (low end first), stop bit, and what happens when the baud rate is incorrect.",
+   "fig": {
+    "k": "steps",
+    "hint": "Incorrect baud rate is the first cause of serial port garbled characters",
+    "steps": [
+     {
+      "t": "① The line is idle at high level, waiting for the start bit",
+      "d": {
+       "idle": 1,
+       "start bit": "0",
+       "baud rate": "115200"
+      },
+      "hi": [
+       "start bit"
+      ]
+     },
+     {
+      "t": "② Start bit: a low level, the receiver starts sampling",
+      "d": {
+       "bit width": "1/115200 ≈ 8.7µs",
+       "sampling": "position center mining"
+      },
+      "hi": [
+       "bit width"
+      ]
+     },
+     {
+      "t": "③ 8-bit data, low-order bit first: 0x41 = 0100 0001 → Send 1,0,0,0,0,0,1,0",
+      "d": {
+       "byte": "0x41 = 'A'",
+       "order": "LSB first",
+       "bit check": "None (N)"
+      },
+      "hi": [
+       "order"
+      ]
+     },
+     {
+      "t": "④ The stop bit is raised by 1 bit, and one frame ends",
+      "d": {
+       "Check digit": "none",
+       "Stop bit": 1,
+       "Frame length": "1+8+1 = 10 digits"
+      },
+      "hi": [
+       "Stop bit"
+      ]
+     },
+     {
+      "t": "⑤ The baud rate does not match: the receiver samples according to the wrong bit width, all garbled characters",
+      "d": {
+       "symptom": "Garbled characters/frame errors",
+       "examine": "baud rate for both sides"
+      },
+      "hi": [
+       "symptom"
+      ]
+     }
+    ]
+   },
+   "idea": "UART is an <b>asynchronous</b> serial port: there is no clock line, and synchronization relies on the baud rate agreed upon by both parties. Frame format <b>8N1</b> is the most common (8 data bits, no parity, 1 stop bit). It is recommended to use <b>interrupt + ring buffer</b> (Chapter 11) for both sending and receiving: only bytes are moved in the interrupt, and the main loop parses according to the protocol. When using a protocol, it is recommended to add frame header and tail or length field + check (such as CRC8), otherwise the data will be wrong once if it is wrong.",
+   "fml": [
+    "Frame = start bit (0) + 8 data bits (LSB first) + [parity] + stop bit (1) bit time = 1/baud rate",
+    "HAL_UART_Receive_IT(&huart1, buf, 1) interrupts every time it receives 1 byte"
+   ],
+   "steps": [
+    "Both parties agree on the baud rate, data bits, parity, and stop bits",
+    "Turn on the receive interrupt and put the bytes into the ring buffer",
+    "Main loop analysis (framing, verification, distribution)",
+    "Add error handling: timeout, verification failure and resend"
+   ],
+   "pit": [
+    "Only adjust the baud rate on one end: the other end is garbled; change the USB to serial port chip and make sure it is correct.",
+    "Use printf to directly print a large amount of data to the serial port: block the main loop (change DMA or buffering)."
+   ],
+   "quiz": [
+    "115200 baud rate, 8N1, how much time does each byte take?",
+    "10 bits × (1/115200) ≈ <b>86.8µs</b>."
+   ],
+   "app": "<b>Embedded system</b>'s debugging printing and host computer communication, <b>ROS2</b>'s micro-ROS serial port bridge, <b>Robotic arm car</b>'s host computer protocol."
+  },
+  {
+   "no": "09",
+   "slug": "i2c-spi",
+   "t": "I2C and SPI: Connecting sensors and screens",
+   "h2": "Two wires hang a bunch of equipment, or four wires run faster?",
+   "hook": "IMU, magnetic encoder, and OLED all use I2C, which only requires two wires (SCL/SDA); SD cards and high-speed screens commonly use SPI, which requires four wires but can run dozens of MHz. First learn the action of \"reading registers\".",
+   "q": "Why does I2C need pull-up and address?",
+   "why": "Click \"Next\" to see the timing of \"reading the sensor WHO_AM_I register\": start, address + read bit, register address, data, stop.",
+   "fig": {
+    "k": "steps",
+    "hint": "I2C is a two-stage system of \"write address first, then read data\"",
+    "steps": [
+     {
+      "t": "① Starting condition: SDA is pulled low when SCL is high",
+      "d": {
+       "bus": "Idle (pull-up high)",
+       "action": "START",
+       "equipment": "Not chosen yet"
+      },
+      "hi": [
+       "action"
+      ]
+     },
+     {
+      "t": "② Send address: 7-bit address + read/write bit",
+      "d": {
+       "address": "0x68（IMU）",
+       "Read bit": 1,
+       "Slave machine": "Reply ACK (pull SDA low)"
+      },
+      "hi": [
+       "Slave machine"
+      ]
+     },
+     {
+      "t": "③ Write register address 0x75 (WHO_AM_I)",
+      "d": {
+       "register": 117,
+       "content": "Chip ID",
+       "answer": "ACK"
+      },
+      "hi": [
+       "register"
+      ]
+     },
+     {
+      "t": "④ Repeat start + read 1 byte: get 0x68",
+      "d": {
+       "read": "0x68",
+       "significance": "Chip online",
+       "fail": "No one answered"
+      },
+      "hi": [
+       "read"
+      ]
+     },
+     {
+      "t": "⑤ SPI comparison: CS is pulled low to select, SCLK pushes data, and dozens of bytes can be transmitted at a time",
+      "d": {
+       "Number of lines": "4（CS/SCLK/MOSI/MISO）",
+       "speed": "Up to tens of MHz",
+       "cost": "One CS per device"
+      },
+      "hi": [
+       "Number of lines",
+       "speed"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>I2C</b>: two lines (SCL clock, SDA data), <b>open drain + pull-up</b>, each device has a 7-bit address, multiple devices share the bus, and the rate is 100k/400kHz. Reading and writing are all \"send the register address first, and then read and write the data.\" <b>SPI</b>: Four lines (CS/SCLK/MOSI/MISO), full duplex, high speed, each slave has an exclusive CS. The first step in debugging is always to <b>read the ID register</b> (such as <code>WHO_AM_I</code>) to confirm that the chip is online, and then read the data.",
+   "fml": [
+    "I2C read: START → (addr<<1)|1 → read byte → NACK → STOP write: START → (addr<<1)|0 → register → data → STOP",
+    "SPI: CS pulled low → clock pushes byte → CS pulled high; mode is determined by CPOL/CPHA"
+   ],
+   "steps": [
+    "Scan the I2C bus (write addresses 0~127 to see who ACKs) to find the device",
+    "Read ID register to confirm online",
+    "Initialize according to manual (range, rate, interrupt, etc.)",
+    "Read data periodically, be careful to read multiple bytes at once (to avoid reading tearing values)"
+   ],
+   "pit": [
+    "Mixed address 7-bit vs 8-bit: The manual gives 0x68, and the code should write 0x68<<1 (or directly use the 7-bit interface of HAL).",
+    "Forgot the pull-up resistor: the bus stays low and all addresses are not ACKed."
+   ],
+   "quiz": [
+    "A certain address keeps getting NACK during I2C scanning. What could be the reason?",
+    "The device is not connected properly/the address is wrong/the pull-up is not connected/the wire is connected incorrectly; first check the hardware and pull-up, and then confirm whether it is a 7-bit or 8-bit address."
+   ],
+   "app": "AJ magnetic encoder for <b>Motor Drive Control</b>, IMU for <b>Basics of Robotics</b>, and OLED expression screen for <b>Desktop Robot</b>."
+  },
+  {
+   "no": "10",
+   "slug": "freertos-tasks",
+   "t": "Getting Started with FreeRTOS: Tasks and Scheduling",
+   "h2": "Divide a large cycle into several small cycles \"each responsible for its own share\"",
+   "hook": "More and more are added to the main loop: reading the serial port, flashing lights, and calculating PID. One delay blocks everything else. RTOS writes everything as an independent task, which is switched by the scheduler according to priority.",
+   "q": "What happens when task switching",
+   "why": "Click \"Next\" to see the three tasks being scheduled according to priority: high-priority tasks will be preempted when they are ready, and low-priority tasks will have a chance to run only when high-priority tasks are blocked (waiting for delay/queue).",
+   "fig": {
+    "k": "steps",
+    "hint": "In the task, you must \"voluntarily give up\": vTaskDelay or wait for the queue",
+    "steps": [
+     {
+      "t": "① Three tasks: LED (low), UART (medium), Motor (high)",
+      "d": {
+       "LED": "Priority 1",
+       "UART": "Priority 2",
+       "Motor": "Priority 4"
+      },
+      "hi": [
+       "Motor"
+      ]
+     },
+     {
+      "t": "② Motor ready: Immediately seize the CPU and run",
+      "d": {
+       "run": "Motor",
+       "other": "wait"
+      },
+      "hi": [
+       "run"
+      ]
+     },
+     {
+      "t": "③ Motor calls vTaskDelay(1): blocks for 1ms and gives up CPU",
+      "d": {
+       "run": "Motor → blocking",
+       "switch": "UART host"
+      },
+      "hi": [
+       "switch"
+      ]
+     },
+     {
+      "t": "④ The UART is also waiting for data (waiting for the queue), so the LED has a chance to flash.",
+      "d": {
+       "run": "LED",
+       "illustrate": "Blockage will give way"
+      },
+      "hi": [
+       "illustrate"
+      ]
+     },
+     {
+      "t": "⑤ When 1ms arrives, the Motor becomes ready, grab it back immediately",
+      "d": {
+       "run": "Motor",
+       "Main points": "High priority always runs first"
+      },
+      "hi": [
+       "Main points"
+      ]
+     }
+    ]
+   },
+   "idea": "The core concepts of RTOS: <b>Task</b> (independent stack + priority), <b>Scheduler</b> (preemptive: grab high priority when ready), <b>Blocking</b> (delay / wait for queue / wait for semaphore to give up the CPU). Three iron rules in tasks: ① Don’t wait (use blocking API, don’t write while(1){}); ② Don’t make the stack too small; ③ Use synchronization mechanism for shared data.",
+   "steps": [
+    "Divide by \"one task per thing\" to estimate stack size",
+    "High priority given to time-sensitive tasks (motors, protection)",
+    "Use vTaskDelay / xQueueReceive in the task to give up CPU",
+    "Start running first, then use the serial port to check the task status to see who is busy."
+   ],
+   "pit": [
+    "Writing while(1) in the task does not mean idling: tasks of the same level or low priority will never run.",
+    "The task stack is too small: it runs away randomly (make it larger first, then adjust the water mark to smaller size)."
+   ],
+   "quiz": [
+    "Why does the Motor task have to call vTaskDelay or wait for the queue?",
+    "If it is not blocked, it will always be ready, and low-priority tasks and idle tasks cannot grab the CPU (and IDLE cleaning cannot be done)."
+   ],
+   "app": "FOC and communication subtasks of <b>Motor drive control</b>, slave computer firmware of <b>Smart robotic arm car</b>, and multitasking of <b>desktop host computer</b>."
+  },
+  {
+   "no": "11",
+   "slug": "freertos-sync",
+   "t": "FreeRTOS Advanced: Synchronization and Real-time",
+   "h2": "After the data is transmitted, it must be ensured that \"there will be no fighting\"",
+   "hook": "How to hand over a task when a frame of data is received during interruption? Both tasks need to use the same structure. How to prevent half of it from being read? Answer: Queues and mutexes.",
+   "q": "What problems do queues, semaphores, and mutexes solve?",
+   "why": "Click \"Next\" to see the transfer of \"Interrupt → Queue → Task\" and the process of mutex protecting shared variables.",
+   "fig": {
+    "k": "steps",
+    "hint": "Only the xxxFromISR version of the API can be used in interrupts",
+    "steps": [
+     {
+      "t": "① Interrupt receives 1 byte: xQueueSendFromISR is inserted into the queue",
+      "d": {
+       "queue": "Length 16",
+       "put in": "1 byte",
+       "action": "FromISR"
+      },
+      "hi": [
+       "action"
+      ]
+     },
+     {
+      "t": "② Task waiting queue: xQueueReceive is blocked and wakes up immediately when there is data.",
+      "d": {
+       "Task": "Blocking → Ready",
+       "get": "1 byte",
+       "Delay": "μs level"
+      },
+      "hi": [
+       "get"
+      ]
+     },
+     {
+      "t": "③ Two tasks share variables: both advance xSemaphoreTake(mutex)",
+      "d": {
+       "Task A": "Hold lock",
+       "Task B": "wait",
+       "state": "Safety"
+      },
+      "hi": [
+       "Task B"
+      ]
+     },
+     {
+      "t": "④ A releases after changing; B gets the lock and then changes",
+      "d": {
+       "result": "Will not read half of the changed data",
+       "time consuming": "The inside of the lock should be short"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ Real-time margin: 0.4ms is used in the cycle 1ms, margin 60%",
+      "d": {
+       "cycle": "1ms",
+       "worst execution": "0.4ms",
+       "margin": "0.6ms",
+       "Exceeded": "Jitter/dropped shot"
+      },
+      "hi": [
+       "margin"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Queue</b> transfers data between tasks/interrupts (with own copying and blocking); <b>Binary semaphore</b> notifies \"something happened\"; <b>Mutex</b> protects shared resources (with priority inheritance, reducing priority inversion). Real-time performance depends on the <b>worst execution time</b>: the sum of the things to be done in a control period must be less than the period, otherwise the sampling rate will be reduced or tasks will be split. Only the <code>...FromISR</code> interface can be used in interrupts.",
+   "fml": [
+    "xQueueSendFromISR(q, &amp;b, NULL);  xQueueReceive(q, &amp;b, portMAX_DELAY);",
+    "xSemaphoreTake(mutex, portMAX_DELAY); … xSemaphoreGive(mutex);"
+   ],
+   "steps": [
+    "Use the FromISR version in interrupts, don't do slow work in it",
+    "Prioritize the use of queues for cross-task data transfer (with built-in synchronization)",
+    "Add a mutex to shared resources, and only perform necessary operations within the lock",
+    "Measure the worst execution time and leave a margin of more than 30%"
+   ],
+   "pit": [
+    "Calling a blocking API (xQueueSend instead of FromISR) in an interrupt: the system hangs directly.",
+    "Calling delay or waiting for other locks in the lock: it is easy to deadlock and also prolongs the waiting of others."
+   ],
+   "quiz": [
+    "Why can't xQueueSend be used directly in interrupts?",
+    "It is not an interrupt-safe version and may internally block/manipulate the scheduler, applying <b>xQueueSendFromISR</b>."
+   ],
+   "app": "<b>Motor drive control</b>'s current loop (high priority periodic task), <b>Smart robotic arm car</b>'s upper and lower computer communication tasks."
+  },
+  {
+   "no": "12",
+   "slug": "can-rs485",
+   "t": "Bus CAN/RS485: Multi-motor communication",
+   "h2": "Two differential lines connect six joints",
+   "hook": "The humanoid has more than a dozen joint motors, and it is unrealistic to pull two wires from each one. The two lines of the CAN bus connect a series of nodes, with built-in arbitration and verification; RS485 is a half-duplex solution for industrial sites.",
+   "q": "If multiple devices want to send messages at the same time, who can speak first?",
+   "why": "Click \"Next\" to see the CAN arbitration: the message with the smaller ID wins, and the losing party automatically becomes the receiver without retransmission.",
+   "fig": {
+    "k": "steps",
+    "hint": "CAN is \"the smaller the ID, the higher the priority\", relying on the line and realizing arbitration",
+    "steps": [
+     {
+      "t": "① Three nodes send at the same time: ID 0x10, 0x20, 0x30",
+      "d": {
+       "Node A": "0x10",
+       "Node B": "0x20",
+       "Node C": "0x30"
+      },
+      "hi": [
+       "Node A"
+      ]
+     },
+     {
+      "t": "② Bit-by-bit arbitration: Dominant 0 wins over recessive 1, and the smaller ID continues.",
+      "d": {
+       "arbitration": "A wins",
+       "B、C": "return to receive"
+      },
+      "hi": [
+       "arbitration"
+      ]
+     },
+     {
+      "t": "③ After A finishes sending the data, B will automatically resend it.",
+      "d": {
+       "result": "No collision packet loss",
+       "efficiency": "high"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "④ Each frame has a CRC, which is checked by the receiver; if it is wrong, it will be discarded and reported.",
+      "d": {
+       "frame": "ID + length + data + CRC",
+       "check": "Hardware completed",
+       "mistake": "The count exceeds the limit and enters bus-off."
+      },
+      "hi": [
+       "check"
+      ]
+     },
+     {
+      "t": "⑤ Terminal resistor 120Ω, one at each end, missing will cause reflection",
+      "d": {
+       "Wire": "CANH/CANL differential",
+       "resistance": "120Ω at both ends",
+       "Forgot": "Communication is unstable/intermittent"
+      },
+      "hi": [
+       "resistance"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>CAN</b>: Differential signal anti-interference, broadcast type, with ID arbitration and CRC, suitable for multiple motors (each node receives all messages and filters by ID). <b>RS485</b>: Differential, half-duplex, no arbitration (relying on master-slave polling), cheap and suitable for simple multiple machines. Robots commonly use CAN or CAN-FD joint motors, with a rate of 1Mbps, and the target position/current is placed directly in the frame; the transmission must be scheduled periodically to avoid the bus being full.",
+   "fml": [
+    "Standard frame: 11-bit ID + DLC(0-8) + 8-byte data + CRC15 Arbitration: The one with the smallest ID wins",
+    "When the baud rate is 1Mbps, one frame can contain up to 8 bytes of data. Do not fill up the bus during periodic transmission."
+   ],
+   "steps": [
+    "Connect 120Ω terminal resistors at both ends of the bus",
+    "Assign a unique ID to each node (lower for security/emergency)",
+    "Send control frames periodically and receive feedback frames for verification.",
+    "If an error occurs, check the error count. If the limit is exceeded, the bus-off will occur. It must be able to recover automatically."
+   ],
+   "pit": [
+    "Forget about the terminating resistors or the star topology: the signal is reflected, sometimes passing and sometimes not.",
+    "ID conflicts or too dense cycles: the bus is full and the control frame delay jitters."
+   ],
+   "quiz": [
+    "Why does CAN not need a “who goes first” coordination mechanism?",
+    "Because it uses <b>ID arbitration</b>: comparing explicit/recessive bit by bit, the one with the smaller ID automatically wins, and the loser becomes the receiver and resends later."
+   ],
+   "app": "The joint motor bus of <b>Robot Drive and Control</b>, the whole body joint communication of <b>Humanoid</b>, and the arm/chassis communication of <b>Intelligent Robotic Arm Car</b>."
+  },
+  {
+   "no": "13",
+   "slug": "embedded-capstone",
+   "t": "Comprehensive project: multi-sensor acquisition + command control",
+   "h2": "Put the peripherals together into a system that can run",
+   "hook": "Finally, string together the front: IMU timing collection, serial port receiving commands, button mode change, LED status indication, host computer reading logs - this is a mini robot slave computer.",
+   "q": "How to divide tasks and prioritize them",
+   "why": "Click \"Next\" to see a reasonable task division and data flow.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Principle of division: one task manages a \"timescale\"",
+    "nodes": [
+     {
+      "n": "collection tasks",
+      "d": "10ms read IMU"
+     },
+     {
+      "n": "control tasks",
+      "d": "1ms closed loop"
+     },
+     {
+      "n": "Communication tasks",
+      "d": "Serial port transceiver"
+     },
+     {
+      "n": "Command parsing",
+      "d": "state machine"
+     },
+     {
+      "n": "Log/report",
+      "d": "Send after buffering"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       1
+      ],
+      "msg": "① The control task has the highest priority (1ms cycle). If you miss a beat, it will shake."
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "② The acquisition task reads the IMU in 10ms, and the read data is queued for the control task"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Communication tasks handle serial port transceiver: receive bytes into buffer, send and report"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ State machine for command parsing: wait for frame header → receive length → receive data → verify → execute"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Use the buffer to save the log before sending it out. Do not print it in the control task."
+     }
+    ]
+   },
+   "idea": "Three questions about system design: <b>Time scale</b> (what are the tasks of 1ms/10ms/100ms), <b>How to transmit data</b> (queue/sharing + mutual exclusion), <b>Who has the final say</b> (the command changes the target value, not the control loop directly). This set of racks will work if it is replaced with FOC + upper computer or with a robotic arm lower computer.",
+   "steps": [
+    "List all the things you want to do periodically and how often",
+    "Divide tasks according to frequency and prioritize according to importance",
+    "Draw the flow of data: who generates it, who consumes it, and through what",
+    "First run through \"Acquisition→Print\", and then control the closed loop"
+   ],
+   "pit": [
+    "Write printing into a high-priority task: the serial port is slow and will slow down the control cycle.",
+    "The command directly changes the underlying variable: the \"target value/mode\" should be changed to let the control loop decide how to respond."
+   ],
+   "quiz": [
+    "Why do communication/printing tasks have lower priority than control tasks?",
+    "The serial port is a slow blocking operation; if it preempts the control task, the 1ms control cycle will be lengthened and cause jitter."
+   ],
+   "app": "The firmware skeleton of <b>motor drive control</b>, the lower computer of <b>intelligent robotic arm car</b>, and the cascade control task division of <b>balancing car</b>."
+  }
+ ]
+}

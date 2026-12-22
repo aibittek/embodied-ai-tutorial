@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 FreeRTOS 入门：任务与调度 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 FreeRTOS 入门：任务与调度 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 10 章 / 共 13 章</div>
+    <h1>FreeRTOS 入门：任务与调度</h1>
+    <p class="sub">主循环里越加越多：读串口、闪灯、算 PID。一个 delay 就把别的都卡住。RTOS 把每件事写成独立任务，由调度器按优先级切换。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>任务切换的时候发生了什么</h2>
+    <p>点「下一步」看三个任务按优先级被调度：高优先级任务就绪就抢占，高优先级阻塞（等延时/等队列）时低优先级才有机会跑。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="FreeRTOS 入门：任务与调度"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把一个大循环拆成几个「各管一摊」的小循环</h2>
+    <p>RTOS 的核心概念：<b>任务</b>（独立栈 + 优先级）、<b>调度器</b>（抢占式：高优先级就绪就抢）、<b>阻塞</b>（delay / 等队列 / 等信号量时让出 CPU）。任务里三条铁律：① 别死等（用阻塞 API，不写 while(1){})；② 栈别给太小；③ 共享数据要用同步机制。</p>
+    <ul><li>按「每件事一个任务」划分，估算栈大小</li><li>高优先级给时间敏感任务（电机、保护）</li><li>任务里用 vTaskDelay / xQueueReceive 让出 CPU</li><li>先跑起来，再用串口打任务状态看谁在忙</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>任务里写 while(1) 空转不等：同级或低优先级任务永远跑不到。</li><li>任务栈开太小：随机跑飞（先给大一点，再看 water mark 调小）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 Motor 任务里必须调用 vTaskDelay 或等队列？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">不阻塞的话它一直就绪，低优先级任务和空闲任务抢不到 CPU（也没法做 IDLE 清理）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的 FOC 与通信分任务、<b>智能机械臂小车</b> 的下位机固件、<b>桌面上位机</b> 的多任务。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-i2c-spi.html">← 上一讲 · I2C 与 SPI：接上传感器和屏幕</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="11-freertos-sync.html">下一讲 · FreeRTOS 进阶：同步与实时性 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "任务里要「主动让出」：vTaskDelay 或等队列", "steps": [{"t": "① 三个任务：LED(低)、UART(中)、Motor(高)", "d": {"LED": "优先级 1", "UART": "优先级 2", "Motor": "优先级 4"}, "hi": ["Motor"]}, {"t": "② Motor 就绪：立刻抢占 CPU 跑", "d": {"运行": "Motor", "其他": "等待"}, "hi": ["运行"]}, {"t": "③ Motor 调用 vTaskDelay(1)：阻塞 1ms，让出 CPU", "d": {"运行": "Motor → 阻塞", "切换": "UART 上位"}, "hi": ["切换"]}, {"t": "④ UART 也在等数据（等队列），LED 才有机会闪", "d": {"运行": "LED", "说明": "阻塞才会让出"}, "hi": ["说明"]}, {"t": "⑤ 1ms 到，Motor 变就绪，立刻抢回来", "d": {"运行": "Motor", "要点": "高优先级永远先跑"}, "hi": ["要点"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Getting Started with FreeRTOS: Tasks and Scheduling · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 10 of 13</div>
+    <h1>Getting Started with FreeRTOS: Tasks and Scheduling</h1>
+    <p class="sub">More and more are added to the main loop: reading the serial port, flashing lights, and calculating PID. One delay blocks everything else. RTOS writes everything as an independent task, which is switched by the scheduler according to priority.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What happens when task switching</h2>
+    <p>Click "Next" to see the three tasks being scheduled according to priority: high-priority tasks will be preempted when they are ready, and low-priority tasks will have a chance to run only when high-priority tasks are blocked (waiting for delay/queue).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Getting Started with FreeRTOS: Tasks and Scheduling"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Divide a large cycle into several small cycles "each responsible for its own share"</h2>
+    <p>The core concepts of RTOS: <b>Task</b> (independent stack + priority), <b>Scheduler</b> (preemptive: grab high priority when ready), <b>Blocking</b> (delay / wait for queue / wait for semaphore to give up the CPU). Three iron rules in tasks: ① Don’t wait (use blocking API, don’t write while(1){}); ② Don’t make the stack too small; ③ Use synchronization mechanism for shared data.</p>
+    <ul><li>Divide by "one task per thing" to estimate stack size</li><li>High priority given to time-sensitive tasks (motors, protection)</li><li>Use vTaskDelay / xQueueReceive in the task to give up CPU</li><li>Start running first, then use the serial port to check the task status to see who is busy.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Writing while(1) in the task does not mean idling: tasks of the same level or low priority will never run.</li><li>The task stack is too small: it runs away randomly (make it larger first, then adjust the water mark to smaller size).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the Motor task have to call vTaskDelay or wait for the queue?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">If it is not blocked, it will always be ready, and low-priority tasks and idle tasks cannot grab the CPU (and IDLE cleaning cannot be done).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>FOC and communication subtasks of <b>Motor drive control</b>, slave computer firmware of <b>Smart robotic arm car</b>, and multitasking of <b>desktop host computer</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-i2c-spi.html">← Previous · I2C and SPI: Connecting sensors and screens</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="11-freertos-sync.html">Next · FreeRTOS Advanced: Synchronization and Real-time →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "In the task, you must \"voluntarily give up\": vTaskDelay or wait for the queue", "steps": [{"t": "① Three tasks: LED (low), UART (medium), Motor (high)", "d": {"LED": "Priority 1", "UART": "Priority 2", "Motor": "Priority 4"}, "hi": ["Motor"]}, {"t": "② Motor ready: Immediately seize the CPU and run", "d": {"run": "Motor", "other": "wait"}, "hi": ["run"]}, {"t": "③ Motor calls vTaskDelay(1): blocks for 1ms and gives up CPU", "d": {"run": "Motor → blocking", "switch": "UART host"}, "hi": ["switch"]}, {"t": "④ The UART is also waiting for data (waiting for the queue), so the LED has a chance to flash.", "d": {"run": "LED", "illustrate": "Blockage will give way"}, "hi": ["illustrate"]}, {"t": "⑤ When 1ms arrives, the Motor becomes ready, grab it back immediately", "d": {"run": "Motor", "Main points": "High priority always runs first"}, "hi": ["Main points"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

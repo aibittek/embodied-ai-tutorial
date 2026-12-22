@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>强化学习 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-AI-03</span><span>强化学习</span></h2>
+    <span class="sub" data-i="1">算法类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">从网格世界把 Q-learning 手推出来，再走到 PPO/SAC、并行仿真与 sim2real——让机器人靠试错学会控制。</p>
+  <p class="meta-line" data-i="3">先修：AI 数学基础、机器学习与深度学习 ｜ 后续：Lab5 人形机器人 ｜ 完整大纲：docs/course-outlines/rl-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 基础概念<em>第 1–3 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">强化学习是什么：试错与回报</h3>
+      <p data-i="6">智能体循环</p>
+      <div class="meta" data-i="7"><span class="tag">强化学习是什么</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：强化学习是什么：试错与回报</span><a href="rl/01-rl-intro.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">马尔可夫决策过程（MDP）</h3>
+      <p data-i="10">五元组与回报</p>
+      <div class="meta" data-i="11"><span class="tag">马尔可夫决策过程（M</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：马尔可夫决策过程（MDP）</span><a href="rl/02-mdp.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">价值函数与 Bellman 方程</h3>
+      <p data-i="14">V/Q 与递推</p>
+      <div class="meta" data-i="15"><span class="tag">价值函数与 Bell</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：价值函数与 Bellman 方程</span><a href="rl/03-value-bellman.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="17"><span class="dot" style="background:var(--accent-blue)"></span>② 表格法与基础算法<em>第 4–6 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="18">动态规划与价值迭代</h3>
+      <p data-i="19">网格世界</p>
+      <div class="meta" data-i="20"><span class="tag">动态规划与价值迭代</span></div>
+      <div class="foot" data-i="21"><span>前置：CH-03 · 场景：动态规划与价值迭代</span><a href="rl/04-dp-value-iteration.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="22">蒙特卡洛与时序差分</h3>
+      <p data-i="23">两种更新时机</p>
+      <div class="meta" data-i="24"><span class="tag">蒙特卡洛与时序差分</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-03 · 场景：蒙特卡洛与时序差分</span><a href="rl/05-mc-td.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="26">Q-learning 与探索策略</h3>
+      <p data-i="27">Q 表与 ε-greedy</p>
+      <div class="meta"><span class="tag">Q-learning</span></div>
+      <div class="foot" data-i="28"><span>前置：CH-05 · 场景：Q-learning 与探索策略</span><a href="rl/06-q-learning.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="29"><span class="dot" style="background:var(--accent-blue)"></span>③ 深度 RL<em>第 7–9 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="30">策略梯度与 REINFORCE</h3>
+      <p data-i="31">似然比</p>
+      <div class="meta" data-i="32"><span class="tag">策略梯度与 REIN</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-03 · 场景：策略梯度与 REINFORCE</span><a href="rl/07-policy-gradient.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="34">Actor-Critic 与 PPO</h3>
+      <p data-i="35">裁剪与稳定性</p>
+      <div class="meta"><span class="tag">Actor-Crit</span></div>
+      <div class="foot" data-i="36"><span>前置：CH-07 · 场景：Actor-Critic 与 PPO</span><a href="rl/08-actor-critic-ppo.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="37">SAC 与连续控制</h3>
+      <p data-i="38">熵与离策略</p>
+      <div class="meta" data-i="39"><span class="tag">SAC 与连续控制</span></div>
+      <div class="foot" data-i="40"><span>前置：CH-06 · 场景：SAC 与连续控制</span><a href="rl/09-sac.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="41"><span class="dot" style="background:var(--accent-blue)"></span>④ 工程与综合<em>第 10–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="42">并行仿真与训练</h3>
+      <p data-i="43">矢量化环境</p>
+      <div class="meta" data-i="44"><span class="tag">并行仿真与训练</span></div>
+      <div class="foot" data-i="45"><span>前置：CH-09 · 场景：并行仿真与训练</span><a href="rl/10-parallel-sim.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="46">sim2real 与域随机化</h3>
+      <p data-i="47">仿真实战差距</p>
+      <div class="meta" data-i="48"><span class="tag">sim2real 与</span></div>
+      <div class="foot" data-i="49"><span>前置：CH-10 · 场景：sim2real 与域随机化</span><a href="rl/11-sim2real.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="50">综合：让小车/腿走起来</h3>
+      <p data-i="51">奖励设计与评估</p>
+      <div class="meta" data-i="52"><span class="tag">综合</span></div>
+      <div class="foot" data-i="53"><span>前置：CH-01 · 场景：综合：让小车/腿走起来</span><a href="rl/12-rl-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="54"><span>具身智能课程 · 强化学习 · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"54": "<span>Embodied Intelligence Course · Reinforcement Learning · 12 chapters in total<\/span>", "53": "<span>Preface: CH-01 · Scene: Comprehensive: Let the car/legs move<\/span><a href=\"rl/12-rl-capstone.html\">Start learning →<\/a>", "52": "<span class=\"tag\">Comprehensive<\/span>", "51": "Reward design and evaluation", "50": "Comprehensive: Let the car/legs move", "49": "<span>Prerequisite: CH-10 · Scenario: sim2real and domain randomization<\/span><a href=\"rl/11-sim2real.html\">Start learning →<\/a>", "48": "<span class=\"tag\">sim2real and<\/span>", "47": "Simulation actual combat gap", "46": "sim2real and domain randomization", "45": "<span>Prerequisite: CH-09 · Scenario: Parallel Simulation and Training<\/span><a href=\"rl/10-parallel-sim.html\">Start learning →<\/a>", "44": "<span class=\"tag\">Parallel simulation and training<\/span>", "43": "vectorized environment", "42": "Parallel simulation and training", "41": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Engineering and Synthesis<em>Chapter 10–12<\/em>", "40": "<span>Prerequisite: CH-06 · Scenario: SAC and continuous control<\/span><a href=\"rl/09-sac.html\">Start learning →<\/a>", "39": "<span class=\"tag\">SAC and continuous control<\/span>", "38": "Entropy and off-policy", "37": "SAC and continuous control", "36": "<span>Preface: CH-07 · Scene: Actor-Critic and PPO<\/span><a href=\"rl/08-actor-critic-ppo.html\">Start learning →<\/a>", "35": "Crop and stability", "34": "Actor-Critic and PPO", "33": "<span>Prerequisite: CH-03 · Scenario: Policy Gradient and REINFORCE<\/span><a href=\"rl/07-policy-gradient.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Policy Gradient and REIN<\/span>", "31": "likelihood ratio", "30": "Policy Gradient and REINFORCE", "29": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Depth RL<em>Chapter 7–9<\/em>", "28": "<span>Prerequisite: CH-05 · Scenario: Q-learning and exploration strategy<\/span><a href=\"rl/06-q-learning.html\">Start learning →<\/a>", "27": "Q-tables and ε-greedy", "26": "Q-learning and exploration strategies", "25": "<span>Preface: CH-03 · Scene: Monte Carlo and timing difference<\/span><a href=\"rl/05-mc-td.html\">Start learning →<\/a>", "24": "<span class=\"tag\">Monte Carlo and timing difference<\/span>", "23": "Two update timings", "22": "Monte Carlo and timing difference", "21": "<span>Prerequisite: CH-03 · Scenario: Dynamic Programming and Value Iteration<\/span><a href=\"rl/04-dp-value-iteration.html\">Start learning →<\/a>", "20": "<span class=\"tag\">Dynamic programming and value iteration<\/span>", "19": "grid world", "18": "Dynamic programming and value iteration", "17": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② Table method and basic algorithm <em>Chapter 4–6<\/em>", "16": "<span>Prerequisite: CH-02 · Scenario: Value function and Bellman equation<\/span><a href=\"rl/03-value-bellman.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Value function and Bell<\/span>", "14": "V/Q and Recursion", "13": "Value Function and Bellman Equation", "12": "<span>Prerequisite: CH-01 · Scenario: Markov Decision Process (MDP)<\/span><a href=\"rl/02-mdp.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Markov decision process (M<\/span>", "10": "Five-tuple and return", "9": "Markov Decision Process (MDP)", "8": "<span>Prefix: None · Scenario: What is reinforcement learning: trial and error and reward<\/span><a href=\"rl/01-rl-intro.html\">Start learning →<\/a>", "7": "<span class=\"tag\">What is reinforcement learning<\/span>", "6": "agent cycle", "5": "What is reinforcement learning: trial and error and reward", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Basic Concepts<em>Chapter 1–3<\/em>", "3": "Prerequisite: AI mathematical foundation, machine learning and deep learning | Follow-up: Lab5 humanoid robot | Full outline: docs/course-outlines/rl-outline.md", "2": "Push Q-learning out of the grid world, and then go to PPO/SAC, parallel simulation and sim2real - let the robot learn to control through trial and error.", "1": "Algorithms · Core Courses · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-AI-03<\/span><span>Reinforcement Learning<\/span>"};window.__ZH_TITLE = "强化学习 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Reinforcement Learning · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 结构体与枚举：把相关数据捆一起 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 结构体与枚举：把相关数据捆一起 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 8 章 / 共 13 章</div>
+    <h1>结构体与枚举：把相关数据捆一起</h1>
+    <p class="sub">一个 IMU 有 id、三轴加速度、状态。用三个独立数组很别扭，把它们的打包成一个 <code>struct</code>，就能像用一个变量那样传递和复制。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>struct 到底解决了什么麻烦</h2>
+    <p>定义一个 <code>struct Imu</code>，它变成了一种新类型。点「下一步」看它怎么声明、怎么用点号访问、怎么通过指针用箭头访问。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="结构体与枚举：把相关数据捆一起"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>传感器不止一个值，那就打包成一个「类型」</h2>
+    <p><code>struct</code> 把几个字段打包成一个新类型，好处是「一个变量带走一整组数据」，函数传参和数组存多个设备都方便。访问成员用点号 <code>a.ax</code>；如果你手上是指针，用箭头 <code>p->ax</code>。缺点是<b>内存对齐</b>：编译器可能插空隙，所以 <code>sizeof</code> 常常比字段加起来大。枚举 <code>enum</code> 给一组常量起名字，替代「0 是停止、1 是运行」这种魔法数字。</p>
+    <div class="fml">struct Imu { int id; float ax; int ok; };      sizeof(struct Imu) ≥ 12<i>a.ax 是成员；p-&gt;ax 等价于 (*p).ax</i></div>
+    <ul><li>按「一个设备需要哪些字段」列出成员</li><li>给类型起名，声明变量</li><li>初始化时先把每个字段都写上（或 <code>= {0}</code>）</li><li>函数要改它时传指针、用 <code>-></code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘了 <code>struct</code> 关键字或 <code>typedef</code>：C 里到处写 <code>struct Imu</code> 比较啰嗦，常用 <code>typedef struct {...} Imu;</code>。</li><li>用 <code>==</code> 比较两个结构体：C 不允许，要逐字段比或 <code>memcmp</code>（有对齐填充时慎用）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>struct Pt{int x,y;}; struct Pt *p=&amp;a;</code> 要给 a.x 赋 1，怎么写？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><code>p->x = 1;</code> 或 <code>(*p).x = 1;</code>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 用 struct 描述外设句柄与传感器帧、用 enum 表达状态机；<b>ROS2</b> 的消息类型就是它的升级版。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-pointers-arrays-args.html">← 上一讲 · 指针（下）：数组、传参与字符串</a><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="09-heap-malloc.html">下一讲 · 动态内存与常见崩溃 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "点号 . 访问成员；指针用 ->", "steps": [{"t": "① 定义类型：struct Imu { int id; float ax; int ok; };", "d": {"id": "int", "ax": "float", "ok": "int", "大小": "约 12 字节"}, "hi": ["id", "ax", "ok"]}, {"t": "② 声明变量：struct Imu a; 它是一整块 12 字节", "d": {"a.id": "?", "a.ax": "?", "a.ok": "?"}, "hi": ["a.id"]}, {"t": "③ 赋值：a.id = 1; a.ax = 0.12f; a.ok = 1;", "d": {"a.id": 1, "a.ax": 0.12, "a.ok": 1}, "hi": ["a.id", "a.ax"]}, {"t": "④ 整体赋值 b = a 会把 12 字节一起复制", "d": {"b.id": 1, "b.ax": 0.12, "改 b.ax": "a.ax 不受影响"}, "hi": ["改 b.ax"]}, {"t": "⑤ 指针访问：struct Imu *p = &a; p->ax 等价于 (*p).ax", "d": {"p->id": 1, "p->ax": 0.12, "(*p).ax": "同 p->ax"}, "hi": ["p->ax"]}, {"t": "⑥ 枚举让状态可读：enum { STOP, RUN, ERR }; state = RUN;", "d": {"STOP": 0, "RUN": 1, "ERR": 2, "state": "RUN"}, "hi": ["RUN"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Structures and Enumerations: Bundling related data together · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 8 of 13</div>
+    <h1>Structures and Enumerations: Bundling related data together</h1>
+    <p class="sub">An IMU has an id, three-axis acceleration, and status. Using three separate arrays is awkward. Packing them into a <code>struct</code> can be passed and copied as a variable.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What trouble does struct solve?</h2>
+    <p>Define a <code>struct Imu</code>, which becomes a new type. Click "Next" to see how it is declared, accessed using dot notation, and accessed through pointers and arrows.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Structures and Enumerations: Bundling related data together"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>If the sensor has more than one value, package it into a "type"</h2>
+    <p><code>struct</code> packs several fields into one new type. The payoff: a single variable carries a whole group of data, which makes passing it to functions and storing several devices in an array much easier. To access members, use the dot <code>a.ax</code>; if you hold a pointer, use the arrow <code>p->ax</code>. The catch is <b>memory alignment</b>: the compiler may insert gaps, so <code>sizeof</code> is often larger than the sum of the fields. An enumeration (<code>enum</code>) gives names to a group of constants, replacing magic numbers like "0 means stop, 1 means run".</p>
+    <div class="fml">struct Imu { int id; float ax; int ok; };      sizeof(struct Imu) ≥ 12<i>a.ax is a member; p-&gt;ax is equivalent to (*p).ax</i></div>
+    <ul><li>List members by "What fields are required for a device"</li><li>Name the type and declare variables</li><li>When initializing, write each field first (or <code>= {0}</code>)</li><li>To modify a function, pass a pointer using <code>-></code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forgetting the <code>struct</code> keyword or <code>typedef</code>: writing <code>struct Imu</code> everywhere in C is verbose, so people often use <code>typedef struct {...} Imu;</code>.</li><li>Use <code>==</code> to compare two structures: C does not allow it, you must compare field by field or <code>memcmp</code> (use with caution when there is alignment padding).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b><code>struct Pt{int x,y;}; struct Pt *p=&a;</code> How to assign 1 to a.x?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><code>p->x = 1;</code> or <code>(*p).x = 1;</code>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Embedded systems</b> use structs to describe peripheral handles and sensor frames, and enums to express state machines; a <b>ROS2</b> message type is the upgraded version of the same idea.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-pointers-arrays-args.html">← Previous · Pointer (bottom): array, passing string</a><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="09-heap-malloc.html">Next · Dynamic memory and common crashes →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Dot . to access members; use -> for pointers", "steps": [{"t": "① Define type: struct Imu { int id; float ax; int ok; };", "d": {"id": "int", "ax": "float", "ok": "int", "size": "About 12 bytes"}, "hi": ["id", "ax", "ok"]}, {"t": "② Declare variables: struct Imu a; it is a whole block of 12 bytes", "d": {"a.id": "?", "a.ax": "?", "a.ok": "?"}, "hi": ["a.id"]}, {"t": "③ Assignment: a.id = 1; a.ax = 0.12f; a.ok = 1;", "d": {"a.id": 1, "a.ax": 0.12, "a.ok": 1}, "hi": ["a.id", "a.ax"]}, {"t": "④ Overall assignment b = a will copy 12 bytes together", "d": {"b.id": 1, "b.ax": 0.12, "Change b.ax": "a.ax is not affected"}, "hi": ["Change b.ax"]}, {"t": "⑤ Pointer access: struct Imu *p = &a; p->ax is equivalent to (*p).ax", "d": {"p->id": 1, "p->ax": 0.12, "(*p).ax": "Same as p->ax"}, "hi": ["p->ax"]}, {"t": "⑥ Enumeration makes the status readable: enum { STOP, RUN, ERR }; state = RUN;", "d": {"STOP": 0, "RUN": 1, "ERR": 2, "state": "RUN"}, "hi": ["RUN"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

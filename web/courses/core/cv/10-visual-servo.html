@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 视觉伺服与抓取位姿 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 视觉伺服与抓取位姿 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 10 章 / 共 12 章</div>
+    <h1>视觉伺服与抓取位姿</h1>
+    <p class="sub">「看到杯子」是像素坐标，「夹爪过去」要基座坐标。中间要经过：像素→相机→手眼→基座，每一环都不能错。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>眼在手和手在外有什么区别</h2>
+    <p>点「下一步」看坐标变换链与两种相机布置的标定差异。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="视觉伺服与抓取位姿"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从像素到夹爪位姿的坐标变换链</h2>
+    <p>视觉伺服的目标是闭环地用视觉误差驱动运动。抓取位姿计算：<b>像素→相机系（反投影）→基座系（手眼变换）→抓取位姿（加接近方向/夹爪偏置）→ IK</b>。<b>眼在手外</b>：相机固定，外参 camera→base 一次标定；<b>眼在手上</b>：相机随臂动，需要标 camera→gripper 再复合。<b>IBVS</b>（图像空间）直接用像素误差控制，对深度误差不敏感但对标定敏感。</p>
+    <div class="fml">X_base = T_base_cam · X_cam（眼在外）        X_base = T_base_grip · T_grip_cam · X_cam（眼在手上）<i>抓取位姿：位置取物体表面点，姿态 = 接近方向 + 夹爪开合方向</i></div>
+    <ul><li>标定手眼（棋盘格/标定板，看重投影误差）</li><li>算出目标在基座系的 3D 位置</li><li>生成抓取位姿（接近方向、夹爪朝向）</li><li>IK 校验并执行</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>眼在手上忘了用当前关节位姿复合：相机跟着动了，外参也变了。</li><li>抓取方向取反（从物体里往外）：IK 出奇怪解或撞桌。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>眼在手上的相机，为什么外参不是固定的？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">相机装在机械臂上，位置随关节变化；需要 <b>T_base_grip · T_grip_cam</b> 用当前关节角实时复合。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂小车</b> 的视觉抓取主线、<b>人形</b> 的视觉操作、<b>机器人驱动与控制</b> 的抓取流水线。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-icp.html">← 上一讲 · 点云处理与配准（ICP）</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="11-vlm-basics.html">下一讲 · 多模态模型（VLM）基础 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "手眼标定：眼在手上标 camera→gripper；眼在手外标 camera→base", "nodes": [{"n": "像素 (u,v)", "d": "检测/分割中心"}, {"n": "相机系", "d": "反投影+深度"}, {"n": "手眼变换", "d": "camera→base"}, {"n": "基座系", "d": "目标位姿"}, {"n": "IK+轨迹", "d": "关节角"}], "steps": [{"hi": [0, 1], "msg": "① 检测拿到掩码中心 (u,v) 与深度 Z → 反投影到相机系"}, {"hi": [2], "msg": "② 眼在手外：X_base = T_base_cam · X_cam（外参一次标定）"}, {"hi": [2], "msg": "③ 眼在手上：T_base_cam 随机机械臂动，要用 T_base_gripper · T_gripper_cam 复合"}, {"hi": [3], "msg": "④ 抓取位姿 = 物体位姿 + 接近方向 + 夹爪偏置"}, {"hi": [4], "msg": "⑤ IK 求解并检查可行性与奇异"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Visual servoing and grasping pose · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 10 of 12</div>
+    <h1>Visual servoing and grasping pose</h1>
+    <p class="sub">"Seeing the cup" is the pixel coordinates, and "the gripper passes" is the base coordinates. It has to go through: pixel → camera → hand-eye → base, and every link must be correct.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the difference between eyes in hands and hands outside?</h2>
+    <p>Click "Next" to see the coordinate transformation chain and the calibration differences of the two camera arrangements.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Visual servoing and grasping pose"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Coordinate transformation chain from pixels to gripper pose</h2>
+    <p>The goal of visual servoing is to use visual errors to drive motion in a closed loop. Grasping pose calculation: <b>Pixels → Camera system (back projection) → Base system (hand-eye transformation) → Grasping pose (adding approach direction/gripper offset) → IK</b>. <b>Eye outside the hand</b>: The camera is fixed, and the external parameter camera→base is calibrated once; <b>Eye outside the hand</b>: The camera moves with the arm, and needs to be calibrated camera→gripper and then combined. <b>IBVS</b> (image space) is directly controlled by pixel error and is insensitive to depth error but sensitive to calibration.</p>
+    <div class="fml">X_base = T_base_cam · X_cam (eyes out) X_base = T_base_grip · T_grip_cam · X_cam (eyes on hand)<i>Grasping posture: The position is taken as the surface point of the object, posture = approach direction + gripper opening and closing direction</i></div>
+    <ul><li>Calibration of hand and eye (checkerboard/calibration board, focusing on projection error)</li><li>Calculate the 3D position of the target in the base system</li><li>Generate grasping pose (approach direction, gripper orientation)</li><li>IK verification and execution</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>I forgot to use the current joint pose to compose: the camera moved with it, and the external parameters also changed.</li><li>Reverse the grabbing direction (from the inside out of the object): IK will produce strange solutions or hit the table.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>With a camera with eyes in hand, why are the external parameters not fixed?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The camera is mounted on the robotic arm, and its position changes with the joints; <b>T_base_grip · T_grip_cam</b> needs to be composited in real time with the current joint angle.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The visual grasping main line of <b>robot trolley</b>, the visual operation of <b>humanoid</b>, and the grasping assembly line of <b>robot drive and control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-icp.html">← Previous · Point cloud processing and registration (ICP)</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="11-vlm-basics.html">Next · Multimodal Model (VLM) Basics →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Hand-eye calibration: When the eye is on the hand, label camera→gripper; when the eye is on the hand, label camera→base.", "nodes": [{"n": "pixel(u,v)", "d": "Detection/Segmentation Center"}, {"n": "camera department", "d": "Back projection + depth"}, {"n": "Hand-eye transformation", "d": "camera→base"}, {"n": "base system", "d": "target pose"}, {"n": "IK+trajectory", "d": "joint angle"}], "steps": [{"hi": [0, 1], "msg": "① Detect the mask center (u, v) and depth Z → back-project to the camera system"}, {"hi": [2], "msg": "② The eye is out of the hand: X_base = T_base_cam · X_cam (one-time calibration of external parameters)"}, {"hi": [2], "msg": "③ The eye is in the hand: T_base_cam randomly moves the robot arm, and T_base_gripper · T_gripper_cam composite is used"}, {"hi": [3], "msg": "④ Grasping pose = object pose + approach direction + gripper offset"}, {"hi": [4], "msg": "⑤ IK solve and check feasibility and singularity"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

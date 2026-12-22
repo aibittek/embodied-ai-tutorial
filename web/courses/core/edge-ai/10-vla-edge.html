@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 VLA/大模型端侧部署与多模态推理 · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 VLA/大模型端侧部署与多模态推理 · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 10 章 / 共 12 章</div>
+    <h1>VLA/大模型端侧部署与多模态推理</h1>
+    <p class="sub">VLA 把图像+语言+本体状态合成一个模型，直接输出动作。端侧要解决的是「延迟预算」与「分时推理」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么动作频率和感知频率不能一样</h2>
+    <p>点「下一步」看 VLA 的输入输出与延迟预算的算法。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="VLA/大模型端侧部署与多模态推理"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看见杯子再决定夹哪</h2>
+    <p>VLA = 视觉编码器 + 语言模型（+ 本体状态）+ 动作解码器，输出关节/末端动作（或动作块 action chunk）。端侧三个约束：<b>内存</b>（视觉编码 + KV cache）、<b>延迟</b>（决策 Hz）、<b>频率分层</b>（决策低频 + 控制高频）。对策：动作块/分块推理、KV cache 复用、量化、模型蒸馏、只在对齐的层级做重规划。</p>
+    <div class="fml">延迟预算：1/决策频率（如 5Hz → 200ms）内要完成 编码+推理+解码<i>分层：策略 π 低频 → 轨迹插值 → 伺服 100~1000Hz</i></div>
+    <ul><li>先算预算：决策频率、每段耗时</li><li>动作块输出 + 插值减低决策率</li><li>量化与缓存复用</li><li>安全：超时/异常就停，不等下一拍</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>让策略直接输出高频力矩：算不动、抖动。</li><li>忽略延迟：决策慢半拍，抓取偏。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 VLA 的决策频率可以远低于伺服频率？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为策略输出的是目标位姿/动作块，中间由插值和高频伺服去执行；只有底层需要高频反馈。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的端到端 VLA（Lab5）、<b>机械臂小车</b> 的语义抓取。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-audio-deploy.html">← 上一讲 · 语音/对话模型端侧部署</a><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="11-data-loop.html">下一讲 · 训练-量化-部署的数据闭环 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "动作可以低频（2~5Hz），底层控制（力矩/速度）必须高频（100~1000Hz）", "nodes": [{"n": "视觉+语言", "d": "VLM 编码"}, {"n": "策略头", "d": "输出动作 chunk"}, {"n": "动作块", "d": "未来 k 步"}, {"n": "底层控制", "d": "伺服高频"}, {"n": "反馈", "d": "新图像"}], "steps": [{"hi": [0, 1], "msg": "① 输入：图像 + 语言指令 + 本体状态；输出：动作（或动作块）"}, {"hi": [2, 3], "msg": "② 动作频率低（2~5Hz）即可，中间由插值 + 底层伺服高频执行"}, {"hi": [0], "msg": "③ 延迟预算：72ms 才一次决策 → 要看是否来得及抓"}, {"hi": [4], "msg": "④ 降频/缓存 KV/分时推理（视觉与语言共享 NPU）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 VLA/large model end-side deployment and multi-modal inference · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 10 of 12</div>
+    <h1>VLA/large model end-side deployment and multi-modal inference</h1>
+    <p class="sub">VLA combines image + language + ontology state into a model and directly outputs actions. What the client needs to solve is "delay budget" and "time-sharing reasoning".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t action frequency and perception frequency be the same?</h2>
+    <p>Click "Next" to see the algorithm of VLA's input, output and delay budget.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="VLA/large model end-side deployment and multi-modal inference"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>See the cup and then decide where to put it</h2>
+    <p>VLA = visual encoder + language model (+ ontology state) + action decoder, output joint/end actions (or action chunk action chunk). Three constraints on the end side: <b>Memory</b> (visual encoding + KV cache), <b>Latency</b> (decision Hz), <b>Frequency stratification</b> (decision low frequency + control high frequency). Countermeasures: action block/block reasoning, KV cache reuse, quantization, model distillation, and re-planning only at aligned levels.</p>
+    <div class="fml">Delay budget: 1/Encoding + inference + decoding to be completed within the decision frequency (such as 5Hz → 200ms)<i>Layering: Strategy π low frequency → trajectory interpolation → servo 100~1000Hz</i></div>
+    <ul><li>Calculate the budget first: decision frequency, time spent in each period</li><li>Action block output + interpolation reduces decision-making rate</li><li>Quantization and cache reuse</li><li>Safety: Stop when timeout/abnormality occurs, without waiting for the next shot</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Let the strategy directly output high-frequency torque: it does not move and jitters.</li><li>Ignore the delay: the decision-making is half a beat slow and the capture is off-center.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can the VLA decision frequency be much lower than the servo frequency?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because the strategy outputs the target pose/action block, the middle is executed by interpolation and high-frequency servo; only the bottom layer requires high-frequency feedback.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>End-to-end VLA (Lab5) of <b>Humanoid</b>, semantic capture of <b>Robotic Arm Cart</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-audio-deploy.html">← Previous · Voice/conversation model end-side deployment</a><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="11-data-loop.html">Next · Data closed loop of training-quantification-deployment →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The action can be low frequency (2~5Hz), but the underlying control (torque/speed) must be high frequency (100~1000Hz)", "nodes": [{"n": "visual + language", "d": "VLM encoding"}, {"n": "strategy head", "d": "Output action chunk"}, {"n": "action block", "d": "k steps in the future"}, {"n": "Low level control", "d": "Servo high frequency"}, {"n": "feedback", "d": "new image"}], "steps": [{"hi": [0, 1], "msg": "① Input: image + language command + body status; output: action (or action block)"}, {"hi": [2, 3], "msg": "② The action frequency is low (2~5Hz), and the middle is executed by interpolation + low-level servo high frequency"}, {"hi": [0], "msg": "③ Delay budget: only one decision is made in 72ms → it depends on whether there is enough time to catch it"}, {"hi": [4], "msg": "④ Downclocking/caching KV/time-sharing inference (visual and language share NPU)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

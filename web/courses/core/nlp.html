@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自然语言处理 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-AI-04</span><span>自然语言处理</span></h2>
+    <span class="sub" data-i="1">算法类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">从词向量讲到 Transformer/LLM，落到“语音对话 + 工具调用”这条 Lab3 真实链路：听得懂、答得出、能调设备。</p>
+  <p class="meta-line" data-i="3">先修：机器学习与深度学习（含 Transformer 入门） ｜ 后续：端侧 AI 部署、Lab3 桌面机器人 ｜ 完整大纲：docs/course-outlines/nlp-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 表示与序列<em>第 1–3 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">文本表示：分词与词向量</h3>
+      <p data-i="6">Tokenizer 与 embedding</p>
+      <div class="meta" data-i="7"><span class="tag">文本表示</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：文本表示：分词与词向量</span><a href="nlp/01-token-embedding.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">语言模型与 n-gram</h3>
+      <p data-i="10">预测下一个词</p>
+      <div class="meta" data-i="11"><span class="tag">语言模型与 n-gr</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：语言模型与 n-gram</span><a href="nlp/02-n-gram-lm.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">RNN 与序列建模</h3>
+      <p data-i="14">隐藏状态</p>
+      <div class="meta" data-i="15"><span class="tag">RNN 与序列建模</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：RNN 与序列建模</span><a href="nlp/03-rnn.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="17"><span class="dot" style="background:var(--accent-blue)"></span>② 注意力与 Transformer<em>第 4–6 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="18">注意力机制</h3>
+      <p data-i="19">Q/K/V 与 softmax</p>
+      <div class="meta" data-i="20"><span class="tag">注意力机制</span></div>
+      <div class="foot" data-i="21"><span>前置：CH-03 · 场景：注意力机制</span><a href="nlp/04-attention.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="22">Transformer 结构详解</h3>
+      <p data-i="23">多头与位置编码</p>
+      <div class="meta"><span class="tag">Transforme</span></div>
+      <div class="foot" data-i="24"><span>前置：CH-04 · 场景：Transformer 结构详解</span><a href="nlp/05-transformer-arch.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="25">预训练与大语言模型</h3>
+      <p data-i="26">自回归与上下文</p>
+      <div class="meta" data-i="27"><span class="tag">预训练与大语言模型</span></div>
+      <div class="foot" data-i="28"><span>前置：CH-05 · 场景：预训练与大语言模型</span><a href="nlp/06-pretrain-llm.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="29"><span class="dot" style="background:var(--accent-blue)"></span>③ 微调与系统<em>第 7–9 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="30">微调与提示工程</h3>
+      <p data-i="31">SFT/LoRA/提示</p>
+      <div class="meta" data-i="32"><span class="tag">微调与提示工程</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-06 · 场景：微调与提示工程</span><a href="nlp/07-finetune-prompt.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="34">检索增强（RAG）</h3>
+      <p data-i="35">切分与向量检索</p>
+      <div class="meta" data-i="36"><span class="tag">检索增强（RAG）</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-01 · 场景：检索增强（RAG）</span><a href="nlp/08-rag.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="38">对话系统与工具调用</h3>
+      <p>Function Calling/MCP</p>
+      <div class="meta" data-i="39"><span class="tag">对话系统与工具调用</span></div>
+      <div class="foot" data-i="40"><span>前置：CH-07 · 场景：对话系统与工具调用</span><a href="nlp/09-tools-mcp.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="41"><span class="dot" style="background:var(--accent-blue)"></span>④ 语音与综合<em>第 10–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="42">语音识别与 TTS 概览</h3>
+      <p data-i="43">ASR/TTS 链路</p>
+      <div class="meta" data-i="44"><span class="tag">语音识别与 TTS </span></div>
+      <div class="foot" data-i="45"><span>前置：CH-09 · 场景：语音识别与 TTS 概览</span><a href="nlp/10-asr-tts.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="46">端侧对话部署概览</h3>
+      <p data-i="47">延迟与内存预算</p>
+      <div class="meta" data-i="48"><span class="tag">端侧对话部署概览</span></div>
+      <div class="foot" data-i="49"><span>前置：CH-06 · 场景：端侧对话部署概览</span><a href="nlp/11-edge-llm.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="50">综合：给机器人接一个语音对话</h3>
+      <p data-i="51">端到端时序</p>
+      <div class="meta" data-i="52"><span class="tag">综合</span></div>
+      <div class="foot" data-i="53"><span>前置：CH-01 · 场景：综合：给机器人接一个语音对话</span><a href="nlp/12-nlp-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="54"><span>具身智能课程 · 自然语言处理 · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"54": "<span>Embodied Intelligence Course · Natural Language Processing · 12 chapters in total<\/span>", "53": "<span>Prerequisite: CH-01 · Scenario: Comprehensive: Give the robot a voice conversation<\/span><a href=\"nlp/12-nlp-capstone.html\">Start learning →<\/a>", "52": "<span class=\"tag\">Comprehensive<\/span>", "51": "end-to-end timing", "50": "Comprehensive: Give the robot a voice conversation", "49": "<span>Prerequisite: CH-06 · Scenario: Overview of client-side dialogue deployment<\/span><a href=\"nlp/11-edge-llm.html\">Start learning →<\/a>", "48": "<span class=\"tag\">Client-side dialogue deployment overview<\/span>", "47": "Latency and memory budget", "46": "Overview of client-side dialogue deployment", "45": "<span>Preface: CH-09 · Scenario: Overview of Speech Recognition and TTS<\/span><a href=\"nlp/10-asr-tts.html\">Start learning →<\/a>", "44": "<span class=\"tag\">Speech recognition and TTS <\/span>", "43": "ASR/TTS link", "42": "Speech Recognition and TTS Overview", "41": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Speech and Integration<em>Chapter 10–12<\/em>", "40": "<span>Prerequisite: CH-07 · Scenario: Dialogue system and tool calling<\/span><a href=\"nlp/09-tools-mcp.html\">Start learning →<\/a>", "39": "<span class=\"tag\">Dialogue system and tool call<\/span>", "38": "Dialogue system and tool calling", "37": "<span>Preface: CH-01 · Scenario: Retrieval Enhancement (RAG)<\/span><a href=\"nlp/08-rag.html\">Start learning →<\/a>", "36": "<span class=\"tag\">Search Enhancement (RAG)<\/span>", "35": "Segmentation and vector retrieval", "34": "Retrieval Enhancement (RAG)", "33": "<span>Prerequisite: CH-06 · Scenario: Fine-tuning and prompting project<\/span><a href=\"nlp/07-finetune-prompt.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Fine-tuning and prompting project<\/span>", "31": "SFT/LoRA/Tip", "30": "Fine-tuning and hinting projects", "29": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Fine-tuning and System<em>Chapter 7–9<\/em>", "28": "<span>Prerequisite: CH-05 · Scenario: Pre-training and large language model<\/span><a href=\"nlp/06-pretrain-llm.html\">Start learning →<\/a>", "27": "<span class=\"tag\">Pre-training and large language models<\/span>", "26": "Autoregression and context", "25": "Pre-training and large language models", "24": "<span>Prerequisite: CH-04 · Scene: Transformer structure detailed explanation<\/span><a href=\"nlp/05-transformer-arch.html\">Start learning →<\/a>", "23": "Multiple headers and positional encoding", "22": "Transformer structure detailed explanation", "21": "<span>Prerequisite: CH-03 · Scenario: Attention Mechanism<\/span><a href=\"nlp/04-attention.html\">Start learning →<\/a>", "20": "<span class=\"tag\">Attention mechanism<\/span>", "19": "Q/K/V and softmax", "18": "attention mechanism", "17": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② Attention and Transformer<em>Chapter 4–6<\/em>", "16": "<span>Prerequisite: CH-02 · Scenario: RNN and sequence modeling<\/span><a href=\"nlp/03-rnn.html\">Start learning →<\/a>", "15": "<span class=\"tag\">RNN and sequence modeling<\/span>", "14": "Hidden state", "13": "RNN and sequence modeling", "12": "<span>Preface: CH-01 · Scenario: Language model and n-gram<\/span><a href=\"nlp/02-n-gram-lm.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Language model and n-gr<\/span>", "10": "predict next word", "9": "Language models and n-grams", "8": "<span>Prefix: None · Scenario: Text representation: word segmentation and word vectors<\/span><a href=\"nlp/01-token-embedding.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Text representation<\/span>", "6": "Tokenizer and embedding", "5": "Text representation: word segmentation and word vectors", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Representation and Sequence<em>Chapter 1–3<\/em>", "3": "Prerequisite: Machine learning and deep learning (including introduction to Transformer) | Follow-up: client-side AI deployment, Lab3 desktop robot | Full outline: docs/course-outlines/nlp-outline.md", "2": "From word vectors to Transformer/LLM, it falls to the real Lab3 link of \"voice dialogue + tool invocation\": understand, answer, and adjust equipment.", "1": "Algorithms · Core Courses · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-AI-04<\/span><span>Natural Language Processing<\/span>"};window.__ZH_TITLE = "自然语言处理 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Natural Language Processing · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

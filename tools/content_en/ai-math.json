@@ -1,0 +1,987 @@
+{
+ "course": {
+  "slug": "ai-math",
+  "code": "FND-01",
+  "name": "人工智能数学基础",
+  "dir": "fundamentals",
+  "total": 18
+ },
+ "chapters": [
+  {
+   "no": "05",
+   "slug": "derivative-gradient",
+   "t": "Derivatives, partial derivatives and gradients",
+   "h2": "The slope is \"where this step goes and how steep it is.\"",
+   "hook": "Earlier we drew data as arrows and viewed matrices as deformations. Now add a question to this curve: Standing at a certain point, which way will it rise fastest? The derivative answers this.",
+   "q": "How to measure the \"steepness\" of a function?",
+   "why": "Draw <b>f(x)=x³/3−2x</b>: it has a downhill slope, a valley bottom, and an uphill slope. Drag the probe to stop at any position, and the <b>cyan tangent line</b> is the \"instant slope\" at this point. See when it is pointing upwards (rising) and when it is horizontal (troughing).",
+   "fig": {
+    "k": "plot",
+    "fx": "x*x*x/3-2*x",
+    "xr": [
+     -2.4,
+     2.8
+    ],
+    "showSlope": true,
+    "probe": {
+     "x": 1.7
+    },
+    "xlab": "x",
+    "ylab": "f(x)",
+    "ro": [
+     {
+      "l": "f(x)",
+      "e": "x*x*x/3-2*x",
+      "c": "am"
+     },
+     {
+      "l": "slope f′(x)",
+      "e": "x*x-2",
+      "c": "b"
+     }
+    ],
+    "cap": "Probe x = 1.70",
+    "tip": "Drag the probe and notice that the tangent line becomes horizontal at x=±1.41"
+   },
+   "idea": "The derivative is the ratio of \"x changes a little, how much y changes accordingly\": <b>f′(x)=limₕ→₀ (f(x+h)−f(x))/h</b>. Direct differentiation of x³/3−2x gives f′(x)=x²−2, which is 0 at x≈±1.41 – exactly the valley bottom and the top of the mountain. When it comes to multi-dimensionality, <b>partial derivatives</b> are derivatives that \"move only one variable\". Arranging all partial derivatives in a row is <b>gradient ∇f</b>, which points to the fastest rising direction.",
+   "fml": [
+    "f′(x) = lim(h→0) [f(x+h) − f(x)] / h      ∇f = (∂f/∂x₁, ∂f/∂x₂, …)",
+    "Derivative = slope; partial derivative = finding the slope of only one variable; gradient = vector composed of partial derivatives, pointing to the \"fastest rise\""
+   ],
+   "steps": [
+    "Lomborg: The gradient points to <b>rising</b> the fastest, so if you want to minimize the loss, go <b>−∇f</b>",
+    "The length of each step is called the learning rate η, written as x ← x − η·∇f",
+    "The point with a gradient of 0 is called a stationary point: it may be a valley bottom, a mountain top or a saddle point. Second-order information or looking at both sides is required."
+   ],
+   "pit": [
+    "I think the derivative is \"the slope of the entire curve\" - ​​the derivative is always the slope of a <b>certain point</b>, and it is different at different points.",
+    "Treat the gradient direction as the descending direction: the gradient refers to the fastest <b>rising</b>, and the negative sign should be taken when optimizing."
+   ],
+   "quiz": [
+    "f(x)=x², what is the value of the derivative at x=3?",
+    "f′(x)=2x, so <b>6</b>—meaning that as x increases from 3 to 3.01, y increases by approximately 6×0.01=0.06."
+   ],
+   "app": "The chain rule in the next lecture starts directly from the derivative; the gradient descent of <b>ML/DL</b> and the Jacobian matrix (the \"slope\" of multi-pose) of <b>Basics of Robotics</b> are all based on it."
+  },
+  {
+   "no": "06",
+   "slug": "chain-rule-backprop",
+   "t": "Chain Rule and Backpropagation",
+   "h2": "Split the \"layer-by-layer dependencies\" into a multiplication chain",
+   "hook": "In the network, x is first multiplied by w and then b is added to obtain ŷ, and the loss depends on ŷ. If you want to know \"how much will the loss change if you change w a little bit\", you have to go through several layers - the chain rule is this chain.",
+   "q": "How to transfer the gradient back across several layers?",
+   "why": "Calculate the smallest layer: <b>z=w·x, y=z+b, L=(y−t)²</b>, take x=2, w=3, b=1, and the target t=9. Click \"Next\", first watch the data flow forward (forward), and then watch the error signal flow back (reverse).",
+   "fig": {
+    "k": "steps",
+    "hint": "Follow the arrow: calculate forward first, then push backward from L",
+    "steps": [
+     {
+      "t": "① Forward: input x=2 multiplied by weight w=3",
+      "d": {
+       "x": 2,
+       "w": 3,
+       "z": "To be calculated",
+       "y": "-",
+       "L": "-",
+       "dL/dw": "-"
+      },
+      "hi": [
+       "x",
+       "w"
+      ]
+     },
+     {
+      "t": "② Add bias b=1 to get prediction y=7",
+      "d": {
+       "x": 2,
+       "w": 3,
+       "z": 6,
+       "y": 7,
+       "L": "-",
+       "dL/dw": "-"
+      },
+      "hi": [
+       "z",
+       "y"
+      ]
+     },
+     {
+      "t": "③ Compared with the true value t=9, the loss L=(7−9)²=4",
+      "d": {
+       "x": 2,
+       "w": 3,
+       "z": 6,
+       "y": 7,
+       "L": 4,
+       "dL/dw": "-"
+      },
+      "hi": [
+       "L"
+      ]
+     },
+     {
+      "t": "④ The first stop of back-transmission: dL/dy = 2(y−t) = −4",
+      "d": {
+       "x": 2,
+       "w": 3,
+       "y": 7,
+       "L": 4,
+       "dL/dy": "-4",
+       "dL/dw": "-"
+      },
+      "hi": [
+       "dL/dy"
+      ]
+     },
+     {
+      "t": "⑤ Go back to w: dL/dw = dL/dy · dy/dw = −4×2 = −8",
+      "d": {
+       "x": 2,
+       "w": 3,
+       "y": 7,
+       "dL/dy": "-4",
+       "dL/dw": -8,
+       "in conclusion": "w should become larger"
+      },
+      "hi": [
+       "dL/dw"
+      ]
+     },
+     {
+      "t": "⑥ Update: w ← 3 − 0.1×(−8) = 3.8, the loss will become smaller",
+      "d": {
+       "w": "3 → 3.8",
+       "dL/dw": "-8",
+       "direction": "w increases",
+       "Next step": "Calculate forward again"
+      },
+      "hi": [
+       "w",
+       "Next step"
+      ]
+     }
+    ]
+   },
+   "idea": "There is only one sentence of the chain rule: <b>dy/dx = dy/dz · dz/dx</b> - \"Total rate of change = product of the rate of change of each period.\" Backpropagation is to systematize it: in the forward direction, the intermediate value is saved, in the reverse direction, starting from L, and multiplying the local derivative of the layer each time it goes back. The local derivatives of each node are simple (the derivative of addition is 1, the derivative of multiplication is another multiplier, and the derivative of square is 2x), complex networks are just these small pieces connected together.",
+   "fml": [
+    "∂L/∂w = (∂L/∂y) · (∂y/∂z) · (∂z/∂w) = 2(y−t) · 1 · x",
+    "∂L/∂y=2(y−t) is the \"sensitivity of loss to output\"; dy/dz=1 (add b); dz/dw=x (multiply x)"
+   ],
+   "steps": [
+    "Forward note each intermediate value (x, z, y)",
+    "Starting from L, calculate \"upstream gradient × local derivative of this node\" for each node in reverse order.",
+    "When the same variable is used by multiple paths, the gradients must be <b>added</b>",
+    "After obtaining ∂L/∂w, ∂L/∂b, update according to w ← w − η·∂L/∂w"
+   ],
+   "pit": [
+    "If the forward value is not saved and then passed back, the local derivative cannot be calculated - so the framework needs to occupy the video memory to store the activation value.",
+    "Think of the chain rule as a \"composite function derivation formula\" rote memorization: it is actually just \"multiply the conversion ratio every time you pass through a level.\""
+   ],
+   "quiz": [
+    "y=3x, L=y². What is dL/dx when x=1?",
+    "dL/dy=2y=6, dy/dx=3, multiplied to get <b>18</b> (it can also be synthesized into L=9x² first, and the derivative is 18x=18)."
+   ],
+   "app": "<b>ML/DL</b> runs this set of backpropagation in every round of training; the policy gradient of <b>reinforcement learning</b> and the quantified error backpropagation (QAT) of <b>end-side deployment</b> also rely on it."
+  },
+  {
+   "no": "07",
+   "slug": "gradient-descent",
+   "t": "Gradient descent and optimizers",
+   "h2": "Going down the mountain: if the step is too big, cross the bottom of the valley",
+   "hook": "With gradients, the simplest training is to \"take a small step downhill, and then take another step.\" But it matters how fast you go - drag the learning rate to see if you reach the same valley steadily at 0.05, but jump left and right at 0.95, and fly out directly at 1.1.",
+   "q": "What exactly does the learning rate affect?",
+   "why": "We optimize the simplest unary function <b>L(y)=y²</b>: the gradient is 2y and the update rule is y ← y − η·2y. The horizontal axis of the graph is the number of iterations, and the vertical axis is the current y value. Drag the learning rate first, then drag the iteration steps to see if it can converge to 0.",
+   "fig": {
+    "k": "iters",
+    "step": "y - p.lr*2*y",
+    "init": 3,
+    "n": 30,
+    "maxN": 60,
+    "params": [
+     {
+      "k": "lr",
+      "l": "Learning rate η",
+      "min": 0.01,
+      "max": 1.15,
+      "step": 0.01,
+      "v": 0.2
+     }
+    ],
+    "xlab": "Number of iteration steps",
+    "ylab": "y",
+    "target": 0,
+    "targetLabel": "rock bottom",
+    "ro": [
+     {
+      "l": "Next step Δy",
+      "e": "-p.lr*2*y",
+      "c": "b"
+     }
+    ],
+    "cap": "η=0.20",
+    "tip": "Drag η past 1.0 and see how the curve diverges"
+   },
+   "idea": "The update formula of gradient descent is <b>y ← y − η·∇L(y)</b>. η is too small: each step only moves a little, and convergence is slow; η is too large: one step crosses the bottom of the valley, and the back and forth oscillations even get bigger and bigger (divergence). For L=y², the stability condition is η<1 (because the \"steepness\" of the gradient 2y at each point is 2). The loss of a real neural network is not a quadratic function, so we also need to add <b>momentum</b> (remember the direction of the previous step and reduce the back and forth swing) and <b>Adam</b> (adaptive step size for each parameter), but the core is the same sentence.",
+   "fml": [
+    "y ← y − η · ∇L(y) Example: L=y², ∇L=2y, so y ← y(1−2η)",
+    "eta<1 convergence; eta=1 go back and forth in place; eta>1 zoom in every time and stay away from the bottom"
+   ],
+   "steps": [
+    "Calculate the gradient of the current point ∇L",
+    "Multiply the learning rate to get the step size η∇L",
+    "Update parameters along negative gradient",
+    "Repeat until the gradient is close to 0 or the upper limit of steps is reached"
+   ],
+   "pit": [
+    "Think of the learning rate as \"the more you learn, the faster you learn\": if it is too large, it will fluctuate or diverge, and the loss may become NaN.",
+    "Just looking at the decrease in loss is considered to be convergence: if the learning rate is too small, the loss is \"decreasing\", but it is so slow that no progress can be seen."
+   ],
+   "quiz": [
+    "L(y)=y², η=0.4, what does y become when you take one step from 2?",
+    "y ← 2 − 0.4×2×2 = <b>0.4</b>; take another step 0.4−0.4×0.8=0.08."
+   ],
+   "app": "It is used for every training of <b>ML/DL</b> (SGD is the batch version of gradient descent); it is also used for parameter tuning of <b>Basics of Robotics</b> and <b>end-side deployment</b> for calibrating quantitative parameters."
+  },
+  {
+   "no": "08",
+   "slug": "matrix-calculus-lsq",
+   "t": "Matrix Calculus and Least Squares",
+   "h2": "Use a bunch of data to \"reverse\" the most appropriate parameters",
+   "hook": "Three sets of data (x, y)=(1,2), (2,3), (3,5) were measured in the laboratory. You want to find a y=kx as close to them as possible. Which k to pick? Plot the sum of squared errors as a function of k, where the lowest point is.",
+   "q": "How to determine the \"most suitable\" k",
+   "why": "The sum of squared errors of the three points is <b>SSE(k) = (k−2)² + (2k−3)² + (3k−5)²</b>. Drag the probe to read SSE. The place where the tangent line is horizontal (slope = 0) is the optimal solution.",
+   "fig": {
+    "k": "plot",
+    "fx": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)",
+    "xr": [
+     0.6,
+     2.8
+    ],
+    "showSlope": true,
+    "probe": {
+     "x": 2.3
+    },
+    "xlab": "slope k",
+    "ylab": "Sum of squared errors SSE",
+    "ro": [
+     {
+      "l": "SSE(k)",
+      "e": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)",
+      "c": "am"
+     }
+    ],
+    "cap": "k=2.30",
+    "tip": "Drag it to the bottom and the tangent line is exactly horizontal"
+   },
+   "idea": "Write the error in matrix form: <b>min ‖Xk − y‖²</b>. Differentiating k and setting it to 0 gives us the normal equation <b>k* = (XᵀX)⁻¹Xᵀy</b> - this is the closed form solution of linear regression. In this example, Σx²=1+4+9=14, Σxy=2+6+15=23, k*=23/14≈1.643. This is where \"matrix calculus\" comes in: the vector derivation formula (∂/∂k ‖Xk−y‖² = 2Xᵀ(Xk−y)) compresses the \"point-by-point derivation\" into one line.",
+   "fml": [
+    "k* = (XᵀX)⁻¹ Xᵀ y      ∂/∂k ‖Xk − y‖² = 2Xᵀ(Xk − y)",
+    "X is the design matrix (one sample per row), y is the label column; XᵀX is \"each feature is multiplied by itself and then summed\""
+   ],
+   "steps": [
+    "Write the model ŷ = Xk (here ŷ = kx, X has only one column)",
+    "Define loss L = ‖Xk−y‖²",
+    "Derive with k: 2Xᵀ(Xk−y)=0",
+    "Solve the equation to get k*; when there are many features, use XᵀX to find the inversion, or use gradient descent iteration"
+   ],
+   "pit": [
+    "Hard inversion when there are many samples and features: XᵀX may be singular or ill-conditioned, and a least squares solver or regularization (ridge regression) is required.",
+    "Understand \"least squares\" as \"the sum of the absolute values ​​of errors\": that is L1 regression, and the optimal solution is different."
+   ],
+   "quiz": [
+    "If there is only one data point (x,y)=(2,4), what is the optimal k for the model y=kx?",
+    "SSE=(2k−4)², the minimum is 2k−4=0, that is, <b>k=2</b>."
+   ],
+   "app": "Camera calibration/PNP of <b>Computer Vision</b>, SLAM pose optimization of <b>Perceptual Navigation</b> (Gauss-Newton is its nonlinear version), linear regression closed-form solution of <b>ML/DL</b>."
+  },
+  {
+   "no": "09",
+   "slug": "bayes",
+   "t": "Conditional Probability and Bayesian Formula",
+   "h2": "How do you change your mind when you see new evidence?",
+   "hook": "The robot is only 50% sure it is in area A when it goes out. It sees an image and the sensor says \"like A\" 90% of the time - and guesses wrong 10% of the time. After reading this picture, how confident do you think it will be? Bayes' formula is \"adjusting weight according to evidence\".",
+   "q": "How much confidence should be changed based on new evidence?",
+   "why": "The initial belief (prior) is 0.5. Each time an observation comes, it is reweighted according to the \"possibility of the observation occurring under true/false conditions\". Drag <b>Sensor Accuracy</b> and <b>False Alarm Rate</b> to see where the curve finally stabilizes.",
+   "fig": {
+    "k": "iters",
+    "step": "y*p.lik/(y*p.lik+(1-y)*p.fl)",
+    "init": 0.5,
+    "n": 12,
+    "maxN": 20,
+    "params": [
+     {
+      "k": "lik",
+      "l": "Accuracy",
+      "min": 0.55,
+      "max": 0.98,
+      "step": 0.01,
+      "v": 0.9
+     },
+     {
+      "k": "fl",
+      "l": "False alarm rate",
+      "min": 0.02,
+      "max": 0.45,
+      "step": 0.01,
+      "v": 0.2
+     }
+    ],
+    "xlab": "Number of observations",
+    "ylab": "Belief P(A)",
+    "ro": [
+     {
+      "l": "current beliefs",
+      "e": "y",
+      "c": "am"
+     }
+    ],
+    "cap": "Accuracy rate 0.90 / False alarm rate 0.20",
+    "tip": "Drag down the accuracy rate and raise the false alarm rate to see how low your final belief drops."
+   },
+   "idea": "Bayesian formula: <b>P(A|B) = P(B|A)·P(A) / P(B)</b>. The denominator is expanded using the full probability formula: P(B)=P(B|A)P(A)+P(B|¬A)P(¬A). This example: 0.9×0.5 / (0.9×0.5 + 0.2×0.5) = 0.45/0.55 ≈ <b>0.818</b>. Note that the \"false positive rate of 0.2\" lowers the confidence of 0.9 by a lot - this shows that just looking at the accuracy rate is not enough.",
+   "fml": [
+    "P(A|B) = P(B|A)·P(A) / [ P(B|A)P(A) + P(B|¬A)P(¬A) ]",
+    "P(A) prior; P(B|A) likelihood (probability of this evidence if true); P(A|B) posterior (belief after viewing the evidence)"
+   ],
+   "steps": [
+    "Write the prior P(A)",
+    "Estimated likelihood P(B|A) (hit rate) and P(B|¬A) (false alarm rate)",
+    "Calculate the denominator (weighted sum of the two cases)",
+    "Divide to get the posterior; if there is new evidence, treat the posterior as the new prior and continue."
+   ],
+   "pit": [
+    "Ignoring the prior: even if the detection of rare events is accurate, the posterior may be low (a classic pitfall of disease screening).",
+    "Reverse P(B|A) and P(A|B): the former is the \"detection rate when the disease is detected\", and the latter is the \"probability of the disease when the disease is detected\"."
+   ],
+   "quiz": [
+    "P(A)=0.01, P(B|A)=0.99, P(B|¬A)=0.05, find P(A|B).",
+    "0.0099/(0.0099+0.05×0.99)=0.0099/0.0594≈<b>0.167</b>—only 16.7%."
+   ],
+   "app": "Bayesian filtering/AMCL positioning of <b>Perceptual Navigation</b>, RANSAC model selection of <b>Computer Vision</b>, MLE/MAP and Kalman filtering behind <b>AI Mathematics</b>."
+  },
+  {
+   "no": "10",
+   "slug": "distributions",
+   "t": "Common distributions and numerical characteristics",
+   "h2": "Draw a \"probability terrain map\" for noise",
+   "hook": "Sensor readings always fluctuate around the true value: mostly falling in the middle, occasionally jumping far away. To describe this \"jitter\", the most commonly used is the Gaussian (normal) distribution - its shape is determined by only two numbers.",
+   "q": "How can you draw a bell curve using two numbers?",
+   "why": "The Gaussian density function is drawn as a bell shape. <b>μ</b> determines where the clock is, and <b>σ</b> determines how fat the clock is. Drag the two sliders to see how the peak height, width and \"area ≈ 1\" fit together.",
+   "fig": {
+    "k": "plot",
+    "fx": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))",
+    "xr": [
+     -4,
+     4
+    ],
+    "params": [
+     {
+      "k": "mu",
+      "l": "mean μ",
+      "min": -2,
+      "max": 2,
+      "step": 0.1,
+      "v": 0
+     },
+     {
+      "k": "sg",
+      "l": "Standard deviation σ",
+      "min": 0.3,
+      "max": 1.6,
+      "step": 0.05,
+      "v": 0.8
+     }
+    ],
+    "probe": {
+     "x": 1
+    },
+    "xlab": "x",
+    "ylab": "probability density",
+    "ro": [
+     {
+      "l": "Density f(x)",
+      "e": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "μ=0.0 / σ=0.80",
+    "tip": "Increase σ and the peak becomes shorter and fatter - the area is still 1"
+   },
+   "idea": "Gaussian distribution: <b>f(x)=1/(σ√(2π))·exp(−(x−μ)²/(2σ²))</b>. There are only two parameters: <b>mean μ</b> (center of gravity) and <b>variance σ²</b> (dispersion). The larger σ is, the shorter and wider the curve is, but the area under the curve is always 1. Other commonly used distributions: Bernoulli/binomial (number of coin tosses), uniform (equal likelihood), exponential (waiting time), categorical distribution (probability vector output by softmax).",
+   "fml": [
+    "E[X] = Σ x·P(x)    Var(X) = E[(X−μ)²]    Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]",
+    "Expectation = average center of gravity; variance = degree of dispersion; covariance = whether the two quantities rise and fall at the same time (also elements of the subsequent covariance matrix)"
+   ],
+   "steps": [
+    "See what the data looks like: count → binomial; continuous symmetry → Gaussian; waiting time → exponential",
+    "Estimated parameters: μ uses the sample mean, σ² uses the sample variance",
+    "Depends on \"how much deviation is considered an anomaly\": normalize with z=(x−μ)/σ",
+    "Multiple variables together: use a covariance matrix to describe their relationship"
+   ],
+   "pit": [
+    "Confusing \"standard deviation\" and \"variance\": the standard deviation has the same units as the data, and the variance is its square.",
+    "I think Gaussian is suitable for everything: using Gaussian for heavy-tailed data (occasional large jumps) will underestimate the probability of anomalies."
+   ],
+   "quiz": [
+    "For a Gaussian with μ=10 and σ=2, how many standard deviations away does x=14 correspond to?",
+    "z=(14−10)/2=<b>2</b>, about outside 2σ, the probability is about 2.3%."
+   ],
+   "app": "Kalman filtering for <b>Perceptual Navigation</b> (using Gaussians to represent uncertainty), noise modeling and losses for <b>ML/DL</b>, error propagation for <b>Fundamentals of Robotics</b>."
+  },
+  {
+   "no": "11",
+   "slug": "kalman",
+   "h2": "The more you look, the more accurate you will be: Uncertainty will become smaller on its own",
+   "t": "Multivariate Gaussian and Kalman filtering",
+   "hook": "When the robot is powered on, its estimate of its position is very rough (large variance). Each time you look at the sensor, the uncertainty shrinks a little. Kalman filtering is a cycle of \"predicting one step and correcting one step based on observations\".",
+   "q": "How \"uncertainty\" gets smaller with observations",
+   "why": "Just look at the one-dimensional case: the estimated <b>variance</b> σ² starts from 4, and each time it is corrected with a measurement with variance r, the variance will shrink according to the formula. Drag the measurement noise r to see how big and how fast it finally converges.",
+   "fig": {
+    "k": "iters",
+    "step": "y*p.r/(y+p.r)",
+    "init": 4,
+    "n": 25,
+    "maxN": 50,
+    "params": [
+     {
+      "k": "r",
+      "l": "Measurement noise variance r",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.05,
+      "v": 0.5
+     }
+    ],
+    "xlab": "Number of observations",
+    "ylab": "Estimated variance σ²",
+    "ro": [
+     {
+      "l": "Current σ²",
+      "e": "y",
+      "d": 3,
+      "c": "am"
+     },
+     {
+      "l": "σ",
+      "e": "sqrt(y)",
+      "d": 3,
+      "c": "b"
+     }
+    ],
+    "cap": "r=0.50",
+    "tip": "The smaller r (the more accurate the sensor), the faster the variance drops."
+   },
+   "idea": "One-dimensional Kalman's variance update: <b>σ²ₙ = σ²·r/(σ²+r)</b> (the \"reconciliation\" of the prior σ² and the observation noise r). It is always smaller than both, so multiple observations must be more accurate than a single observation; the more observations, the closer σ² tends to 0. The complete Kalman also has <b>mean</b> update: x ← x + K(z−x), K=σ²/(σ²+r) is called gain - the greater the uncertainty, the more reliable the observation. When there are multiple dimensions, replace the variance with <b>covariance matrix</b> and the formula remains unchanged.",
+   "fml": [
+    "K = σ² / (σ² + r)        x ← x + K·(z − x)        σ² ← (1−K)·σ²",
+    "K is the gain (0~1): larger σ² → more confident in observations; larger r → more confident in one’s predictions"
+   ],
+   "steps": [
+    "Prediction: extrapolate the state from the previous moment, the variance increases",
+    "Update: K=σ²/(σ²+r), x moves closer to observation z by K scale",
+    "The variance is reduced by (1−K)σ²",
+    "Repeatedly; when multi-dimensional, the state and covariance are both matrices"
+   ],
+   "pit": [
+    "Think of K as a fixed constant: it is calculated in terms of σ² and r at each step.",
+    "Confusing the dimensions of \"variance\" and \"covariance matrix\": when multi-dimensional, the state is a vector and the uncertainty is a matrix."
+   ],
+   "quiz": [
+    "What is the gain K when σ²=4 and r=1? What is the variance after the update?",
+    "K=4/(4+1)=<b>0.8</b>; new variance (1−0.8)×4=<b>0.8</b>."
+   ],
+   "app": "EKF/particle filter positioning and multi-sensor fusion of <b>Perceptual Navigation</b>, state estimation of <b>Basics of Robotics</b> and feedback input of LQR/MPC."
+  },
+  {
+   "no": "12",
+   "slug": "mle",
+   "t": "Parameter estimation and statistical inference",
+   "h2": "Which set of parameters “best explains” the data I’m seeing?",
+   "hook": "The coin was tossed 10 times, 7 heads. What should be the estimate of the \"head probability p\" of this coin? The most intuitive 0.7 actually comes from a principle: to maximize the probability of \"seeing this set of data\".",
+   "q": "Why do you say 0.7 is the best estimate?",
+   "why": "Write the probability of \"7 positives and 3 negatives\" as a function of p: <b>L(p)=C·p⁷(1−p)³</b> (taking the logarithm is better). Drag the probe to find the p that makes the curve highest.",
+   "fig": {
+    "k": "plot",
+    "fx": "7*log(x)+3*log(1-x)",
+    "xr": [
+     0.02,
+     0.98
+    ],
+    "showSlope": true,
+    "probe": {
+     "x": 0.55
+    },
+    "xlab": "Head probability p",
+    "ylab": "Log likelihood ln L(p)",
+    "ro": [
+     {
+      "l": "ln L",
+      "e": "7*log(x)+3*log(1-x)",
+      "c": "am"
+     }
+    ],
+    "cap": "p=0.55",
+    "tip": "Drag to peak ≈ 0.70, tangent level"
+   },
+   "idea": "<b>Maximum likelihood estimation (MLE)</b>: Select the parameter that maximizes the probability of occurrence in the data. Derive the binomial data: 7/p − 3/(1−p)=0 → p̂=7/10=0.7. Adding \"parameter prior\" becomes <b>MAP</b> (maximum a posteriori); integrating the prior also becomes <b>Bayesian estimation</b>. With parameter estimation, we can talk about <b>hypothesis testing</b> (whether the difference is real or noise) and <b>confidence interval</b> (how uncertain the estimate is).",
+   "fml": [
+    "p̂_MLE = number of heads / total number of times (binomial); general form p̂ = argmax_p Σ log P(xᵢ | p)",
+    "argmax means \"take the p that maximizes the following formula\"; log changes continuous multiplication into continuous addition to prevent underflow."
+   ],
+   "steps": [
+    "Write the likelihood L(p)=∏ P(xᵢ|p)",
+    "Take the sum of logarithmic variables to facilitate derivation",
+    "Taking the derivative with respect to p and setting it to 0 solves for p̂",
+    "When the sample is small, a prior (MAP) can be added to avoid extreme estimates of 0 or 1."
+   ],
+   "pit": [
+    "If the sample is too small, use MLE: tossing all heads 3 times will result in p̂=1, which is obviously unreasonable (a priori or more data needs to be added).",
+    "Think of \"maximum likelihood\" as \"the most correct model\": it only means that this set of data is the least surprising under this parameter."
+   ],
+   "quiz": [
+    "After tossing 20 times, 14 heads and 6 tails, what is the MLE estimate of p?",
+    "14/20=<b>0.7</b>, same as 7/10 - just look at the ratio."
+   ],
+   "app": "The loss function of <b>ML/DL</b> (cross entropy is negative log likelihood), parameter calibration of <b>computer vision</b>, and sensor noise parameter estimation of <b>perceptual navigation</b>."
+  },
+  {
+   "no": "13",
+   "slug": "entropy",
+   "t": "Entropy, Cross-Entropy, and KL Divergence",
+   "h2": "\"Accident\" also has a unit: bits",
+   "hook": "Guessing a coin (half heads and half tails) is harder than guessing a coin that is always heads - because the outcome is more uncertain. How to turn \"uncertain\" into a number? The answer is entropy, and it directly determines what loss should be used in the classification model.",
+   "q": "Not sure if the performance will come out",
+   "why": "The entropy of the Bernoulli distribution is <b>H(p) = −p·log₂p − (1−p)·log₂(1−p)</b>. Drag the probe between 0 and 1 and watch the curve reach the maximum (1 bit) at 0.5 and become 0 at 0 or 1.",
+   "fig": {
+    "k": "plot",
+    "fx": "-(x*log(x)+(1-x)*log(1-x))/log(2)",
+    "xr": [
+     0.001,
+     0.999
+    ],
+    "probe": {
+     "x": 0.75
+    },
+    "xlab": "Head probability p",
+    "ylab": "Entropy H(p) (bits)",
+    "ro": [
+     {
+      "l": "H(p)",
+      "e": "-(x*log(x)+(1-x)*log(1-x))/log(2)",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "p=0.750",
+    "tip": "Drag to 0.5 to see peak value 1 bit"
+   },
+   "idea": "Entropy measures \"how many bits are required on average to describe a result\": <b>H(p)=−Σ pᵢ log pᵢ</b>. The more uniform the distribution, the greater the entropy. When training a classifier, the real label is \"a certain distribution\" (such as [1,0]), and the model output is a distribution q; use <b>Cross Entropy</b> H(p,q)=−Σ pᵢ log qᵢ to measure \"how many bits are needed to encode the real label with q\". The smaller it is, the more aligned q is. Cross entropy = true entropy + <b>KL divergence</b>, minimizing cross entropy is equivalent to minimizing KL.",
+   "fml": [
+    "H(p) = −Σ pᵢ log pᵢ        H(p,q) = −Σ pᵢ log qᵢ        KL(p‖q) = H(p,q) − H(p)",
+    "p is the true distribution (label), q is the model prediction; KL is always ≥ 0, and is 0 only when p=q"
+   ],
+   "steps": [
+    "The last layer of the classifier output probability q (softmax)",
+    "Compute cross entropy with one-hot label p: −log q (correct class)",
+    "Gradient backpropagation increases the probability of the correct class",
+    "During evaluation, the perplexity/loss decreases; KL constraints are often added to the generative model."
+   ],
+   "pit": [
+    "Entropy and cross-entropy are the same thing: entropy is only related to the true distribution, and cross-entropy is also related to model prediction.",
+    "When the softmax output is close to 0, log(0) will explode: add ε or do numerical stabilization (Chapter 17)."
+   ],
+   "quiz": [
+    "For a uniform 4-class distribution, how many bits is the entropy?",
+    "H=log₂4=<b>2</b> bits - Each result is described by 2 bits."
+   ],
+   "app": "Classification loss (cross entropy) for <b>ML/DL</b>, language model perplexity for <b>Natural Language Processing</b>, SAC entropy regularization for <b>Reinforcement Learning</b>."
+  },
+  {
+   "no": "14",
+   "slug": "markov",
+   "t": "Markov chain and random process",
+   "h2": "Just look at the \"now\" and you can predict the \"next step\"",
+   "hook": "Where the robot goes next often depends only on where it is now, not the entire history. This kind of random process that \"only remembers the present\" is a Markov chain - all its information can be compressed into a transfer matrix.",
+   "q": "How the state transition matrix determines long-term destiny",
+   "why": "Two states: Area A and Area B. Each step transfers 20% from A to B, and 40% from B to A. Starting from P(A)=1, see how P(A) changes. Drag two transition probabilities to see how stable they are in the long run.",
+   "fig": {
+    "k": "iters",
+    "step": "y + (1-y)*p.ba - y*p.ab",
+    "init": 1,
+    "n": 30,
+    "maxN": 60,
+    "params": [
+     {
+      "k": "ab",
+      "l": "A→B probability",
+      "min": 0.05,
+      "max": 0.9,
+      "step": 0.01,
+      "v": 0.2
+     },
+     {
+      "k": "ba",
+      "l": "B→A probability",
+      "min": 0.05,
+      "max": 0.9,
+      "step": 0.01,
+      "v": 0.4
+     }
+    ],
+    "xlab": "number of steps",
+    "ylab": "P(in A)",
+    "ro": [
+     {
+      "l": "P(A)",
+      "e": "y",
+      "c": "am"
+     }
+    ],
+    "cap": "A→B 0.20 / B→A 0.40",
+    "tip": "Watch it converge to 0.667"
+   },
+   "idea": "The rows of the transition matrix P are the probabilities of \"where to go from a certain state\", and the sum of each row is 1. The probability distribution π takes one step and becomes <b>π′ = πP</b>; repetition is πPⁿ. Most chains will converge to the <b>steady-state distribution</b> π* (satisfying π*P=π*), in this case π*(A)=0.4/(0.2+0.4)=<b>0.667</b>. This \"steady state\" is the distribution that will stay for a long time in reinforcement learning and the theoretical basis of MCMC sampling.",
+   "fml": [
+    "π′ = π P π* = π* P (two states) π*(A) = P(B→A) / [P(A→B)+P(B→A)]",
+    "Row i, column j of P = probability of going from i to j; each row sums to 1"
+   ],
+   "steps": [
+    "List the states and write the transition matrix P",
+    "Observe the evolution of the initial distribution π₀ by multiplying by P",
+    "Find the steady state π*=π*P (solve a system of linear equations)",
+    "If it is irreducible and non-periodic, π₀Pⁿ must converge to π*"
+   ],
+   "pit": [
+    "It is thought that it will stop at the initial state: as long as it can be transferred, the distribution will continue to change until the steady state.",
+    "A matrix where the sum of each row is not 1: that is not a Markov transition matrix."
+   ],
+   "quiz": [
+    "A→B is 0.5 and B→A is 0.5. What is the steady state P(A)?",
+    "0.5/(0.5+0.5)=<b>0.5</b>。"
+   ],
+   "app": "MDP and Bellman equation of <b>Reinforcement Learning</b>, particle filter resampling of <b>Perceptual Navigation</b>, n-gram language model of <b>Natural Language Processing</b>."
+  },
+  {
+   "no": "15",
+   "slug": "mdp-bellman",
+   "t": "MDP and Bellman equation",
+   "h2": "Discounting immediate rewards and long-term returns",
+   "hook": "The most difficult idea in reinforcement learning: The value of this step now depends on what can be obtained later. The Bellman equation compresses \"later\" into a recursive formula.",
+   "q": "How to derive \"How much is this step worth\"?",
+   "why": "The simplest case: get reward r at each step and discount factor γ. The Bellman equation for value V is <b>V = r + γV</b>, and repeated iterations can get closer to V*=r/(1−γ). Drag r and γ to see how far it converges.",
+   "fig": {
+    "k": "iters",
+    "step": "p.r + p.g*y",
+    "init": 0,
+    "n": 25,
+    "maxN": 60,
+    "params": [
+     {
+      "k": "r",
+      "l": "Reward r for each step",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "v": 2
+     },
+     {
+      "k": "g",
+      "l": "Discount factor γ",
+      "min": 0.5,
+      "max": 0.95,
+      "step": 0.01,
+      "v": 0.9
+     }
+    ],
+    "xlab": "Value iteration rounds",
+    "ylab": "V(s)",
+    "ro": [
+     {
+      "l": "V",
+      "e": "y",
+      "c": "am"
+     }
+    ],
+    "cap": "r=2.0 / γ=0.90",
+    "tip": "The closer γ is to 1, the greater the value (more emphasis on the future)"
+   },
+   "idea": "MDP is described by a quintuple (S, A, P, R, γ). <b>Bellman's expectation equation</b>: V(s)=Σₐ π(a|s) Σₛ′ P(s′|s,a)[R(s,a,s′)+γV(s′)]; <b>Bellman's optimal equation</b> replace Σₐ with maxₐ. The iteration Vₖ₊₁ = r + γVₖ is \"value iteration\". γ<1 ensures that future rewards are discounted, which not only allows infinity and convergence, but also expresses \"future uncertainty\". In this example V*=2/(1−0.9)=<b>20</b>.",
+   "fml": [
+    "V(s) = E[ r + γ V(s′) ]        V*(s) = maxₐ E[ r + γ V*(s′) ]",
+    "γ∈[0,1): discount factor; r current reward; s′ next state"
+   ],
+   "steps": [
+    "Define states, actions, transitions, rewards, γ",
+    "Initialize V=0",
+    "Do Bellman update V←r+γV (or with max)",
+    "Repeat until V changes very little; then extract the strategy from it"
+   ],
+   "pit": [
+    "Think of γ as the \"learning rate\": γ is the discount, not the step size.",
+    "Get V right the first time: it usually takes many rounds of iterations to converge."
+   ],
+   "quiz": [
+    "What is V* when r=1 and γ=0.5?",
+    "V*=1/(1−0.5)=<b>2</b>。"
+   ],
+   "app": "<b>Reinforcement Learning</b> The entire chain (value iteration, Q-learning, PPO return definition); <b>Basics of Robotics</b>'s optimal control (LQR/MPC) also uses the same \"cost accumulation\" idea."
+  },
+  {
+   "no": "16",
+   "slug": "monte-carlo",
+   "t": "Monte Carlo and Sampling",
+   "h2": "Use random numbers to \"measure\" an expectation",
+   "hook": "What should I do if I want to find the expectation of a complex random variable but can't write the formula? The stupidest and most common method: take a large number of samples and find the average of the samples.",
+   "q": "Why does the sampling average approach the expectation?",
+   "why": "Sample from a uniform distribution U(0,10) and estimate the mean using \"cumulative average\". Each time you click \"Restart/Play\", a batch of random samples will be changed; see how quickly the curve approaches 5.",
+   "fig": {
+    "k": "iters",
+    "step": "(y*t + random()*p.a)/(t+1)",
+    "init": 0,
+    "n": 40,
+    "maxN": 120,
+    "params": [
+     {
+      "k": "a",
+      "l": "Uniform distribution upper bound a",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "v": 10
+     }
+    ],
+    "xlab": "Number of samples",
+    "ylab": "sample mean",
+    "ro": [
+     {
+      "l": "current mean",
+      "e": "y",
+      "c": "am"
+     },
+     {
+      "l": "Theoretical value a/2",
+      "e": "p.a/2",
+      "c": "b"
+     }
+    ],
+    "cap": "a=10",
+    "tip": "Click a few more times to see the jitter gradually converge to 5"
+   },
+   "idea": "<b>The law of large numbers</b> says: The means of independent and identically distributed samples will converge to the expectation. The error of the estimate is about σ/√N—with 4 times more samples, the error is halved. Therefore, Monte Carlo does not seek accuracy, but \"controllable statistical error.\" <b>Importance sampling</b> is its advancement: sampling from another more favorable distribution q and modifying it with weight p(x)/q(x) can greatly reduce the variance (policy gradient and offline evaluation of reinforcement learning all rely on it).",
+   "fml": [
+    "E[f] ≈ (1/N) Σ f(xᵢ), xᵢ ~ p error ~ σ / √N",
+    "N is the number of samples; σ is the standard deviation of f(x); √N indicates slow but stable convergence"
+   ],
+   "steps": [
+    "Determine the quantity to be estimated E[f(x)]",
+    "Draw N samples from distribution p",
+    "Calculate the sample mean of f and its standard error σ/√N",
+    "If N is not enough, continue sampling; when the distribution is difficult to collect, use importance sampling instead."
+   ],
+   "pit": [
+    "If the sample is too small, we will conclude that if N is small, the error will be large. Look at the standard error instead of just the mean.",
+    "It is believed that \"the more samples there are, the more accurate it will be\": If the samples are not independent (correlated), the effective sample number will be much smaller."
+   ],
+   "quiz": [
+    "What is the standard error of the sample mean when σ=2 and N=100? How about drawing N=400 more?",
+    "2/10=<b>0.2</b>; 2/20=0.1, the error is halved when the sample is multiplied 4 times."
+   ],
+   "app": "MC estimation/policy evaluation for <b>Reinforcement Learning</b>, Sampling and MCMC for <b>AI Mathematics</b>, Statistical evaluation of quantization error in <b>Device-side deployment</b>."
+  },
+  {
+   "no": "17",
+   "slug": "numeric-stability",
+   "t": "Numerical calculations and gradient checks",
+   "h2": "The same formula, calculate why it is NaN",
+   "hook": "The formula is correct and the code is correct, but the training output is NaN - most of the time it is not a problem with the model, but a floating point number that is \"not large enough\". Let’s look at one of the most typical pitfalls: softmax.",
+   "q": "How does softmax overflow occur?",
+   "why": "softmax(z)ᵢ = exp(zᵢ)/Σexp(zⱼ). When z=[1000,1001] exp(1000) directly overflows into Infinity, Infinity/Infinity=NaN. Click \"Next\" to see two ways of writing.",
+   "fig": {
+    "k": "steps",
+    "hint": "The key step: subtract the maximum value from all z first",
+    "steps": [
+     {
+      "t": "① Enter logits z=[1000, 1001]",
+      "d": {
+       "z1": 1000,
+       "z2": 1001,
+       "exp(z1)": "To be calculated",
+       "exp(z2)": "To be calculated",
+       "result": "-"
+      },
+      "hi": [
+       "z1",
+       "z2"
+      ]
+     },
+     {
+      "t": "② Direct exp: double maximum is about 1.8e308, exp(1000)=Infinity",
+      "d": {
+       "exp(z1)": "Infinity",
+       "exp(z2)": "Infinity",
+       "and": "Infinity",
+       "result": "NaN"
+      },
+      "hi": [
+       "exp(z1)",
+       "result"
+      ]
+     },
+     {
+      "t": "③ Improvement: subtract max(z)=1001 for each z first",
+      "d": {
+       "z1−max": -1,
+       "z2−max": 0,
+       "exp": "0.368, 1.000",
+       "and": 1.368,
+       "result": "-"
+      },
+      "hi": [
+       "z1−max",
+       "z2−max"
+      ]
+     },
+     {
+      "t": "④ softmax = [0.368/1.368, 1/1.368] = [0.269, 0.731]",
+      "d": {
+       "Probability 1": 0.269,
+       "Probability 2": 0.731,
+       "and": 1,
+       "overflow": "none"
+      },
+      "hi": [
+       "Probability 1",
+       "Probability 2"
+      ]
+     },
+     {
+      "t": "⑤ No change in mathematics: subtracting the same constant will eliminate it, but it is numerically safe",
+      "d": {
+       "Equality": "softmax(z)=softmax(z−c)",
+       "Take c": "c = max(z)",
+       "income": "Anti-spill, does not change results"
+      },
+      "hi": [
+       "Equality",
+       "income"
+      ]
+     }
+    ]
+   },
+   "idea": "Floating point numbers have only limited precision: double overflows near 1e308 and underflows when close to 0. Subtracting similar large numbers will lose significant bits. Engineering countermeasures: <b>log-sum-exp technique</b> (subtract the maximum value first), <b>add ε to prevent log(0)</b>, <b>gradient check</b> (comparison of numerical gradient vs analytical gradient, the error should be in the order of 1e-6). The formula of <b>Gradient Check</b>: <b>(L(θ+ε)−L(θ−ε)) / (2ε)</b>, used to verify whether the back propagation is written correctly.",
+   "fml": [
+    "softmax(z)ᵢ = exp(zᵢ − m) / Σⱼ exp(zⱼ − m)，m = max(z)        num_grad = [L(θ+ε) − L(θ−ε)] / (2ε)",
+    "Subtracting the maximum value does not change the result (the numerator and denominator are multiplied by e^−m), but avoids exp overflow"
+   ],
+   "steps": [
+    "See NaN: check log/exp first and divide by zero",
+    "Softmax/cross entropy always reduces the maximum value first and then calculates it.",
+    "Compare the analytical gradient and the numerical gradient. If the error is too large, it means there is a bug in the backpropagation.",
+    "Check dtype, learning rate and loss magnitude"
+   ],
+   "pit": [
+    "Use float32 to count or accumulate large integers: the accuracy is not enough and it will get \"stuck\".",
+    "Calculate log(0) directly: when the probability is 0, add ε or use logits form (log_softmax)."
+   ],
+   "quiz": [
+    "Why does softmax subtract the same constant and the result remains unchanged?",
+    "The numerator and denominator are both multiplied by e^(−c) and reduced, so they remain unchanged - but the exponent will not overflow."
+   ],
+   "app": "<b>ML/DL</b> training stability, <b>end-side deployment</b> quantization error and int8 overflow checking, any situation where you write numerical code."
+  },
+  {
+   "no": "18",
+   "slug": "capstone",
+   "t": "Integrated Project: From Mathematics to Embodied Intelligence",
+   "h2": "Put 17 together into a chain: data → model → estimation → decision-making",
+   "hook": "Each of the previous lectures is a part: vector, matrix, gradient, probability, entropy, MDP. The real robot system arranges them into an assembly line, and no one link is missing. Walk the chain one last time.",
+   "q": "What mathematics is used in a \"see → judge → act\" system?",
+   "why": "The chain below is a simplified visual navigation system. Click \"Next\" and each step will tell it which previous lesson it used.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Each step highlights \"What does this step mean?\"",
+    "nodes": [
+     {
+      "n": "sensor",
+      "d": "Camera/IMU readings"
+     },
+     {
+      "n": "Characteristics and posture",
+      "d": "Matrix·Calibration"
+     },
+     {
+      "n": "state estimation",
+      "d": "Kalman"
+     },
+     {
+      "n": "goal decision",
+      "d": "Probability·MDP"
+     },
+     {
+      "n": "planning control",
+      "d": "Gradient·Optimization"
+     },
+     {
+      "n": "Execution and evaluation",
+      "d": "Loss·Entropy"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① The sensor gives numbers: the image is a matrix and the IMU is a vector with noise (Lectures 1 and 2)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Use matrix transformation to transform pixels into world coordinates, and use least squares calibration (Lectures 2, 4, 8)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Use Bayesian/Kalman fusion of noisy observations into \"Where am I, how certain I am\" (Lectures 9, 10, 11)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Write the task as MDP and use Bellman to calculate the value of each action (Lectures 14, 15, 16)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Use gradient descent/numerical stabilization techniques to solve planning and control parameters (Lectures 5, 6, 7, 17)"
+     },
+     {
+      "hi": [
+       5
+      ],
+      "msg": "⑥ Use cross entropy/KL to evaluate the gap between prediction and actual, return to step 1 (Lectures 12 and 13)"
+     }
+    ]
+   },
+   "idea": "You don’t need to write code to remember the skeleton of this project: <b>Use vectors/matrices to represent data → Use Bayes and Kalman to deal with uncertainty → Use entropy and cross-entropy to define \"how well done\" → Use MDP and Bellman to calculate \"later\" → Use gradient descent to adjust parameters to be better</b>. Each subsequent course (ML/DL, CV, RL, navigation, drive control) will deepen a certain section of this chain.",
+   "steps": [
+    "First draw the block diagram: sensor, estimation, decision-making, execution, and evaluation.",
+    "For each block, label \"what quantity is the input, what quantity is the output, and what math is used\"",
+    "Find a piece and make the smallest runnable version first (such as one-dimensional Kalman tracking)",
+    "Then connect them horizontally and verify each section with readings."
+   ],
+   "pit": [
+    "Learn all the math before you start: Mathematics needs to be hung on specific modules to remember.",
+    "Ignore \"uncertainty\": Almost all inputs in real systems are noisy. Without a probabilistic perspective, the system will be thought to be broken."
+   ],
+   "quiz": [
+    "If you were only allowed to keep three lectures to build this system, which three lectures would you keep?",
+    "There is no standard answer, but you need to be able to explain the reason: a common combination is \"Gradient (can optimize) + Bayesian/Kalman (can handle uncertainty) + MDP/Bellman (can make decisions)\", and the rest are their tools."
+   ],
+   "app": "The exits of this course: <b>ML/DL, computer vision, reinforcement learning, natural language processing, client-side AI deployment, and basics of robotics technology</b> will all refer back to the specific tools in these 18 lectures."
+  }
+ ]
+}

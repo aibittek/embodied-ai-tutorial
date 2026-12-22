@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 常见分布与数字特征 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 常见分布与数字特征 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 10 章 / 共 18 章</div>
+    <h1>常见分布与数字特征</h1>
+    <p class="sub">传感器读数总在真值附近抖：大多落在中间，偶尔跳得很远。要描述这种「抖」，最常用的是高斯（正态）分布——它的形状只由两个数决定。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>两个数怎么就能画出一条钟形曲线</h2>
+    <p>高斯密度函数画出来是钟形。<b>μ</b> 决定钟在哪，<b>σ</b> 决定钟有多胖。拖两个滑块，看峰值高度、宽度和「面积≈1」的想法怎么配合。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="常见分布与数字特征"></svg>
+      <figcaption><span>把 σ 调大，峰变矮变胖——面积还是 1</span><b id="cap">μ=0.0 / σ=0.80</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>给噪声画一张「概率地形图」</h2>
+    <p>高斯分布：<b>f(x)=1/(σ√(2π))·exp(−(x−μ)²/(2σ²))</b>。参数只有两个：<b>均值 μ</b>（重心）与<b>方差 σ²</b>（散布）。σ 越大，曲线越矮越宽，但曲线下面积恒为 1。其它常用分布：伯努利/二项（掷硬币次数）、均匀（等可能）、指数（等待时间）、类别分布（softmax 输出的概率向量）。</p>
+    <div class="fml">E[X] = Σ x·P(x)    Var(X) = E[(X−μ)²]    Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]<i>期望=平均重心；方差=散布程度；协方差=两个量是否同涨同落（也是后续协方差矩阵的元素）</i></div>
+    <ul><li>看数据像什么：计数→二项；连续对称→高斯；等待时间→指数</li><li>估参数：μ 用样本均值，σ² 用样本方差</li><li>要看「偏离多少算异常」：用 z=(x−μ)/σ 标准化</li><li>多个变量一起：用协方差矩阵描述它们的关系</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把「标准差」和「方差」混用：标准差的单位和数据一致，方差是它的平方。</li><li>以为高斯对什么都合适：重尾数据（偶发大跳变）用高斯会低估异常概率。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>μ=10、σ=2 的高斯，x=14 对应多少个标准差之外？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">z=(14−10)/2=<b>2</b>，约在 2σ 之外，概率约 2.3%。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>感知导航</b> 的卡尔曼滤波（用高斯表示不确定性）、<b>ML/DL</b> 的噪声建模与损失、<b>机器人技术基础</b> 的误差传递。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-bayes.html">← 上一讲 · 条件概率与贝叶斯公式</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="11-kalman.html">下一讲 · 多元高斯与卡尔曼滤波 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))", "xr": [-4, 4], "params": [{"k": "mu", "l": "均值 μ", "min": -2, "max": 2, "step": 0.1, "v": 0}, {"k": "sg", "l": "标准差 σ", "min": 0.3, "max": 1.6, "step": 0.05, "v": 0.8}], "probe": {"x": 1}, "xlab": "x", "ylab": "概率密度", "ro": [{"l": "密度 f(x)", "e": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Common distributions and numerical characteristics · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 10 of 18</div>
+    <h1>Common distributions and numerical characteristics</h1>
+    <p class="sub">Sensor readings always fluctuate around the true value: mostly falling in the middle, occasionally jumping far away. To describe this "jitter", the most commonly used is the Gaussian (normal) distribution - its shape is determined by only two numbers.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How can you draw a bell curve using two numbers?</h2>
+    <p>The Gaussian density function is drawn as a bell shape. <b>μ</b> determines where the clock is, and <b>σ</b> determines how fat the clock is. Drag the two sliders to see how the peak height, width and "area ≈ 1" fit together.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Common distributions and numerical characteristics"></svg>
+      <figcaption><span>Increase σ and the peak becomes shorter and fatter - the area is still 1</span><b id="cap_en">μ=0.0 / σ=0.80</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Draw a "probability terrain map" for noise</h2>
+    <p>Gaussian distribution: <b>f(x)=1/(σ√(2π))·exp(−(x−μ)²/(2σ²))</b>. There are only two parameters: <b>mean μ</b> (center of gravity) and <b>variance σ²</b> (dispersion). The larger σ is, the shorter and wider the curve is, but the area under the curve is always 1. Other commonly used distributions: Bernoulli/binomial (number of coin tosses), uniform (equal likelihood), exponential (waiting time), categorical distribution (probability vector output by softmax).</p>
+    <div class="fml">E[X] = Σ x·P(x)    Var(X) = E[(X−μ)²]    Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]<i>Expectation = average center of gravity; variance = degree of dispersion; covariance = whether the two quantities rise and fall at the same time (also elements of the subsequent covariance matrix)</i></div>
+    <ul><li>See what the data looks like: count → binomial; continuous symmetry → Gaussian; waiting time → exponential</li><li>Estimated parameters: μ uses the sample mean, σ² uses the sample variance</li><li>Depends on "how much deviation is considered an anomaly": normalize with z=(x−μ)/σ</li><li>Multiple variables together: use a covariance matrix to describe their relationship</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Confusing "standard deviation" and "variance": the standard deviation has the same units as the data, and the variance is its square.</li><li>I think Gaussian is suitable for everything: using Gaussian for heavy-tailed data (occasional large jumps) will underestimate the probability of anomalies.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>For a Gaussian with μ=10 and σ=2, how many standard deviations away does x=14 correspond to?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">z=(14−10)/2=<b>2</b>, about outside 2σ, the probability is about 2.3%.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Kalman filtering for <b>Perceptual Navigation</b> (using Gaussians to represent uncertainty), noise modeling and losses for <b>ML/DL</b>, error propagation for <b>Fundamentals of Robotics</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-bayes.html">← Previous · Conditional Probability and Bayesian Formula</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="11-kalman.html">Next · Multivariate Gaussian and Kalman filtering →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))", "xr": [-4, 4], "params": [{"k": "mu", "l": "mean μ", "min": -2, "max": 2, "step": 0.1, "v": 0}, {"k": "sg", "l": "Standard deviation σ", "min": 0.3, "max": 1.6, "step": 0.05, "v": 0.8}], "probe": {"x": 1}, "xlab": "x", "ylab": "probability density", "ro": [{"l": "Density f(x)", "e": "exp(-(x-p.mu)*(x-p.mu)/(2*p.sg*p.sg))/(p.sg*sqrt(2*PI))", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

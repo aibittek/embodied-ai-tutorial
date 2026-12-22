@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 矩阵与线性变换 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-01 · 人工智能数学基础 · 第 2 章 / 共 18 章</div>
+    <h1 data-i="1">矩阵与线性变换：<br>一台会“抓住并拉动”整个平面的机器</h1>
+    <p class="sub" data-i="2">上一章你会用一支箭头表示向量。这一章把镜头拉远：矩阵不是一堆要背的数，而是<b>一个动作</b>——它抓住整个平面，按某种方式拉、压、转、剪。下面这张网格图可以拖：你拖的不是数字，是平面本身。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · 蓝 / 青圆点可以拖 · 每节的 <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先把矩阵看成“动作”，不是“表格”</h2>
+    <p data-i="5">中学里矩阵像一张数表：两行两列，摆着几个数。但数学和工程里用矩阵，是因为它可以<b>作用在一个向量上</b>：<code>y = A x</code>，读作「把 A 这个动作施加到 x 上，得到 y」。</p>
+    <p data-i="6">它做的动作很有限——只有<b>线性</b>的那几种：旋转、缩放、剪切（错切）、翻转，以及它们的组合。这些动作有一个共同点：<b>原点不动、直线还是直线、等距的格子仍然等距</b>。下面你会亲手验证这一点。</p>
+    <div class="why" data-i="7">为什么 AI 和机器人满屏都是矩阵？因为「旋转机械臂坐标系」「缩放图像」「一层神经网络的加权求和」「对 1000 个样本同时做同一件事」——全都是「同一个动作施加到很多向量上」，而矩阵正好就是批量做这件事的记号。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">两列就够了：拖一拖，看整个平面跟着动</h2>
+    <p data-i="9">一个 2×2 矩阵有 4 个数，但真正决定这个动作的只有<b>两个向量</b>：原来指向右的 (1,0) 被送到哪里、原来指向上方的 (0,1) 被送到哪里。这两个“落点”就是矩阵的<b>两列</b>。</p>
+    <p data-i="10">下面这张图里，蓝色箭头是 (1,0) 的落点（矩阵第 1 列），青色箭头是 (0,1) 的落点（第 2 列）。<b>拖动它们</b>，整个网格（包括那个浅橙色单位正方形）会跟着一起变形——因为平面上每一个点，都是这两个向量的某种「配方」。</p>
+    <div class="try" data-i="11"><b>试一试：</b>把青色箭头拖成指向左上方，看橙色正方形变成什么样；再把它拖到和蓝色箭头<b>同一条线</b>上，看正方形是不是被压扁成了一条线（此时行列式 = 0）。</div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 420"></svg>
+      <figcaption data-i="12"><span>拖动蓝 / 青圆点 = 改矩阵的两列</span><span>图中显示：<b>被拉动的平面 + 单位正方形</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="fml" data-i="13">A = <span style="display:inline-block;vertical-align:middle;text-align:center"><span style="border-left:2px solid var(--text-muted);border-right:2px solid var(--text-muted);padding:0 10px">a　b<br>c　d</span></span>　→　第 1 列 (a, c) 是 (1,0) 的落点，第 2 列 (b, d) 是 (0,1) 的落点</div>
+    <div class="why" data-i="14">这就是「矩阵乘法」的读法：<code>A·(x, y) = x·(第1列) + y·(第2列)</code>。比如 (1,1) 就是两列相加，即蓝箭头尖 + 青箭头尖。下一节的读数里会实时验证。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="15">四种基本动作，都是矩阵</h2>
+    <p data-i="16">拖熟了之后，试试这四类“标准动作”，看它们的矩阵长什么样、网格怎么变：</p>
+    <div class="pbtns" id="presets">
+      <button data-k="rot" data-i="17">旋转 60°</button>
+      <button data-k="scale" data-i="18">缩放 (1.5, 0.5)</button>
+      <button data-k="shear" data-i="19">剪切 k=1</button>
+      <button data-k="flip" data-i="20">翻转（关于 y 轴）</button>
+      <button data-k="id" data-i="21">还原单位矩阵</button>
+    </div>
+    <p data-i="22">你会发现规律很好记：</p>
+    <ul>
+      <li data-i="23"><b>缩放</b>：两列分别沿自己的方向长短变——对角线上是 x、y 各自的缩放倍数，其余是 0。</li>
+      <li data-i="24"><b>旋转</b>：两列都变成单位向量、只是转过同一个角度：<code>[[cosθ, −sinθ], [sinθ, cosθ]]</code>。</li>
+      <li data-i="25"><b>剪切</b>：一列不动，另一列斜着倒——正方形变成平行四边形，但面积不变。</li>
+      <li data-i="26"><b>翻转</b>：一列反向，方格顺序反了。</li>
+    </ul>
+    <div class="why" data-i="27">嵌入式里的「坐标系变换」、图像里的「旋转/翻转」、机器人关节的「坐标旋转」，用的都是这四种动作的矩阵。它们不是四个公式，是同一件事的四种参数。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="28">矩阵乘法 = 先后做两个动作（顺序不能换）</h2>
+    <p data-i="29">如果先做动作 B、再做动作 A，合起来的动作就是 <code>A·B</code>（注意：写在右边的<b>先做</b>，因为它先碰到向量）。这和「先穿袜子再穿鞋」一个道理：顺序换了，结果就换了。</p>
+    <div class="try" data-i="30"><b>试一试：</b>下面有两个动作——R：旋转 45°；S：x 方向拉长 2 倍。点两个按钮，看同一个测试点 (1, 1) 的结果是否相同。</div>
+    <div class="pbtns">
+      <button id="ordRS" class="pri" data-i="31">先转 45°，再拉长 x（S·R）</button>
+      <button id="ordSR" class="pri" data-i="32">先拉长 x，再转 45°（R·S）</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="33"><span>两种顺序</span><span>图中显示：<b>同一个点 (1,1) 的落点</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="why" data-i="34">矩阵乘法一般不满足交换律（A·B ≠ B·A）。这就是为什么工程上要非常小心“坐标系变换的顺序”——机器人学里有一条铁律：<b>写清楚是绕世界轴还是绕自身轴，按什么顺序乘，否则位姿一定错。</b></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="35">逆矩阵：把动作撤销；行列式：面积被放大了几倍</h2>
+    <p data-i="36">每个能“倒回去”的动作都有一个逆矩阵 <code>A⁻¹</code>：<code>A⁻¹·A = I</code>（单位矩阵，什么都不做）。在读数条里你会看到<b>行列式 det(A)</b>，它有一个很直观的含义：<b>单位正方形的面积被放大了多少倍</b>（负数表示翻了个面）。</p>
+    <ul>
+      <li data-i="37">det = 1：面积不变（旋转、剪切）；det = 2：面积变 2 倍。</li>
+      <li data-i="38">det = 0：面积被压成 0——整个平面被压扁到一条线或一点，<b>回不去了</b>（没有逆矩阵）。</li>
+    </ul>
+    <div class="try" data-i="39"><b>试一试：</b>先点上面某个预设（例如「剪切 k=1」），再点下面「求逆」，看网格是不是回到原样、det 是不是变成 1。</div>
+    <p><button class="btn" id="invBtn">求逆 A⁻¹（撤销刚才的动作）</button></p>
+    <div class="why" data-i="40">「det = 0 就没有逆」在工程里意义很大：说明这个变换<b>丢掉了信息</b>（比如把三维压成二维照片）。机器学习里判断矩阵是否“病态”、能不能稳定求逆，看的就是行列式/条件数——这是后面「最小二乘」「PCA」的伏笔。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">06</div>
+    <h2 data-i="41">手算一次，确认你懂了</h2>
+    <p data-i="42">取矩阵 <code>A = [[2, 1], [0, 3]]</code>，问：它把点 (1, 2) 送到哪里？</p>
+    <div class="fml" data-i="43">A·(1, 2)ᵀ = 1·(2, 0)ᵀ + 2·(1, 3)ᵀ = (2, 0)ᵀ + (2, 6)ᵀ = <em>(4, 6)</em><i>点 (1,2) = 1 个 (1,0) + 2 个 (0,1)，所以结果 = 1 个第1列 + 2 个第2列</i></div>
+    <p data-i="44">再算它的行列式：det = 2×3 − 1×0 = <b>6</b>——说明它把面积放大了 6 倍。</p>
+    <div class="why" data-i="45">这一条「按列拼」的算法，比死记 a·x + b·y 公式更有用：高维矩阵、神经网络的一层、点云的整体旋转，都是同一句话。<b>下一章</b>会问：有没有某些向量，被矩阵作用之后方向不变、只是长短变了？那些向量就是<b>特征向量</b>。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="46">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="47">矩阵乘法不能换顺序</span><span class="cx" data-i="48">A·B 是“先 B 后 A”。先转再拉 ≠ 先拉再转；画在坐标纸上差很远。</span></div>
+      <div class="card warn"><span class="ct" data-i="49">行列式是面积，不是“长度”</span><span class="cx" data-i="50">它说的是二维面积缩放倍数；det 为负只表示方向翻面，不表示“负面积”。</span></div>
+      <div class="card warn"><span class="ct" data-i="51">矩阵的列是“落点”，不是“权重表”</span><span class="cx" data-i="52">用列向量读法（x 个第1列 + y 个第2列），比逐元素背乘法规则更不容易记错。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="53">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="54"><span class="pno">1</span><span class="pt">A = [[0, −1], [1, 0]] 是什么动作？把 (1, 0) 送到哪？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="55"><span class="pno">2</span><span class="pt">什么矩阵的 det = 0？举一个例子。</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="56"><span class="pno">3</span><span class="pt">如果先缩放再旋转，矩阵该写成 R·S 还是 S·R？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="57">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-03</div><div class="nn" data-i="58">特征值、SVD 与 PCA：矩阵哪些方向只拉不长偏</div></div>
+      <a href="../ai-math.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="59">具身智能课程 · 人工智能数学基础 · 第 2 章 / 共 18 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var W=660,H=420,K=56,OX=330,OY=270;
+
+/* 状态：矩阵按列存 c1=(a,c) c2=(b,d) */
+var S={a:1,c:0,b:0,d:1};
+
+function pt(M,x,y){return {x:OX+(M.a*x+M.b*y)*K, y:OY-(M.c*x+M.d*y)*K};}
+function apply(M,x,y){return {x:M.a*x+M.b*y, y:M.c*x+M.d*y};}
+function det(M){return M.a*M.d-M.b*M.c;}
+
+/* ---------- f1：网格变形 ---------- */
+var f1=E.fig('f1',{w:W,h:H,state:S,
+ handles:function(S){ return {c1:{x:OX+S.a*K,y:OY-S.c*K}, c2:{x:OX+S.b*K,y:OY-S.d*K}}; },
+ onDrag:function(S,key,p){
+  var ux=(p.x-OX)/K, uy=(OY-p.y)/K;
+  ux=Math.max(-4.4,Math.min(4.4,ux)); uy=Math.max(-3.4,Math.min(3.4,uy));
+  if(key==='c1'){ S.a=ux; S.c=uy; } else { S.b=ux; S.d=uy; }
+ },
+ draw:function(S){
+  var s='<defs><clipPath id="clipF1"><rect x="8" y="8" width="644" height="404" rx="10"/></clipPath></defs>';
+  s+='<g clip-path="url(#clipF1)">';
+  /* 被变换的网格 */
+  for(var i=-4;i<=4;i++){
+   var p1=pt(S,i,-4),p2=pt(S,i,4); s+=E.line(p1.x,p1.y,p2.x,p2.y,'var(--border)',1,null,'.85');
+   var q1=pt(S,-4,i),q2=pt(S,4,i); s+=E.line(q1.x,q1.y,q2.x,q2.y,'var(--border)',1,null,'.85');
+  }
+  /* 原坐标轴（虚线） */
+  s+=E.line(8,OY,652,OY,'var(--text-muted)',1,'3 5','.55')+E.line(OX,8,OX,412,'var(--text-muted)',1,'3 5','.55');
+  /* 单位正方形像 */
+  var o=pt(S,0,0),e1=pt(S,1,0),e2=pt(S,1,1),e3=pt(S,0,1);
+  s+='<polygon points="'+o.x+','+o.y+' '+e1.x+','+e1.y+' '+e2.x+','+e2.y+' '+e3.x+','+e3.y+'" fill="var(--accent-amber)" opacity=".18" stroke="var(--accent-amber)" stroke-width="1.6"/>';
+  s+='</g>';
+  /* 两列箭头（画在裁剪外，方便拖） */
+  s+=E.arrow(OX,OY,OX+S.a*K,OY-S.c*K,'var(--accent-blue)',4)+E.circle(OX+S.a*K,OY-S.c*K,5,'var(--accent-blue)');
+  s+=E.knob(OX+S.a*K,OY-S.c*K,'var(--accent-blue)');
+  s+=E.arrow(OX,OY,OX+S.b*K,OY-S.d*K,'var(--accent-teal)',4)+E.circle(OX+S.b*K,OY-S.d*K,5,'var(--accent-teal)');
+  s+=E.knob(OX+S.b*K,OY-S.d*K,'var(--accent-teal)');
+  s+=E.txt(OX-14,OY+16,'O','muted',null,12);
+  var c1=pt(S,1,0),c2=pt(S,0,1);
+  s+=E.txt(c1.x+14,c1.y-8,'(1,0)→','a',null,11);
+  s+=E.txt(c2.x+14,c2.y-8,'(0,1)→','b',null,11);
+  return s;
+ },
+ after:function(S){
+  var D=det(S), v=apply(S,1,1);
+  document.getElementById('r1').innerHTML=
+   '<span class="chip">A = [['+S.a.toFixed(2)+', '+S.b.toFixed(2)+'], ['+S.c.toFixed(2)+', '+S.d.toFixed(2)+']]</span>'+
+   '<span class="chip '+(Math.abs(D)<0.05?'ro':'am')+'">det(A) = <b>'+D.toFixed(2)+T('</b>（面积×','</b>(area ×')+(D>=0?'':'−')+Math.abs(D).toFixed(2)+'）</span>'+
+   '<span class="chip">A·(1,1) = <b>('+v.x.toFixed(2)+', '+v.y.toFixed(2)+')</b></span>'+
+   T('<span class="chip t">蓝+青箭头尖相加就是它</span>','<span class="chip t">The sum of the blue + green arrowheads is it</span>');
+ }
+});
+
+/* 预设动作 */
+var PRESETS={
+ rot:function(){var t=Math.PI/3;return {a:Math.cos(t),b:-Math.sin(t),c:Math.sin(t),d:Math.cos(t)};},
+ scale:function(){return {a:1.5,b:0,c:0,d:0.5};},
+ shear:function(){return {a:1,b:1,c:0,d:1};},
+ flip:function(){return {a:-1,b:0,c:0,d:1};},
+ id:function(){return {a:1,b:0,c:0,d:1};}
+};
+document.querySelectorAll('#presets button').forEach(function(b){
+ b.addEventListener('click',function(){
+  var t=PRESETS[b.dataset.k]();
+  var from={a:S.a,b:S.b,c:S.c,d:S.d};
+  E.anim(from,t,500,function(o){ S.a=o.a;S.b=o.b;S.c=o.c;S.d=o.d; f1.render(); });
+ });
+});
+document.getElementById('invBtn').addEventListener('click',function(){
+ var D=det(S);
+ if(Math.abs(D)<0.05){ document.getElementById('invBtn').textContent=T('det=0，没有逆矩阵（先恢复一个动作再试）','det=0, no inverse matrix (restore an action first and try again)'); setTimeout(function(){document.getElementById('invBtn').textContent=T('求逆 A⁻¹（撤销刚才的动作）','Find the inverse A⁻¹ (undo the previous action)');},2200); return; }
+ var inv={a:S.d/D, b:-S.b/D, c:-S.c/D, d:S.a/D};
+ var from={a:S.a,b:S.b,c:S.c,d:S.d};
+ E.anim(from,inv,600,function(o){ S.a=o.a;S.b=o.b;S.c=o.c;S.d=o.d; f1.render(); });
+});
+
+/* ---------- f2：乘法顺序 ---------- */
+function mul(A,B){ /* 先 B 后 A */
+ return {a:A.a*B.a+A.b*B.c, b:A.a*B.b+A.b*B.d, c:A.c*B.a+A.d*B.c, d:A.c*B.b+A.d*B.d};
+}
+var R={a:Math.cos(Math.PI/4),b:-Math.sin(Math.PI/4),c:Math.sin(Math.PI/4),d:Math.cos(Math.PI/4)};
+var Sc={a:2,b:0,c:0,d:1};
+var M={which:0,mat:{a:1,b:0,c:0,d:1},from:{a:1,b:0,c:0,d:1}};
+var f2=E.fig('f2',{w:660,h:300,state:M,draw:function(S){
+ var m=S.mat, s='';
+ var ox=210,oy=210,k=60;
+ function p(x,y){return {x:ox+(m.a*x+m.b*y)*k, y:oy-(m.c*x+m.d*y)*k};}
+ for(var i=-2;i<=2;i++){
+  var a1=p(i,-2),a2=p(i,2); s+=E.line(a1.x,a1.y,a2.x,a2.y,'var(--border)',1,null,'.8');
+  var b1=p(-2,i),b2=p(2,i); s+=E.line(b1.x,b1.y,b2.x,b2.y,'var(--border)',1,null,'.8');
+ }
+ s+=E.line(60,oy,360,oy,'var(--text-muted)',1,'3 5','.5')+E.line(ox,20,ox,280,'var(--text-muted)',1,'3 5','.5');
+ var o=p(0,0),q=p(1,1);
+ s+='<polygon points="'+o.x+','+o.y+' '+p(1,0).x+','+p(1,0).y+' '+q.x+','+q.y+' '+p(0,1).x+','+p(0,1).y+'" fill="var(--accent-amber)" opacity=".18" stroke="var(--accent-amber)" stroke-width="1.4"/>';
+ s+=E.arrow(ox,oy,q.x,q.y,'var(--accent-amber)',3)+E.circle(q.x,q.y,6,'var(--accent-amber)');
+ s+=E.txt(q.x+10,q.y-10,'(1,1) →','am',null,12);
+ /* 右侧说明 */
+ s+=E.box(400,40,236,210,'var(--bg-soft)','var(--border)',12);
+ s+=E.txt(420,70,S.which===0?T('先转 45°，再拉长 x','First turn 45°, then lengthen x'):T('先拉长 x，再转 45°','First stretch x, then rotate it 45°'),S.which?'vi':'muted',null,12.5);
+ var res=apply(m,1,1);
+ s+=E.txt(420,108,T('合成矩阵：','Synthetic matrix:'),"muted",null,12);
+ s+=E.txt(420,132,'[['+m.a.toFixed(2)+', '+m.b.toFixed(2)+']',"pri",null,13);
+ s+=E.txt(420,154,' ['+m.c.toFixed(2)+', '+m.d.toFixed(2)+']]',"pri",null,13);
+ s+=E.txt(420,196,T('(1,1) 的落点','The landing point of (1,1)'),"muted",null,12);
+ s+=E.txt(420,226,'('+res.x.toFixed(2)+', '+res.y.toFixed(2)+')',"am",null,20);
+ return s;
+}});
+function orderRun(which){
+ var target=which===0?mul(Sc,R):mul(R,Sc);
+ M.which=which;
+ var from={a:M.mat.a,b:M.mat.b,c:M.mat.c,d:M.mat.d};
+ E.anim(from,target,550,function(o){ M.mat={a:o.a,b:o.b,c:o.c,d:o.d}; f2.render(); });
+}
+document.getElementById('ordRS').addEventListener('click',function(){
+ orderRun(0);
+ document.getElementById('r2').innerHTML=T('<span class="chip">S·R：先旋转再沿 x 拉伸 → (1,1) 落在 <b>(0.00, 1.41)</b> 附近</span><span class="chip am">矩阵 = S·R</span>','<span class="chip">S·R: Rotate first and then stretch along x → (1,1) falls near <b>(0.00, 1.41)</b></span><span class="chip am">Matrix = S·R</span>');
+});
+document.getElementById('ordSR').addEventListener('click',function(){
+ orderRun(1);
+ document.getElementById('r2').innerHTML=T('<span class="chip">R·S：先沿 x 拉伸再旋转 → (1,1) 落在 <b>(0.71, 2.12)</b> 附近</span><span class="chip am">矩阵 = R·S —— 和上面不一样！</span>','<span class="chip">R·S: first stretch along x and then rotate → (1,1) falls near <b>(0.71, 2.12)</b></span><span class="chip am">Matrix = R·S — different from the above! </span>');
+});
+
+/* ---------- 自测 ---------- */
+var ans=[T('是<b>逆时针旋转 90°</b>（第一列 (0,1) 指向正上，第二列 (−1,0) 指向正左）；(1,0) 被送到 <b>(0,1)</b>。','is <b>rotated 90° counterclockwise</b> (the first column (0,1) points straight up, the second column (−1,0) points straight left); (1,0) is sent to <b>(0,1)</b>.'),
+ T('det = 0 表示两列<b>共线</b>（线性相关），平面被压扁。例：<code>[[1,2],[2,4]]</code>——第 2 列是第 1 列的 2 倍。','det = 0 means that the two columns are <b>collinear</b> (linearly related) and the plane is flattened. Example: <code>[[1,2],[2,4]]</code> — Column 2 is twice the size of column 1.'),
+ T('要先缩放、再旋转，就是 <b>R·S</b>：列向量 x 先被右边的 S 作用、再被左边的 R 作用，和“先 B 后 A 写成 A·B”一致。','To scale first and then rotate, it is <b>R·S</b>: the column vector x is first acted upon by S on the right, and then acted upon by R on the left, which is consistent with "writing B first and then A as A·B".')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"59": "Embodied Intelligence Course · Mathematical Foundation of Artificial Intelligence · Chapter 2 / 18 chapters in total", "58": "Eigenvalues, SVD and PCA: In which directions of the matrix can only be stretched but not biased?", "57": "Next chapter", "56": "<span class=\"pno\">3<\/span><span class=\"pt\">If you scale first and then rotate, should the matrix be written as R·S or S·R? <\/span><span class=\"pn\"><\/span>", "55": "<span class=\"pno\">2<\/span><span class=\"pt\">What matrix has det = 0? Give an example. <\/span><span class=\"pn\"><\/span>", "54": "<span class=\"pno\">1<\/span><span class=\"pt\">A = [[0, −1], [1, 0]] What is the action? Where to send (1, 0)? <\/span><span class=\"pn\"><\/span>", "53": "Self-test (click to see answers)", "52": "Using column vector reading (x 1st column + y 2nd column) is easier to remember than memorizing the multiplication rules element by element.", "51": "The columns of the matrix are \"drop points\", not the \"weight table\"", "50": "It refers to the two-dimensional area scaling factor; det being negative only means that the direction is flipped, not \"negative area\".", "49": "The determinant is area, not \"length\"", "48": "A·B means \"B first, then A\". Turn first and then pull ≠ Pull first and then turn; the difference is very different when drawn on graph paper.", "47": "Matrix multiplication cannot be changed in order", "46": "The three most common mistakes", "45": "This \"column-based\" algorithm is more useful than memorizing the a·x + b·y formula: a high-dimensional matrix, a layer of a neural network, and the overall rotation of a point cloud are all in the same sentence. <b>The next chapter<\/b> will ask: Are there some vectors whose direction does not change after being acted upon by a matrix, but only changes in length? Those vectors are <b>eigenvectors<\/b>.", "44": "Calculate its determinant: det = 2×3 − 1×0 = <b>6<\/b> - indicating that it enlarges the area 6 times.", "43": "A·(1, 2)ᵀ = 1·(2, 0)ᵀ + 2·(1, 3)ᵀ = (2, 0)ᵀ + (2, 6)ᵀ = <em>(4, 6)<\/em><i>Point (1,2) = 1 (1,0) + 2 (0,1), so the result = 1 column 1 + 2 columns 2<\/i>", "42": "Take the matrix <code>A = [[2, 1], [0, 3]]<\/code> and ask: Where does it send point (1, 2)?", "41": "Do the math once by hand to make sure you understand.", "40": "\"Det = 0 means there is no inverse\" is of great significance in engineering: it means that this transformation <b>loses information<\/b> (such as compressing a three-dimensional image into a two-dimensional photo). In machine learning, determining whether a matrix is ​​\"ill-conditioned\" and whether it can be stably inverted depends on the determinant/condition number - this is the foreshadowing of \"least squares\" and \"PCA\" later.", "39": "<b>Try it:<\/b> First click on one of the presets above (for example, \"Cut k=1\"), then click \"Inverse\" below to see if the grid returns to its original shape and det becomes 1.", "38": "det = 0: The area is squashed to 0 - the entire plane is squashed to a line or a point, <b>there is no going back<\/b> (there is no inverse matrix).", "37": "det = 1: the area remains unchanged (rotation, shearing); det = 2: the area changes by 2 times.", "36": "Every action that can be \"rewinded\" has an inverse matrix <code>A⁻¹<\/code>: <code>A⁻¹·A = I<\/code> (identity matrix, does nothing). In the reading bar, you will see <b>Determinant det(A)<\/b>, which has a very intuitive meaning: <b>how many times the area of ​​the unit square is enlarged<\/b> (a negative number means it is turned over).", "35": "Inverse matrix: cancel the action; determinant: how many times the area is enlarged", "34": "Matrix multiplication generally does not satisfy the commutative law (A·B ≠ B·A). This is why we must be very careful about the \"sequence of coordinate system transformation\" in engineering - there is an iron law in robotics: <b>Write clearly whether it is around the world axis or around its own axis, and in what order, otherwise the pose will be wrong. <\/b>", "33": "<span>Two orders<\/span><span>The picture shows: <b>The landing point of the same point (1,1)<\/b><\/span>", "32": "First stretch x, then rotate 45° (R·S)", "31": "First rotate 45°, then lengthen x (S·R)", "30": "<b>Try it:<\/b> There are two actions below - R: rotate 45°; S: stretch 2 times in the x direction. Click two buttons to see if the results of the same test point (1, 1) are the same.", "29": "If you do action B first and then action A, the combined action is <code>A·B<\/code> (note: <b>do first<\/b> written on the right because it encounters the vector first). This is the same principle as \"put on socks first, then shoes\": if the order is changed, the result will be changed.", "28": "Matrix multiplication = doing two actions one after another (the order cannot be changed)", "27": "The \"coordinate system transformation\" in the embedded, the \"rotation/flip\" in the image, and the \"coordinate rotation\" of the robot joints all use matrices of these four actions. They are not four formulas, they are four parameters of the same thing.", "26": "<b>Flip<\/b>: One column is reversed and the order of the squares is reversed.", "25": "<b>Cut<\/b>: One column does not move and the other column is tilted - the square becomes a parallelogram, but the area remains the same.", "24": "<b>Rotation<\/b>: Both columns become unit vectors, just rotated through the same angle: <code>[[cosθ, −sinθ], [sinθ, cosθ]]<\/code>.", "23": "<b>Scale<\/b>: The two columns change in length along their own directions - the diagonal is the respective scaling factor of x and y, and the rest is 0.", "22": "You will find that the rules are easy to remember:", "21": "Restore the identity matrix", "20": "Flip (about y-axis)", "19": "Shear k=1", "18": "Zoom (1.5, 0.5)", "17": "Rotate 60°", "16": "After you are familiar with dragging, try these four types of \"standard actions\" to see what their matrices look like and how their grids change:", "15": "The four basic actions are all matrices", "14": "This is how \"matrix multiplication\" is read: <code>A·(x, y) = x·(column 1) + y·(column 2)<\/code>. For example, (1,1) is the sum of two columns, that is, the tip of the blue arrow + the tip of the green arrow. The readings in the next section will be verified in real time.", "13": "A = <span style=\"display:inline-block;vertical-align:middle;text-align:center\"><span style=\"border-left:2px solid var(--text-muted);border-right:2px solid var(--text-muted);padding:0 10px\">a　b<br>c　d<\/span><\/span>→ Column 1 (a, c) is The landing point of (1,0), column 2 (b, d) is the landing point of (0,1)", "12": "<span>Drag the blue/cyan dot = change two columns of the matrix<\/span><span>The picture shows: <b>The pulled plane + unit square<\/b><\/span>", "11": "<b>Try this:<\/b> Drag the cyan arrow to point to the upper left to see what the orange square will look like; then drag it to the <b>same line<\/b> as the blue arrow to see if the square is flattened into a line (in this case, determinant = 0).", "10": "In the picture below, the blue arrow is the landing point of (1,0) (column 1 of the matrix), and the cyan arrow is the landing point of (0,1) (column 2). <b>Drag them<\/b>, and the entire grid (including the light orange unit square) will deform together - because every point on the plane is a certain \"recipe\" of these two vectors.", "9": "A 2×2 matrix has 4 numbers, but there are only <b>two vectors<\/b> that really determine this action: where the (1,0) that originally pointed to the right is sent, and where the (0,1) that originally pointed up is sent. These two \"drop points\" are the <b>two columns<\/b> of the matrix.", "8": "Two columns are enough: drag and watch the entire plane move.", "7": "Why are AI and robots filled with matrices all over the screen? Because \"rotating the robot arm coordinate system\", \"scaling the image\", \"weighted summation of a layer of neural networks\" and \"doing the same thing on 1000 samples at the same time\" - are all \"the same action applied to many vectors\", and the matrix is ​​just the symbol for doing this in batches.", "6": "The actions it can perform are very limited - only <b>linear<\/b> ones: rotation, scaling, shearing (cross-cutting), flipping, and combinations thereof. These actions have one thing in common: <b>the origin does not move, straight lines remain straight lines, and equidistant grids remain equidistant<\/b>. Below you will verify this for yourself.", "5": "In middle school, a matrix is ​​like a number table: two rows and two columns, with several numbers placed there. But matrices are used in mathematics and engineering because they can <b>act on a vector<\/b>: <code>y = A x<\/code>, which is read as \"Apply the action A to x to get y.\"", "4": "First think of the matrix as an \"action\", not a \"table\"", "3": "Recommended 50 minutes · Blue/green dots can be dragged · <b>Try it<\/b> in each section Do it first", "2": "In the previous chapter you used an arrow to represent a vector. This chapter zooms out: the matrix is ​​not a bunch of numbers to memorize, but <b>an action<\/b> - it grabs the entire plane and pulls, presses, turns, and cuts it in a certain way. The grid diagram below can be dragged: what you drag is not the numbers, but the plane itself.", "1": "Matrices and linear transformations:<br>A machine that \"grabs and pulls\" an entire plane", "0": "FND-01 · Mathematical Foundation of Artificial Intelligence · Chapter 2 / 18 chapters in total"};window.__ZH_TITLE = "第2章 矩阵与线性变换 · 人工智能数学基础";window.__EN_TITLE = "Chapter 2 Matrix and Linear Transformation · Mathematical Basis of Artificial Intelligence";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

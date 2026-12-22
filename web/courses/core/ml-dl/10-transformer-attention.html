@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 Transformer 与注意力入门 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 Transformer 与注意力入门 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 10 章 / 共 12 章</div>
+    <h1>Transformer 与注意力入门</h1>
+    <p class="sub">一句话里「它」指谁？靠前面的上下文。注意力机制让每个位置对所有位置打分（相关度），再按分数加权求和。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Q/K/V 三个向量分别在做什么</h2>
+    <p>点「下一步」看一次自注意力的三步：打分、softmax、加权。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="Transformer 与注意力入门"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>每个词都去「问」其他词：你跟我多相关</h2>
+    <p>自注意力：<b>Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V</b>。Q/K 算相关度，V 是被聚合的内容。多头注意力把多个注意力结果拼接，让模型同时看不同的关系模式。Transformer Block = 多头注意力 + 前馈 + 残差 + LayerNorm，再叠 N 层。位置编码给无序的注意力注入顺序信息；Decoder 端用因果掩码防止看到未来。</p>
+    <div class="fml">Attention = softmax(QKᵀ/√d_k) V        多头：Concat(head₁..head_h)Wᴼ<i>复杂度 O(n²d)：序列越长越贵；因果掩码让每个位置只看前面</i></div>
+    <ul><li>先实现单头自注意力（手算 2 个词）</li><li>加多头与层归一化</li><li>加位置编码</li><li>用因果掩码训练自回归模型</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把注意力当固定权重：它是每个输入算出来的动态权重。</li><li>忘了 √d_k：d_k 大时点积太大，softmax 饱和、梯度消失。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么注意力要除以 √d_k？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">d_k 越大点积方差越大，softmax 会饱和到接近 0/1，梯度消失；除以 √d_k 让方差保持在 1 附近。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>NLP</b> 的 Transformer/LLM、<b>计算机视觉</b> 的 ViT/VLM、<b>端侧部署</b> 的 KV cache 与注意力优化。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-training-tips.html">← 上一讲 · 训练技巧：归一化、学习率、Adam</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="11-imitation-learning.html">下一讲 · 模仿学习与行为克隆 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "相似度 = Q·K / √d_k，softmax 后当权重", "steps": [{"t": "① 每个词生成 Q、K、V 三个向量", "d": {"Q": "我在找什么", "K": "我能提供什么", "V": "我的内容"}, "hi": ["Q"]}, {"t": "② 打分：score = Q·K / √d_k（相似度）", "d": {"高分": "相关", "分母": "√d_k 防数值大"}, "hi": ["高分"]}, {"t": "③ softmax 归一化成权重（和为 1）", "d": {"输出": "注意力权重", "含义": "该关注谁"}, "hi": ["输出"]}, {"t": "④ 加权求和 V，得到该位置的新表示", "d": {"结果": "融合context 的向量", "可并行": "不像 RNN 要逐步"}, "hi": ["结果"]}, {"t": "⑤ 多头 + 位置编码 + 残差/LayerNorm 组成 Block", "d": {"多头": "不同子空间", "位置": "正弦/学习嵌入"}, "hi": ["多头"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Getting Started with Transformer and Attention · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 10 of 12</div>
+    <h1>Getting Started with Transformer and Attention</h1>
+    <p class="sub">Who does "it" refer to in a sentence? Previous context. The attention mechanism allows each position to score (relevance) all positions, and then sums them up weighted by the scores.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are the three vectors Q/K/V doing respectively?</h2>
+    <p>Click "Next" to see the three steps of self-attention: scoring, softmax, and weighting.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Getting Started with Transformer and Attention"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Each word "asks" other words: How related are you to me?</h2>
+    <p>Self-attention:<b>Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V</b>. Q/K calculates the correlation, and V is the aggregated content. Multi-head attention splices multiple attention results, allowing the model to look at different relationship patterns at the same time. Transformer Block = multi-head attention + feedforward + residual + LayerNorm, and then stack N layers. Positional encoding injects sequential information into unordered attention; the decoder side uses a causal mask to prevent seeing the future.</p>
+    <div class="fml">Attention = softmax(QKᵀ/√d_k) V Long: Concat(head₁..head_h)Wᴼ<i>Complexity O(n²d): The longer the sequence, the more expensive it is; the causal mask allows each position to only look at the previous one</i></div>
+    <ul><li>First implement single-head self-attention (calculate 2 words by hand)</li><li>Adding long heads and layer normalization</li><li>Add position code</li><li>Training autoregressive models with causal masks</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of attention as a fixed weight: it is a dynamic weight calculated for each input.</li><li>Forgot √d_k: When d_k is large, the dot product is too large, softmax is saturated, and the gradient disappears.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why should attention be divided by √d_k?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The larger d_k, the larger the variance of the dot product. Softmax will saturate to close to 0/1 and the gradient disappears; dividing by √d_k keeps the variance near 1.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>NLP</b>'s Transformer/LLM, <b>Computer Vision</b>'s ViT/VLM, <b>Device-side deployment</b>'s KV cache and attention optimization.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-training-tips.html">← Previous · Training techniques: normalization, learning rate, Adam</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="11-imitation-learning.html">Next · Imitation learning and behavioral cloning →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Similarity = Q·K / √d_k, softmax and then weight", "steps": [{"t": "① Each word generates three vectors Q, K, and V", "d": {"Q": "what am i looking for", "K": "what can i offer", "V": "my content"}, "hi": ["Q"]}, {"t": "② Score: score = Q·K / √d_k (similarity)", "d": {"high score": "Related", "Denominator": "√d_k prevents the value from being too large"}, "hi": ["high score"]}, {"t": "③ Softmax is normalized into weights (the sum is 1)", "d": {"output": "attention weight", "meaning": "Who to follow"}, "hi": ["output"]}, {"t": "④ Weighted summation V to obtain a new representation of the position", "d": {"result": "vector of fused context", "Can be parallelized": "Unlike RNN, it needs to be gradually"}, "hi": ["result"]}, {"t": "⑤ Multi-head + Position Encoding + Residual/LayerNorm composed of Block", "d": {"long": "different subspaces", "Location": "sine/learn embedding"}, "hi": ["long"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

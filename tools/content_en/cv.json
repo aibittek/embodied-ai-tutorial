@@ -1,0 +1,958 @@
+{
+ "course": {
+  "slug": "cv",
+  "code": "CORE-AI-02",
+  "name": "计算机视觉",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "image-basics",
+   "t": "What an image is: pixels, channels, color space",
+   "h2": "A picture is a three-dimensional array",
+   "hook": "The grayscale image is a numerical matrix of \"height × width\", and the color image is \"height × width × 3\". The starting point for any image processing is to treat images as arrays.",
+   "q": "Why OpenCV’s color order is BGR",
+   "why": "Click \"Next\" to see the shape and channel split of a picture in memory, as well as the historical reasons for the channel order.",
+   "fig": {
+    "k": "steps",
+    "hint": "Shape = (H, W, C); H row, W column, C channel",
+    "steps": [
+     {
+      "t": "① Color image shape = (480, 640, 3)",
+      "d": {
+       "H": 480,
+       "W": 640,
+       "C": 3,
+       "Number of pixels": "307200"
+      },
+      "hi": [
+       "C"
+      ]
+     },
+     {
+      "t": "② Grayscale image shape = (480, 640), each point has a number 0~255",
+      "d": {
+       "H": 480,
+       "W": 640,
+       "range": "0~255"
+      },
+      "hi": [
+       "range"
+      ]
+     },
+     {
+      "t": "③ Channel splitting: img[:,:,0] is B channel...",
+      "d": {
+       "aisle": "B/G/R",
+       "OpenCV": "BGR order",
+       "PIL": "RGB"
+      },
+      "hi": [
+       "OpenCV"
+      ]
+     },
+     {
+      "t": "④ Slice: img[100:200, 300:400] take the area",
+      "d": {
+       "Dimensions": "row slicing, column slicing",
+       "return": "subplot"
+      },
+      "hi": [
+       "return"
+      ]
+     },
+     {
+      "t": "⑤ Normalization: /255 → 0~1, commonly used for model input",
+      "d": {
+       "Commonly used": "float32 / 255",
+       "Subtract the mean and divide the variance": "standardization"
+      },
+      "hi": [
+       "Commonly used"
+      ]
+     }
+    ]
+   },
+   "idea": "The image is an ndarray: <code>(H, W)</code> grayscale, <code>(H, W, 3)</code> color. <b>OpenCV uses BGR</b> (for historical reasons, it is commonly used when connecting to cameras), and PIL/Matplotlib uses RGB - mixing will cause weird colors (\"red turns blue\"). Use <code>img[y0:y1, x0:x1]</code> for slicing (row first, then column). Training is often normalized to 0~1 or standardized (subtracting the mean and dividing the variance). <b>The preprocessing must be consistent with the training</b>.",
+   "steps": [
+    "To read the image, print shape and dtype first",
+    "Confirm channel order (BGR/RGB)",
+    "Pay attention to encoding when converting using cv_bridge in Ros",
+    "Unified preprocessing code, shared by training and deployment"
+   ],
+   "pit": [
+    "Write H and W in reverse: the coordinates are misaligned and the cropping is wrong.",
+    "Forgot about color order conversion: imshow looks like \"red and blue swapped\"."
+   ],
+   "quiz": [
+    "In the picture of (480, 640, 3), how to get the value of a certain pixel (y=10, x=20)?",
+    "<code>img[10, 20]</code> gets three BGR values; or <code>img[10, 20, 0]</code> gets the B channel."
+   ],
+   "app": "All subsequent CV steps; preprocessing of <b>end-side deployment</b>; camera input of <b>robot car</b>."
+  },
+  {
+   "no": "02",
+   "slug": "conv-filter-edge",
+   "t": "Convolution, filtering and edges",
+   "h2": "The edge is where the \"brightness changes steeply\"",
+   "hook": "Replacing each point on the graph with the weighted average of its surrounding neighbors is convolution (filtering). Different weight kernels do different things: blur, sharpen, find edges.",
+   "q": "Why can Sobel find the edge?",
+   "why": "Take a look at what a 1D signal becomes after adding a Sobel kernel: the plateau area becomes 0, and a spike appears at the transition.",
+   "fig": {
+    "k": "plot",
+    "fx": "abs(sin(x*3))*p.k",
+    "xr": [
+     0,
+     3
+    ],
+    "yr": [
+     0,
+     8
+    ],
+    "params": [
+     {
+      "k": "k",
+      "l": "Contrast gain k",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "v": 2
+     }
+    ],
+    "probe": {
+     "x": 1.2
+    },
+    "xlab": "horizontal position",
+    "ylab": "Gradient magnitude (edge ​​response)",
+    "ro": [
+     {
+      "l": "response",
+      "e": "abs(sin(x*3))*p.k",
+      "c": "am"
+     }
+    ],
+    "cap": "k=2.0",
+    "tip": "The higher the contrast, the stronger the edge response"
+   },
+   "idea": "Convolution = slide the kernel (K×K matrix) on the graph, multiply the corresponding positions and then sum. The type of kernel determines the effect: <b>Mean/Gaussian</b> (blur denoising), <b>Sobel/Prewitt</b> (first-order difference to find edges), <b>Laplacian</b> (second-order), <b>Sharpen</b> (the original plus the difference original − blurred). The edge is where the gradient is large. <b>Canny</b> adds non-maximum suppression and double thresholding to the gradient.",
+   "fml": [
+    "out[y,x] = Σ Σ kernel[i,j]·img[y+i, x+j]",
+    "Sobel_x = [[-1,0,1],[-2,0,2],[-1,0,1]]; gradient amplitude = √(Gx²+Gy²)"
+   ],
+   "steps": [
+    "Try mean/Gaussian kernel (blur) first",
+    "Try Sobel again (find edge)",
+    "Get thin edges with Canny",
+    "Adjust the threshold to see the effect"
+   ],
+   "pit": [
+    "The kernel is not normalized (sums to 1): the output is overall brighter/darker.",
+    "Increasing the kernel size will lose details: try small first and then large."
+   ],
+   "quiz": [
+    "What is the difference between the effects of mean filtering and sharpening kernel (center 5, -1 around)?",
+    "The mean kernel makes the image <b>blur</b> (smooth); the sharpening kernel enhances the center, weakens neighbors, and makes edges more prominent (but amplifies noise)."
+   ],
+   "app": "Feature extraction and image enhancement of <b>CV</b>, visual front-end of <b>robot</b>, and preprocessing of <b>end-side deployment</b>."
+  },
+  {
+   "no": "03",
+   "slug": "features-matching",
+   "t": "Feature points and matching",
+   "h2": "White walls have no features, only facial expressions have features",
+   "hook": "Two photos from different angles, how do you know they were taken at the same place? Relying on \"feature points\": corner points, texture points, and descriptors can match each other.",
+   "q": "What's going on with descriptors and matching?",
+   "why": "Click \"Next\" to see the complete chain of feature extraction → description → matching → eliminating false matches.",
+   "fig": {
+    "k": "steps",
+    "hint": "Ratio test: Only the distance ratio between the nearest neighbor and the second nearest neighbor is < 0.75.",
+    "steps": [
+     {
+      "t": "① Detect feature points: corner points/ORB points (rich texture points)",
+      "d": {
+       "enter": "Grayscale image",
+       "output": "Key point (x,y)",
+       "low texture": "Very few points"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "② Calculate descriptor: local encoding around key points (binary 256 bits)",
+      "d": {
+       "ORB": "256 bit",
+       "match": "Hamming distance"
+      },
+      "hi": [
+       "ORB"
+      ]
+     },
+     {
+      "t": "③ Matching: brute force matching or FLANN, find nearest neighbor",
+      "d": {
+       "output": "Point to point",
+       "Contains": "Mismatch"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "④ Ratio test + RANSAC to eliminate false matches",
+      "d": {
+       "reserve": "interior point",
+       "Cull": "external point"
+      },
+      "hi": [
+       "reserve"
+      ]
+     },
+     {
+      "t": "⑤ Matching points are used for: estimated pose (PnP/essential matrix), splicing, SLAM",
+      "d": {
+       "use": "pose estimation",
+       "Accuracy": "Look at the number of points"
+      },
+      "hi": [
+       "use"
+      ]
+     }
+    ]
+   },
+   "idea": "Chain of feature methods: <b>Detect</b> key points (corner points, ORB/SIFT), <b>Describe</b> into vectors (ORB is a binary descriptor, matching uses Hamming distance, fast), <b>Match</b> (brute force/FLANN), <b>Eliminate</b> (ratio test, RANSAC). Matching points can be used to estimate pose, perform splicing, and create visual odometry. Scenes with low textures (white walls, solid color floors) will fail, which is a natural limitation of vision.",
+   "fml": [
+    "ORB matching: The one with the smallest Hamming distance is the nearest neighbor; only the ratio d1/d2 < 0.75 is retained.",
+    "RANSAC: iteratively random sampling 4-point estimation transformation, taking the model with the most interior points"
+   ],
+   "steps": [
+    "Grayscale → ORB.detectAndCompute",
+    "BFMatcher match + ratio test",
+    "RANSAC/findHomography fitting",
+    "Look at the number of interior points and reprojection error"
+   ],
+   "pit": [
+    "Hardly finding features in low-texture scenes: the points are few and wrong, and the results are not credible.",
+    "Not doing RANSAC: Mismatching will pull the pose off."
+   ],
+   "app": "<b>Visual odometry</b>, PnP/stitching of <b>computer vision</b>, positioning and alignment of <b>robot car</b>.",
+   "quiz": [
+    "Why is RANSAC almost standard in vision?",
+    "Because feature matching inevitably leads to mismatches, RANSAC uses random sampling + inlier voting to remove outliers to prevent a few mismatches from biasing the pose."
+   ]
+  },
+  {
+   "no": "04",
+   "slug": "camera-calibration",
+   "t": "Camera model and calibration",
+   "h2": "Project the three-dimensional world onto a two-dimensional plane",
+   "hook": "The internal parameters of the camera determine the \"focal length and principal image point\"; the distortion determines \"why the straight line is curved in the picture.\" Calibration is to measure these parameters.",
+   "q": "What are fx, fy, cx, and cy of the internal parameter matrix?",
+   "why": "Click \"Next\" to see the steps of the pinhole projection process and checkerboard calibration.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.f*x/p.z",
+    "xr": [
+     0.001,
+     0.4
+    ],
+    "yr": [
+     0,
+     200
+    ],
+    "params": [
+     {
+      "k": "f",
+      "l": "Focal length f (pixels)",
+      "min": 300,
+      "max": 1200,
+      "step": 50,
+      "v": 800
+     },
+     {
+      "k": "z",
+      "l": "Object distance Z (meters)",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "v": 1
+     }
+    ],
+    "probe": {
+     "x": 1
+    },
+    "xlab": "Actual height of object X (meters)",
+    "ylab": "Image plane position u (pixels)",
+    "ro": [
+     {
+      "l": "u",
+      "e": "p.f*x/p.z",
+      "d": 1,
+      "c": "am"
+     }
+    ],
+    "cap": "f=800px · Z=1m",
+    "tip": "The further away the objects are, the smaller the objects of the same height will appear on the picture."
+   },
+   "idea": "Pinhole model:<b>u = fx·X/Z + cx, v = fy·Y/Z + cy</b>. fx/fy is the focal length (pixel unit, including pixel size conversion), and cx/cy is the main image point. The farther away the object is, the smaller the image (divided by Z). The actual lens has distortion (barrel/pincushion) and needs to be corrected by parameters such as k1, k2, p1, p2. Calibration uses a checkerboard: take a dozen pictures from multiple angles, and use Zhang Zhengyou’s method to solve the internal parameters + distortion; the <b>external parameters</b> (the camera’s position relative to the world/robot arm) must be calibrated separately. The robot scene is called <b>hand-eye calibration</b>.",
+   "fml": [
+    "u = fx·X/Z + cx v = fy·Y/Z + cy Z = f·B/disparity (binocular)",
+    "Calibration: multiple checkerboards → internal parameters 3×3 + distortion coefficient; then calculate external parameters R,t"
+   ],
+   "steps": [
+    "Take 15~20 pictures of the checkerboard (multiple angles, different distances)",
+    "Calculate internal parameters + distortion (cv2.calibrateCamera)",
+    "Pay attention to the projection error (<0.5px is generally acceptable)",
+    "The robotic arm scene is relabeled as hand-eye (eye in hand/hand outside)"
+   ],
+   "pit": [
+    "Use it directly without standardizing distortion: the measurement error in the edge area is large (especially obvious with wide-angle lenses).",
+    "Hand-eye calibration is confused with camera intrinsic parameters: the intrinsic parameter is the camera itself, and the extrinsic parameter is the placement of the camera relative to the robot."
+   ],
+   "quiz": [
+    "Focal length f=800, object distance Z=2m, object height 0.1m, how many pixels higher is the image in the picture?",
+    "800 × 0.1 / 2 = <b>40 pixels</b>."
+   ],
+   "app": "Position estimation of <b>CV</b>, hand-eye calibration of <b>robot car</b>, and visual odometry of <b>robot</b>."
+  },
+  {
+   "no": "05",
+   "slug": "pnp-pose",
+   "t": "Pose estimation and PnP",
+   "h2": "Given a 3D point and its 2D image point, find out where the camera is",
+   "hook": "If I know the real 3D coordinates of the four corners on the table and their pixel positions in the image, I can inversely figure out the camera's pose.",
+   "q": "Why at least 4 points are needed, why RANSAC",
+   "why": "Click \"Next\" to see the input, solution steps and degradation of PnP.",
+   "fig": {
+    "k": "steps",
+    "hint": "Planar targets will be degenerate (rotations cannot be resolved)",
+    "steps": [
+     {
+      "t": "① Input: 3D point (object coordinate system) + corresponding 2D pixel",
+      "d": {
+       "Points": 4,
+       "coordinate system": "Object system → Camera system"
+      },
+      "hi": [
+       "Points"
+      ]
+     },
+     {
+      "t": "② PnP solution: EPnP / iterative method to find R, t",
+      "d": {
+       "output": "R (3×3), t (3)",
+       "error": "reprojection error"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "③ Use RANSAC to remove outer points when there are multiple points",
+      "d": {
+       "Iterate": "Random 4 points",
+       "select": "Most interior points"
+      },
+      "hi": [
+       "Iterate"
+      ]
+     },
+     {
+      "t": "④ Degeneracy: Coplanar points and collinear points cannot be solved",
+      "d": {
+       "coplanar": "Flat chessboard is feasible",
+       "collinear": "Completely incomprehensible"
+      },
+      "hi": [
+       "coplanar"
+      ]
+     },
+     {
+      "t": "⑤ Get the pose: can do AR, visual grabbing, hand-eye transformation",
+      "d": {
+       "Combined with internal reference": "metric position",
+       "used for": "Grab guide"
+      },
+      "hi": [
+       "used for"
+      ]
+     }
+    ]
+   },
+   "idea": "PnP solves the problem: given n 3D points and their 2D projections, find the camera external parameters (R,t). <b>EPnP</b> uses 4 control points to linearize the solution, which is fast; the <b>iterative method</b> minimizes the reprojection error, which is more accurate but requires an initial value. The key prerequisite is that <b>the internal parameters have been calibrated</b> (otherwise the scale is wrong). Degenerate configuration: No solution when all 3D points are collinear; available when coplanar but the accuracy is limited by out-of-plane information (some implementations will be ambiguous).",
+   "fml": [
+    "s·[u,v,1]ᵀ = K·[R|t]·[X,Y,Z,1]ᵀ          min Σ‖π(RX+t) − x_obs‖²",
+    "RANSAC iteration: Random 4 points → Solve → Points within the number → Optimal"
+   ],
+   "steps": [
+    "Calibrate internal reference",
+    "Prepare 3D-2D correspondence (object model + detected corner points)",
+    "solvePnPRansac",
+    "Refine with solvePnPRefineLM to check for reprojection errors"
+   ],
+   "pit": [
+    "Internal parameters are used without labeling: the scale is wrong and the results cannot be used.",
+    "The target size is written incorrectly: the overall pose is biased (the object model must be accurate)."
+   ],
+   "quiz": [
+    "Why is the translation t output by PnP in metric scale, while the t of monocular visual odometry has scale uncertainty?",
+    "Because PnP uses 3D points of <b>known true size</b> (such as the side lengths of a checkerboard), the scale is anchored."
+   ],
+   "app": "<b>Visual grasping</b> object pose, <b>AR</b>, <b>robot</b> visual servoing."
+  },
+  {
+   "no": "06",
+   "slug": "object-detection",
+   "t": "Deep learning target detection",
+   "h2": "From \"what is\" to \"where and what\"",
+   "hook": "Classification only gives categories; detection requires box + category + confidence. The two-stage (R-CNN system) first proposes proposals and then classifies them, and the single-stage (YOLO system) performs one step out of the box.",
+   "q": "What are anchor boxes, NMS, IoU, and mAP?",
+   "why": "Click \"Next\" to see the output of the detection head, NMS deduplication and evaluation indicators.",
+   "fig": {
+    "k": "steps",
+    "hint": "NMS means \"only one highest score frame is left for the same object\"",
+    "steps": [
+     {
+      "t": "① The network outputs a large number of candidate boxes (regressed on the basis of anchor boxes/anchor)",
+      "d": {
+       "anchor box": "Default scale/proportion",
+       "output": "Category Score + Box Offset"
+      },
+      "hi": [
+       "anchor box"
+      ]
+     },
+     {
+      "t": "② Each candidate: category probability + bounding box (x,y,w,h)",
+      "d": {
+       "Confidence": "0~1",
+       "category": "softmax"
+      },
+      "hi": [
+       "Confidence"
+      ]
+     },
+     {
+      "t": "③ Filter out those with low scores according to the confidence threshold",
+      "d": {
+       "threshold": "0.25/0.5",
+       "redundant": "overlapping boxes"
+      },
+      "hi": [
+       "threshold"
+      ]
+     },
+     {
+      "t": "④ NMS: IoU > Threshold overlapping box only retains the highest score",
+      "d": {
+       "IoU": "Intersection/Union",
+       "threshold": "0.45~0.5"
+      },
+      "hi": [
+       "IoU"
+      ]
+     },
+     {
+      "t": "⑤ Evaluate mAP: average of various APs; sensitive to IoU threshold",
+      "d": {
+       "AP": "Area under the PR curve",
+       "mAP": "Average of various types"
+      },
+      "hi": [
+       "mAP"
+      ]
+     }
+    ]
+   },
+   "idea": "The detection model predicts <b>category score + box</b> (direct output in one stage, proposal first in two stages). <b>Anchor box</b> is a preset reference box, and the model predicts the offset; <b>NMS</b> removes repeated detections of the same object; <b>IoU</b> measures the coincidence of two boxes (it is used in both evaluation and NMS); <b>mAP</b> is the average of various types of AP (area under the PR curve). In engineering, we should pay more attention to: small targets, occlusion, and motion blur.",
+   "fml": [
+    "IoU = area(∩)/area(∪) NMS: In descending order of scores, suppress boxes with IoU > τ",
+    "mAP@0.5: Average accuracy at IoU threshold 0.5"
+   ],
+   "steps": [
+    "Run through the pre-training YOLO (COCO weight) first",
+    "Replace with your own data: label → number of adaptation categories → fine-tuning",
+    "Look at mAP and confusion matrix to find weak classes",
+    "Export ONNX for deployment"
+   ],
+   "pit": [
+    "Only look at mAP but not the business: the costs of misdetection/missing detection are different (security scenario).",
+    "The IoU threshold is set too high: almost all boxes are left, and NMS fails."
+   ],
+   "quiz": [
+    "What does the IoU of two boxes mean?",
+    "Intersection area/union area, the value is 0~1, the larger the area, the more overlap."
+   ],
+   "app": "Target recognition of <b>robot car</b>, visual model of <b>end-to-side deployment</b>, and object perception of <b>humanoid</b>."
+  },
+  {
+   "no": "07",
+   "slug": "segmentation",
+   "t": "Splitting and instance splitting overview",
+   "h2": "From \"frame\" to \"who does each pixel belong to\"",
+   "hook": "Detection is given to frames and segmentation is given to pixel-level labels: semantic segmentation (all labels of the same category), instance segmentation (each individual is separated), and panoramic segmentation (the background is also labeled).",
+   "q": "The output difference between the three segmentations",
+   "why": "Click \"Next\" to see the output forms and uses of the three tasks.",
+   "fig": {
+    "k": "steps",
+    "hint": "Grasping often requires instance segmentation: knowing the precise contours of each object",
+    "steps": [
+     {
+      "t": "① Semantic segmentation: each pixel → category (person, car, sky)",
+      "d": {
+       "output": "H×W class map",
+       "similar": "no distinction between individuals"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "② Instance segmentation: one mask for each individual (person 1, person 2)",
+      "d": {
+       "output": "mask + category + instance id",
+       "represent": "Mask R-CNN"
+      },
+      "hi": [
+       "represent"
+      ]
+     },
+     {
+      "t": "③ Panoramic segmentation: semantics + unified instance annotation",
+      "d": {
+       "output": "Each pixel has a label",
+       "With background": "stuff"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "④ Why grab an example: you need the precise outline and xy of each object",
+      "d": {
+       "use": "Grab points/obstacle avoidance areas"
+      },
+      "hi": [
+       "use"
+      ]
+     },
+     {
+      "t": "⑤ Real-time solution: lightweight network + low resolution, or only segmentation within ROI",
+      "d": {
+       "trade-off": "Accuracy vs frame rate"
+      },
+      "hi": [
+       "trade-off"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Semantic Segmentation</b>: pixel classification (without knowing the individual); <b>Instance Segmentation</b>: independent mask for each object (Mask R-CNN, YOLO-seg); <b>Panoramic Segmentation</b>: merge the two (including background class). Robotic grasping is more concerned with instance masks: it gives precise contours, centroids and orientations. When real-time requirements are high, you can \"first use the detection frame to locate the ROI, and then perform segmentation within the ROI.\"",
+   "steps": [
+    "First clarify whether you need \"outline\" or \"category\"",
+    "Data Annotation: Polygon/Mask",
+    "Select a model (Mask R-CNN is accurate, YOLO-seg is fast)",
+    "mIoU (semantic)/AP (instance) for evaluation"
+   ],
+   "pit": [
+    "Treat semantic segmentation as instance segmentation: two similar objects will stick together and the grasp will fail.",
+    "Alignment problem: The mask resolution is different from the original image. When retracting, use nearest neighbor instead of bilinear."
+   ],
+   "quiz": [
+    "If there are two cups on the table, what is the difference in the output of semantic segmentation and instance segmentation?",
+    "Semantic segmentation only gives pixels of the \"cup\" category; instance segmentation will give <b>two independent masks</b> (cup 1, cup 2)."
+   ],
+   "app": "<b>Robotic arm grabbing</b>'s object outline, <b>Robot</b>'s obstacle avoidance area, and <b>Humanoid</b>'s operational perception."
+  },
+  {
+   "no": "08",
+   "slug": "3d-vision",
+   "t": "3D Vision: Depth Maps and Point Clouds",
+   "h2": "With an extra depth, you can know \"how far\"",
+   "hook": "Depth cameras (binocular/structured light/ToF) give each pixel a distance. Adding internal parameters to (u, v, d) will give you a three-dimensional point cloud in the camera coordinate system.",
+   "q": "How to turn pixels into three-dimensional points",
+   "why": "Click \"Next\" to see the depth map → point cloud conversion and alignment issues.",
+   "fig": {
+    "k": "steps",
+    "hint": "The depth map and the color map can only be integrated after they are registered.",
+    "steps": [
+     {
+      "t": "① Depth camera output: color image + depth image (one distance for each pixel)",
+      "d": {
+       "color": "H×W×3",
+       "depth": "H×W",
+       "unit": "mm"
+      },
+      "hi": [
+       "depth"
+      ]
+     },
+     {
+      "t": "② Back projection: X=(u−cx)·Z/fx, Y=(v−cy)·Z/fy, Z=d",
+      "d": {
+       "formula": "Use internal reference",
+       "result": "Camera system point cloud"
+      },
+      "hi": [
+       "formula"
+      ]
+     },
+     {
+      "t": "③ Point cloud: N×3 array, N×6 colors can be added",
+      "d": {
+       "Features": "No structure, disorder",
+       "deal with": "Use KD-tree/voxel"
+      },
+      "hi": [
+       "deal with"
+      ]
+     },
+     {
+      "t": "④ Alignment: Whether depth and color are from the same viewing angle (registered vs unregistered)",
+      "d": {
+       "question": "Parallax causes edge misalignment",
+       "Countermeasures": "Alignment/external parameters"
+      },
+      "hi": [
+       "question"
+      ]
+     },
+     {
+      "t": "⑤ Go to world coordinates: use TF transformation",
+      "d": {
+       "use": "Grasping/obstacle avoidance/SLAM"
+      },
+      "hi": [
+       "use"
+      ]
+     }
+    ]
+   },
+   "idea": "Each pixel of the depth map is a distance Z, and the 3D point under the camera coordinates is obtained by back-projecting the internal parameters: <b>X=(u−cx)Z/fx, Y=(v−cy)Z/fy</b>. Point clouds are unstructured N×3 arrays (colors can be added) that handle common voxel downsampling and KD-tree nearest neighbor searches. The depth camera has failure areas: transparent, reflective, too far, too close; the depth and color may be misaligned at the edge (registered alignment can alleviate this).",
+   "fml": [
+    "X = (u − cx)·Z / fx        Y = (v − cy)·Z / fy        Z = depth(u,v)",
+    "Point cloud Pcam → Pworld = R·Pcam + t (using TF/external parameters)"
+   ],
+   "steps": [
+    "Confirm if depth is aligned with color (registered)",
+    "Backproject to get point cloud, filter out 0 values",
+    "Voxel downsampling + pass filtering (limited range)",
+    "Go to the base coordinates for grabbing/obstacle avoidance"
+   ],
+   "pit": [
+    "Treat 0 depth as a valid point: a large number of infinite points will appear and need to be filtered.",
+    "Ignore the camera external parameters: the point cloud is in the camera system, not in the robot coordinate system."
+   ],
+   "quiz": [
+    "At a certain point in the depth map, Z=2m, u=320, cx=320, fx=800, what is X?",
+    "X = (320−320)×2/800 = <b>0</b> (on the optical axis)."
+   ],
+   "app": "Point cloud registration and grabbing points for <b>robotic arm grabbing</b>, depth obstacle avoidance for <b>perceptual navigation</b>, and <b>3D vision</b> SLAM."
+  },
+  {
+   "no": "09",
+   "slug": "icp",
+   "t": "Point cloud processing and registration (ICP)",
+   "h2": "How to align two point clouds",
+   "hook": "Objects are placed randomly without knowing their posture. By aligning the object model point cloud with the on-site scan point cloud, its posture can be estimated - this is ICP.",
+   "q": "What the ICP iteration is doing",
+   "why": "Click \"Next\" to see the two iterations of ICP: finding the closest point, finding transformation, updating, and residual reduction.",
+   "fig": {
+    "k": "iters",
+    "step": "y*p.r/(1+y*p.r)",
+    "init": 0.8,
+    "n": 20,
+    "maxN": 40,
+    "params": [
+     {
+      "k": "r",
+      "l": "Number of corresponding points/weight",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.1,
+      "v": 0.6
+     }
+    ],
+    "xlab": "Number of iterations",
+    "ylab": "residual registration error",
+    "ro": [
+     {
+      "l": "error",
+      "e": "y",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "r=0.6",
+    "tip": "See how the residual decreases exponentially"
+   },
+   "idea": "ICP two-step loop: <b>① Find the correspondence</b> (each point finds the closest point in the other slice, KD-tree accelerates) <b>② Find the transformation</b> (least squares/singular value decomposition to find R, t to minimize the distance), iterate until convergence. ICP can only perform <b>local</b> alignment: if the initial pose difference is too far, it will fall into the local optimum, so the actual process is \"coarse registration (RANSAC/features/FPFH) + fine registration (ICP)\".",
+   "fml": [
+    "Correspondence: pᵢ ↔ qᵢ (nearest neighbor) Solution: min Σ‖R·pᵢ + t − qᵢ‖² (SVD closed form solution)",
+    "Iterate until transformation amount/residual change < threshold"
+   ],
+   "steps": [
+    "Coarse registration first (feature/FPHF/sampling consistency)",
+    "Then ICP fine matching",
+    "Check residuals and overlap rates",
+    "If it fails, change the initial value and try again."
+   ],
+   "pit": [
+    "Only perform ICP without coarse registration: if the initial deviation is large, the registration will be misaligned (especially on symmetrical objects).",
+    "The point cloud density is too different: the nearest neighbor correspondence deviation is large, so downsample to a similar density first."
+   ],
+   "quiz": [
+    "Why does ICP need \"initial pose\"?",
+    "ICP establishes correspondence based on nearest neighbors and can only perform local optimization; if the initial value is too far away, the wrong point will be regarded as a correspondence and convergence will result in an incorrect result."
+   ],
+   "app": "Object positioning using <b>grabbing pose estimation</b>, <b>3D SLAM</b>, and <b>point cloud registration</b>."
+  },
+  {
+   "no": "10",
+   "slug": "visual-servo",
+   "t": "Visual servoing and grasping pose",
+   "h2": "Coordinate transformation chain from pixels to gripper pose",
+   "hook": "\"Seeing the cup\" is the pixel coordinates, and \"the gripper passes\" is the base coordinates. It has to go through: pixel → camera → hand-eye → base, and every link must be correct.",
+   "q": "What is the difference between eyes in hands and hands outside?",
+   "why": "Click \"Next\" to see the coordinate transformation chain and the calibration differences of the two camera arrangements.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Hand-eye calibration: When the eye is on the hand, label camera→gripper; when the eye is on the hand, label camera→base.",
+    "nodes": [
+     {
+      "n": "pixel(u,v)",
+      "d": "Detection/Segmentation Center"
+     },
+     {
+      "n": "camera department",
+      "d": "Back projection + depth"
+     },
+     {
+      "n": "Hand-eye transformation",
+      "d": "camera→base"
+     },
+     {
+      "n": "base system",
+      "d": "target pose"
+     },
+     {
+      "n": "IK+trajectory",
+      "d": "joint angle"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Detect the mask center (u, v) and depth Z → back-project to the camera system"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② The eye is out of the hand: X_base = T_base_cam · X_cam (one-time calibration of external parameters)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ The eye is in the hand: T_base_cam randomly moves the robot arm, and T_base_gripper · T_gripper_cam composite is used"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Grasping pose = object pose + approach direction + gripper offset"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ IK solve and check feasibility and singularity"
+     }
+    ]
+   },
+   "idea": "The goal of visual servoing is to use visual errors to drive motion in a closed loop. Grasping pose calculation: <b>Pixels → Camera system (back projection) → Base system (hand-eye transformation) → Grasping pose (adding approach direction/gripper offset) → IK</b>. <b>Eye outside the hand</b>: The camera is fixed, and the external parameter camera→base is calibrated once; <b>Eye outside the hand</b>: The camera moves with the arm, and needs to be calibrated camera→gripper and then combined. <b>IBVS</b> (image space) is directly controlled by pixel error and is insensitive to depth error but sensitive to calibration.",
+   "fml": [
+    "X_base = T_base_cam · X_cam (eyes out) X_base = T_base_grip · T_grip_cam · X_cam (eyes on hand)",
+    "Grasping posture: The position is taken as the surface point of the object, posture = approach direction + gripper opening and closing direction"
+   ],
+   "steps": [
+    "Calibration of hand and eye (checkerboard/calibration board, focusing on projection error)",
+    "Calculate the 3D position of the target in the base system",
+    "Generate grasping pose (approach direction, gripper orientation)",
+    "IK verification and execution"
+   ],
+   "pit": [
+    "I forgot to use the current joint pose to compose: the camera moved with it, and the external parameters also changed.",
+    "Reverse the grabbing direction (from the inside out of the object): IK will produce strange solutions or hit the table."
+   ],
+   "quiz": [
+    "With a camera with eyes in hand, why are the external parameters not fixed?",
+    "The camera is mounted on the robotic arm, and its position changes with the joints; <b>T_base_grip · T_grip_cam</b> needs to be composited in real time with the current joint angle."
+   ],
+   "app": "The visual grasping main line of <b>robot trolley</b>, the visual operation of <b>humanoid</b>, and the grasping assembly line of <b>robot drive and control</b>."
+  },
+  {
+   "no": "11",
+   "slug": "vlm-basics",
+   "t": "Multimodal Model (VLM) Basics",
+   "h2": "Let the model \"see pictures\" and \"read words\" at the same time",
+   "hook": "VLM encodes the image into a vector, aligned with the text encoding, so you can ask \"what color cup is this\" and get a text answer.",
+   "q": "How to align images and text into the same space",
+   "why": "Click \"Next\" to see the idea of ​​image and text dual encoder and alignment training.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Comparative learning: paired image and text vectors are closer, and unpaired ones are pushed farther away",
+    "nodes": [
+     {
+      "n": "image encoder",
+      "d": "ViT/CNN"
+     },
+     {
+      "n": "text encoder",
+      "d": "Transformer"
+     },
+     {
+      "n": "Align space",
+      "d": "vector similarity"
+     },
+     {
+      "n": "Task header",
+      "d": "Classification/Q&A/Positioning"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① The image goes through the visual encoder, the text goes through the language encoder, and each gets a vector"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Alignment training (contrast learning): The similarity of correct pairings is high, and the similarity of mismatchings is low."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Zero sample classification: write the category name as text and compare the similarity; Q&A: feed the image vector to LLM"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Use of robots: more open vocabulary than detectors (can recognize the names of new objects that have never been seen before)"
+     }
+    ]
+   },
+   "idea": "There are two common structures of VLM (Visual Language Model): <b>Two Towers Contrastive Learning</b> (CLIP class, images and texts are encoded in the same space, zero-sample classification/retrieval) and <b>Generative</b> (image features are connected to LLM, and text answers are output, such as LLaVA class). What is useful for robots is an \"open vocabulary\": it is not limited to a fixed list of categories and can describe objects (red cup, wrench on the table) in natural language. The price is high inference cost and lower positioning accuracy than dedicated detectors.",
+   "steps": [
+    "First use the ready-made VLM for description/Q&A",
+    "Use the text it generates as retrieval/planning input",
+    "Still use detection/segmentation when precise location is required",
+    "Quantization and inference delays must be considered on the client side"
+   ],
+   "pit": [
+    "Use VLM as a detector: the positioning is not accurate and the frame will be offset.",
+    "VLM output \"may be wrong\": verification (confidence, cross-validation) is required."
+   ],
+   "quiz": [
+    "Why can CLIP model do \"zero-sample classification\"?",
+    "It also encodes category names into text vectors that are similar to image vectors - no need to train a classification head for each category."
+   ],
+   "app": "The visual-linguistic part of <b>VLA</b>, the instruction understanding of <b>VLN</b>, and the open vocabulary crawling of <b>Robot</b>."
+  },
+  {
+   "no": "12",
+   "slug": "cv-grasp-capstone",
+   "t": "Comprehensive: recognition → positioning → crawling",
+   "h2": "A complete closed loop from pixel to gripper",
+   "hook": "Finally, run the entire chain: Detection → Depth → Hand-Eye → IK → Execution → Verification.",
+   "q": "Which links have the greatest impact on success rate?",
+   "why": "Click \"Next\" to see each link of the pipeline and the sources of errors.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Calibration and depth quality usually affect the capture success rate more than detection accuracy",
+    "nodes": [
+     {
+      "n": "Detection/Segmentation",
+      "d": "box/mask"
+     },
+     {
+      "n": "depth+backprojection",
+      "d": "Camera system 3D"
+     },
+     {
+      "n": "Hand-eye transformation",
+      "d": "base system"
+     },
+     {
+      "n": "Grab pose",
+      "d": "approach direction"
+     },
+     {
+      "n": "Perform verification",
+      "d": "Catch/Retry"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Detection/segmentation gives the target; the mask is more accurate than the box (center point selects the object surface)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Depth takes the median within the mask (to avoid boundary noise) → back-projection"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Convert hand-eye to base system; confirm error budget"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Generate grabbing poses (downward grasp/side grab), check IK and collision"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Execute and verify; retry if failed (change grabbing direction/position)"
+     }
+    ]
+   },
+   "idea": "The errors in this pipeline are <b>in series</b>: calibration error + depth noise + detection bias + control error. Use hand-eye calibration to suppress the first two items, and use the mask median depth and retry mechanism to improve robustness. The success rate statistics must classify and record the reasons for failure (not detected, invalid depth, empty space, slippage), so that targeted improvements can be made.",
+   "steps": [
+    "First use fixed objects and fixed positions to adjust",
+    "Reuse visual positioning + hand-eye transformation",
+    "Record failure reason classification statistics",
+    "Optimize item by item (calibration → depth → grabbing direction)"
+   ],
+   "pit": [
+    "Use the depth of the center of the box as the target depth: the center may fall on the background or the edge of the object.",
+    "Single grabbing direction: Certain placement angles cannot be grasped, so multi-directional candidates should be supported."
+   ],
+   "quiz": [
+    "Why take the median of the depths within the mask instead of the minimum?",
+    "The minimum is affected by noise (possibly outliers); the median is a more robust representation of surface depth."
+   ],
+   "app": "<b>Intelligent robotic arm car</b>'s visual grasping delivery; <b>Humanoid</b>'s operational capabilities are advanced."
+  }
+ ]
+}

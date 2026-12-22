@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 马尔可夫决策过程（MDP） · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 马尔可夫决策过程（MDP） · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 2 章 / 共 12 章</div>
+    <h1>马尔可夫决策过程（MDP）</h1>
+    <p class="sub">RL 的标准问题形式是 MDP：(S, A, P, R, γ)。写清这五项，才能选算法。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>折扣因子 γ 在表达什么</h2>
+    <p>点「下一步」看一个网格世界 MDP 的状态、动作、转移与回报。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="马尔可夫决策过程（MDP）"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把问题写成五元组</h2>
+    <p>MDP = (S, A, P, R, γ)。<b>马尔可夫性</b>：下一状态只依赖当前状态与动作。γ∈[0,1) 是折扣因子，既让无限期回报收敛，也体现「未来不确定」。<b>回报</b> G = Σ γᵗ r_{t+1}。策略 π(a|s) 给出在每个状态选动作的概率。求解 MDP 的目标就是找最优策略 π*。</p>
+    <div class="fml">MDP = (S, A, P, R, γ)        G_t = Σ_{k≥0} γᵏ r_{t+k+1}        π*(a|s)<i>γ=0 只看即时奖励；γ→1 越看重长期</i></div>
+    <ul><li>列状态与动作</li><li>写转移与奖励</li><li>定 γ</li><li>选算法（表格法 / 函数逼近）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>γ 含义不清：把 γ 当学习率或折扣率搞混。</li><li>状态信息不全（不满足马尔可夫性）：策略会学不好，要扩状态或加记忆。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>γ=0 的智能体会怎么行动？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">只看即时奖励（每一步都选当前奖励最大的动作），完全不考虑未来。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>强化学习</b> 所有算法；<b>AI 数学</b> 第 15 章 Bellman 方程在此落地。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-rl-intro.html">← 上一讲 · 强化学习是什么：试错与回报</a><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="03-value-bellman.html">下一讲 · 价值函数与 Bellman 方程 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "γ 越接近 1 越看重长远；=0 只看眼前", "steps": [{"t": "① 状态 S：机器人在哪一格（3×3 共 9 个）", "d": {"状态数": 9, "目标": "到右上角"}, "hi": ["状态数"]}, {"t": "② 动作 A：上/下/左/右（4 个）", "d": {"动作数": 4, "边界": "撞墙原地不动"}, "hi": ["动作数"]}, {"t": "③ 转移 P：执行动作后到哪个状态的分布（真实机器人有打滑）", "d": {"确定性": "100% 到相邻格", "随机": "80% 成功,20% 滑走"}, "hi": ["确定性"]}, {"t": "④ 奖励 R：到目标 +1，每走一步 -0.04，撞墙 -0.1", "d": {"目标": "+1", "步数": "-0.04", "撞墙": "-0.1"}, "hi": ["目标"]}, {"t": "⑤ 折扣 γ=0.9：远处奖励打折，鼓励尽快到达", "d": {"γ": 0.9, "含义": "越远越不值钱"}, "hi": ["γ"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Markov Decision Process (MDP) · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 2 of 12</div>
+    <h1>Markov Decision Process (MDP)</h1>
+    <p class="sub">The standard problem form of RL is MDP: (S, A, P, R, γ). Only after writing these five items clearly can you choose the algorithm.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does the discount factor γ mean?</h2>
+    <p>Click "Next" to see the status, actions, transitions and returns of a grid world MDP.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Markov Decision Process (MDP)"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Write the problem as a five-tuple</h2>
+    <p>MDP = (S, A, P, R, γ). <b>Markov property</b>: The next state only depends on the current state and action. γ∈[0,1) is a discount factor, which not only allows infinite returns to converge, but also reflects "future uncertainty". <b>Return</b> G = Σ γᵗ r_{t+1}. The policy π(a|s) gives the probability of choosing an action in each state. The goal of solving MDP is to find the optimal policy π*.</p>
+    <div class="fml">MDP = (S, A, P, R, γ)        G_t = Σ_{k≥0} γᵏ r_{t+k+1}        π*(a|s)<i>γ=0 only looks at immediate rewards; γ→1 pays more attention to long-term rewards</i></div>
+    <ul><li>Column status and actions</li><li>Write Transfers and Rewards</li><li>Determine γ</li><li>Selection algorithm (table method/function approximation)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The meaning of γ is unclear: confusing γ with learning rate or discount rate.</li><li>Incomplete state information (not satisfying Markov properties): The strategy will not be learned well, and the state needs to be expanded or memory added.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>How will the agent with γ=0 act?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Only look at immediate rewards (choose the action with the largest current reward at each step), without considering the future at all.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Reinforcement Learning</b> All Algorithms; <b>AI Mathematics</b> Chapter 15 The Bellman Equation comes into play here.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-rl-intro.html">← Previous · What is reinforcement learning: trial and error and reward</a><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="03-value-bellman.html">Next · Value Function and Bellman Equation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The closer γ is to 1, the more important it is to the long term; =0, it is only to the present.", "steps": [{"t": "① State S: Which grid is the robot in (3×3, 9 in total)", "d": {"Number of states": 9, "Target": "to the upper right corner"}, "hi": ["Number of states"]}, {"t": "② Action A: up/down/left/right (4 pieces)", "d": {"Number of actions": 4, "boundary": "Hit the wall and stay put"}, "hi": ["Number of actions"]}, {"t": "③ Transition P: the distribution of which state it reaches after executing the action (the real robot slips)", "d": {"certainty": "100% to adjacent cells", "random": "80% success, 20% failure"}, "hi": ["certainty"]}, {"t": "④ Reward R: +1 to the target, -0.04 for each step taken, -0.1 for hitting the wall", "d": {"Target": "+1", "number of steps": "-0.04", "hit the wall": "-0.1"}, "hi": ["Target"]}, {"t": "⑤ Discount γ=0.9: Discount on distant rewards to encourage arriving as soon as possible", "d": {"γ": 0.9, "meaning": "The further away, the less valuable it is"}, "hi": ["γ"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

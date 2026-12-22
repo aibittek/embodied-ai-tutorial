@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 插值与时间律：梯形、S 曲线 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 插值与时间律：梯形、S 曲线 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 3 章 / 共 12 章</div>
+    <h1>插值与时间律：梯形、S 曲线</h1>
+    <p class="sub">让关节从 0° 到 90°：位置连续但速度突变，实物会「咔」一下。梯形速度与 S 曲线解决的就是加速度连续性。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>梯形和 S 曲线差在哪</h2>
+    <p>点「下一步」看位置、速度、加速度三段曲线的差别与「加加速度（jerk）」。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="插值与时间律：梯形、S 曲线"></svg>
+      <figcaption><span>看两端平缓、中间线性——这就是加速度连续带来的平滑</span><b id="cap">S 型位置曲线</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>位置连续不够，加速度也得连续</h2>
+    <p><b>线性插值</b>：位置连续但速度突变 → 冲击大。<b>梯形速度</b>：位置、速度连续，加速度在拐角处跳变。<b>S 曲线（加加速度限制）</b>：位置/速度/加速度都连续，运动最柔和、最常用。实现上用三次/五次多项式或 <code>s(u)=3u²−2u³</code>（三次）/<code>10u³−15u⁴+6u⁵</code>（五次）。时间律关键参数：总时长 T、最大速度/加速度限制。</p>
+    <div class="fml">三次：s(u) = 3u² − 2u³        五次：s(u) = 10u³ − 15u⁴ + 6u⁵        θ(t) = θ₀ + (θ₁−θ₀)·s(t/T)<i>u = t/T ∈ [0,1]；五次多项式保证 jerk 连续</i></div>
+    <ul><li>给总时长 T 与最大速度/加速度</li><li>选时间律（三次或五次）</li><li>用 u=t/T 归一化，套 s(u)</li><li>检查中途不超限位、不超速</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只插位置不管速度：实物冲击、抖动。</li><li>时间给太短：最大加速度/速度超限，电机饱和跟不上。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么工业机器人常用 S 曲线/五次多项式而不是线性插值？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">线性插值速度突变（加速度无穷大）产生冲击；S 曲线保证加速度/加加速度连续，运动平滑、寿命更长。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂驱动</b>、<b>人形</b> 的关节轨迹、<b>平衡车</b> 的速度指令平滑。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-trajectory-spaces.html">← 上一讲 · 轨迹规划：关节空间 vs 笛卡尔空间</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="04-servo-tuning.html">下一讲 · 伺服模式与串级控制实践 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))", "xr": [0, 1], "yr": [0, 1.1], "params": [], "probe": {"x": 0.5}, "xlab": "归一化时间", "ylab": "归一化位置", "ro": [{"l": "位置", "e": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Interpolation and time law: trapezoid, S-curve · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 3 of 12</div>
+    <h1>Interpolation and time law: trapezoid, S-curve</h1>
+    <p class="sub">Let the joint go from 0° to 90°: the position is continuous but the speed changes suddenly, and the physical object will "click". The trapezoidal velocity and S-curve solve the problem of acceleration continuity.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the difference between trapezoid and S-curve?</h2>
+    <p>Click "Next" to see the difference between the three curves of position, velocity and acceleration and "jerk".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Interpolation and time law: trapezoid, S-curve"></svg>
+      <figcaption><span>Look at the smoothness at both ends and the linearity in the middle - this is the smoothness brought about by continuous acceleration.</span><b id="cap_en">S-shaped position curve</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Continuous position is not enough, acceleration must also be continuous</h2>
+    <p><b>Linear interpolation</b>: The position is continuous but the speed changes suddenly → the impact is large. <b>Trapezoidal speed</b>: The position and speed are continuous, and the acceleration jumps around the corner. <b>S curve (jerk limit)</b>: position/velocity/acceleration are all continuous, the movement is the softest and most commonly used. The implementation uses cubic/quintic polynomials or <code>s(u)=3u²−2u³</code> (cubic)/<code>10u³−15u⁴+6u⁵</code> (quintic). Key parameters of time law: total duration T, maximum speed/acceleration limit.</p>
+    <div class="fml">Cubic: s(u) = 3u² − 2u³ Quintic: s(u) = 10u³ − 15u⁴ + 6u⁵ θ(t) = θ₀ + (θ₁−θ₀)·s(t/T)<i>u = t/T ∈ [0,1]; the fifth degree polynomial guarantees jerk continuity</i></div>
+    <ul><li>Give the total time T and the maximum speed/acceleration</li><li>Choose time law (cubic or quintic)</li><li>Normalize by u=t/T, set s(u)</li><li>Do not exceed the limit or speed during the inspection</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only plug in position regardless of speed: physical impact and shaking.</li><li>The time given is too short: the maximum acceleration/speed exceeds the limit and the motor is saturated and cannot keep up.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do industrial robots commonly use S-curve/quintic polynomial instead of linear interpolation?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Linear interpolation speed mutation (infinite acceleration) produces impact; S-curve ensures continuous acceleration/jerk, smooth motion and longer life.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robotic arm drive</b>, <b>Humanoid</b>'s joint trajectory, and <b>Balance car</b>'s speed command are smooth.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-trajectory-spaces.html">← Previous · Trajectory planning: joint space vs Cartesian space</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="04-servo-tuning.html">Next · Servo mode and cascade control practice →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))", "xr": [0, 1], "yr": [0, 1.1], "params": [], "probe": {"x": 0.5}, "xlab": "normalization time", "ylab": "normalized position", "ro": [{"l": "Location", "e": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

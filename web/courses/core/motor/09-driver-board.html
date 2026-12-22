@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 驱动板设计：半桥、栅驱与电流采样 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 驱动板设计：半桥、栅驱与电流采样 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 9 章 / 共 12 章</div>
+    <h1>驱动板设计：半桥、栅驱与电流采样</h1>
+    <p class="sub">FOC 驱动板 = 三个半桥 + 栅极驱动 + 电流采样 + 电源。每个元件都有明确职责，看懂它才知道为什么这里要放电容、那里要串电阻。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>栅极电阻、自举电容、采样电阻各管什么</h2>
+    <p>点「下一步」看原理图的信号链：MCU → 栅驱 → 半桥 → 电机 → 采样 → 运放 → ADC。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="驱动板设计：半桥、栅驱与电流采样"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看懂三相半桥原理图的每个元件</h2>
+    <p>关键外围：<b>栅极电阻</b>（几欧~十几欧，限制 di/dt、抑制振铃，太大则开关损耗高）；<b>自举电容</b>（10nF~1µF，上桥驱动的浮地电源，太小会导致导通不充分）；<b>采样电阻</b>（1~10mΩ，功率按 I²R 选，走线要开尔文接法避开大电流路径的铜阻）；<b>母线电容</b>（低 ESR 电解+陶瓷并联，吸收电机回馈）。布局才是性能的关键：大电流环路面积要小。</p>
+    <div class="fml">自举电容：C_boot ≈ Qg / ΔV；栅极电阻 Rg 与 Qg 决定开关时间<i>采样：V_adc = I × R_shunt × Gain；功耗 P = I²·R_shunt</i></div>
+    <ul><li>先画清三相半桥，再标电流回路与信号回路</li><li>算栅极电阻、自举电容与采样电阻功率</li><li>运放增益配到 ADC 满量程的 70~80%</li><li>打样前对照参考设计逐项检查</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>自举电容太小/漏电大：上桥驱动电压掉，高占空比时无力。</li><li>采样电阻走线没开尔文：大电流铜阻串进来，电流读数偏差大。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>上桥用 N-MOS 为什么需要自举电容？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">N-MOS 导通需要 Vgs 高于源极，而上桥源极接在母线电位上；自举电容提供高于母线的浮地电源。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的 PCB 设计、<b>火柴 FOC 板</b> 的参考设计、<b>智能机械臂小车</b> 的驱动板。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-encoders-magnetic.html">← 上一讲 · 编码器与磁编码器：测速与标定</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="10-driver-pcb.html">下一讲 · 驱动板 PCB：布局、地与散热 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "大电流回路与信号回路要分开：干扰就来自这里", "nodes": [{"n": "MCU PWM", "d": "6 路互补"}, {"n": "栅极驱动", "d": "EG2133/自举"}, {"n": "三相半桥", "d": "6 个 N-MOS"}, {"n": "电机", "d": "U/V/W"}, {"n": "采样电阻", "d": "电流→电压"}, {"n": "运放", "d": "放大→ADC"}], "steps": [{"hi": [1], "msg": "① 栅驱把 3.3V 逻辑变到 10~15V 驱动电压，并产生死区"}, {"hi": [1], "msg": "② 自举电容：上桥 N-MOS 的栅极要高于源极（即母线电压），靠自举电容抬上去"}, {"hi": [2], "msg": "③ 半桥：每相上、下两个 N-MOS，栅极串电阻（抑制振荡、控制开关速度）"}, {"hi": [4], "msg": "④ 采样电阻（毫欧级）+ 开尔文接法：把电流变电压，再经运放放大到 ADC 量程"}, {"hi": [5], "msg": "⑤ 母线电容：吸收回馈电流、稳定母线电压；抑制泵升"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Driver board design: half-bridge, gate drive and current sampling · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 9 of 12</div>
+    <h1>Driver board design: half-bridge, gate drive and current sampling</h1>
+    <p class="sub">FOC driver board = three half-bridges + gate drive + current sampling + power supply. Each component has a clear responsibility. Only by understanding it can you understand why a capacitor is placed here and a resistor is placed there.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do the gate resistor, bootstrap capacitor, and sampling resistor do?</h2>
+    <p>Click "Next" to see the signal chain of the schematic diagram: MCU → Gate driver → Half-bridge → Motor → Sampling → Op amp → ADC.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Driver board design: half-bridge, gate drive and current sampling"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Understand each component of the three-phase half-bridge schematic diagram</h2>
+    <p>Key peripherals: <b>Gate resistor</b> (a few ohms to more than ten ohms, limits di/dt and suppresses ringing. If it is too large, the switching loss will be high); <b>Bootstrap capacitor</b> (10nF~1µF, a floating power supply for the upper bridge drive. If it is too small, it will lead to insufficient conduction); <b>Sampling resistor</b> (1~10mΩ, the power is based on I²R Select, the wiring should be Kelvin connection to avoid the copper resistance of the high current path); <b>Busbar capacitance</b> (low ESR electrolytic + ceramic parallel connection, absorb motor feedback). Layout is key to performance: high-current loop areas need to be small.</p>
+    <div class="fml">Bootstrap capacitance: C_boot ≈ Qg / ΔV; gate resistance Rg and Qg determine the switching time<i>Sampling: V_adc = I × R_shunt × Gain; power consumption P = I²·R_shunt</i></div>
+    <ul><li>First draw the three-phase half bridge, and then label the current loop and signal loop.</li><li>Calculate the gate resistance, bootstrap capacitance and sampling resistor power</li><li>The gain of the op amp is set to 70~80% of the full scale of the ADC.</li><li>Check each item against the reference design before proofing</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The bootstrap capacitor is too small/the leakage is large: the upper bridge drive voltage drops and is powerless at high duty cycles.</li><li>The sampling resistor trace is not Kelvin: a large current of copper resistor comes in, and the current reading has a large deviation.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does N-MOS need a bootstrap capacitor for the upper bridge?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">N-MOS conduction requires Vgs to be higher than the source, and the upper bridge source is connected to the bus potential; the bootstrap capacitor provides a floating power supply higher than the bus.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>PCB design of <b>Motor drive control</b>, reference design of <b>Match FOC board</b>, and drive board of <b>Smart robotic arm car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-encoders-magnetic.html">← Previous · Encoders and magnetic encoders: speed measurement and calibration</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="10-driver-pcb.html">Next · Driver board PCB: layout, ground and heat dissipation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "High current loops and signal loops should be separated: interference comes from here", "nodes": [{"n": "MCU PWM", "d": "6-way complementary"}, {"n": "gate drive", "d": "EG2133/bootstrap"}, {"n": "three phase half bridge", "d": "6 N-MOS"}, {"n": "motor", "d": "U/V/W"}, {"n": "Sampling resistor", "d": "current → voltage"}, {"n": "op amp", "d": "Zoom →ADC"}], "steps": [{"hi": [1], "msg": "① The gate driver changes the 3.3V logic to a 10~15V driving voltage and creates a dead zone"}, {"hi": [1], "msg": "② Bootstrap capacitor: The gate of the upper bridge N-MOS should be higher than the source (that is, the bus voltage), and it is lifted up by the bootstrap capacitor."}, {"hi": [2], "msg": "③ Half-bridge: two N-MOS on each phase, two N-MOS on the bottom, gate series resistor (suppresses oscillation, controls switching speed)"}, {"hi": [4], "msg": "④ Sampling resistor (milliohm level) + Kelvin connection method: convert the current into voltage, and then amplify it to the ADC range through the operational amplifier"}, {"hi": [5], "msg": "⑤ Bus capacitance: absorb feedback current, stabilize bus voltage; inhibit pump rise"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

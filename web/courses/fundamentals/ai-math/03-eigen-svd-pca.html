@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 特征值、SVD 与 PCA · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-01 · 人工智能数学基础 · 第 3 章 / 共 18 章</div>
+    <h1 data-i="1">特征值、SVD 与 PCA：<br>矩阵最爱拉哪个方向？</h1>
+    <p class="sub" data-i="2">上一章你把矩阵看成“拉动平面的机器”。任何一台这样的机器，都有那么几个特别的方向：沿着它推，向量<b>方向不变、只是被拉长或压短</b>。找到这些方向，就看懂了这台机器——这也是 PCA 降维、图像压缩、推荐系统的共同原理。</p>
+    <div class="meta" data-i="3">建议 55 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先找一个“脾气特别”的方向</h2>
+    <p data-i="5">取矩阵 <code>A = [[1.5, 0.5], [0.5, 1.5]]</code>。它把平面往右上方拉。现在拿一根单位长度的箭头，慢慢转方向，看它被 A 拉动之后的落点：</p>
+    <div class="try" data-i="6"><b>试一试：</b>拖 θ 转箭头，盯住橙色箭头 A·v 和蓝色箭头 v 的<b>夹角</b>。在大多数方向上，两者都不平行；但有某两个方向，夹角变成 0——A·v 和 v 指向<b>同一个方向</b>！</div>
+    <div class="ctrls">
+      <div class="ctrl">箭头方向 θ <input type="range" id="ang" min="0" max="360" step="1" value="20"><span class="val" id="angv">20°</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="7"><span>拖动 θ 旋转蓝色单位箭头</span><span>图中显示：<b>v 与 A·v 的夹角</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="why" data-i="8">夹角为 0 时，A·v 就是 v 的某个倍数：<code>A·v = λ·v</code>。这个方向叫<b>特征向量</b>，倍数的 λ 叫<b>特征值</b>。刚才那台机器其实只有两个特征方向：45°（被拉成 2 倍）和 135°（保持 1 倍）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="9">为什么这很重要：一件事看清它的含义</h2>
+    <p data-i="10">如果把 A 连续作用很多次（比如机器人的“每帧都做一次同样的位移”，或者神经网络的“反复乘同一个权重矩阵”），会发生什么？</p>
+    <ul>
+      <li data-i="11">凡是含有特征值 2 那个方向的分量，每做一次就 ×2，越做越大；</li>
+      <li data-i="12">特征值 1 那个方向的分量，一直不变；</li>
+      <li data-i="13">如果某个特征值是 0.5，它就会越缩越小、最后消失。</li>
+    </ul>
+    <p data-i="14">所以：<b>特征值告诉你“长期来看谁主导”</b>——最大的特征值对应的方向，就是这台机器反复作用后的“主方向”。这正是 <b>PCA</b> 想找的东西。</p>
+    <div class="fml" data-i="15">A·v = λ·v<i>特征向量 v：方向不变的方向；特征值 λ：被放大的倍数（λ&lt;0 表示反向，|λ|&lt;1 表示收缩）</i></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="16">任意矩阵都可以拆成「转 → 拉 → 转」：SVD</h2>
+    <p data-i="17">上面的 A 恰好是对称的（右上、左下一样），它的两个特征方向互相垂直，特别乖。但一般矩阵（比如剪切 [[1,1],[0,1]]）没有那么多“方向不变”的向量。这时用的是更通用的分解——<b>SVD（奇异值分解）</b>：</p>
+    <div class="fml" data-i="18">A = U · Σ · Vᵀ<i>任何矩阵都行：先由 Vᵀ 转一下 → 再沿两个垂直方向分别拉伸 σ₁、σ₂（Σ）→ 最后再转一下 U</i></div>
+    <p data-i="19">一句话记住：<b>SVD 说的是“任何线性变换 = 旋转 + 沿垂直方向拉伸 + 旋转”</b>；而拉伸的倍数 σ（奇异值）从大到小排列，最大的那个方向就是“信息最多的方向”。</p>
+    <div class="why" data-i="20">为什么图像压缩能用它？把图像当作矩阵，做 SVD 后只保留前 k 个最大的奇异值（丢掉小的），就能用很少的数还原出“看起来差不多”的图像——这就是 PCA/低秩近似的原型。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="21">PCA：在一团点里找“最散”的方向</h2>
+    <p data-i="22">你有一团二维数据（比如 100 个样本的两个特征：身高、体重）。它们大致沿某个斜方向散开。PCA 的问题是：<b>哪一个方向的“散开程度”（方差）最大？</b></p>
+    <p data-i="23">下面这团点大致是“斜着的一根长条”。拖方向线，橙色的竖线是每个点投影到这个方向上的位置：</p>
+    <div class="try" data-i="24"><b>试一试：</b>旋转投影方向，看“投影后方差”怎么变。转到什么角度方差最大？那个方向就是<b>第一主成分</b>；垂直它的方向就是第二主成分（信息少，可以丢掉，完成降维）。</div>
+    <div class="ctrls">
+      <div class="ctrl">投影方向角 <input type="range" id="pa" min="0" max="180" step="1" value="20"><span class="val" id="pav">20°</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 340"></svg>
+      <figcaption data-i="25"><span>拖动投影方向</span><span>图中显示：<b>点云 + 投影后的方差</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="why" data-i="26">PCA 的全过程其实就是“找特征向量”：先算数据的协方差矩阵（描述各个方向有多散），它的最大特征值对应的特征向量就是第一主成分。数据 → 协方差矩阵 → 特征分解，这条链条以后在「机器学习与深度学习」的特征工程里会直接用。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="27">手算一次：2×2 矩阵的特征值</h2>
+    <p data-i="28">对 <code>A = [[1.5, 0.5], [0.5, 1.5]]</code>，由 Av = λv 可得 det(A − λI) = 0：</p>
+    <div class="fml" data-i="29">(1.5−λ)² − 0.5² = 0 → λ = <em>2</em> 或 <em>1</em><br>λ=2：解 (A−2I)v=0 得 v=(1,1)/√2（45° 方向）<br>λ=1：得 v=(−1,1)/√2（135° 方向）<i>两个方向正好垂直——对称矩阵的特征向量总是互相垂直，这也是为什么 PCA 能“一轴一轴地”取主成分</i></div>
+    <p data-i="30">验证：A·(1,1)/√2 = (2,2)/√2 = 2·(1,1)/√2 ✔。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="31">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="32">特征向量不唯一</span><span class="cx" data-i="33">v 是特征向量，2v、−v 也是（同一个方向）。工程上说“特征方向”更准确。</span></div>
+      <div class="card warn"><span class="ct" data-i="34">不是所有矩阵都有实特征值</span><span class="cx" data-i="35">比如 90° 旋转，任何向量都被转了 90°，没有不变的方向。要处理这种，才需要 SVD（它总有实数奇异值）。</span></div>
+      <div class="card warn"><span class="ct" data-i="36">PCA 前要“去均值、标准化”</span><span class="cx" data-i="37">不中心化，主成分会指向原点方向而不是数据最散的方向；量纲不同的特征要先标准化，否则数值大的那个说了算。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="38">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="39"><span class="pno">1</span><span class="pt">A = [[3,0],[0,1]] 的特征值和特征向量是什么？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="40"><span class="pno">2</span><span class="pt">特征值是 −2 是什么意思？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="41"><span class="pno">3</span><span class="pt">为什么 PCA 只保留第一主成分能“压缩”数据？丢掉了什么？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="42">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-04</div><div class="nn" data-i="43">张量与卷积基础：CNN 其实也是矩阵乘法</div></div>
+      <a href="../ai-math.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="44">具身智能课程 · 人工智能数学基础 · 第 3 章 / 共 18 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var A={a:1.5,b:0.5,c:0.5,d:1.5};
+function mv(x,y){return {x:A.a*x+A.b*y, y:A.c*x+A.d*y};}
+
+/* ---------- f1 特征方向 ---------- */
+var EG={deg:20};
+var O1={x:330,y:170},K1=70;
+var f1=E.fig('f1',{w:660,h:320,state:EG,draw:function(S){
+ var th=S.deg*Math.PI/180, v={x:Math.cos(th),y:Math.sin(th)}, av=mv(v.x,v.y);
+ var s='';
+ for(var i=-4;i<=4;i++){
+  s+=E.line(O1.x+i*K1,10,O1.x+i*K1,310,'var(--border)',1,null,'.4');
+  s+=E.line(10,O1.y+i*K1,650,O1.y+i*K1,'var(--border)',1,null,'.4');
+ }
+ s+=E.line(10,O1.y,650,O1.y,'var(--text-muted)',1.2)+E.line(O1.x,10,O1.x,310,'var(--text-muted)',1.2);
+ /* 两条特征方向（淡虚线，提示答案） */
+ [45,135].forEach(function(d){
+  var r=d*Math.PI/180, p={x:O1.x+Math.cos(r)*3*K1, y:O1.y-Math.sin(r)*3*K1}, q={x:O1.x-Math.cos(r)*3*K1, y:O1.y+Math.sin(r)*3*K1};
+  s+=E.line(q.x,q.y,p.x,p.y,'var(--accent-teal)',1,'4 6','.35');
+ });
+ /* v 与 A·v */
+ var vp={x:O1.x+v.x*K1,y:O1.y-v.y*K1}, ap={x:O1.x+av.x*K1,y:O1.y-av.y*K1};
+ s+=E.arrow(O1.x,O1.y,vp.x,vp.y,'var(--accent-blue)',3.5);
+ s+=E.txt(vp.x+10,vp.y-8,'v','a',null,14);
+ s+=E.arrow(O1.x,O1.y,ap.x,ap.y,'var(--accent-amber)',3.5);
+ s+=E.txt(ap.x+10,ap.y-8,'A·v','am',null,13);
+ /* 夹角 */
+ var ang=Math.abs(Math.atan2(v.x*av.y-v.y*av.x, v.x*av.x+v.y*av.y))*180/Math.PI;
+ var aligned=ang<5;
+ s+=E.txt(330,304,aligned?T('⚑ 方向重合：这是特征方向，|A·v| / |v| = ','⚑ Direction coincidence: This is the characteristic direction, |A·v| / |v| =')+Math.hypot(av.x,av.y).toFixed(2):T('v 与 A·v 夹角 ','Angle between v and A·v')+ang.toFixed(0)+T('°（不平行，继续转）','° (not parallel, continue turning)'),aligned?'b':'muted','middle',12.5);
+ return s;
+}});
+function upd1(){
+ EG.deg=+document.getElementById('ang').value;
+ document.getElementById('angv').textContent=EG.deg+'°';
+ var th=EG.deg*Math.PI/180, v={x:Math.cos(th),y:Math.sin(th)}, av=mv(v.x,v.y);
+ var lam=Math.hypot(av.x,av.y);
+ var ang=Math.abs(Math.atan2(v.x*av.y-v.y*av.x, v.x*av.x+v.y*av.y))*180/Math.PI;
+ document.getElementById('r1').innerHTML='<span class="chip">v = <b>('+v.x.toFixed(2)+', '+v.y.toFixed(2)+')</b></span>'+
+  '<span class="chip am">A·v = <b>('+av.x.toFixed(2)+', '+av.y.toFixed(2)+')</b></span>'+
+  '<span class="chip '+(ang<5?'t':'')+T('">夹角 = <b>','">Angle = <b>')+(ang<5?0:ang.toFixed(0))+'°</b></span>'+
+  (ang<5?T('<span class="chip t">特征向量！λ = <b>','<span class="chip t">Feature vector! λ = <b>')+lam.toFixed(2)+'</b></span>':'');
+ f1.render();
+}
+document.getElementById('ang').addEventListener('input',upd1);
+upd1();
+
+/* ---------- f2 PCA 点云 ---------- */
+/* 确定性生成一团沿 35° 拉长的点 */
+var PTS=[];
+(function(){
+ var seed=7;
+ function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+ var c=Math.cos(35*Math.PI/180), s=Math.sin(35*Math.PI/180);
+ for(var i=0;i<46;i++){
+  var u=(rnd()-0.5)*2.4, w=(rnd()-0.5)*0.55;
+  PTS.push({x:u*c-w*s, y:u*s+w*c});
+ }
+})();
+var PC={deg:20};
+var O2={x:330,y:180},K2=95;
+var f2=E.fig('f2',{w:660,h:340,state:PC,draw:function(S){
+ var th=S.deg*Math.PI/180, ux=Math.cos(th), uy=Math.sin(th);
+ var sum=0,sum2=0;
+ var s='';
+ for(var i=-3;i<=3;i++){
+  s+=E.line(O2.x+i*K2,10,O2.x+i*K2,330,'var(--border)',1,null,'.4');
+  s+=E.line(10,O2.y+i*K2,650,O2.y+i*K2,'var(--border)',1,null,'.4');
+ }
+ s+=E.line(10,O2.y,650,O2.y,'var(--text-muted)',1.2)+E.line(O2.x,10,O2.x,330,'var(--text-muted)',1.2);
+ /* 投影方向线 */
+ s+=E.line(O2.x-ux*3.2*K2,O2.y+uy*3.2*K2,O2.x+ux*3.2*K2,O2.y-uy*3.2*K2,'var(--accent-amber)',2);
+ /* 投影线与点 */
+ PTS.forEach(function(p){
+  var t=p.x*ux+p.y*uy;
+  sum+=t; sum2+=t*t;
+  var qx=O2.x+p.x*K2, qy=O2.y-p.y*K2, rx=O2.x+t*ux*K2, ry=O2.y-t*uy*K2;
+  s+=E.line(qx,qy,rx,ry,'var(--accent-amber)',1,null,'.35');
+  s+=E.circle(qx,qy,3.2,'var(--accent-blue)');
+  s+=E.circle(rx,ry,2.6,'var(--accent-amber)');
+ });
+ var n=PTS.length, mean=sum/n, varr=sum2/n-mean*mean;
+ s+=E.txt(20,28,T('投影后方差 = ','Post-projection variance =')+varr.toFixed(2)+(varr>0.55?T('　← 接近最大（第一主成分）','← Close to the maximum (first principal component)'):''),varr>0.55?'am':'muted',null,12.5);
+ return s;
+}});
+function upd2(){
+ PC.deg=+document.getElementById('pa').value;
+ document.getElementById('pav').textContent=PC.deg+'°';
+ var th=PC.deg*Math.PI/180, ux=Math.cos(th), uy=Math.sin(th);
+ var sum=0,sum2=0;
+ PTS.forEach(function(p){var t=p.x*ux+p.y*uy; sum+=t; sum2+=t*t;});
+ var n=PTS.length, mean=sum/n, varr=sum2/n-mean*mean;
+ document.getElementById('r2').innerHTML=T('<span class="chip">方向 θ = <b>','<span class="chip">Direction θ = <b>')+PC.deg+'°</b></span>'+
+  T('<span class="chip am">投影方差 = <b>','<span class="chip am">Projection variance = <b>')+varr.toFixed(3)+'</b></span>'+
+  T('<span class="chip">中心化后均值为 0：<b>','<span class="chip">The average after centralization is 0:<b>')+mean.toFixed(2)+'</b></span>'+
+  (varr>0.55?T('<span class="chip t">≈ 第一主成分</span>','<span class="chip t">≈ first principal component</span>'):'');
+ f2.render();
+}
+document.getElementById('pa').addEventListener('input',upd2);
+upd2();
+
+/* 自测 */
+var ans=[T('<b>λ₁=3 对应 v=(1,0)</b>（x 轴被拉 3 倍），<b>λ₂=1 对应 v=(0,1)</b>（y 轴不变）。','<b>λ₁=3 corresponds to v=(1,0)</b> (the x-axis is pulled 3 times), and <b>λ₂=1 corresponds to v=(0,1)</b> (the y-axis remains unchanged).'),
+ T('沿该特征方向，向量被<b>拉长 2 倍并反向</b>（乘以 −2），方向翻转 180°。','Along this characteristic direction, the vector is <b>stretched by a factor of 2 and reversed</b> (multiplied by −2), flipping its direction by 180°.'),
+ T('丢掉的是垂直于主成分方向的“抖动/噪声”分量（方差小的方向）。因为方差小，丢掉它对数据整体形状影响最小，同时把每个点的坐标从 2 个数减到 1 个数。','What is lost is the "jitter/noise" component perpendicular to the direction of the principal component (the direction of small variance). Because the variance is small, discarding it will have the least impact on the overall shape of the data, while reducing the coordinates of each point from 2 numbers to 1 number.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"44": "Embodied Intelligence Course · Mathematical Foundation of Artificial Intelligence · Chapter 3 / 18 chapters in total", "43": "Tensor and convolution basics: CNN is actually matrix multiplication", "42": "Next chapter", "41": "<span class=\"pno\">3<\/span><span class=\"pt\">Why can PCA \"compress\" data by retaining only the first principal component? What was lost? <\/span><span class=\"pn\"><\/span>", "40": "<span class=\"pno\">2<\/span><span class=\"pt\">What does it mean that the eigenvalue is −2? <\/span><span class=\"pn\"><\/span>", "39": "<span class=\"pno\">1<\/span><span class=\"pt\">What are the eigenvalues ​​and eigenvectors of A = [[3,0],[0,1]]? <\/span><span class=\"pn\"><\/span>", "38": "Self-test (click to see answers)", "37": "Without centralization, the principal components will point to the direction of the origin rather than the direction where the data is most scattered; features with different dimensions must be standardized first, otherwise the one with the larger value will have the final say.", "36": "Before PCA, \"remove the mean and standardize\"", "35": "For example, in a 90° rotation, any vector is rotated 90° and has no constant direction. To handle this, SVD is needed (which always has real singular values).", "34": "Not all matrices have real eigenvalues", "33": "v is the eigenvector, as are 2v and −v (same direction). In engineering terms, it is more accurate to say \"feature direction\".", "32": "Feature vector is not unique", "31": "The three most common mistakes", "30": "Verification: A·(1,1)/√2 = (2,2)/√2 = 2·(1,1)/√2 ✔.", "29": "(1.5−λ)² − 0.5² = 0 → λ = <em>2<\/em> or <em>1<\/em><br>λ=2: Solve (A−2I)v=0 to get v=(1,1)/√2 (45° direction)<br>λ=1: Get v=(−1,1)/√2 (135° Direction) <i>The two directions are exactly perpendicular - the eigenvectors of symmetric matrices are always perpendicular to each other, which is why PCA can take the principal components \"axis by axis\"<\/i>", "28": "For <code>A = [[1.5, 0.5], [0.5, 1.5]]<\/code>, from Av = λv we can get det(A − λI) = 0:", "27": "One hand calculation: eigenvalues ​​of a 2×2 matrix", "26": "The whole process of PCA is actually \"finding eigenvectors\": first calculate the covariance matrix of the data (describing how scattered it is in each direction), and the eigenvector corresponding to its largest eigenvalue is the first principal component. Data → covariance matrix → feature decomposition, this chain will be used directly in the feature engineering of \"machine learning and deep learning\" in the future.", "25": "<span>Drag the projection direction<\/span><span>The picture shows: <b>Point cloud + variance after projection<\/b><\/span>", "24": "<b>Try it:<\/b> Rotate the projection direction and see how the \"post-projection variance\" changes. At what angle does the maximum variance occur? That direction is the <b>first principal component<\/b>; the direction perpendicular to it is the second principal component (there is less information and can be discarded to complete dimensionality reduction).", "23": "The dot below is roughly \"a long oblique strip\". Drag the direction line. The orange vertical line is the position of each point projected in this direction:", "22": "You have a blob of two-dimensional data (such as 100 samples of two features: height, weight). They spread out roughly in a diagonal direction. The question of PCA is:<b>Which direction has the greatest “dispersion” (variance)? <\/b>", "21": "PCA: Find the “most scattered” direction among the dots", "20": "Why does image compression use it? Treat the image as a matrix, and after doing SVD, only retain the top k largest singular values ​​(throw away the small ones), and you can restore an image that \"looks about the same\" with very few numbers - this is the prototype of PCA/low-rank approximation.", "19": "Remember in one sentence: <b>SVD says \"any linear transformation = rotation + stretching in the vertical direction + rotation\"<\/b>; and the stretching multiples σ (singular values) are arranged from large to small, and the largest direction is the \"direction with the most information.\"", "18": "A = U · Σ · Vᵀ<i>Any matrix will do: first rotate Vᵀ → then stretch σ₁, σ₂(Σ) in two vertical directions → finally rotate U<\/i>", "17": "The A above is exactly symmetrical (the upper right and lower left are the same), and its two characteristic directions are perpendicular to each other, which is very good. But general matrices (such as shear [[1,1],[0,1]]) do not have so many \"direction-invariant\" vectors. At this time, a more general decomposition is used - <b>SVD (Singular Value Decomposition)<\/b>:", "16": "Any matrix can be decomposed into \"turn → pull → turn\": SVD", "15": "A·v = λ·v<i>Eigenvector v: direction with unchanged direction; eigenvalue λ: magnification factor (λ<0 means reverse direction, |λ|<1 means contraction)<\/i>", "14": "So: <b>The eigenvalue tells you \"who is dominant in the long run\"<\/b> - the direction corresponding to the largest eigenvalue is the \"main direction\" of this machine after repeated actions. This is exactly what <b>PCA<\/b> is looking for.", "13": "If an eigenvalue is 0.5, it will shrink and eventually disappear.", "12": "The component in that direction of eigenvalue 1 remains unchanged;", "11": "Any component containing the eigenvalue 2 in that direction will be ×2 every time it is done, and the larger it is, the larger it is;", "10": "What will happen if A is applied many times continuously (such as \"doing the same displacement every frame\" of a robot, or \"repeatedly multiplying the same weight matrix\" of a neural network)?", "9": "Why this matters: See what it means", "8": "When the angle is 0, A·v is a multiple of v: <code>A·v = λ·v<\/code>. This direction is called <b>eigenvector<\/b>, and the multiple of λ is called <b>eigenvalue<\/b>. The machine just now actually has only two characteristic directions: 45° (stretched to 2 times) and 135° (retained to 1 times).", "7": "<span>Drag θ to rotate the blue unit arrow<\/span><span>The picture shows: <b>The angle between v and A·v<\/b><\/span>", "6": "<b>Try this:<\/b> Drag θ to turn the arrow, and focus on the <b>angle<\/b> between the orange arrow A·v and the blue arrow v. In most directions, the two are not parallel; but in certain two directions, the angle becomes 0 - A·v and v point in the <b>same direction<\/b>!", "5": "Get the matrix <code>A = [[1.5, 0.5], [0.5, 1.5]]<\/code>. It pulls the plane up and to the right. Now take an arrow of unit length, slowly turn its direction, and see where it falls after being pulled by A:", "4": "First find a direction with a \"special temper\"", "3": "Recommended 55 minutes · <b>Give it a try<\/b> Get started", "2": "In the last chapter you thought of the matrix as a \"machine that pulls planes\". Any such machine has several special directions: when pushed along it, the direction of the vector does not change, but is lengthened or shortened<\/b>. Once you find these directions, you will understand the machine - this is also the common principle of PCA dimensionality reduction, image compression, and recommendation systems.", "1": "Eigenvalues, SVD and PCA:<br>Which direction is your favorite to pull a matrix?", "0": "FND-01 · Mathematical Foundation of Artificial Intelligence · Chapter 3 / 18 chapters in total"};window.__ZH_TITLE = "第3章 特征值、SVD 与 PCA · 人工智能数学基础";window.__EN_TITLE = "Chapter 3 Eigenvalues, SVD and PCA · Mathematical Foundation of Artificial Intelligence";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

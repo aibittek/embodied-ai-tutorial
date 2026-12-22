@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 直流有刷电机与 H 桥 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 直流有刷电机与 H 桥 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 2 章 / 共 12 章</div>
+    <h1>直流有刷电机与 H 桥</h1>
+    <p class="sub">要让电机正转和反转，得让电流能两个方向流。H 桥用四个开关实现；PWM 让它能调速。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么上下两个管子不能同时开</h2>
+    <p>看四种开关组合：对角导通正转、另一对导通反转、同时闭合刹车、全断滑行。点「下一步」注意「直通」那条危险路径。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="直流有刷电机与 H 桥"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>四个开关决定正转、反转、刹车</h2>
+    <p>H 桥四管两两对角工作。调速用 PWM：导通时间占比越高，平均电压越高、转速越高。电机是感性负载，关断瞬间电流不能突变，必须有<b>续流路径</b>（体二极管或专门的续流二极管），否则会产生高压尖峰打死 MOS。驱动时还要设<b>死区时间</b>：换向时让上下管都断一小会儿（几百 ns~几 µs），防止直通。</p>
+    <div class="fml">平均电压 V_avg = 占空比 × V_bus        转速 ≈ V_avg / Kv<i>死区：换向期间两管都 OFF；频率高→电流纹波小</i></div>
+    <ul><li>先确认电源、MOS 耐压与电流余量</li><li>用 PWM 调速，占空比 0~100%</li><li>加死区，先空载测试方向</li><li>测电流与温升，再上负载</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>没加死区/互锁：直通瞬间电流几十安，秒烧管。</li><li>忘了续流：关断时电压尖峰击穿 MOS（看波形的过冲）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>想反转一台有刷电机，H 桥应该导通哪一对管？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">另一条对角（Q2、Q3）——让电流方向反过来。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>平衡车</b> 的轮子驱动、<b>电机驱动控制</b> 的三相半桥是它的三维版、<b>舵机</b> 内部也是 H 桥。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-motor-basics.html">← 上一讲 · 电机学：从磁场到转矩</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="03-bldc-sixstep.html">下一讲 · 无刷直流（BLDC）与六步换向 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "同一侧的上下管不能同时导通（直通短路）", "steps": [{"t": "① 正转：Q1、Q4 导通，电流从左流到右", "d": {"Q1": "ON", "Q4": "ON", "Q2/Q3": "OFF", "结果": "正转", "PWM": "Q1 占空比调速"}, "hi": ["结果"]}, {"t": "② 反转：Q2、Q3 导通，电流反向", "d": {"Q2": "ON", "Q3": "ON", "结果": "反转"}, "hi": ["结果"]}, {"t": "③ 刹车：上桥断、下桥都通，电机两端短接", "d": {"Q1/Q2": "OFF", "Q3/Q4": "ON", "结果": "能耗制动"}, "hi": ["结果"]}, {"t": "④ 滑行：全断，电流经体二极管续流", "d": {"全断": "OFF", "电流": "经续流二极管", "结果": "慢停"}, "hi": ["电流"]}, {"t": "⑤ 危险：Q1 和 Q2 同时通 = 电源直通短路", "d": {"直通": "电流极大", "后果": "烧 MOS", "对策": "死区时间 + 互锁"}, "hi": ["后果"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 DC Brushed Motors and H-Bridges · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 2 of 12</div>
+    <h1>DC Brushed Motors and H-Bridges</h1>
+    <p class="sub">In order for the motor to rotate forward and reverse, current must flow in both directions. The H-bridge is implemented with four switches; PWM allows it to regulate speed.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can't the upper and lower tubes be opened at the same time?</h2>
+    <p>Look at the four switch combinations: diagonal conduction for forward rotation, another pair of conduction for reverse rotation, simultaneous closing of the brakes, and full-off coasting. Click "Next" and pay attention to the dangerous path "Through".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="DC Brushed Motors and H-Bridges"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Four switches determine forward rotation, reverse rotation, and braking</h2>
+    <p>The four tubes of the H-bridge work diagonally in pairs. PWM for speed regulation: the higher the on-time ratio, the higher the average voltage and the higher the speed. The motor is an inductive load, and the current cannot suddenly change when it is turned off. There must be a <b>freewheeling path</b> (body diode or special freewheeling diode), otherwise a high-voltage spike will occur and kill the MOS. When driving, a <b>dead time</b> must also be set: when commutation, both the upper and lower tubes are disconnected for a short period of time (a few hundred ns to a few µs) to prevent straight-through.</p>
+    <div class="fml">Average voltage V_avg = duty cycle × V_bus speed ≈ V_avg / Kv<i>Dead zone: both tubes are OFF during commutation; high frequency → small current ripple</i></div>
+    <ul><li>First confirm the power supply, MOS withstand voltage and current margin</li><li>Use PWM speed regulation, duty cycle 0~100%</li><li>Add dead zone, test direction without load first</li><li>Measure the current and temperature rise, then apply the load</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>No dead zone/interlock is added: the instantaneous current is tens of amps, and the tube is burned in seconds.</li><li>Forget about freewheeling: the voltage spike breaks down the MOS at turn-off (look at the overshoot of the waveform).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If you want to reverse a brushed motor, which pair of tubes should the H-bridge conduct?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The other opposite corner (Q2, Q3) - reverses the direction of the current.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The wheel drive of <b>Balance car</b>, the three-phase half-bridge of <b>motor drive control</b> are its three-dimensional version, and the interior of <b>servo</b> is also an H-bridge.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-motor-basics.html">← Previous · Electrical Machinery: From Field to Torque</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="03-bldc-sixstep.html">Next · Brushless DC (BLDC) and six-step commutation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The upper and lower tubes on the same side cannot be connected at the same time (straight-through short circuit)", "steps": [{"t": "① Forward rotation: Q1 and Q4 are turned on, and the current flows from left to right", "d": {"Q1": "ON", "Q4": "ON", "Q2/Q3": "OFF", "result": "Forward rotation", "PWM": "Q1 duty cycle speed regulation"}, "hi": ["result"]}, {"t": "② Reverse: Q2 and Q3 are turned on, and the current is reversed.", "d": {"Q2": "ON", "Q3": "ON", "result": "reverse"}, "hi": ["result"]}, {"t": "③ Brake: The upper bridge is off, the lower bridge is on, and both ends of the motor are short-circuited.", "d": {"Q1/Q2": "OFF", "Q3/Q4": "ON", "result": "Energy consumption braking"}, "hi": ["result"]}, {"t": "④ Coasting: full cut-off, current continues to flow through the body diode", "d": {"All off": "OFF", "current": "Freewheeling diode", "result": "slow stop"}, "hi": ["current"]}, {"t": "⑤ Danger: Q1 and Q2 are on at the same time = power supply is short-circuited", "d": {"direct": "The current is extremely large", "as a result of": "Burn MOS", "Countermeasures": "Dead time + interlock"}, "hi": ["as a result of"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

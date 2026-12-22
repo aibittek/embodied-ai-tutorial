@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C++编程基础 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+.chapter-card .foot .prog{color:var(--accent-amber);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">FND-04</span><span>C++编程基础</span></h2>
+    <span class="sub" data-i="1">运动控制类 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">在 C 的基础上补齐 C++ 的新工具——引用、类、RAII、多态、STL、模板、智能指针——达到能读懂 ROS2 节点代码、能写对象化的小程序。</p>
+  <p class="meta-line" data-i="3">先修：C 语言基础（建议）｜ 后续：ROS2、嵌入式 C++、算法工程 ｜ 完整大纲：docs/course-outlines/cpp-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>阶段① 从 C 到 C++ 的写法差异<em>第 1–2 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">概念</span></div>
+      <h3 data-i="5">从 C 到 C++：引用、重载与 iostream</h3>
+      <p data-i="6">说清“引用=别名”，看懂函数重载。</p>
+      <div class="meta" data-i="7"><span class="tag">引用</span><span class="tag teal">重载</span><span class="tag amber">cout</span></div>
+      <div class="foot" data-i="8"><span>前置：C 语言 CH-07 · 场景：从 C 到 C++：引用、重载与 iostream</span><a href="cpp/01-c-to-cpp.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">概念</span></div>
+      <h3 data-i="9">类与对象：把数据和操作放一起</h3>
+      <p data-i="10">会定义类、成员函数、访问控制。</p>
+      <div class="meta"><span class="tag">class</span><span class="tag teal">public/private</span><span class="tag amber">this</span></div>
+      <div class="foot" data-i="11"><span>前置：CH-01 · 场景：类与对象：把数据和操作放一起</span><a href="cpp/02-classes-and-objects.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="12"><span class="dot" style="background:var(--accent-blue)"></span>阶段② 生命周期与多态<em>第 3–5 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">概念</span></div>
+      <h3 data-i="13">构造、析构与 RAII</h3>
+      <p data-i="14">理解对象出生死亡自动做事，会用 RAII 管资源。</p>
+      <div class="meta" data-i="15"><span class="tag">构造</span><span class="tag teal">析构</span><span class="tag amber">RAII</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：构造、析构与 RAII</span><a href="cpp/03-ctor-dtor-raii.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">概念</span></div>
+      <h3 data-i="17">继承与多态：一个接口多种实现</h3>
+      <p data-i="18">会用虚函数实现“同一调用不同行为”。</p>
+      <div class="meta" data-i="19"><span class="tag">继承</span><span class="tag teal">virtual</span><span class="tag amber">抽象类</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-03 · 场景：继承与多态：一个接口多种实现</span><a href="cpp/04-inheritance-polymorphism.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">概念</span></div>
+      <h3 data-i="21">STL 容器：vector、map、set</h3>
+      <p data-i="22">会选容器、会遍历、知道复杂度差别。</p>
+      <div class="meta" data-i="23"><span class="tag">vector</span><span class="tag teal">map</span><span class="tag amber">迭代器</span></div>
+      <div class="foot" data-i="24"><span>前置：CH-04 · 场景：STL 容器：vector、map、set</span><a href="cpp/05-stl-containers.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="25"><span class="dot" style="background:var(--accent-blue)"></span>阶段③ 现代 C++ 工具<em>第 6–10 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">概念</span></div>
+      <h3 data-i="26">STL 算法与 lambda</h3>
+      <p data-i="27">会用 sort / find 与 lambda。</p>
+      <div class="meta" data-i="28"><span class="tag">算法</span><span class="tag teal">lambda</span><span class="tag amber">捕获</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-05 · 场景：STL 算法与 lambda</span><a href="cpp/06-stl-algorithms-lambda.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">概念</span></div>
+      <h3 data-i="30">模板：一份代码适合多种类型</h3>
+      <p data-i="31">会写简单模板，读懂 vector&lt;int&gt;。</p>
+      <div class="meta" data-i="32"><span class="tag">模板</span><span class="tag teal">实例化</span><span class="tag amber">typename</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-05 · 场景：模板：一份代码适合多种类型</span><a href="cpp/07-templates.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">概念</span></div>
+      <h3 data-i="34">内存与智能指针</h3>
+      <p data-i="35">会用 unique_ptr / shared_ptr。</p>
+      <div class="meta" data-i="36"><span class="tag">unique_ptr</span><span class="tag teal">shared_ptr</span><span class="tag amber">所有权</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-03 · 场景：内存与智能指针</span><a href="cpp/08-smart-pointers.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">概念</span></div>
+      <h3 data-i="38">移动语义与性能：少拷贝</h3>
+      <p data-i="39">理解左值 / 右值、std::move。</p>
+      <div class="meta" data-i="40"><span class="tag">拷贝</span><span class="tag teal">移动</span><span class="tag amber">右值</span></div>
+      <div class="foot" data-i="41"><span>前置：CH-08 · 场景：移动语义与性能：少拷贝</span><a href="cpp/09-move-semantics.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">概念</span></div>
+      <h3 data-i="42">小工程：串口数据的对象化处理</h3>
+      <p data-i="43">把类、STL、智能指针组装成模块。</p>
+      <div class="meta" data-i="44"><span class="tag">CMake</span><span class="tag teal">模块拆分</span><span class="tag amber">错误处理</span></div>
+      <div class="foot" data-i="45"><span>前置：CH-01 · 场景：小工程：串口数据的对象化处理</span><a href="cpp/10-cpp-project.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+
+<footer data-i="46">
+  <span>具身智能课程 · C++编程基础 · 共 10 章</span>
+</footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"46": "<span>Embodied Intelligence Course · Basics of C++ Programming · 10 chapters in total<\/span>", "45": "<span>Prerequisite: CH-01 · Scenario: Small project: Object processing of serial port data<\/span><a href=\"cpp/10-cpp-project.html\">Start learning →<\/a>", "44": "<span class=\"tag\">CMake<\/span><span class=\"tag teal\">Module splitting<\/span><span class=\"tag amber\">Error handling<\/span>", "43": "Assemble classes, STL, and smart pointers into modules.", "42": "Small project: object processing of serial port data", "41": "<span>Preface: CH-08 · Scenario: Move Semantics and Performance: Fewer Copies<\/span><a href=\"cpp/09-move-semantics.html\">Start learning →<\/a>", "40": "<span class=\"tag\">Copy<\/span><span class=\"tag teal\">Move<\/span><span class=\"tag amber\">rvalue<\/span>", "39": "Understand lvalue/rvalue, std::move.", "38": "Move semantics and performance: copy less", "37": "<span>Preface: CH-03 · Scenario: Memory and Smart Pointers<\/span><a href=\"cpp/08-smart-pointers.html\">Start learning →<\/a>", "36": "<span class=\"tag\">unique_ptr<\/span><span class=\"tag teal\">shared_ptr<\/span><span class=\"tag amber\">Ownership<\/span>", "35": "Will use unique_ptr / shared_ptr.", "34": "Memory and smart pointers", "33": "<span>Prefix: CH-05 · Scenario: Template: One code is suitable for multiple types<\/span><a href=\"cpp/07-templates.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Template<\/span><span class=\"tag teal\">Instantiation<\/span><span class=\"tag amber\">typename<\/span>", "31": "Can write simple templates and understand vector<int>.", "30": "Template: One code fits multiple types", "29": "<span>Prerequisite: CH-05 · Scenario: STL algorithm and lambda<\/span><a href=\"cpp/06-stl-algorithms-lambda.html\">Start learning →<\/a>", "28": "<span class=\"tag\">Algorithm<\/span><span class=\"tag teal\">lambda<\/span><span class=\"tag amber\">Capture<\/span>", "27": "Will use sort / find and lambda.", "26": "STL algorithm and lambda", "25": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ③ Modern C++ Tools<em>Chapter 6–10<\/em>", "24": "<span>Prerequisite: CH-04 · Scenario: STL Container: vector, map, set<\/span><a href=\"cpp/05-stl-containers.html\">Start learning →<\/a>", "23": "<span class=\"tag\">vector<\/span><span class=\"tag teal\">map<\/span><span class=\"tag amber\">Iterator<\/span>", "22": "Can select containers, can traverse, and know the difference in complexity.", "21": "STL containers: vector, map, set", "20": "<span>Prerequisite: CH-03 · Scenario: Inheritance and polymorphism: multiple implementations of one interface<\/span><a href=\"cpp/04-inheritance-polymorphism.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Inherit<\/span><span class=\"tag teal\">virtual<\/span><span class=\"tag amber\">Abstract class<\/span>", "18": "Virtual functions will be used to implement \"different behaviors for the same call\".", "17": "Inheritance and polymorphism: multiple implementations of one interface", "16": "<span>Prerequisite: CH-02 · Scenario: Construction, Destruction and RAII<\/span><a href=\"cpp/03-ctor-dtor-raii.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Construction<\/span><span class=\"tag teal\">Destruction<\/span><span class=\"tag amber\">RAII<\/span>", "14": "Understand the birth and death of objects and do things automatically, and use RAII to manage resources.", "13": "Construction, Destruction and RAII", "12": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ② Life Cycle and Polymorphism<em>Chapter 3–5<\/em>", "11": "<span>Prerequisite: CH-01 · Scenario: Classes and Objects: Putting Data and Operations Together<\/span><a href=\"cpp/02-classes-and-objects.html\">Start Learning →<\/a>", "10": "Will define classes, member functions, and access control.", "9": "Classes and Objects: Putting Data and Operations Together", "8": "<span>Preface: C Language CH-07 · Scenario: From C to C++: Reference, overloading and iostream<\/span><a href=\"cpp/01-c-to-cpp.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Quote<\/span><span class=\"tag teal\">Overload<\/span><span class=\"tag amber\">cout<\/span>", "6": "Explain clearly \"reference = alias\" and understand function overloading.", "5": "From C to C++: references, overloading, and iostreams", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span> Stage ① Differences in writing from C to C++ <em>Chapter 1–2<\/em>", "3": "Prerequisite: C language basics (recommended) | Follow-up: ROS2, embedded C++, algorithm engineering | Full outline: docs/course-outlines/cpp-outline.md", "2": "On the basis of C, new tools of C++ are supplemented - references, classes, RAII, polymorphism, STL, templates, smart pointers - to be able to read ROS2 node code and write object-oriented small programs.", "1": "Motion Control · Explorable Graphics and Text", "0": "<span class=\"idx\">FND-04<\/span><span>C++ Programming Basics<\/span>"};window.__ZH_TITLE = "C++编程基础 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "C++ Programming Basics · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

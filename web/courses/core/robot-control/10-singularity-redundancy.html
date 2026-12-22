@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 避奇异与冗余 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 避奇异与冗余 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 10 章 / 共 12 章</div>
+    <h1>避奇异与冗余</h1>
+    <p class="sub">雅可比在这些姿态下行列式为 0：末端某个方向动不了，或者要无穷大的关节速度。要绕开它，或者用冗余关节帮手。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>DLS 与零空间分别在解决什么</h2>
+    <p>点「下一步」看奇异的本质与两种对策。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="避奇异与冗余"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>手臂伸直时想再往上抬，「卡」住了</h2>
+    <p>奇异位形出现在雅可比降秩处（手臂伸直、腕部对齐）。对策：<b>限速</b>（提前降速）、<b>DLS</b>（加阻尼避免数值爆炸）、<b>路径绕开</b>、<b>冗余自由度</b>（7 轴用零空间投影做避障/避奇异，不影响主任务）。监控手段就是看 <code>|det J|</code> 或条件数。</p>
+    <div class="fml">DLS：Δθ = Jᵀ(JJᵀ + λ²I)⁻¹ Δx        零空间投影：θ̇ = J⁺ẋ + (I − J⁺J)θ̇₀<i>λ 越大越稳（但跟踪误差变大），λ 越小越准</i></div>
+    <ul><li>监控 det J / 条件数</li><li>接近奇异就降速或改路径</li><li>数值求解用 DLS 而非直接逆</li><li>有冗余自由度就用零空间做避障</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在奇异点硬求逆：关节速度尖峰、可能触发过流。</li><li>零空间投影不投影对：主任务被副任务干扰。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 7 轴机器人能在不改变末端位置的情况下避障？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为它有<b>零空间</b>：存在不改变末端位姿的关节运动组合（1 维），可在其中调整构型避障。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的双臂/全身运动、<b>7 轴机械臂</b>、<b>机器人技术基础</b> 第 6 章。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-arm-dynamics-gravity.html">← 上一讲 · 机械臂动力学与重力补偿</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="11-wbc-mpc.html">下一讲 · WBC 与 MPC 概览 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "奇异附近关节速度会爆炸：宁可慢、宁可绕", "steps": [{"t": "① 奇异：手臂完全伸直（θ₂=0），沿臂方向推不动", "d": {"det J": 0, "症状": "某个方向无速度", "关节速度": "趋向无穷"}, "hi": ["症状"]}, {"t": "② 直接求逆 J⁻¹：数值爆炸、关节猛地抖一下", "d": {"问题": "不可逆", "现象": "电流尖峰/保护"}, "hi": ["现象"]}, {"t": "③ DLS（阻尼最小二乘）：加个 λ，牺牲一点精度换稳定", "d": {"公式": "Jᵀ(JJᵀ+λ²I)⁻¹", "效果": "速度不爆"}, "hi": ["效果"]}, {"t": "④ 冗余（7 轴）：多一个自由度可在零空间里避障/避奇异", "d": {"零空间": "不影响末端的新运动", "用途": "避障"}, "hi": ["用途"]}, {"t": "⑤ 工程做法：限速 + 检测 det J + 绕路", "d": {"对策": "限关节速度", "监控": "|det J| 阈值"}, "hi": ["监控"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Avoid strangeness and redundancy · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 10 of 12</div>
+    <h1>Avoid strangeness and redundancy</h1>
+    <p class="sub">The Jacobian determinant is 0 in these postures: the end cannot move in a certain direction, or infinite joint speed is required. To get around it, or use redundant joint helpers.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do DLS and zero space solve respectively?</h2>
+    <p>Click "Next" to see the strange nature and two countermeasures.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Avoid strangeness and redundancy"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>When I straighten my arm, I want to lift it up, but it gets stuck.</h2>
+    <p>A strange configuration occurs where Jacobi is down (arm straight, wrist aligned). Countermeasures: <b>Speed ​​limit</b> (speed reduction in advance), <b>DLS</b> (add damping to avoid numerical explosion), <b>path bypass</b>, <b>redundant degrees of freedom</b> (7-axis uses zero space projection for obstacle avoidance/strange avoidance, which does not affect the main task). The monitoring method is to look at <code>|det J|</code> or the condition number.</p>
+    <div class="fml">DLS: Δθ = Jᵀ(JJᵀ + λ²I)⁻¹ Δx Null space projection: θ̇ = J⁺ẋ + (I − J⁺J)θ̇₀<i>The larger λ is, the more stable it is (but the tracking error becomes larger), and the smaller λ is, the more accurate it is.</i></div>
+    <ul><li>Monitor det J / condition number</li><li>When approaching a strange place, slow down or change the route.</li><li>Numerical solution uses DLS instead of direct inversion</li><li>If there are redundant degrees of freedom, use zero space for obstacle avoidance</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Hard inversion at singular points: joint velocity spikes, possible triggering of overcurrent.</li><li>Zero space projection does not project the pair: the main task is interfered with by the side task.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can a 7-axis robot avoid obstacles without changing its end position?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because it has <b>null space</b>: there is a joint motion combination (1 dimension) that does not change the end posture, in which the configuration can be adjusted to avoid obstacles.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Arm/Full Body Movement of <b>Humanoid</b>, <b>7-Axis Robotic Arm</b>, <b>Basics of Robotics</b> Chapter 6.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-arm-dynamics-gravity.html">← Previous · Robotic arm dynamics and gravity compensation</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="11-wbc-mpc.html">Next · WBC and MPC Overview →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The speed of joints near the singularity will explode: rather slow, rather round", "steps": [{"t": "① Strange: The arm is fully extended (θ₂=0) and cannot be pushed along the arm direction.", "d": {"det J": 0, "symptom": "No speed in a certain direction", "joint speed": "towards infinity"}, "hi": ["symptom"]}, {"t": "② Direct inversion J⁻¹: Numerical explosion, joints shaking violently", "d": {"question": "Irreversible", "Phenomenon": "Current spike/protection"}, "hi": ["Phenomenon"]}, {"t": "③ DLS (damped least squares): add a λ and sacrifice some accuracy for stability", "d": {"formula": "Jᵀ(JJᵀ+λ²I)⁻¹", "Effect": "The speed is not explosive"}, "hi": ["Effect"]}, {"t": "④ Redundancy (7 axes): One more degree of freedom to avoid obstacles/singularities in zero space", "d": {"zero space": "New movement without affecting the ends", "use": "avoid obstacles"}, "hi": ["use"]}, {"t": "⑤ Engineering approach: speed limit + detection det J + detour", "d": {"Countermeasures": "Limited joint speed", "monitor": "|det J| threshold"}, "hi": ["monitor"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

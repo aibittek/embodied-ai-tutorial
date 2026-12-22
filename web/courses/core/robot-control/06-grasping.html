@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 抓取：接近、闭合、抬升 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 抓取：接近、闭合、抬升 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 6 章 / 共 12 章</div>
+    <h1>抓取：接近、闭合、抬升</h1>
+    <p class="sub">抓取不是一个动作，而是一串状态：接近→预抓取→闭合→判抓（电流/位置）→抬升→检查。任何一步失败都要能重试。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>怎么知道「抓着了没有」</h2>
+    <p>点「下一步」看抓取状态机与失败判据。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="抓取：接近、闭合、抬升"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>抓空、捏碎、滑落：每一步都要判据</h2>
+    <p>抓取状态机把任务拆成可检测的阶段。关键判据来自<b>电流/力</b>（是否真的夹住）、<b>位置</b>（是否到位）、<b>视觉</b>（是否对准）。抓空、捏碎、滑落三种失败的判据不同，要分别处理。顺序上先「对准」再「闭合」，抬升前做一次确认，可显著提高成功率。</p>
+    <ul><li>定义状态与转移条件</li><li>每个状态设计「完成判据」与「失败判据」</li><li>加超时与重试</li><li>记录失败原因统计成功率</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只测夹爪位置：空抓和捏碎都看不出来。</li><li>不做抬升确认：以为抓住了，到下一站发现掉了。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>夹爪闭合到一半停住、电流升高，最可能说明什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">夹到了物体（夹爪被物体挡住），即<b>抓取成功</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>智能机械臂小车</b> 的抓取主线、<b>人形</b> 的灵巧手操作。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-force-impedance.html">← 上一讲 · 力控与阻抗控制直觉</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="07-grippers-hands.html">下一讲 · 夹爪与灵巧手 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "只看位置判断抓没抓住不可靠，要加电流/力判据", "steps": [{"t": "① 接近：走到预抓取点（夹爪张开）", "d": {"状态": "APPROACH", "判据": "位置误差 < 2mm"}, "hi": ["判据"]}, {"t": "② 闭合：夹爪按速度/力闭合", "d": {"状态": "CLOSE", "判据": "电流升到阈值 或 位置停住"}, "hi": ["判据"]}, {"t": "③ 判抓：电流>阈值 且 夹爪停在非零开度 → 有物体", "d": {"空抓": "闭合到底、电流到顶", "捏到": "半途停住"}, "hi": ["捏到"]}, {"t": "④ 抬升：抬起 5cm 看物体是否跟手（可看电流/视觉）", "d": {"失败": "滑落 → 重试"}, "hi": ["失败"]}, {"t": "⑤ 状态机容错：每步可重试，超时/失败上报", "d": {"重试": 2, "上报": "FAIL_REASON"}, "hi": ["重试"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Grasp: approach, close, lift · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 6 of 12</div>
+    <h1>Grasp: approach, close, lift</h1>
+    <p class="sub">Grasping is not an action, but a series of states: approaching→pre-grabbing→closing→grasping judgment (current/position)→lifting→inspection. If any step fails, you must be able to try again.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How do you know "whether you caught it or not"</h2>
+    <p>Click "Next" to see the crawling state machine and failure criteria.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Grasp: approach, close, lift"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Catch the air, crush it, slide it off: every step must be judged</h2>
+    <p>The capture state machine breaks the task into detectable stages. The key criteria come from <b>current/force</b> (whether it is really clamped), <b>position</b> (whether it is in place), and <b>vision</b> (whether it is aligned). The three failure criteria of empty catching, crushing and slipping are different and must be dealt with separately. In order, first "align" and then "close", and confirm before lifting, the success rate can be significantly improved.</p>
+    <ul><li>Define status and transition conditions</li><li>Design "completion criteria" and "failure criteria" for each state</li><li>Add timeout and retry</li><li>Record the reasons for failure and count the success rate</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only the gripper position is measured: empty grabbing and crushing cannot be seen.</li><li>Not doing lifting confirmation: I thought I caught it, but when I got to the next stop I found it was gone.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the most likely indication that the clamping jaw stops halfway closed and the current increases?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The object is caught (the gripper is blocked by the object), that is, <b>grabbing is successful</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The grasping main line of <b>intelligent robotic arm car</b> and the dexterous hand operation of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-force-impedance.html">← Previous · Force control and resistance control intuition</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="07-grippers-hands.html">Next · Grippers and dexterous hands →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "It is unreliable to judge whether you have caught it or not by just looking at the position. You need to add a current/force criterion.", "steps": [{"t": "① Approach: Go to the pre-grasp point (gripper opens)", "d": {"state": "APPROACH", "criterion": "Position error < 2mm"}, "hi": ["criterion"]}, {"t": "② Closing: The clamping jaws close according to speed/force", "d": {"state": "CLOSE", "criterion": "The current rises to the threshold or the position stops"}, "hi": ["criterion"]}, {"t": "③ Judgment of grasping: current > threshold and the gripper stops at a non-zero opening → there is an object", "d": {"empty catch": "Closed to the bottom, current reaches the top", "pinch": "Stop halfway"}, "hi": ["pinch"]}, {"t": "④ Lift: Lift 5cm to see if the object follows your hand (current/vision can be seen)", "d": {"fail": "Slip → Try again"}, "hi": ["fail"]}, {"t": "⑤ State machine fault tolerance: each step can be retried, timeout/failure reporting", "d": {"Try again": 2, "Report": "FAIL_REASON"}, "hi": ["Try again"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

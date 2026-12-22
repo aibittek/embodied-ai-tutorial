@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 用矩阵描述位姿 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-06 · 机器人技术基础 · 第 2 章 / 共 12 章</div>
+    <h1 data-i="1">用矩阵描述位姿：<br>平移、旋转，和它们不能随便换顺序</h1>
+    <p class="sub" data-i="2">上一章你只描述了末端「在哪」（x, y）。可机器人还需要知道「朝哪」——这就是<b>位姿（pose）= 位置 + 姿态</b>。这一章把二者都写成矩阵，并且让你亲手验证：<b>先转再移，和先移再转，结果完全不一样。</b></p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手再读</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先说清楚：位姿 = 位置 + 姿态</h2>
+    <p data-i="5">把一辆小车放在地上，要完整描述它，需要两组信息：</p>
+    <ul>
+      <li data-i="6"><b>位置</b>：车在世界的 (x, y) 处。</li>
+      <li data-i="7"><b>姿态</b>：车头朝哪个方向（一个角度 θ；三维里是三个角度）。</li>
+    </ul>
+    <p data-i="8">为什么不把“姿态”也塞进坐标里？因为坐标 (x, y) 说的是<b>一个点</b>，而车是一个有方向的刚体——它与位置、朝向缺一不可。下面两节，先把「动位置」和「转朝向」分开看，再合成一个工具。</p>
+    <div class="why" data-i="9">后面 ROS2 里满屏的 <code>tf</code>（坐标变换）传的就是这个「位姿」；机械臂要抓杯子，也是把「末端位姿」对准「杯子位姿」。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="10">平移：给点加上一个「位移向量」</h2>
+    <p data-i="11">把点 P=(1, 2) 往 x 方向移 t_x、y 方向移 t_y，新位置就是两部分相加：</p>
+    <div class="fml" data-i="12">P′ = P + t = (x + t_x, y + t_y)<i>t 是位移向量（你希望它移动多少）</i></div>
+    <div class="try" data-i="13"><b>试一试：</b>拖 t_x、t_y 滑块，看 P 从 (1,2) 平移到 P′。注意每次都是拿同一个 P 加同一个位移，长度和方向都没变——平移不改变物体的姿态。</div>
+    <div class="ctrls">
+      <div class="ctrl">t_x <input type="range" id="tx" min="-2" max="4" step="0.25" value="2"><span class="val" id="txv">2.00</span></div>
+      <div class="ctrl">t_y <input type="range" id="ty" min="-1" max="3" step="0.25" value="1"><span class="val" id="tyv">1.00</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 340"></svg>
+      <figcaption data-i="14"><span>拖动 t_x、t_y</span><span>图中显示：<b>P → P′（平移）</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="15">旋转：用一个矩阵把箭头转过去</h2>
+    <p data-i="16">把点（或整个坐标系）绕原点逆时针转 θ，新坐标是：</p>
+    <div class="fml" data-i="17">R(θ) = [[cosθ, −sinθ], [sinθ, cosθ]]　　P′ = R·P<i>第 1 列 (cosθ, sinθ) 是 x 轴转完后的方向；第 2 列 (−sinθ, cosθ) 是 y 轴转完后的方向</i></div>
+    <p data-i="18">这正是上一门数学课里矩阵的「两列 = 两个单位轴的落点」。所以：<b>旋转矩阵 = 把两个坐标轴一起转过去</b>。</p>
+    <div class="try" data-i="19"><b>试一试：</b>拖 θ，看橙色点 P 绕着原点走圆弧，同时看读出的 R 的四个数怎么变。把 θ 拖到 90°：cos 和 sin 变成多少？P=(1,0) 被送到哪？</div>
+    <div class="ctrls">
+      <div class="ctrl">θ <input type="range" id="th" min="0" max="360" step="1" value="45"><span class="val" id="thv">45°</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 340"></svg>
+      <figcaption data-i="20"><span>拖动 θ 旋转坐标系</span><span>图中显示：<b>旋转后的坐标轴与 R(θ)</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="why" data-i="21">旋转矩阵有个漂亮的性质：<b>R(−θ) 就是 R(θ) 的逆</b>，也就是转回去。而且 R 的两列互相垂直、长度都是 1（这就是“正交矩阵”）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="22">合起来：先转后移 ≠ 先移后转</h2>
+    <p data-i="23">现在把两种操作都用在同一根箭头上：箭头从原点出发指向 (1, 0)，分别做两种顺序——</p>
+    <div class="pbtns">
+      <button id="rs" class="pri" data-i="24">先转 90°，再平移 (1, 0)</button>
+      <button id="sr" class="pri" data-i="25">先平移 (1, 0)，再转 90°</button>
+      <button id="rb" data-i="26">只看原始箭头</button>
+    </div>
+    <figure class="fig">
+      <svg id="f3" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="27"><span>切换两种顺序</span><span>图中显示：<b>同一个箭头被送到两个不同终点</b></span></figcaption>
+    </figure>
+    <div class="fb" id="ordMsg"></div>
+    <div class="fml" data-i="28">先转后移：T·R　　P = (1,0) → R·P = (0,1) → +t = <em>(1, 1)</em><br>先移后转：R·T　　P = (1,0) → +t = (2,0) → R·(2,0) = <em>(0, 2)</em><i>同一个箭头，同样的两步操作，顺序一换，终点从 (1,1) 变成 (0,2)</i></div>
+    <div class="why" data-i="29">所以写变换时必须写清楚顺序，并且约定：<b>“先做的放右边”</b>（因为它先碰到 P）。这就是为什么机器人教材里会有那么多 T·R·… 的乘积——顺序搞错，抓取一定会偏。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="30">齐次坐标：把平移也塞进矩阵，就能“一个矩阵管两件事”</h2>
+    <p data-i="31">麻烦在于：旋转能写成 2×2 矩阵乘，平移却只能“加一个向量”。矩阵乘法和加法混在一起，乘很多步之后就没法用一个矩阵表示了。解决办法是<b>升一维</b>：给点补一个 1，变成 (x, y, 1)，然后用 3×3 矩阵一次做完旋转和平移：</p>
+    <div class="fml" data-i="32">T = <span style="display:inline-block;vertical-align:middle"><span style="border-left:2px solid var(--text-muted);border-right:2px solid var(--text-muted);padding:0 10px;text-align:left">cosθ　−sinθ　t_x<br>sinθ　 cosθ　t_y<br>　0　　　0　　1</span></span>　·　[x, y, 1]ᵀ = [旋转后的 x, 旋转后的 y, 1]ᵀ<i>左上 2×2 是旋转 R，右上是平移 t，最后一行永远是 0 0 1</i></div>
+    <div class="try" data-i="33"><b>试一试：</b>把上面那组参数（θ=90°，t=(1,0)）代进去手算：cos=0、sin=1，矩阵第三列是 (1,0,1)，乘上 (1,0,1)ᵀ → (0·1−1·0+1, 1·1+0·0+0, 1) = (1, 1, 1) → 点 (1,1)，和 f3 的结果一致。</div>
+    <div class="why" data-i="34">三维机器人里同理升成 <b>4×4</b> 齐次矩阵（左上 3×3 旋转、右上 3×1 平移、最后一行 0 0 0 1）。ROS2 的 <code>tf</code>、机械臂正运动学，都是连乘这种 4×4 矩阵——这就是第 4 章 D-H 参数的舞台。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="35">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="36">矩阵乘法不交换</span><span class="cx" data-i="37">T·R ≠ R·T。写清楚“先做什么”（写在右边），先用哪套坐标系（世界/自身）。</span></div>
+      <div class="card warn"><span class="ct" data-i="38">角度制 / 弧度制</span><span class="cx" data-i="39">数学库（C++ 的 <code>cos()</code>、Python 的 <code>math.cos</code>）都用弧度。90° 要写 <code>M_PI/2</code>；用度数前先转。</span></div>
+      <div class="card warn"><span class="ct" data-i="40">绕世界轴 vs 绕自身轴</span><span class="cx" data-i="41">左乘（放在左边）是绕世界轴转，右乘是绕自身转。3D 里顺序不同就是不同姿态——第 3 章欧拉角/四元数专门讲它。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="42">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="43"><span class="pno">1</span><span class="pt">θ=90° 时 R = ? 把 P=(1,0) 送到哪里？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="44"><span class="pno">2</span><span class="pt">先平移 (1,0) 再旋转 90°，点 (1,0) 最后在哪？和先转后移比呢？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="45"><span class="pno">3</span><span class="pt">为什么齐次矩阵最后一行总是 0 0 0 1？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="46">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-03</div><div class="nn" data-i="47">旋转的多种表示：旋转矩阵、欧拉角、四元数（含万向节锁）</div></div>
+      <a href="../robotics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="48">具身智能课程 · 机器人技术基础 · 第 2 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 平移 ---------- */
+var TR={tx:2,ty:1};
+var O1={x:220,y:280},K1=62;
+function s1(x,y){return {x:O1.x+x*K1, y:O1.y-y*K1};}
+var f1=E.fig('f1',{w:660,h:340,state:TR,draw:function(S){
+ var s='';
+ for(var i=0;i<=6;i++){s+=E.line(O1.x+i*K1,20,O1.x+i*K1,O1.y,'var(--border)',1,null,'.5');}
+ for(i=0;i<=4;i++){s+=E.line(20,O1.y-i*K1,560,O1.y-i*K1,'var(--border)',1,null,'.5');}
+ s+=E.line(20,O1.y,560,O1.y,'var(--text-muted)',1.2)+E.line(O1.x,20,O1.x,O1.y,'var(--text-muted)',1.2);
+ var P={x:1,y:2},Q={x:1+S.tx,y:2+S.ty};
+ var p=s1(P.x,P.y),q=s1(Q.x,Q.y),o=s1(0,0);
+ s+=E.arrow(o.x,o.y,p.x,p.y,'var(--accent-blue)',3);
+ s+=E.circle(p.x,p.y,6,'var(--accent-blue)')+E.txt(p.x+10,p.y-10,'P (1, 2)','a',null,12);
+ s+=E.arrow(p.x,p.y,q.x,q.y,'var(--accent-teal)',3);
+ s+=E.circle(q.x,q.y,6,'var(--accent-teal)')+E.txt(q.x+10,q.y+18,'P′ ('+Q.x.toFixed(2)+', '+Q.y.toFixed(2)+')','b',null,12);
+ s+=E.txt(330,318,T('P′ = P + t ：平移只是把每个点搬走同样的位移，箭头长度方向不变','P′ = P + t: Translation only moves each point by the same displacement, and the length direction of the arrow remains unchanged.'),'muted','middle',12);
+ return s;
+}});
+function upd1(){
+ TR.tx=+document.getElementById('tx').value; TR.ty=+document.getElementById('ty').value;
+ document.getElementById('txv').textContent=TR.tx.toFixed(2);
+ document.getElementById('tyv').textContent=TR.ty.toFixed(2);
+ document.getElementById('r1').innerHTML='<span class="chip">t = <b>('+TR.tx.toFixed(2)+', '+TR.ty.toFixed(2)+')</b></span>'+
+  '<span class="chip t">P′ = (1+t_x, 2+t_y) = <b>('+(1+TR.tx).toFixed(2)+', '+(2+TR.ty).toFixed(2)+')</b></span>';
+ f1.render();
+}
+document.getElementById('tx').addEventListener('input',upd1);
+document.getElementById('ty').addEventListener('input',upd1);
+upd1();
+
+/* ---------- f2 旋转 ---------- */
+var RO={deg:45};
+var O2={x:330,y:190},K2=90;
+var f2=E.fig('f2',{w:660,h:340,state:RO,draw:function(S){
+ var th=S.deg*Math.PI/180, c=Math.cos(th), sn=Math.sin(th);
+ var s='';
+ function p(x,y){return {x:O2.x+x*K2, y:O2.y-y*K2};}
+ /* 原坐标轴（淡） */
+ s+=E.line(30,O2.y,630,O2.y,'var(--border)',1.2)+E.line(O2.x,20,O2.x,330,'var(--border)',1.2);
+ /* 旋转后的轴 */
+ var ex=p(c,sn), ey=p(-sn,c);
+ s+=E.arrow(O2.x,O2.y,ex.x,ex.y,'var(--accent-blue)',3.5);
+ s+=E.arrow(O2.x,O2.y,ey.x,ey.y,'var(--accent-teal)',3.5);
+ s+=E.txt(ex.x+12,ex.y-8,'x′','a',null,13)+E.txt(ey.x+12,ey.y-8,'y′','b',null,13);
+ /* 点 P=(1,0) 旋转后 */
+ var P0=p(1,0), P1=p(c,sn);
+ s+=E.circle(P0.x,P0.y,6,'var(--accent-amber)',null)+E.txt(P0.x+10,P0.y+18,'P (1,0)','am',null,12);
+ s+=E.circle(P1.x,P1.y,7,'var(--accent-amber)')+E.txt(P1.x+12,P1.y-8,'P′','am',null,13);
+ /* 右侧矩阵说明 */
+ s+=E.box(470,244,170,80,'var(--bg-soft)','var(--border)',10);
+ s+=E.txt(486,268,'R(θ) =','muted',null,11);
+ s+=E.txt(486,292,'[ '+c.toFixed(2)+'  '+(-sn).toFixed(2)+' ]','pri',null,12);
+ s+=E.txt(486,312,'[ '+sn.toFixed(2)+'   '+c.toFixed(2)+' ]','pri',null,12);
+ return s;
+}});
+function upd2(){
+ RO.deg=+document.getElementById('th').value;
+ document.getElementById('thv').textContent=RO.deg+'°';
+ var th=RO.deg*Math.PI/180;
+ document.getElementById('r2').innerHTML='<span class="chip">θ = <b>'+RO.deg+'°</b>（'+th.toFixed(2)+' rad）</span>'+
+  '<span class="chip">cosθ = <b>'+Math.cos(th).toFixed(3)+'</b>，sinθ = <b>'+Math.sin(th).toFixed(3)+'</b></span>'+
+  T('<span class="chip am">P=(1,0) 被送到 <b>(','<span class="chip am">P=(1,0) is sent to <b>(')+Math.cos(th).toFixed(2)+', '+Math.sin(th).toFixed(2)+T(')</b>——正好是矩阵第 1 列</span>',')</b>——Exactly column 1 of the matrix</span>');
+ f2.render();
+}
+document.getElementById('th').addEventListener('input',upd2);
+upd2();
+
+/* ---------- f3 复合顺序 ---------- */
+var CO={mode:'both'};
+var O3={x:250,y:250},K3=80;
+var f3=E.fig('f3',{w:660,h:320,state:CO,draw:function(S){
+ var s='';
+ function p(x,y){return {x:O3.x+x*K3, y:O3.y-y*K3};}
+ for(var i=-1;i<=5;i++){s+=E.line(O3.x+i*K3,30,O3.x+i*K3,O3.y,'var(--border)',1,null,'.5');}
+ for(i=0;i<=3;i++){s+=E.line(40,O3.y-i*K3,600,O3.y-i*K3,'var(--border)',1,null,'.5');}
+ s+=E.line(40,O3.y,600,O3.y,'var(--text-muted)',1.2)+E.line(O3.x,30,O3.x,O3.y,'var(--text-muted)',1.2);
+ s+=E.txt(O3.x-14,O3.y+16,'O','muted',null,12);
+ var o=p(0,0), a=p(1,0);
+ s+=E.arrow(o.x,o.y,a.x,a.y,'var(--text-muted)',3,'4 4')+E.txt(a.x+8,a.y+18,T('原箭头 (1,0)','Original arrow (1,0)'),'muted',null,11.5);
+ /* 先转后移 → (1,1) */
+ if(S.mode!=='sr'){
+  var r=p(1,1);
+  s+=E.circle(r.x,r.y,8,'var(--accent-blue)');
+  s+=E.txt(r.x+12,r.y-10,T('先转后移 → (1,1)','Rotate first, then translate → (1,1)'),'a',null,12.5);
+ }
+ /* 先移后转 → (0,2) */
+ if(S.mode!=='rs'){
+  var t=p(0,2);
+  s+=E.circle(t.x,t.y,8,'var(--accent-teal)');
+  s+=E.txt(t.x+12,t.y-10,T('先移后转 → (0,2)','Translate first, then rotate → (0,2)'),'b',null,12.5);
+ }
+ return s;
+}});
+function setMode(m){
+ CO.mode=m; f3.render();
+ var msg=document.getElementById('ordMsg');
+ if(m==='rs') msg.innerHTML=T('<b>先转 90° 再平移 (1,0)</b>：箭头先竖起来变成 (0,1)，再被搬 (1,0) → 终点 <b>(1,1)</b>（蓝点）。','<b>First rotate 90° and then translate (1,0)</b>: The arrow first stands upright and becomes (0,1), and then moves to (1,0) → the end point <b>(1,1)</b> (blue dot).');
+ else if(m==='sr') msg.innerHTML=T('<b>先平移 (1,0) 再转 90°</b>：箭头先被搬到 (2,0)，再整体转 90° → 终点 <b>(0,2)</b>（青点）。','<b>First translate to (1,0) and then rotate 90°</b>: The arrow is first moved to (2,0), and then rotated 90° as a whole → the end point <b>(0,2)</b> (green dot).');
+ else msg.innerHTML=T('虚线是原始箭头 (1,0)。两种顺序的结果是图上的蓝点 (1,1) 和青点 (0,2)——<b>不一样</b>。','The dashed line is the original arrow (1,0). The results of the two sequences are the blue dot (1,1) and the green dot (0,2) on the graph — <b>different</b>.');
+}
+document.getElementById('rs').addEventListener('click',function(){setMode('rs');});
+document.getElementById('sr').addEventListener('click',function(){setMode('sr');});
+document.getElementById('rb').addEventListener('click',function(){setMode('both');});
+setMode('both');
+
+/* ---------- 自测 ---------- */
+var ans=[T('R(90°) = [[0, −1], [1, 0]]；P=(1,0) 被送到 <b>(0,1)</b>——矩阵的第 1 列就是 (0,1)。','R(90°) = [[0, −1], [1, 0]]; P=(1,0) is sent to <b>(0,1)</b> — the first column of the matrix is ​​(0,1).'),
+ T('先移到 (2,0)，再转 90° → <b>(0,2)</b>；而先转后移是 (1,1)。顺序不同结果不同。','Move to (2,0) first, then rotate 90° → <b>(0,2)</b>; and rotate first and then move to (1,1). The results are different depending on the order.'),
+ T('最后一行保证“补上的那个 1”在变换后仍然是 1，从而能继续用同一个矩阵连乘；前三行才负责真正的旋转和平移。','The last line ensures that the "added 1" is still 1 after the transformation, so that the same matrix can continue to be multiplied; the first three lines are responsible for the real rotation and translation.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"48": "Embodied Intelligence Course · Fundamentals of Robotics · Chapter 2 / 12 chapters in total", "47": "Various representations of rotation: rotation matrix, Euler angles, quaternions (including gimbal lock)", "46": "Next chapter", "45": "<span class=\"pno\">3<\/span><span class=\"pt\">Why is the last row of a homogeneous matrix always 0 0 0 1? <\/span><span class=\"pn\"><\/span>", "44": "<span class=\"pno\">2<\/span><span class=\"pt\">First translate (1,0) and then rotate 90°, where is the point (1,0) finally? How about compared to transferring first and moving later? <\/span><span class=\"pn\"><\/span>", "43": "<span class=\"pno\">1<\/span><span class=\"pt\">R = when θ=90°? Where to send P=(1,0)? <\/span><span class=\"pn\"><\/span>", "42": "Self-test (click to see answers)", "41": "The left multiplier (placed on the left) rotates around the world axis, and the right multiplier rotates around itself. Different sequences in 3D are different postures - Chapter 3 Euler Angle/Quaternions is dedicated to it.", "40": "Around the world's axis vs around its own axis", "39": "Math libraries (C++'s <code>cos()<\/code>, Python's <code>math.cos<\/code>) all use radians. For 90°, write <code>M_PI/2<\/code>; rotate before using degrees.", "38": "Angle system/radian system", "37": "T·R≠R·T. Write clearly \"what to do first\" (write it on the right) and which coordinate system (world/self) to use first.", "36": "Matrix multiplication without commutation", "35": "The three most common mistakes", "34": "In a three-dimensional robot, the same method is used to upgrade it to a <b>4×4<\/b> homogeneous matrix (upper left 3×3 rotation, upper right 3×1 translation, last row 0 0 0 1). ROS2's <code>tf<\/code> and the forward kinematics of the robot arm are all multiplied by this 4×4 matrix - this is the stage of Chapter 4 D-H parameters.", "33": "<b>Try it:<\/b> Substitute the above set of parameters (θ=90°, t=(1,0)) into hand calculation: cos=0, sin=1, the third column of the matrix is (1,0,1), multiply by (1,0,1)ᵀ → (0·1−1·0+1, 1·1+0·0+0, 1) = (1, 1, 1) → point (1,1), and f3 The results are consistent.", "32": "T = <span style=\"display:inline-block;vertical-align:middle\"><span style=\"border-left:2px solid var(--text-muted);border-right:2px solid var(--text-muted);padding:0 10px;text-align:left\">cosθ　−sinθ　t_x<br>sinθ　0", "31": "The trouble is: rotation can be written as a 2×2 matrix multiplication, but translation can only be written as \"adding a vector.\" Matrix multiplication and addition are mixed together, and after many steps of multiplication, it cannot be represented by a matrix. The solution is to <b>raise one dimension<\/b>: add a 1 to the point to become (x, y, 1), and then use a 3×3 matrix to complete the rotation and translation at once:", "30": "Homogeneous coordinates: Put the translation into the matrix, and you can \"one matrix manages two things\"", "29": "Therefore, when writing transformations, the order must be written clearly, and the agreement is: <b>\"Put the one done first on the right\"<\/b> (because it hits P first). This is why there are so many products of T·R·… in robotics textbooks - if the order is wrong, the grasping will definitely be biased.", "28": "Transfer first and then transfer: T·R　P = (1,0) → R·P = (0,1) → +t = <em>(1, 1)<\/em><br>Transfer first and then transfer: R·T　P = (1,0) → +t = (2,0) → R·(2,0) = <em>(0, 2)<\/em><i>The same arrow, the same two-step operation, the order is changed, and the end point is from (1,1) becomes (0,2)<\/i>", "27": "<span>Switch between two orders<\/span><span>The picture shows: <b>The same arrow is sent to two different end points<\/b><\/span>", "26": "See only the original arrow", "25": "First translate (1, 0), then rotate 90°", "24": "First rotate 90°, then translate (1, 0)", "23": "Now use both operations on the same arrow: the arrow starts from the origin and points to (1, 0), and performs two orders respectively -", "22": "To sum up: transfer first and then transfer ≠ first transfer and then transfer", "21": "The rotation matrix has a beautiful property: <b>R(−θ) is the inverse of R(θ)<\/b>, that is, it is turned back. Moreover, the two columns of R are perpendicular to each other and have length 1 (this is an \"orthogonal matrix\").", "20": "<span>Drag θ to rotate the coordinate system<\/span><span>The figure shows: <b>The rotated coordinate axis and R(θ)<\/b><\/span>", "19": "<b>Try it:<\/b> Drag θ and watch the orange point P move in an arc around the origin, and watch how the four numbers of R read out change. Drag θ to 90°: what do cos and sin become? Where is P=(1,0) sent?", "18": "This is exactly the \"two columns = the landing points of the two unit axes\" of the matrix in the previous math class. So: <b>Rotation matrix = rotate the two coordinate axes together<\/b>.", "17": "R(θ) = [[cosθ, −sinθ], [sinθ, cosθ]] P′ = R·P<i>The first column (cosθ, sinθ) is the direction after the x-axis is rotated; the second column (−sinθ, cosθ) is the direction after the y-axis is rotated<\/i>", "16": "Rotate the point (or the entire coordinate system) counterclockwise θ around the origin, and the new coordinates are:", "15": "Rotation: use a matrix to rotate the arrow", "14": "<span>Drag t_x, t_y<\/span><span>The picture shows: <b>P → P′ (translation)<\/b><\/span>", "13": "<b>Try this:<\/b> Drag the t_x, t_y sliders and watch P translate from (1,2) to P′. Note that the same P is added to the same displacement every time, and the length and direction remain unchanged - translation does not change the attitude of the object.", "12": "P′ = P + t = (x + t_x, y + t_y)<i>t is the displacement vector (how much you want it to move)<\/i>", "11": "Move point P=(1, 2) to the x direction by t_x and the y direction by t_y. The new position is the sum of the two parts:", "10": "Translation: Add a \"displacement vector\" to the point", "9": "The <code>tf<\/code> (coordinate transformation) that fills the screen later in ROS2 transmits this \"pose\"; when the robot arm wants to grasp the cup, it also aligns the \"end pose\" with the \"cup pose\".", "8": "Why not also insert \"posture\" into the coordinates? Because the coordinates (x, y) refer to <b>a point<\/b>, and the car is a rigid body with a direction - it is integral to its position and orientation. In the following two sections, we will first look at \"moving position\" and \"turning direction\" separately, and then combine them into one tool.", "7": "<b>Attitude<\/b>: Which direction the car's front is facing (an angle θ; three angles in three dimensions).", "6": "<b>Position<\/b>: The car is at (x, y) in the world.", "5": "Put a car on the ground. To fully describe it, two sets of information are needed:", "4": "Let’s make it clear first: posture = position + posture", "3": "Recommended 50 minutes · <b>Try it<\/b> Do it first and then read it", "2": "In the last chapter you only described \"where\" the ends are (x, y). But the robot also needs to know \"where to go\" - this is <b>pose = position + attitude<\/b>. This chapter writes both as matrices and allows you to verify with your own hands: <b>Transfer first and then move, and move first and then rotate, the results are completely different. <\/b>", "1": "Use matrices to describe poses:<br>Translation, rotation, and their order cannot be changed arbitrarily", "0": "FND-06 · Basics of Robotics · Chapter 2 / 12 chapters in total"};window.__ZH_TITLE = "第2章 用矩阵描述位姿 · 机器人技术基础";window.__EN_TITLE = "Chapter 2 Use matrices to describe poses·Basics of robotics technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

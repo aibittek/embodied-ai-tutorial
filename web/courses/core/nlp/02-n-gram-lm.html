@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 语言模型与 n-gram · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 语言模型与 n-gram · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 2 章 / 共 12 章</div>
+    <h1>语言模型与 n-gram</h1>
+    <p class="sub">「我饿了，想去吃___」——你几乎能猜出下一个词。语言模型就是给「下一个词」算概率的模型。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>评价语言模型用困惑度是什么意思</h2>
+    <p>点「下一步」看 n-gram 如何靠统计预测下一个词，以及「没见过组合」怎么办。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="语言模型与 n-gram"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>猜下一个词：语言模型的本职</h2>
+    <p>语言模型给序列算概率：<b>P(w₁..w_T)=∏P(wₜ|wₜ₋ₙ₊₁..wₜ₋₁)</b>（n-gram 假设只看前 n−1 个词）。问题是稀疏（长组合没见过）、没语义。困惑度 PPL = exp(平均负对数似然)，可理解为「平均每步在多少个候选里犹豫」。现代 LLM 也是语言模型，只是用 Transformer 做条件、预测下一个 token。</p>
+    <div class="fml">P(w₁..w_T) = ∏ₜ P(wₜ | wₜ₋ₙ₊₁..wₜ₋₁)        PPL = exp(−(1/N)Σ log P(wₜ))<i>平滑：加一 / Kneser-Ney / 回退</i></div>
+    <ul><li>从语料统计 n-gram 频次</li><li>加平滑避免 0 概率</li><li>算 PPL 比较模型</li><li>看生成效果（贪心/采样）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>n 太大导致稀疏：大多数 n-gram 只出现一次。</li><li>用 PPL 判断「能不能对话」：PPL 只衡量拟合度，不衡量有用性。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>PPL=10 直观是什么意思？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">平均来说模型在每一步「犹豫」于约 <b>10</b> 个同等可能的候选词。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>NLP</b> 的 LLM 与对话、<b>端侧部署</b> 的端侧对话模型（PPL 与延迟权衡）。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-token-embedding.html">← 上一讲 · 文本表示：分词与词向量</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="03-rnn.html">下一讲 · RNN 与序列建模 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "n 越大上下文越长，但组合爆炸（稀疏）", "steps": [{"t": "① 统计语料：「吃」后面出现 饭(60%)、面(20%)…", "d": {"上下文": "吃", "候选": "饭/面/水果"}, "hi": ["候选"]}, {"t": "② 用链式法则：P(句子)=Π P(wᵢ|wᵢ₋ₙ₊₁..wᵢ₋₁)", "d": {"n-gram": "n=2 二元", "近似": "只看前 n-1 个"}, "hi": ["近似"]}, {"t": "③ 没见过组合 → 概率 0：要平滑（加一/回退/插值）", "d": {"问题": "稀疏", "对策": "平滑"}, "hi": ["对策"]}, {"t": "④ 困惑度 PPL = exp(−1/N Σ log P(wᵢ))：越低越好", "d": {"含义": "平均分支数", "越低": "越好"}, "hi": ["含义"]}, {"t": "⑤ 限制：n 越大要存的表越大、还是不懂语义", "d": {"瓶颈": "限于统计", "进化": "神经网络 LM"}, "hi": ["瓶颈"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Language models and n-grams · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 2 of 12</div>
+    <h1>Language models and n-grams</h1>
+    <p class="sub">"I'm hungry and want to eat ___" - you can almost guess the next word. The language model is a model that calculates the probability of the "next word".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does it mean to use perplexity to evaluate language models?</h2>
+    <p>Click "Next" to see how n-gram predicts the next word based on statistics, and what to do if you "have never seen the combination".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Language models and n-grams"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Guess the next word: the job of language models</h2>
+    <p>The language model calculates the probability for the sequence: <b>P(w₁..w_T)=∏P(wₜ|wₜ₋ₙ₊₁..wₜ₋₁)</b> (n-gram assumes that only the first n−1 words are looked at). The problem is that it is sparse (long combinations have never been seen) and has no semantics. Perplexity PPL = exp (average negative log likelihood), which can be understood as "the average number of candidates hesitating in each step." Modern LLM is also a language model, but uses Transformer to do conditions and predict the next token.</p>
+    <div class="fml">P(w₁..w_T) = ∏ₜ P(wₜ | wₜ₋ₙ₊₁..wₜ₋₁)        PPL = exp(−(1/N)Σ log P(wₜ))<i>Smoothing: Plus One / Kneser-Ney / Fallback</i></div>
+    <ul><li>Count n-gram frequency from corpus</li><li>Add smoothing to avoid 0 probability</li><li>Calculate PPL comparison model</li><li>Look at the generation effect (greedy/sampling)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Too large n leads to sparsity: most n-grams appear only once.</li><li>Use PPL to determine "whether dialogue is possible": PPL only measures the degree of fit, not usefulness.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>PPL=10 What does intuitive mean?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">On average the model "hesitates" between about <b>10</b> equally likely candidates at each step.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>NLP</b>'s LLM and dialogue, <b>Device-side deployment</b>'s end-side dialogue model (PPL and latency trade-off).</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-token-embedding.html">← Previous · Text representation: word segmentation and word vectors</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="03-rnn.html">Next · RNN and sequence modeling →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The larger n, the longer the context, but the combinatorial explosion (sparse)", "steps": [{"t": "① Statistical corpus: \"eat\" is followed by rice (60%), noodles (20%)...", "d": {"context": "eat", "candidate": "Rice/noodles/fruit"}, "hi": ["candidate"]}, {"t": "② Use the chain rule: P (sentence) = Π P (wᵢ|wᵢ₋ₙ₊₁..wᵢ₋₁)", "d": {"n-gram": "n=2 binary", "approximate": "Only look at the first n-1"}, "hi": ["approximate"]}, {"t": "③ Never seen the combination → Probability 0: Smoothing (add one/regress/interpolation)", "d": {"question": "sparse", "Countermeasures": "smooth"}, "hi": ["Countermeasures"]}, {"t": "④ Perplexity PPL = exp(−1/N Σ log P(wᵢ)): The lower the better", "d": {"meaning": "average number of branches", "The lower": "the better"}, "hi": ["meaning"]}, {"t": "⑤ Limitation: The larger n is, the larger the table to be stored will be, and the semantics will still be unclear.", "d": {"bottleneck": "limited to statistics", "evolution": "Neural network LM"}, "hi": ["bottleneck"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

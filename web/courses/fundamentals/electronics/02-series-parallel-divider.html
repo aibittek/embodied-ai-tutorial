@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 串联、并联与分压 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-05 · 电子技术基础 · 第 2 章 / 共 12 章</div>
+    <h1 data-i="1">串联、并联与分压：<br>电流怎么走，电压怎么分</h1>
+    <p class="sub" data-i="2">上一章一个电源、一个电阻。真实电路里电阻不止一个：有的串成一条路，有的并成两条路。这一章把“串/并”算清楚，并且揭示一个新手常被坑的现象：<b>分压器一接上负载，电压就掉了。</b></p>
+    <div class="meta" data-i="3">建议 50 分钟 · 每节的 <b>试一试</b> 先猜再拖</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">两条交通规则：电流守恒、电压绕圈归零</h2>
+    <p data-i="5">电路再复杂，也只服从两条规则（基尔霍夫定律），用水的说法最好记：</p>
+    <ul>
+      <li data-i="6"><b>KCL（电流定律）</b>：在一个分岔口，<b>流进来的总水量 = 流出去的总水量</b>。写成：I入 = I₁ + I₂。</li>
+      <li data-i="7"><b>KVL（电压定律）</b>：沿着一个闭合回路走一圈，<b>电压升高和降低加起来正好为零</b>。写成：电源给的 U = 各段压降之和。</li>
+    </ul>
+    <div class="why" data-i="8">有了这两条 + 欧姆定律，理论上任何直流电路都能算出来。这一章后面所有的公式，都是从这两条“推”出来的，不用背。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="9">串联：一条路，电流相同，电压按电阻分</h2>
+    <p data-i="10">两个电阻首尾相接，只有一条路可走——所以<b>电流处处相等</b>；而电源给的 12V 要“分摊”给两个电阻，分多少由电阻大小决定（KVL：U₁ + U₂ = 12V）。</p>
+    <div class="try" data-i="11"><b>试一试：</b>拖 R₁、R₂，先看 U₁+U₂ 是不是永远等于 12V；再把 R₁ 拖到 R₂ 的 2 倍，看 U₁ 是不是也恰好是 U₂ 的 2 倍。</div>
+    <div class="ctrls">
+      <div class="ctrl">R₁ <input type="range" id="sR1" min="100" max="2000" step="50" value="400"><span class="val" id="sv1">400 Ω</span></div>
+      <div class="ctrl">R₂ <input type="range" id="sR2" min="100" max="2000" step="50" value="800"><span class="val" id="sv2">800 Ω</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="12"><span>拖动上面两个滑块</span><span>图中显示：<b>U₁、U₂ 与总电压 12V</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="fml" data-i="13">串联：I = U / (R₁+R₂)　　U₁ = I·R₁　　U₂ = I·R₂　　<em>U₁ + U₂ = U</em><i>电流相同；电压跟电阻成正比——“电阻大的那段，分压也大”</i></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="14">并联：两条路，电压相同，电流按电阻分</h2>
+    <p data-i="15">两个电阻并在一起接到同一个 12V 上，端点相同——所以<b>两端电压相等</b>；但电流会在分岔口分成两股（KCL：I总 = I₁ + I₂），电阻小的一路分到的电流多。</p>
+    <div class="try" data-i="16"><b>试一试：</b>把 R₁ 拖到很小（100Ω），看 I₁ 变多大、总电流变大多少；再注意电压是不是始终是 12V。</div>
+    <div class="ctrls">
+      <div class="ctrl">R₁ <input type="range" id="pR1" min="100" max="2000" step="50" value="400"><span class="val" id="pv1">400 Ω</span></div>
+      <div class="ctrl">R₂ <input type="range" id="pR2" min="100" max="2000" step="50" value="800"><span class="val" id="pv2">800 Ω</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="17"><span>拖动上面两个滑块</span><span>图中显示：<b>两路电流与总电流</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="fml" data-i="18">并联：I₁ = U / R₁　　I₂ = U / R₂　　I总 = I₁ + I₂ = U·(1/R₁ + 1/R₂)<i>等效电阻 1/R = 1/R₁ + 1/R₂ → R 比最小的那个电阻还小</i></div>
+    <div class="why" data-i="19">为什么并联总电阻更小？多了条路，整体“管子”变粗了。<b>并联 100Ω 和 100Ω = 50Ω</b>，不是 200Ω。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="20">串联的推论：分压公式（后面到处要用）</h2>
+    <p data-i="21">把串联的两条式子联立，就能消掉电流，得到「中间点电压」的公式：</p>
+    <div class="fml" data-i="22">U_out = U × R₂ / (R₁ + R₂)<i>推导：I = U/(R₁+R₂)，U_out = U₂ = I·R₂</i></div>
+    <p data-i="23">再看一眼公式的结构：<b>U_out 是 U 的几分之几，完全由 R₂/(R₁+R₂) 这个「比例」决定</b>，和 12V 还是 5V 无关。所以分压器的本质是「按比例取一份电压」。</p>
+    <div class="try" data-i="24"><b>试一试：</b>回到上面串联滑块，把 R₁=R₂=1000Ω → 中间点应为 6V；把 R₂ 改成 2000Ω → 应为 8V。算一下 12×2000/3000 对不对？</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="25">但是：分压器一接“负载”，电压就掉下来了</h2>
+    <p data-i="26">分压公式是在“中间点什么都不接”的假设下算的。真实情况是要接东西的：比如接一个 ADC 引脚（工艺上近似断路，影响小）、或接一个传感器（有电流要取）。一旦接上，负载与 R₂ <b>并联</b>，等效电阻变小，分到的电压也就变了。</p>
+    <div class="try" data-i="27"><b>试一试：</b>固定 R₁=R₂=10kΩ、U=12V（空载 Uout=6V）；拖 R_load 从 100k 到 1k，看输出掉到多少。</div>
+    <div class="ctrls">
+      <div class="ctrl">负载 R_load <input type="range" id="rl" min="500" max="100000" step="500" value="100000"><span class="val" id="rlv">100 kΩ</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f3" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="28"><span>R₁=R₂=10kΩ，U=12V</span><span>图中显示：<b>带负载后的 U_out</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r3"></div>
+    <div class="why" data-i="29">工程结论：<b>分压器只适合做“信号采集”（后级输入电阻很大），不适合当电源供电</b>；要给东西供电得用稳压芯片（LDO/DC-DC）。测量电池电压时，通常选 R₁、R₂ 都是几十 kΩ 以上，让分压回路本身的电流尽量小、对电池没影响。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">06</div>
+    <h2 data-i="30">用一次：把 12V 电池接到 3.3V 的 ADC 上</h2>
+    <p data-i="31">STM32 的 ADC 只能读 0~3.3V，要测 12V 电池，就分压：<b>让 12V 在满电时输出不超过 3.3V</b>。取分压比 k = 3.3/12 ≈ 0.275，选 R₂/(R₁+R₂) ≈ 0.275。常见取 R₁ = 100kΩ、R₂ = 33kΩ（比例 0.248，满电输出约 2.98V，留了余量）。</p>
+    <div class="fml" data-i="32">R₂ = R₁ × k / (1−k) ≈ 100k × 0.275/0.725 ≈ <em>38kΩ</em><i>实际取 E24 系列 39kΩ，满电输出 3.31V 略紧，保守取 33kΩ</i></div>
+    <div class="try" data-i="33"><b>试一试：</b>用上面 f3 的负载滑块想一想：如果 ADC 引脚输入阻抗约 10MΩ，相对 33kΩ 的 R₂ 几乎没影响（可视为空载）——这就是为什么“测电压”可以放心用分压，而“供电”不行。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="34">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="35">串联电流相同、并联电压相同</span><span class="cx" data-i="36">记混时回到物理：串联只有一条路（水量同），并联两端接一起（水位差同）。</span></div>
+      <div class="card warn"><span class="ct" data-i="37">并联总电阻比最小的还小</span><span class="cx" data-i="38">100Ω∥100Ω = 50Ω。想“变大”用串联。</span></div>
+      <div class="card warn"><span class="ct" data-i="39">分压公式不能直接用在“带负载”的情况</span><span class="cx" data-i="40">负载与 R₂ 并联后会拉低输出。要供电用稳压器；要测电压则让分压电阻尽量大。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="41">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="42"><span class="pno">1</span><span class="pt">R₁=2kΩ、R₂=3kΩ 串联接 10V，U₂ 是多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="43"><span class="pno">2</span><span class="pt">R₁=100Ω、R₂=100Ω 并联接 5V，总电流多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="44"><span class="pno">3</span><span class="pt">10kΩ / 10kΩ 的分压器（12V，空载 6V），接一个 10kΩ 负载后输出多少？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="45">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-03</div><div class="nn" data-i="46">电容与电感：存储与惯性（充电曲线、时间常数 τ=RC）</div></div>
+      <a href="../electronics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="47">具身智能课程 · 电子技术基础 · 第 2 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var U=12;
+
+/* ---------- 串联 ---------- */
+var SE={r1:400,r2:800};
+var f1=E.fig('f1',{w:660,h:300,state:SE,draw:function(S){
+ var I=U/(S.r1+S.r2),u1=I*S.r1,u2=I*S.r2;
+ var s='';
+ s+=E.txt(40,42,'U = 12V','ro',null,13);
+ /* 导线 */
+ s+=E.line(60,60,60,110,'var(--text-muted)',2)+E.line(60,110,170,110,'var(--text-muted)',2);
+ s+=E.line(60,60,170,60,'var(--text-muted)',2);
+ s+=E.line(300,60,470,60,'var(--text-muted)',2)+E.line(470,60,600,60,'var(--text-muted)',2);
+ s+=E.line(470,110,600,110,'var(--text-muted)',2)+E.line(600,60,600,110,'var(--text-muted)',2);
+ /* R1 R2 */
+ s+=E.box(170,44,130,32,'var(--bg-soft)','var(--accent-blue)',7)+E.txt(235,65,'R₁ '+S.r1+'Ω','pri','middle',12);
+ s+=E.box(470,44,130,32,'var(--bg-soft)','var(--accent-blue)',7)+E.txt(535,65,'R₂ '+S.r2+'Ω','pri','middle',12);
+ s+=E.line(300,60,470,60,'var(--text-muted)',2);
+ /* 电源（左侧竖线） */
+ s+=E.line(60,110,60,120,'var(--text-muted)',2);
+ s+=E.txt(70,140,'＋','ro',null,13);
+ s+=E.txt(40,140,T('电源','power supply'),'muted',null,11);
+ s+=E.txt(235,112,'U₁ = '+u1.toFixed(2)+' V','am','middle',13);
+ s+=E.txt(535,112,'U₂ = '+u2.toFixed(2)+' V','am','middle',13);
+ s+=E.arrow(360,84,420,84,'var(--accent-amber)',2.5);
+ s+=E.txt(390,74,'I = '+(I*1000).toFixed(2)+' mA','am','middle',12);
+ s+=E.txt(330,180,'U₁ + U₂ = '+u1.toFixed(2)+' + '+u2.toFixed(2)+' = '+(u1+u2).toFixed(2)+T(' V　（= 电源电压 12V）','V　(= supply voltage 12V)'),'muted','middle',13);
+ s+=E.txt(330,216,T('电流到处一样：I = 12 / (R₁+R₂) = ','The current is the same everywhere: I = 12 / (R₁+R₂) =')+(I*1000).toFixed(2)+' mA','muted','middle',12.5);
+ s+=E.txt(330,246,T('串联分压：电阻大的那段分到更多电压','Series voltage division: the section with larger resistance divides more voltage'),'muted','middle',12.5);
+ return s;
+}});
+function upd1(){
+ SE.r1=+document.getElementById('sR1').value; SE.r2=+document.getElementById('sR2').value;
+ document.getElementById('sv1').textContent=SE.r1+' Ω'; document.getElementById('sv2').textContent=SE.r2+' Ω';
+ var I=U/(SE.r1+SE.r2);
+ document.getElementById('r1').innerHTML='<span class="chip">I = <b>'+(I*1000).toFixed(2)+' mA</b></span>'+
+  '<span class="chip am">U₁ = <b>'+(I*SE.r1).toFixed(2)+' V</b></span>'+
+  '<span class="chip am">U₂ = <b>'+(I*SE.r2).toFixed(2)+' V</b></span>'+
+  '<span class="chip t">U₁+U₂ = <b>12.00 V</b></span>';
+ f1.render();
+}
+document.getElementById('sR1').addEventListener('input',upd1);
+document.getElementById('sR2').addEventListener('input',upd1);
+upd1();
+
+/* ---------- 并联 ---------- */
+var PA={r1:400,r2:800};
+var f2=E.fig('f2',{w:660,h:300,state:PA,draw:function(S){
+ var i1=U/S.r1,i2=U/S.r2,it=i1+i2;
+ var s='';
+ s+=E.txt(40,42,'U = 12V','ro',null,13);
+ s+=E.line(80,90,120,90,'var(--text-muted)',2);
+ s+=E.line(120,90,120,180,'var(--text-muted)',2);
+ s+=E.line(120,90,220,90,'var(--text-muted)',2)+E.box(220,74,130,32,'var(--bg-soft)','var(--accent-blue)',7)+E.txt(285,95,'R₁ '+S.r1+'Ω','pri','middle',12);
+ s+=E.line(350,90,500,90,'var(--text-muted)',2)+E.line(500,90,500,180,'var(--text-muted)',2);
+ s+=E.line(120,180,220,180,'var(--text-muted)',2)+E.box(220,164,130,32,'var(--bg-soft)','var(--accent-blue)',7)+E.txt(285,185,'R₂ '+S.r2+'Ω','pri','middle',12);
+ s+=E.line(350,180,500,180,'var(--text-muted)',2);
+ s+=E.txt(180,78,'I₁ = '+(i1*1000).toFixed(2)+' mA','am',null,12.5);
+ s+=E.txt(180,214,'I₂ = '+(i2*1000).toFixed(2)+' mA','am',null,12.5);
+ s+=E.txt(500,140,T('I总','I total'),'a',null,12)+E.txt(540,140,(it*1000).toFixed(2)+' mA','a',null,12.5);
+ s+=E.txt(330,236,T('两路电压都是 12V；电流各自算，再相加：I总 = I₁ + I₂ = ','Both voltages are 12V; the currents are calculated separately and then added: I total = I₁ + I₂ =')+(it*1000).toFixed(2)+' mA','muted','middle',12.5);
+ s+=E.txt(330,268,T('等效电阻 R = 12 / I总 = ','Equivalent resistance R = 12 / Itotal =')+(U/it).toFixed(1)+T(' Ω　（比 100Ω 级的最小电阻还小）','Ω (smaller than the minimum resistance of the 100Ω class)'),'muted','middle',12.5);
+ return s;
+}});
+function upd2(){
+ PA.r1=+document.getElementById('pR1').value; PA.r2=+document.getElementById('pR2').value;
+ document.getElementById('pv1').textContent=PA.r1+' Ω'; document.getElementById('pv2').textContent=PA.r2+' Ω';
+ var i1=U/PA.r1,i2=U/PA.r2,it=i1+i2;
+ document.getElementById('r2').innerHTML='<span class="chip am">I₁ = <b>'+(i1*1000).toFixed(2)+' mA</b></span>'+
+  '<span class="chip am">I₂ = <b>'+(i2*1000).toFixed(2)+' mA</b></span>'+
+  T('<span class="chip">I总 = <b>','<span class="chip">I total = <b>')+(it*1000).toFixed(2)+' mA</b></span>'+
+  T('<span class="chip t">等效 R = <b>','<span class="chip t">Equivalent R = <b>')+(U/it).toFixed(1)+' Ω</b></span>';
+ f2.render();
+}
+document.getElementById('pR1').addEventListener('input',upd2);
+document.getElementById('pR2').addEventListener('input',upd2);
+upd2();
+
+/* ---------- 分压带负载 ---------- */
+var LO={rl:100000};
+var R1=10000,R2=10000;
+var f3=E.fig('f3',{w:660,h:320,state:LO,draw:function(S){
+ var rp=(R2*S.rl)/(R2+S.rl), uo=U*rp/(R1+rp), ratio=uo/U;
+ var s='';
+ s+=E.txt(30,34,'U = 12V','ro',null,12);
+ s+=E.box(60,50,150,46,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(135,80,'R₁ = 10kΩ','pri','middle',12);
+ s+=E.line(135,96,135,130,'var(--text-muted)',2);
+ s+=E.box(60,130,150,46,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(135,160,'R₂ = 10kΩ','pri','middle',12);
+ s+=E.line(135,176,135,210,'var(--text-muted)',2);
+ s+=E.line(210,152,320,152,'var(--accent-amber)',2.4)+E.txt(330,146,'U_out = '+uo.toFixed(2)+' V','am',null,16);
+ s+=E.txt(330,170,T('（空载应为 6.00 V）','(Should be 6.00 V with no load)'),'muted',null,11);
+ /* 负载 */
+ s+=E.box(60,210,150,46,'var(--bg-soft)','var(--accent-teal)',8)+E.txt(135,240,'R_load = '+(S.rl/1000).toFixed(0)+'kΩ','b','middle',12);
+ s+=E.txt(210,214,T('∥ 与 R₂ 并联 → 等效 ','∥ in parallel with R₂ → equivalent')+ (rp/1000).toFixed(2) +'kΩ','muted',null,11.5);
+ s+=E.txt(330,290,T('输出 = 12 × 并联后阻值 / (R₁ + 并联后阻值) = 12 × ','Output = 12 × Resistance after parallel connection / (R₁ + Resistance after parallel connection) = 12 ×')+ratio.toFixed(3)+' = '+uo.toFixed(2)+' V','muted','middle',12);
+ return s;
+}});
+function upd3(){
+ LO.rl=+document.getElementById('rl').value;
+ document.getElementById('rlv').textContent=(LO.rl>=1000?(LO.rl/1000).toFixed(0)+' kΩ':LO.rl+' Ω');
+ var rp=(R2*LO.rl)/(R2+LO.rl), uo=U*rp/(R1+rp);
+ document.getElementById('r3').innerHTML='<span class="chip">R₂∥R_load = <b>'+(rp/1000).toFixed(2)+' kΩ</b></span>'+
+  '<span class="chip am">U_out = <b>'+uo.toFixed(2)+' V</b></span>'+
+  T('<span class="chip ro">比空载掉了 <b>','<span class="chip ro">It is worse than no load <b>')+(6-uo).toFixed(2)+' V</b></span>';
+ f3.render();
+}
+document.getElementById('rl').addEventListener('input',upd3);
+upd3();
+
+/* ---------- 自测 ---------- */
+var ans=[T('U₂ = 10 × 3/(2+3) = <b>6V</b>（电阻占 3/5）。','U₂ = 10 × 3/(2+3) = <b>6V</b> (resistance accounts for 3/5).'),
+ T('等效 50Ω，I = 5/50 = <b>0.1 A</b>（各支路 0.05A，合 0.1A）。','Equivalent to 50Ω, I = 5/50 = <b>0.1 A</b> (0.05A for each branch, 0.1A in total).'),
+ T('负载 10k 与 R₂ 10k 并联 → 5kΩ；输出 = 12 × 5/(10+5) = <b>4V</b>（从 6V 掉到 4V，掉了 1/3）。','Load 10k is connected in parallel with R₂ 10k → 5kΩ; output = 12 × 5/(10+5) = <b>4V</b> (dropped from 6V to 4V, dropped by 1/3).')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"47": "Embodied Intelligence Course · Basics of Electronic Technology · Chapter 2 / 12 chapters in total", "46": "Capacitance and inductance: storage and inertia (charging curve, time constant τ=RC)", "45": "Next chapter", "44": "<span class=\"pno\">3<\/span><span class=\"pt\">What is the output of a 10kΩ / 10kΩ voltage divider (12V, no load 6V) with a 10kΩ load? <\/span><span class=\"pn\"><\/span>", "43": "<span class=\"pno\">2<\/span><span class=\"pt\">R₁=100Ω, R₂=100Ω are connected in parallel to 5V, what is the total current? <\/span><span class=\"pn\"><\/span>", "42": "<span class=\"pno\">1<\/span><span class=\"pt\">R₁=2kΩ, R₂=3kΩ are connected in series with 10V, what is U₂? <\/span><span class=\"pn\"><\/span>", "41": "Self-test (click to see answers)", "40": "A load in parallel with R₂ will pull the output low. If you want to supply power, use a voltage regulator; if you want to measure voltage, make the voltage dividing resistor as large as possible.", "39": "The voltage division formula cannot be used directly in the \"with load\" situation", "38": "100Ω∥100Ω = 50Ω. If you want to \"get bigger\" use concatenation.", "37": "The total resistance in parallel is less than the smallest", "36": "When remembering mixing, return to physics: there is only one path in series (the water volume is the same), and the two ends of the parallel connection are connected together (the water level difference is the same).", "35": "The current in series is the same and the voltage in parallel is the same.", "34": "The three most common mistakes", "33": "<b>Try it:<\/b> Think about it using the load slider of f3 above: If the input impedance of the ADC pin is about 10MΩ, it has almost no effect on the R₂ of 33kΩ (can be regarded as no-load) - this is why \"voltage measurement\" can safely use a voltage divider, but \"power supply\" cannot.", "32": "R₂ = R₁ × k / (1−k) ≈ 100k × 0.275/0.725 ≈ <em>38kΩ<\/em><i>The actual E24 series is 39kΩ, the full power output is 3.31V, which is slightly tight, and the conservative value is 33kΩ<\/i>", "31": "The ADC of STM32 can only read 0~3.3V. To test a 12V battery, divide the voltage: <b>Let the 12V output not exceed 3.3V<\/b> when fully charged. Taking the partial pressure ratio k = 3.3/12 ≈ 0.275, choose R₂/(R₁+R₂) ≈ 0.275. Commonly used values ​​are R₁ = 100kΩ and R₂ = 33kΩ (ratio 0.248, full power output is about 2.98V, leaving a margin).", "30": "Use it once: Connect the 12V battery to the 3.3V ADC", "29": "Project conclusion: <b>The voltage divider is only suitable for \"signal acquisition\" (the input resistance of the rear stage is very large), and is not suitable for power supply<\/b>; to power things, a voltage stabilizing chip (LDO/DC-DC) must be used. When measuring the battery voltage, R₁ and R₂ are usually selected to be tens of kΩ or more, so that the current of the voltage dividing circuit itself is as small as possible and has no impact on the battery.", "28": "<span>R₁=R₂=10kΩ, U=12V<\/span><span>The picture shows: <b>U_out after loading<\/b><\/span>", "27": "<b>Try this:<\/b> Fix R₁=R₂=10kΩ, U=12V (no load Uout=6V); drag R_load from 100k to 1k and see how much the output drops.", "26": "The partial pressure formula is calculated under the assumption that \"the middle point is connected to nothing\". The real situation is that you need to connect things: for example, connect an ADC pin (it is almost a circuit break in the process, and the impact is small), or connect a sensor (there is current to be drawn). Once connected, the load is <b>in parallel<\/b> with R₂, the equivalent resistance becomes smaller, and the divided voltage also changes.", "25": "But: as soon as the voltage divider is connected to the \"load\", the voltage drops", "24": "<b>Try this:<\/b> Go back to the series slider above and change R₁=R₂=1000Ω → the midpoint should be 6V; change R₂ to 2000Ω → it should be 8V. Let’s do the math: 12×2000/3000, right?", "23": "Take another look at the structure of the formula: <b>U_out is a fraction of U, which is completely determined by the \"ratio\" of R₂/(R₁+R₂)<\/b>, and has nothing to do with 12V or 5V. So the essence of a voltage divider is to \"take a proportion of the voltage.\"", "22": "U_out = U × R₂ / (R₁ + R₂)<i>Derivation: I = U/(R₁+R₂), U_out = U₂ = I·R₂<\/i>", "21": "By combining the two series expressions, the current can be eliminated and the formula for \"midpoint voltage\" can be obtained:", "20": "Series corollary: partial pressure formula (will be used everywhere later)", "19": "Why is the total resistance in parallel smaller? With more roads, the overall \"pipe\" becomes thicker. <b>100Ω and 100Ω in parallel = 50Ω<\/b>, not 200Ω.", "18": "Parallel connection: I₁ = U / R₁ I₂ = U / R₂ I total = I₁ + I₂ = U·(1/R₁ + 1/R₂)<i>Equivalent resistance 1/R = 1/R₁ + 1/R₂ → R is smaller than the smallest resistance<\/i>", "17": "<span>Drag the two sliders above<\/span><span>The picture shows: <b>Two currents and total current<\/b><\/span>", "16": "<b>Try it:<\/b> Drag R₁ to a very small value (100Ω) and see how much I₁ becomes and how much the total current becomes; and pay attention to whether the voltage is always 12V.", "15": "Two resistors are connected together to the same 12V, and the endpoints are the same - so <b>the voltage at both ends is equal<\/b>; but the current will be divided into two branches at the bifurcation (KCL: I total = I₁ + I₂). The smaller the resistance, the more current will be divided into one branch.", "14": "Parallel connection: two circuits with the same voltage and current divided by resistance", "13": "Series connection: I = U / (R₁+R₂) U₁ = I·R₁　U₂ = I·R₂　<em>U₁ + U₂ = U<\/em><i>The current is the same; the voltage is proportional to the resistance - \"The section with greater resistance has a greater partial voltage\"<\/i>", "12": "<span>Drag the two sliders above<\/span><span>The picture shows: <b>U₁, U₂ and the total voltage 12V<\/b><\/span>", "11": "<b>Try it out:<\/b> Drag R₁ and R₂, first see if U₁+U₂ is always equal to 12V; then drag R₁ to 2 times of R₂, and see if U₁ is also exactly 2 times of U₂.", "10": "The two resistors are connected end to end, and there is only one way to go - so <b>the current is equal everywhere<\/b>; and the 12V given by the power supply must be \"shared\" between the two resistors, and the amount of the share is determined by the size of the resistor (KVL: U₁ + U₂ = 12V).", "9": "Series connection: one path, same current, voltage divided by resistance", "8": "With these two + Ohm's laws, any DC circuit can theoretically be calculated. All the formulas in the rest of this chapter are derived from these two \"inferences\", so there is no need to memorize them.", "7": "<b>KVL (Voltage Law)<\/b>: Walking around a closed loop, <b>the voltage increases and decreases add up to exactly zero<\/b>. Written as: U given by the power supply = sum of voltage drops in each section.", "6": "<b>KCL (Current Law)<\/b>: At a bifurcation, <b>the total amount of water flowing in = the total amount of water flowing out<\/b>. Written as: Iin = I₁ + I₂.", "5": "No matter how complex the circuit is, it only obeys two rules (Kirchhoff's laws). It is best to remember the saying about water:", "4": "Two traffic rules: conservation of current and return to zero of voltage in a circle", "3": "Recommended 50 minutes · <b>Try it<\/b> for each section Guess before procrastinating", "2": "Previous Chapter A power supply and a resistor. In a real circuit, there is more than one resistor: some are connected in one circuit, and some are connected in two circuits. This chapter makes the \"series/parallel\" calculation clear and reveals a phenomenon that novices often get into trouble: As soon as the<b>voltage divider is connected to a load, the voltage drops. <\/b>", "1": "Series connection, parallel connection and voltage division:<br>How does current flow and how does voltage divide?", "0": "FND-05 · Basics of Electronic Technology · Chapter 2 / 12 chapters in total"};window.__ZH_TITLE = "第2章 串联、并联与分压 · 电子技术基础";window.__EN_TITLE = "Chapter 2 Series, Parallel and Voltage Division · Basics of Electronic Technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 节点与生命周期 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 节点与生命周期 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 3 章 / 共 12 章</div>
+    <h1>节点与生命周期</h1>
+    <p class="sub">节点一启动就开跑，有时不安全：传感器还没就绪、地图还没加载。生命周期节点让你显式管理「未配置→配置好→运行中→停止」的状态。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么需要生命周期状态机</h2>
+    <p>点「下一步」看状态转移与每个状态该做什么。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="节点与生命周期"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先准备好，再开始干活</h2>
+    <p>生命周期节点（<code>rclcpp_lifecycle</code>）有四个主状态：<b>Unconfigured / Inactive / Active / Final</b>，由 <code>on_configure/on_activate/on_deactivate/on_cleanup</code> 回调驱动。好处是：多个节点可以按约定顺序启动（导航等地图就绪、电机等参数加载）；出错时可以「局部停」而不必杀进程。普通节点用 <code>spin()</code> 就一直跑回调。</p>
+    <ul><li>明确「启动前必须准备好什么」→ 放进 on_configure</li><li>在 on_activate 里才开定时器/订阅</li><li>用 <code>ros2 lifecycle set /node activate</code> 手动验证状态转移</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘记 spin：节点创建了回调却从不执行（看起来像没收到数据）。</li><li>在构造函数里做耗时初始化：节点启动卡住、其它节点等不来它。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>普通节点里为什么一定要调用 spin（或 spin_some）？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">回调是事件驱动的，不 spin 就不会分发事件，定时器和订阅回调永远不跑。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>智能机械臂小车</b> 的启动顺序控制、<b>人形</b> 的上电自检流程。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-workspace-colcon.html">← 上一讲 · 安装与工作空间：colcon 与包结构</a><a class="btn" href="../ros2.html">返回课程目录</a><a class="btn pri" href="04-topics-qos.html">下一讲 · 话题与消息：发布/订阅 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "只有 active 状态才处理数据；异常停在 inactive", "steps": [{"t": "① 节点创建：Unconfigured（未配置）", "d": {"状态": "Unconfigured", "可做": "on_configure"}, "hi": ["状态"]}, {"t": "② configure：分配资源、读参数、建发布者", "d": {"状态": "Inactive", "说明": "准备好了但没处理数据"}, "hi": ["状态"]}, {"t": "③ activate：开始订阅/定时器工作", "d": {"状态": "Active", "说明": "正常干活"}, "hi": ["说明"]}, {"t": "④ deactivate：停止处理，资源保留", "d": {"状态": "Inactive", "说明": "可再 activate"}, "hi": ["说明"]}, {"t": "⑤ cleanup/shutdown：释放资源、退出", "d": {"状态": "Unconfigured / Final", "说明": "可重新开始"}, "hi": ["说明"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Nodes and life cycle · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 3 of 12</div>
+    <h1>Nodes and life cycle</h1>
+    <p class="sub">Nodes start running as soon as they are started, which is sometimes unsafe: the sensors are not ready yet, and the map is not loaded yet. Lifecycle nodes allow you to explicitly manage the states of "Not configured → Configured → Running → Stopped".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why do you need a lifecycle state machine?</h2>
+    <p>Click "Next" to see the state transitions and what to do in each state.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Nodes and life cycle"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Get ready first, then start working</h2>
+    <p>The lifecycle node (<code>rclcpp_lifecycle</code>) has four main states: <b>Unconfigured / Inactive / Active / Final</b>, driven by the <code>on_configure/on_activate/on_deactivate/on_cleanup</code> callback. The advantage is: multiple nodes can be started in the agreed order (maps such as navigation are ready, parameters such as motors are loaded); when an error occurs, it can be "partially stopped" without killing the process. Ordinary nodes use <code>spin()</code> to keep running callbacks.</p>
+    <ul><li>Clarify "what must be prepared before starting" → put in on_configure</li><li>Only open timer/subscription in on_activate</li><li>Use <code>ros2 lifecycle set /node activate</code> to manually verify the state transfer</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forgot spin: the node creates a callback but never executes it (it looks like it didn't receive the data).</li><li>Do time-consuming initialization in the constructor: the node startup is stuck and other nodes cannot wait for it.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why must spin (or spin_some) be called in ordinary nodes?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Callbacks are event-driven. Events will not be distributed without spin, and timers and subscription callbacks will never run.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The startup sequence control of <b>Intelligent Robotic Arm Car</b> and the power-on self-test process of <b>Humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-workspace-colcon.html">← Previous · Installation and workspace: colcon and package structure</a><a class="btn" href="../ros2.html">Course outline</a><a class="btn pri" href="04-topics-qos.html">Next · Topics and Messages: Publish/Subscribe →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Only the active state processes data; exceptions stop in inactive", "steps": [{"t": "① Node creation: Unconfigured (not configured)", "d": {"state": "Unconfigured", "Can be done": "on_configure"}, "hi": ["state"]}, {"t": "② configure: allocate resources, read parameters, and create publishers", "d": {"state": "Inactive", "illustrate": "Ready but not processing data"}, "hi": ["state"]}, {"t": "③ activate: Start subscription/timer work", "d": {"state": "Active", "illustrate": "Work normally"}, "hi": ["illustrate"]}, {"t": "④ deactivate: stop processing and retain resources", "d": {"state": "Inactive", "illustrate": "Can be activated again"}, "hi": ["illustrate"]}, {"t": "⑤ cleanup/shutdown: release resources and exit", "d": {"state": "Unconfigured / Final", "illustrate": "Can be restarted"}, "hi": ["illustrate"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

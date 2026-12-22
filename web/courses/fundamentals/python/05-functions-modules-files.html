@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 函数、模块与文件 · Python编程基础（含数据分析）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 函数、模块与文件 · Python编程基础（含数据分析）">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python编程基础（含数据分析） · 第 5 章 / 共 10 章</div>
+    <h1>函数、模块与文件</h1>
+    <p class="sub">上次我们把重复代码收进函数。现在再往上两层：函数放进 <code>.py</code> 文件变成模块，模块用 <code>import</code> 拿来用；数据则从文件里读进来。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>代码和数据是怎样「进出」的</h2>
+    <p>看一段读 CSV 的流程：打开文件 → 逐行读 → 跳过表头 → 解析成列表 → 交给函数算平均。点「下一步」。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="函数、模块与文件"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把代码分装：函数、模块，再到文件</h2>
+    <p><b>函数</b>把一段逻辑起名；<b>模块</b>就是一个 <code>.py</code> 文件，里面的函数和变量用 <code>import</code> 取用；<b>包</b>是带 <code>__init__.py</code> 的目录。读文件的标准写法是 <code>with open(path, encoding='utf-8') as f:</code>，它保证无论如何都会关闭文件。读进来的永远先是<b>字符串</b>，要 <code>float()</code> 或 <code>int()</code> 才变成数。</p>
+    <div class="fml">with open('data.csv', encoding='utf-8') as f:      rows = [line.strip().split(',') for line in f]<i>import 模块名；from 模块 import 函数；每行读到的都是字符串，要自己转类型</i></div>
+    <ul><li>一个函数只做一件事，参数和返回值清楚</li><li>把相关的函数放进一个 <code>.py</code>（如 <code>utils.py</code>）</li><li>用 <code>import utils</code> 或 <code>from utils import mean</code></li><li>读文件统一用 <code>with open(...)</code>，并显式写 <code>encoding='utf-8'</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>读 CSV 忘了跳过表头：<code>float('temp')</code> 直接抛 ValueError。</li><li>用 <code>f.read()</code> 一次读完整张大表：内存会炸；大文件要逐行迭代。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>CSV 第一行是 <code>name,score</code>，第二行 <code>tom,90</code>。怎么拿到分数 90 这个数字？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">先跳过第一行，第二行 <code>line.strip().split(',')[1]</code> 得到字符串 <code>'90'</code>，再 <code>int()</code> 或 <code>float()</code> 转成 <b>90</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器学习与深度学习</b> 的 Dataset 读取、<b>端侧部署</b> 的数据集整理，都从这一讲的 <code>with open</code> 开始。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../python.html">返回课程目录</a><a class="btn pri" href="06-numpy.html">下一讲 · NumPy：整批数字一起算 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "with open 会在离开缩进块时自动关文件", "steps": [{"t": "① open('data.csv')：拿到文件对象", "d": {"文件": "data.csv", "模式": "'r' 读", "状态": "已打开"}, "hi": ["模式"]}, {"t": "② 第一行是表头 'temp,humid'，先读掉", "d": {"表头": "temp,humid", "剩余": "3 行数据"}, "hi": ["表头"]}, {"t": "③ 逐行切分：line.strip().split(',')", "d": {"原始行": "'23.5,55\\n'", "split 后": "['23.5','55']", "转成数": "[23.5, 55.0]"}, "hi": ["split 后"]}, {"t": "④ 交给函数 mean(temps) 算平均", "d": {"temps": "[23.5, 24.0, 22.8]", "mean": "23.43", "函数能复用": "换文件不用改"}, "hi": ["mean"]}, {"t": "⑤ 离开 with 块：文件自动关闭，不用记得 f.close()", "d": {"文件": "已关闭", "好处": "异常时也会关"}, "hi": ["好处"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Functions, modules and files · Python Programming Basics (incl. Data Analysis)" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python Programming Basics (incl. Data Analysis) · Chapter 5 of 10</div>
+    <h1>Functions, modules and files</h1>
+    <p class="sub">Last time we put repeated code into functions. Now go up two levels: the function is put into the <code>.py</code> file to become a module, and the module is used with <code>import</code>; the data is read in from the file.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How code and data “get in and out”</h2>
+    <p>Look at the process of reading CSV: open the file → read line by line → skip the header → parse into a list → hand it over to the function to calculate the average. Click "Next".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Functions, modules and files"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Divide the code into packages: functions, modules, and then files</h2>
+    <p><b>Function</b> names a piece of logic; <b>module</b> is a <code>.py</code> file, and the functions and variables in it are accessed with <code>import</code>; <b>package</b> is a directory with <code>__init__.py</code>. The standard way to read a file is <code>with open(path, encoding='utf-8') as f:</code>, which guarantees that the file will be closed anyway. What is read in is always <b>string</b> first, and it needs <code>float()</code> or <code>int()</code> before it becomes a number.</p>
+    <div class="fml">with open('data.csv', encoding='utf-8') as f:      rows = [line.strip().split(',') for line in f]<i>import module name; from module import function; each line read is a string, you need to convert the type yourself</i></div>
+    <ul><li>A function only does one thing, and the parameters and return values ​​are clear</li><li>Put the relevant functions into a <code>.py</code> (such as <code>utils.py</code>)</li><li>Use <code>import utils</code> or <code>from utils import mean</code></li><li>To read files, use <code>with open(...)</code> and explicitly write <code>encoding='utf-8'</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>When reading CSV, I forgot to skip the header: <code>float('temp')</code> and directly threw ValueError.</li><li>Use <code>f.read()</code> to read the entire large table at once: the memory will explode; large files need to be iterated line by line.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The first line of the CSV is <code>name,score</code>, and the second line is <code>tom,90</code>. How do you get the score 90?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Skip the first line first, and then use the second line <code>line.strip().split(',')[1]</code> to get the string <code>'90'</code>, and then use <code>int()</code> or <code>float()</code> to convert it to <b>90</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Dataset reading of <b>Machine learning and deep learning</b> and data set sorting of <b>Client-side deployment</b> all start from <code>with open</code> in this lecture.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../python.html">Course outline</a><a class="btn pri" href="06-numpy.html">Next · NumPy: Count whole batches of numbers together →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "with open will automatically close the file when leaving the indented block", "steps": [{"t": "① open('data.csv'): Get the file object", "d": {"document": "data.csv", "model": "'r' read", "state": "Opened"}, "hi": ["model"]}, {"t": "② The first line is the header 'temp,humid', read it first", "d": {"Header": "temp,humid", "Remaining": "3 rows of data"}, "hi": ["Header"]}, {"t": "③ Split line by line: line.strip().split(',')", "d": {"original row": "'23.5,55\\n'", "After split": "['23.5','55']", "Convert to number": "[23.5, 55.0]"}, "hi": ["After split"]}, {"t": "④ Give it to the function mean(temps) to calculate the average", "d": {"temps": "[23.5, 24.0, 22.8]", "mean": "23.43", "Functions can be reused": "No need to change when changing files"}, "hi": ["mean"]}, {"t": "⑤ Leave the with block: the file is automatically closed, no need to remember f.close()", "d": {"document": "Closed", "benefit": "It will also be turned off when there is an exception."}, "hi": ["benefit"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

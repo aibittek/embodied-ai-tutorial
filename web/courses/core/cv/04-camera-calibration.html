@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 相机模型与标定 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 相机模型与标定 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 4 章 / 共 12 章</div>
+    <h1>相机模型与标定</h1>
+    <p class="sub">相机内参决定「焦距、像主点」；畸变决定「直线在图上为什么是弯的」。标定就是测出这些参数。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>内参矩阵的 fx、fy、cx、cy 是什么</h2>
+    <p>点「下一步」看针孔投影过程与棋盘格标定的步骤。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="相机模型与标定"></svg>
+      <figcaption><span>物距越远，同样高的物体在图上越小</span><b id="cap">f=800px · Z=1m</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把三维世界投影到二维平面</h2>
+    <p>针孔模型：<b>u = fx·X/Z + cx, v = fy·Y/Z + cy</b>。fx/fy 是焦距（像素单位，含像素尺寸换算），cx/cy 是像主点。物体离得越远，成像越小（除以 Z）。实际镜头有畸变（桶形/枕形）需要 k1,k2,p1,p2 等参数校正。标定用棋盘格：多角度拍十几张，用张正友方法解出内参 + 畸变；<b>外参</b>（相机相对世界/机械臂的位姿）要另外标，robot 场景叫<b>手眼标定</b>。</p>
+    <div class="fml">u = fx·X/Z + cx        v = fy·Y/Z + cy        Z = f·B/disparity（双目）<i>标定：多张棋盘格 → 内参 3×3 + 畸变系数；再算外参 R,t</i></div>
+    <ul><li>拍 15~20 张棋盘格（多角度、不同距离）</li><li>算内参 + 畸变（cv2.calibrateCamera）</li><li>看重投影误差（<0.5px 一般可接受）</li><li>机械臂场景再标手眼（眼在手/手在外）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>不标畸变直接用：边缘区域测量误差大（广角镜头尤其明显）。</li><li>手眼标定与相机内参混为一谈：内参是相机自身，外参是相机相对机器人的摆放。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>焦距 f=800、物距 Z=2m、物体高 0.1m，在图上像高多少像素？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">800 × 0.1 / 2 = <b>40 像素</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>CV</b> 的位姿估计、<b>机械臂小车</b> 的手眼标定、<b>机器人</b> 的视觉测距。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-features-matching.html">← 上一讲 · 特征点与匹配</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="05-pnp-pose.html">下一讲 · 位姿估计与 PnP →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.f*x/p.z", "xr": [0.001, 0.4], "yr": [0, 200], "params": [{"k": "f", "l": "焦距 f（像素）", "min": 300, "max": 1200, "step": 50, "v": 800}, {"k": "z", "l": "物距 Z（米）", "min": 0.5, "max": 3, "step": 0.1, "v": 1}], "probe": {"x": 1}, "xlab": "物体实际高度 X（米）", "ylab": "像平面位置 u（像素）", "ro": [{"l": "u", "e": "p.f*x/p.z", "d": 1, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Camera model and calibration · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 4 of 12</div>
+    <h1>Camera model and calibration</h1>
+    <p class="sub">The internal parameters of the camera determine the "focal length and principal image point"; the distortion determines "why the straight line is curved in the picture." Calibration is to measure these parameters.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are fx, fy, cx, and cy of the internal parameter matrix?</h2>
+    <p>Click "Next" to see the steps of the pinhole projection process and checkerboard calibration.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Camera model and calibration"></svg>
+      <figcaption><span>The further away the objects are, the smaller the objects of the same height will appear on the picture.</span><b id="cap_en">f=800px · Z=1m</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Project the three-dimensional world onto a two-dimensional plane</h2>
+    <p>Pinhole model:<b>u = fx·X/Z + cx, v = fy·Y/Z + cy</b>. fx/fy is the focal length (pixel unit, including pixel size conversion), and cx/cy is the main image point. The farther away the object is, the smaller the image (divided by Z). The actual lens has distortion (barrel/pincushion) and needs to be corrected by parameters such as k1, k2, p1, p2. Calibration uses a checkerboard: take a dozen pictures from multiple angles, and use Zhang Zhengyou’s method to solve the internal parameters + distortion; the <b>external parameters</b> (the camera’s position relative to the world/robot arm) must be calibrated separately. The robot scene is called <b>hand-eye calibration</b>.</p>
+    <div class="fml">u = fx·X/Z + cx v = fy·Y/Z + cy Z = f·B/disparity (binocular)<i>Calibration: multiple checkerboards → internal parameters 3×3 + distortion coefficient; then calculate external parameters R,t</i></div>
+    <ul><li>Take 15~20 pictures of the checkerboard (multiple angles, different distances)</li><li>Calculate internal parameters + distortion (cv2.calibrateCamera)</li><li>Pay attention to the projection error (<0.5px is generally acceptable)</li><li>The robotic arm scene is relabeled as hand-eye (eye in hand/hand outside)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use it directly without standardizing distortion: the measurement error in the edge area is large (especially obvious with wide-angle lenses).</li><li>Hand-eye calibration is confused with camera intrinsic parameters: the intrinsic parameter is the camera itself, and the extrinsic parameter is the placement of the camera relative to the robot.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Focal length f=800, object distance Z=2m, object height 0.1m, how many pixels higher is the image in the picture?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">800 × 0.1 / 2 = <b>40 pixels</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Position estimation of <b>CV</b>, hand-eye calibration of <b>robot car</b>, and visual odometry of <b>robot</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-features-matching.html">← Previous · Feature points and matching</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="05-pnp-pose.html">Next · Pose estimation and PnP →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.f*x/p.z", "xr": [0.001, 0.4], "yr": [0, 200], "params": [{"k": "f", "l": "Focal length f (pixels)", "min": 300, "max": 1200, "step": 50, "v": 800}, {"k": "z", "l": "Object distance Z (meters)", "min": 0.5, "max": 3, "step": 0.1, "v": 1}], "probe": {"x": 1}, "xlab": "Actual height of object X (meters)", "ylab": "Image plane position u (pixels)", "ro": [{"l": "u", "e": "p.f*x/p.z", "d": 1, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

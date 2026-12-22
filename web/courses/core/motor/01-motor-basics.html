@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 电机学：从磁场到转矩 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 电机学：从磁场到转矩 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 1 章 / 共 12 章</div>
+    <h1>电机学：从磁场到转矩</h1>
+    <p class="sub">电机不是靠「电吸引电」转的，而是通电线圈在磁场里受到侧向力（左手定则）。转矩的大小正比于电流与磁场强度。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么转矩会随角度变化</h2>
+    <p>单匝线圈在磁场中受力：转矩 τ = B·I·A·sinθ。拖动<b>转角</b>滑块看转矩怎么变；把电流拖大看峰值。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="电机学：从磁场到转矩"></svg>
+      <figcaption><span>拖探针到 π（180°），转矩又回到 0</span><b id="cap">I=2.0A / B=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>电流在磁场里会被「推一把」</h2>
+    <p>通电导体在磁场中受力 <b>F = B·I·L</b>，做成线圈后产生转矩 <b>τ = B·I·A·sinθ</b>。θ=0（线圈平面与磁场平行）时转矩最大，θ=90° 时为 0——所以单匝线圈转半圈就会「卡住」，这就是为什么真实电机要有<b>换向</b>（有刷靠换向器，无刷靠电子换向）。</p>
+    <div class="fml">F = B·I·L        τ = B·I·A·sinθ        反电动势 e = B·L·v<i>转矩正比于电流；转速升高时反电动势增大，能灌入的电流变小，所以转速会自我限制</i></div>
+    <ul><li>记住三件事：电流生转矩、转起来生反电动势、两者方向相反</li><li>转矩常数 Kt 与反电动势常数 Ke 在 SI 单位下数值相等</li><li>判断方向：左手定则（或 F = I×B）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把「通电就转」当无条件：没有换向，线圈转半圈就反转。</li><li>用电压直接估转速：必须看反电动势（转速≈电压/Kv），加减速时会有偏差。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>同样的电机，电流加倍，转矩变成几倍？（其它不变）</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>2 倍</b>——转矩与电流成正比（τ ∝ I）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>后面所有换向与 FOC 都建立在这个 τ∝I 上；<b>电机驱动控制</b> 的力矩控制就是控制电流。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="02-h-bridge.html">下一讲 · 直流有刷电机与 H 桥 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.B*p.I*0.05*sin(x)", "xr": [0, 3.1416], "yr": [-0.5, 10], "params": [{"k": "I", "l": "电流 I (A)", "min": 0.2, "max": 5, "step": 0.2, "v": 2}, {"k": "B", "l": "磁场 B", "min": 0.2, "max": 1.2, "step": 0.1, "v": 0.6}], "probe": {"x": 1.5708}, "marks": [{"x": 1.5708, "l": "线圈与磁场平行：转矩最大", "c": "var(--accent-teal)"}], "xlab": "线圈转角 θ（弧度）", "ylab": "转矩 τ (N·m)", "ro": [{"l": "τ", "e": "p.B*p.I*0.05*sin(x)", "d": 2, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 Electrical Machinery: From Field to Torque · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 1 of 12</div>
+    <h1>Electrical Machinery: From Field to Torque</h1>
+    <p class="sub">The motor does not rotate by "electricity attracting electricity", but by the lateral force exerted on the energized coil in the magnetic field (left-hand rule). The magnitude of torque is proportional to the current and magnetic field strength.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why does torque change with angle?</h2>
+    <p>A single-turn coil experiences a force in a magnetic field: torque τ = B·I·A·sinθ. Drag the <b>Corner</b> slider to see how the torque changes; drag the current to see the peak value.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Electrical Machinery: From Field to Torque"></svg>
+      <figcaption><span>Drag the probe to π (180°) and the torque returns to 0</span><b id="cap_en">I=2.0A / B=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Electric current will be "pushed" in the magnetic field</h2>
+    <p>The energized conductor is subjected to force <b>F = B·I·L</b> in the magnetic field, and when made into a coil, a torque <b>τ = B·I·A·sinθ</b> is produced. The torque is maximum when θ=0 (the plane of the coil is parallel to the magnetic field), and it is 0 when θ=90° - so a single-turn coil will "get stuck" if it turns half a turn. This is why real motors must have <b>commutation</b> (with brushes, they rely on commutators, and without brushes, they rely on electronic commutation).</p>
+    <div class="fml">F = B·I·L τ = B·I·A·sinθ Back electromotive force e = B·L·v<i>Torque is proportional to current; when the speed increases, the back electromotive force increases and the current that can be injected becomes smaller, so the speed will limit itself.</i></div>
+    <ul><li>Remember three things: current produces torque, rotation produces counter electromotive force, and the two directions are opposite.</li><li>The torque constant Kt is numerically equal to the back electromotive force constant Ke in SI units.</li><li>Judgment direction: left-hand rule (or F = I×B)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of "turning when power is on" as unconditional: there is no commutation, and the coil will reverse after half a turn.</li><li>Use voltage to directly estimate the speed: you must look at the back electromotive force (speed ≈ voltage/Kv), and there will be a deviation during acceleration and deceleration.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>For the same motor, if the current is doubled, how many times the torque will be? (Others remain unchanged)</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>2 times</b> - Torque is proportional to current (τ ∝ I).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>All subsequent commutation and FOC are based on this τ∝I; the torque control of <b>motor drive control</b> is to control the current.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="02-h-bridge.html">Next · DC Brushed Motors and H-Bridges →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.B*p.I*0.05*sin(x)", "xr": [0, 3.1416], "yr": [-0.5, 10], "params": [{"k": "I", "l": "Current I (A)", "min": 0.2, "max": 5, "step": 0.2, "v": 2}, {"k": "B", "l": "Magnetic field B", "min": 0.2, "max": 1.2, "step": 0.1, "v": 0.6}], "probe": {"x": 1.5708}, "marks": [{"x": 1.5708, "l": "Coil parallel to magnetic field: maximum torque", "c": "var(--accent-teal)"}], "xlab": "Coil rotation angle θ (radians)", "ylab": "Torque τ (N·m)", "ro": [{"l": "τ", "e": "p.B*p.I*0.05*sin(x)", "d": 2, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

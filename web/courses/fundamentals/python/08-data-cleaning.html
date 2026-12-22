@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 数据清洗：脏数据怎么修 · Python编程基础（含数据分析）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 数据清洗：脏数据怎么修 · Python编程基础（含数据分析）">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python编程基础（含数据分析） · 第 8 章 / 共 10 章</div>
+    <h1>数据清洗：脏数据怎么修</h1>
+    <p class="sub">真实数据几乎不会是干净的：有空值、有重复登记、有把温度写成 <code>'--'</code> 的、还有明显偏离的极端值。清洗不是「删掉麻烦」，而是<b>每个处理都要有理由</b>。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>四类脏数据分别怎么处理</h2>
+    <p>点「下一步」看四种典型问题、检测方法和处理选项，以及各自的代价。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="数据清洗：脏数据怎么修"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先看脏在哪，再决定丢还是补</h2>
+    <p>清洗有四步套路：<b>看</b>（info/describe/isna/duplicated）→ <b>转</b>（<code>pd.to_numeric(errors='coerce')</code> 把脏字符变 NaN）→ <b>补或删</b>（缺失可按均值/前后值填，也可删；异常先定规则再处理）→ <b>记</b>（把每一步处理写进注释或日志，注明影响行数）。关键是<b>处理顺序</b>：先转类型再处理缺失，否则统计量会被脏值带偏。</p>
+    <ul><li>打印 shape、info()、isna().sum()、describe()</li><li>统一类型：magic 字符用 <code>errors='coerce'</code> 变 NaN</li><li>按业务定规则处理缺失与异常，并记录行数变化</li><li>把结果另存一份，原始文件<b>不要改</b></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>先 fillna 再转类型：均值为 NaN 或被字符串污染。</li><li>用「均值填充」却不看分布：偏态数据用中位数更合适，最好在报告里说明。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么建议先转类型、再处理缺失？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为 <code>'--'</code> 这类值会让整列变成 object，均值/方差都算不了；转成 NaN 后才能正常统计与填充。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 的数据预处理、<b>端侧部署</b> 的数据集与校准集质量、任何训练前的准备步骤。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-pandas.html">← 上一讲 · Pandas：把表格当对象</a><a class="btn" href="../python.html">返回课程目录</a><a class="btn pri" href="09-descriptive-stats.html">下一讲 · 描述统计与分组对比 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "丢掉会少样本，填补会引入假设——要写明理由", "steps": [{"t": "① 缺失值：df.isna().sum() 发现 temp 有 2 个空", "d": {"检测": "isna().sum()", "选项 A": "dropna 丢这 2 行", "选项 B": "fillna(均值)", "代价": "丢样本 vs 引入均值假设"}, "hi": ["选项 A", "选项 B"]}, {"t": "② 重复：df.duplicated().sum() 发现 3 条重复", "d": {"检测": "duplicated()", "处理": "drop_duplicates()", "注意": "按哪些列算重复"}, "hi": ["处理"]}, {"t": "③ 类型错：'--' 让 temp 变成 object 型", "d": {"问题": "'--' 不是数字", "处理": "pd.to_numeric(errors='coerce')", "结果": "变 NaN 再按缺失处理"}, "hi": ["处理"]}, {"t": "④ 异常值：温度 99.9 明显不合理", "d": {"检测": "箱线图 / 3σ / 业务范围", "处理": "截断或剔除并记录", "别做": "悄悄删掉"}, "hi": ["处理"]}, {"t": "⑤ 写一份清洗记录：每步改了什么、多少行受影响", "d": {"记录": "缺失 2 / 重复 3 / 异常 1", "好处": "别人能复现", "输出": "clean.csv"}, "hi": ["好处"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Data Cleaning: How to Repair Dirty Data · Python Programming Basics (incl. Data Analysis)" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python Programming Basics (incl. Data Analysis) · Chapter 8 of 10</div>
+    <h1>Data Cleaning: How to Repair Dirty Data</h1>
+    <p class="sub">Real data is rarely clean: there are null values, duplicate entries, temperatures written as <code>'--'</code>, and extreme values ​​that deviate significantly. Cleaning is not about "deleting troubles", but about <b>having a reason for every action</b>.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to deal with the four types of dirty data respectively</h2>
+    <p>Click "Next" to see four typical problems, detection methods and treatment options, as well as their respective costs.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Data Cleaning: How to Repair Dirty Data"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>First look at where the dirt is, and then decide whether to throw it away or replace it.</h2>
+    <p>There are four steps for cleaning: <b>Look</b> (info/describe/isna/duplicated) → <b>Transfer</b> (<code>pd.to_numeric(errors='coerce')</code> to change dirty characters into NaN) → <b>Fill or delete</b> (Missing values can be filled in by mean/previous and previous values, or deleted; exceptions can be handled according to rules first)→ <b>Note</b> (write each step of processing in comments or logs, indicating the number of lines affected). The key is the <b>processing order</b>: convert the type first and then process the missing data, otherwise the statistics will be biased by dirty values.</p>
+    <ul><li>Print shape, info(), isna().sum(), describe()</li><li>Unified type: magic characters use <code>errors='coerce'</code> to change to NaN</li><li>Handle deficiencies and exceptions according to business rules, and record changes in the number of rows</li><li>Save the result in another copy and <b>do not change</b> the original file.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Fillna first and then convert the type: the mean value is NaN or contaminated by strings.</li><li>Use "mean filling" without looking at the distribution: it is more appropriate to use the median for skewed data, and it is best to explain it in the report.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is it recommended to convert the type first and then deal with the defects?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because <code>'--'</code> this type of value will turn the entire column into an object, and the mean/variance cannot be calculated; only after it is converted into NaN can normal statistics and filling be achieved.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Data preprocessing for <b>ML/DL</b>, data set and calibration set quality for <b>end-side deployment</b>, and preparation steps before any training.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-pandas.html">← Previous · Pandas: treating tables as objects</a><a class="btn" href="../python.html">Course outline</a><a class="btn pri" href="09-descriptive-stats.html">Next · Descriptive statistics and group comparisons →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Throwing away will result in fewer samples, and filling in will introduce assumptions - the reasons must be stated", "steps": [{"t": "① Missing values: df.isna().sum() found that temp has 2 nulls", "d": {"Detection": "isna().sum()", "Option A": "dropna drop these 2 lines", "Option B": "fillna(mean)", "cost": "Losing samples vs introducing mean assumption"}, "hi": ["Option A", "Option B"]}, {"t": "② Duplication: df.duplicated().sum() found 3 duplicates", "d": {"Detection": "duplicated()", "deal with": "drop_duplicates()", "Notice": "By which columns are duplicates calculated?"}, "hi": ["deal with"]}, {"t": "③ Type error: '--' makes temp become object type", "d": {"question": "'--' is not a number", "deal with": "pd.to_numeric(errors='coerce')", "result": "Change to NaN and then treat it as missing"}, "hi": ["deal with"]}, {"t": "④ Outlier: Temperature 99.9 is obviously unreasonable", "d": {"Detection": "Box plot / 3σ / Business scope", "deal with": "Truncate or eliminate and log", "Don't do it": "Delete quietly"}, "hi": ["deal with"]}, {"t": "⑤ Write a cleaning record: what was changed in each step and how many lines were affected", "d": {"Record": "Missing 2 / Duplicate 3 / Abnormal 1", "benefit": "Others can reproduce it", "output": "clean.csv"}, "hi": ["benefit"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

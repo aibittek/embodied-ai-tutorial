@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 机器人怎么知道自己在哪：感知与估计 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 机器人怎么知道自己在哪：感知与估计 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 1 章 / 共 12 章</div>
+    <h1>机器人怎么知道自己在哪：感知与估计</h1>
+    <p class="sub">编码器说走了 1 米，但轮子打滑了；激光说前面 2 米有墙，但角度有噪声。导航的第一课：区分「量测」和「估计」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么不能直接用传感器读数当真实状态</h2>
+    <p>看「真值 / 量测 / 估计」三条线：量测有噪声，估计是融合后的结果。拖动噪声大小看估计怎么被拖偏。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="机器人怎么知道自己在哪：感知与估计"></svg>
+      <figcaption><span>把噪声拖大、K 拖大，看估计抖得多厉害</span><b id="cap">K=0.30 / 噪声 0.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>量到的不等于真的</h2>
+    <p>导航里几乎所有量都是带噪声的：轮速积分会累积误差（打滑、轮径误差），激光/视觉有测量噪声。所以状态不是「读来的」，而是<b>估出来的</b>：用运动模型预测 + 用观测修正（卡尔曼/粒子滤波）。衡量估计好坏用<b>不确定度</b>（方差）表示，这也是 SLAM 输出里必带协方差的原因。</p>
+    <div class="fml">运动模型：xₖ = f(xₖ₋₁, uₖ) + 噪声        观测模型：zₖ = h(xₖ) + 噪声<i>估计 = 预测（模型） ⊕ 修正（观测），按不确定度加权</i></div>
+    <ul><li>列清状态量（x, y, θ 或位姿+速度）</li><li>写运动模型（里程计）与观测模型（雷达/视觉）</li><li>用滤波器融合两者</li><li>把不确定度一起输出，供上层决策</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把里程计当精确位移：它靠轮子，打滑/爬坡误差很大。</li><li>忘了坐标系与时间戳：量测与状态不在同一时刻，融合反而不准。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>轮式里程计最容易在什么情况下出错？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">打滑、原地转向、地面不平、轮径误差——这些都会让积分位移偏离真实值。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>SLAM</b> 与 <b>定位</b> 的全部算法；<b>机器人技术基础</b> 的状态估计与卡尔曼滤波在这里落地。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="02-lidar-pointcloud.html">下一讲 · 激光雷达与点云基础 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y + p.k*(p.z + p.n*sin(t*2.1) - y)", "init": 1, "n": 30, "maxN": 60, "params": [{"k": "k", "l": "增益 K（信观测程度）", "min": 0.05, "max": 1, "step": 0.05, "v": 0.3}, {"k": "n", "l": "量测噪声幅度", "min": 0, "max": 0.8, "step": 0.05, "v": 0.3}, {"k": "z", "l": "观测值 z", "min": 1, "max": 5, "step": 0.1, "v": 3}], "xlab": "更新步数", "ylab": "位置估计 (m)", "target": 1, "targetLabel": "真值", "ro": [{"l": "估计", "e": "y", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 How does a robot know where it is: perception and estimation · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 1 of 12</div>
+    <h1>How does a robot know where it is: perception and estimation</h1>
+    <p class="sub">The encoder says it has traveled 1 meter, but the wheels are slipping; the laser says there is a wall 2 meters ahead, but there is noise at the angle. The first lesson in navigation: distinguish between "measurement" and "estimate".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t we directly use sensor readings as the real state?</h2>
+    <p>Look at the three lines of "true value/measurement/estimation": the measurement is noisy, and it is estimated to be the result of fusion. Drag the noise size to see how the estimate is dragged off.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="How does a robot know where it is: perception and estimation"></svg>
+      <figcaption><span>Increase the noise and K to see how severe the vibration is.</span><b id="cap_en">K=0.30 / noise 0.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>What is measured does not mean it is true</h2>
+    <p>Almost all quantities in navigation are noisy: wheel speed integration will accumulate errors (slip, wheel diameter error), and laser/vision has measurement noise. Therefore, the state is not "read", but <b>estimated</b>: predicted by the motion model + corrected by observation (Kalman/particle filter). The quality of the estimate is expressed by <b>uncertainty</b> (variance), which is why covariance must be included in the SLAM output.</p>
+    <div class="fml">Motion model: xₖ = f(xₖ₋₁, uₖ) + noise Observation model: zₖ = h(xₖ) + noise<i>Estimate = Prediction (model) ⊕ Revision (observation), weighted by uncertainty</i></div>
+    <ul><li>List the state quantities (x, y, θ or pose + velocity)</li><li>Write motion model (odometer) and observation model (radar/vision)</li><li>Fusion of the two using a filter</li><li>Output the uncertainty together for decision-making by the upper level</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of the odometer as a precise displacement: it relies on wheels, and the slip/climb error is large.</li><li>Forget the coordinate system and timestamp: the measurement and status are not at the same time, and the fusion will be inaccurate.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Under what circumstances are wheel odometers most likely to make errors?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Skidding, turning in place, uneven ground, wheel diameter errors - these will cause the integrated displacement to deviate from the true value.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>All algorithms of <b>SLAM</b> and <b>Position</b>; state estimation and Kalman filtering of <b>Basics of Robotics</b> are implemented here.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="02-lidar-pointcloud.html">Next · Lidar and point cloud basics →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y + p.k*(p.z + p.n*sin(t*2.1) - y)", "init": 1, "n": 30, "maxN": 60, "params": [{"k": "k", "l": "Gain K (degree of confidence in observation)", "min": 0.05, "max": 1, "step": 0.05, "v": 0.3}, {"k": "n", "l": "Measure noise amplitude", "min": 0, "max": 0.8, "step": 0.05, "v": 0.3}, {"k": "z", "l": "Observations z", "min": 1, "max": 5, "step": 0.1, "v": 3}], "xlab": "Update step count", "ylab": "Position estimate (m)", "target": 1, "targetLabel": "truth value", "ro": [{"l": "estimate", "e": "y", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

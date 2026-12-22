@@ -1,0 +1,840 @@
+{
+ "course": {
+  "slug": "ml-dl",
+  "code": "CORE-AI-01",
+  "name": "机器学习与深度学习",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "02",
+   "slug": "linear-regression",
+   "t": "Linear regression and least squares",
+   "h2": "Find the best straight line",
+   "hook": "Predicting resistance from temperature: The scatter points lie roughly on a line. Linear regression is to find the straight line with the smallest sum of squared errors.",
+   "q": "How are slope and intercept calculated?",
+   "why": "The points on the point chart cannot be changed, but drag <b>w</b> and <b>b</b> to see how the sum of squared errors changes.",
+   "fig": {
+    "k": "plot",
+    "fx": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)",
+    "xr": [
+     0,
+     2
+    ],
+    "showSlope": true,
+    "probe": {
+     "x": 1.3
+    },
+    "xlab": "slope w (b fixed to 1)",
+    "ylab": "sum of squared errors",
+    "ro": [
+     {
+      "l": "SSE",
+      "e": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)",
+      "c": "am"
+     }
+    ],
+    "cap": "w=1.30",
+    "tip": "Drag to the bottom (w≈1), the tangent line is horizontal"
+   },
+   "idea": "Model ŷ = w·x + b, loss L = Σ(ŷ−y)². Find the partial derivative of w and b and set it to 0 to get a closed-form solution; use gradient descent iteration when the amount of data is large or the model is nonlinear. Linear regression is the starting point of all regression/neural networks: one layer of linear + squared loss is it.",
+   "fml": [
+    "ŷ = wx + b L = (1/N)Σ(ŷᵢ − yᵢ)² Closed form: w* = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²",
+    "SSE is a parabola for w, and the bottom is the optimal solution"
+   ],
+   "steps": [
+    "Writing models and losses",
+    "Derivatives or iterations (gradient descent)",
+    "Check whether the residuals are randomly distributed (whether there is systematic bias)",
+    "Assessment: MSE, MAE, R²"
+   ],
+   "pit": [
+    "Only pursue the minimum training error: overfitting (next chapter).",
+    "Treat correlation as causation: a good fit does not mean that x causes y."
+   ],
+   "quiz": [
+    "If the loss is changed from the sum of squares to the sum of absolute values, will the optimal straight line change?",
+    "Yes - L1 (absolute value) is not sensitive to outliers, and the fitting results may be different (this is the idea of ​​robust regression)."
+   ],
+   "app": "<b>ML/DL</b> All subsequent models; calibration curve fitting of <b>Basics of Robotics</b>, least squares of <b>AI Mathematics</b>."
+  },
+  {
+   "no": "03",
+   "slug": "gradient-descent-loop",
+   "t": "Gradient descent and training loops",
+   "h2": "There are four steps in a round of training: forward, loss, reverse, and update.",
+   "hook": "The real model has no closed-form solution and can only \"go down the mountain step by step.\" A training cycle is simply doing these four things over and over again.",
+   "q": "What are learning rate, batch, and epoch?",
+   "why": "Drag the learning rate and batch size to see the convergence curve: too slow and too oscillating; the batch determines how many samples are used in each step.",
+   "fig": {
+    "k": "iters",
+    "step": "y - p.lr*(2*y)",
+    "init": 3,
+    "n": 30,
+    "maxN": 80,
+    "params": [
+     {
+      "k": "lr",
+      "l": "learning rate",
+      "min": 0.01,
+      "max": 1.15,
+      "step": 0.01,
+      "v": 0.15
+     }
+    ],
+    "xlab": "Number of iteration steps",
+    "ylab": "Parameter y",
+    "target": 0,
+    "targetLabel": "optimal",
+    "ro": [
+     {
+      "l": "Next step",
+      "e": "-p.lr*2*y",
+      "c": "b"
+     }
+    ],
+    "cap": "lr=0.15",
+    "tip": "Drag it above 1.0 to see the curve diverge"
+   },
+   "idea": "Training loop: <code>Forward → Calculate loss → Backpropagation to find gradient → Optimizer updates parameters</code>. <b>Learning rate</b> determines the step size; <b>batch size</b> determines how many samples are used in each step (large batches have stable gradients and large memory; small batches have high noise and may generalize better); <b>epoch</b> is to pass the entire data set. The framework is <code>optimizer.zero_grad(); loss.backward(); optimizer.step()</code>.",
+   "fml": [
+    "θ ← θ − η·∇L(θ) Each step processes batch samples; epoch = data set size / batch",
+    "In practice: Adam with a cosine or step learning-rate decay"
+   ],
+   "steps": [
+    "Write the dataset/loader, model, loss, and optimizer",
+    "Loop: zero_grad → forward → loss → backward → step",
+    "Evaluate on the validation set every epoch",
+    "Read the loss curve to judge whether the learning rate is right"
+   ],
+   "pit": [
+    "Forgot optimizer.zero_grad(): Gradient accumulation, the more you train, the weirder it gets.",
+    "Tuning hyperparameters on the test set: your final evaluation is no longer honest."
+   ],
+   "quiz": [
+    "Why does the larger the batch, the slower each step but the more stable the gradient?",
+    "The gradient is the average over the samples in the batch. More samples mean lower variance (less noise), but the compute cost grows in proportion."
+   ],
+   "app": "The training of all <b>ML/DL</b> models; the policy update of <b>Reinforcement Learning</b> is also the same cycle."
+  },
+  {
+   "no": "04",
+   "slug": "logistic-crossentropy",
+   "t": "Classification and logistic regression: cross-entropy",
+   "h2": "Turning scores into probabilities: the sigmoid",
+   "hook": "A linear model can output any real number, but the question \"is this a red light?\" needs a probability between 0 and 1. The sigmoid squashes the score into (0, 1), and cross-entropy measures how far the predicted probability is from the label.",
+   "q": "Why cross-entropy instead of squared error?",
+   "why": "Drag <b>z</b> (the model score) to see how σ(z) changes with the loss −log σ: the loss grows quickly when the prediction is wrong.",
+   "fig": {
+    "k": "plot",
+    "fx": "-log(1/(1+exp(-x)))",
+    "xr": [
+     -5,
+     5
+    ],
+    "yr": [
+     0,
+     6
+    ],
+    "params": [],
+    "probe": {
+     "x": -2
+    },
+    "xlab": "Model score z (true label = 1)",
+    "ylab": "Cross-entropy loss −log σ(z)",
+    "ro": [
+     {
+      "l": "σ(z)",
+      "e": "1/(1+exp(-x))",
+      "d": 3,
+      "c": "b"
+     },
+     {
+      "l": "loss",
+      "e": "-log(1/(1+exp(-x)))",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "z=-2.00",
+    "tip": "The more negative z is (the more confidently wrong), the larger the loss"
+   },
+   "idea": "Logistic regression: <code>p = σ(w·x + b)</code>, <code>σ(z)=1/(1+e⁻ᶻ)</code>. The loss is cross-entropy <b>L = −[y log p + (1−y) log(1−p)]</b>. Its gradient with respect to the score z is <code>p − y</code> — clean, and unlike squared error it does not vanish in the saturated region. For multiple classes, use <b>softmax</b> to produce a probability vector, then cross-entropy.",
+   "fml": [
+    "p = σ(z),  z = w·x + b        L = −[y·log p + (1−y)·log(1−p)]        ∂L/∂z = p − y",
+    "Accuracy is not enough: for multi-class problems look at precision/recall, the confusion matrix, and mAP"
+   ],
+   "steps": [
+    "Two classification: Sigmoid + cross entropy; multiple classification: softmax + cross entropy",
+    "Pick a threshold (0.5 by default, adjustable)",
+    "Read the confusion matrix and precision/recall",
+    "For imbalanced data, use class weights or resampling"
+   ],
+   "pit": [
+    "Looking only at accuracy: with imbalanced classes (99% normal), predicting \"normal\" every time already gives 99%.",
+    "Fix the threshold at 0.5: Safety-related tasks often require higher recall."
+   ],
+   "quiz": [
+    "The model outputs z=0 (σ=0.5), the true label y=1, what is the cross-entropy loss?",
+    "L = −log(0.5) = <b>0.693</b> (approximately ln2)."
+   ],
+   "app": "Classification/detection loss of <b>computer vision</b>, accuracy evaluation of <b>end-side deployment</b>, fault classification of <b>robot</b>."
+  },
+  {
+   "no": "05",
+   "slug": "overfitting",
+   "t": "Overfitting, regularization and data partitioning",
+   "h2": "99% of the training set and 60% of the test set are typical overfitting",
+   "hook": "The model \"memorizes\" the training data and reveals its secrets when encountering new data. The judgment method is to set aside the verification set; the countermeasures are regularization, early stopping, and data enhancement.",
+   "q": "How do you know the model is overfitting?",
+   "why": "Drag the number of training rounds to see the training/verification curve: the training loss keeps decreasing, and the verification loss first decreases and then increases - that inflection point is where it should stop.",
+   "fig": {
+    "k": "plot",
+    "fx": "exp(-0.9*x)+0.35+0.12*x*x",
+    "xr": [
+     0,
+     6
+    ],
+    "yr": [
+     0,
+     2.5
+    ],
+    "params": [],
+    "probe": {
+     "x": 3
+    },
+    "marks": [
+     {
+      "x": 3.2,
+      "l": "Verify the lowest point of loss",
+      "c": "var(--accent-teal)"
+     }
+    ],
+    "xlab": "Number of training rounds (epoch)",
+    "ylab": "loss",
+    "ro": [
+     {
+      "l": "Validation loss",
+      "e": "exp(-0.9*x)+0.35+0.12*x*x",
+      "c": "am"
+     }
+    ],
+    "cap": "epoch=3.0",
+    "tip": "If the loss starts to rise, you should stop early."
+   },
+   "idea": "Overfitting = the model is too memorable, has too little data, or has too much noise. Countermeasures: <b>More data/enhancement</b>, <b>Regular (L2/Dropout)</b>, <b>Early stopping</b>, <b>Simplified model</b>. The data must be divided into three parts: training (learning), verification (selecting super parameters/early stopping), and testing (final evaluation, only viewed once). <b>Data leakage</b> (preprocessing uses full statistics, time series uses future information) is the most commonly ignored pitfall.",
+   "fml": [
+    "L2: L + λ‖w‖² Dropout: Activation of p proportion randomly set to zero during training",
+    "Division: train / val / test; the time series must be cut according to time and cannot be randomly disrupted"
+   ],
+   "steps": [
+    "Segment the data first, then talk about the model",
+    "See if the training/validation curve bifurcates",
+    "Add regularization/enhancement/early stop",
+    "In the end, it was only evaluated once in the test set"
+   ],
+   "pit": [
+    "Use the test set to repeatedly adjust parameters: the test set is \"dirty\" and the reported indicators are optimistic.",
+    "Preprocessing (normalization) is done before splitting: statistics leak into the validation set."
+   ],
+   "quiz": [
+    "What does it mean that the verification loss first drops and then rises?",
+    "The model begins to <b>overfit</b>: it continues to get better on the training set, but generalizes to new data and becomes worse, and it should stop early at the lowest point."
+   ],
+   "app": "The entire training process of <b>ML/DL</b>, data enhancement of <b>computer vision</b>, and generalization of <b>robots</b> to actual scenarios."
+  },
+  {
+   "no": "06",
+   "slug": "nn-backprop",
+   "t": "Neural Networks: Layers, Activations, Backpropagation",
+   "h2": "One layer = matrix multiplication + activation, stacked to bend",
+   "hook": "Linear models can only draw straight lines. Add a nonlinear activation and stack two layers to form an arbitrary shape - this is a neural network.",
+   "q": "Why is there no activation function equal to one layer?",
+   "why": "Click \"Next\" to see how the two-layer network bends a straight line into a curve (space distortion of the hidden layer).",
+   "fig": {
+    "k": "steps",
+    "hint": "Activation provides nonlinearity; without it, multilayer multiplication is still a matrix",
+    "steps": [
+     {
+      "t": "① Input x=(x1,x2) → linear layer z = W1·x + b1",
+      "d": {
+       "Dimensions": "2→2",
+       "effect": "Rotate/stretch space"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "② Activate ReLU: negative changes to 0 (fold it)",
+      "d": {
+       "Effect": "The space is \"folded\" in half",
+       "Purpose": "Introducing non-linearity"
+      },
+      "hi": [
+       "Purpose"
+      ]
+     },
+     {
+      "t": "③ Second layer W2·h + b2: Recombine",
+      "d": {
+       "result": "decision boundary polyline",
+       "ability": "Piecewise linear"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "④ Output layer + Sigmoid: Give probability",
+      "d": {
+       "output": "0~1",
+       "loss": "cross entropy"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "⑤ If activation is removed: two layers of multiplication = a matrix or a straight line",
+      "d": {
+       "in conclusion": "deep failure",
+       "so": "Each layer must have nonlinearity"
+      },
+      "hi": [
+       "in conclusion"
+      ]
+     }
+    ]
+   },
+   "idea": "One layer = <b>z = Wx + b</b> (linear) + activation (nonlinear, like ReLU). <b>Backpropagation</b> is the chain rule: starting from the loss, multiplying the local derivatives layer by layer (for W is the transpose of the input, for the input is the weight transpose × activation derivative) to get the gradient. The deeper the layers and the wider each layer, the stronger the function expression ability, but it requires more data and computing power.",
+   "fml": [
+    "z = Wx + b,  h = ReLU(z)        ∂L/∂W = δ·xᵀ,  δ = (Wᵀδ_next) ⊙ σ′(z)",
+    "ReLU derivative: z>0 is 1, otherwise 0; Sigmoid derivative: σ(1−σ)"
+   ],
+   "steps": [
+    "First run through a small network with 1 hidden layer (such as 8 neurons)",
+    "Confirm that data that are linearly inseparable such as \"XOR\" can be fitted",
+    "See if the weights/gradients are functioning properly",
+    "Widen and deepen layer by layer, observe the verification set"
+   ],
+   "pit": [
+    "All layers use linear activation: equivalent to a single layer, no matter how long you train, you will never learn nonlinearity.",
+    "Gradient is too small/NaN: Check learning rate, initialization (Xavier/He), normalization."
+   ],
+   "quiz": [
+    "Why is a multi-layer network without the activation function equivalent to a single layer?",
+    "Matrix multiplication satisfies the associative law: W2(W1x) = (W2W1)x, which is still a linear transformation."
+   ],
+   "app": "<b>ML/DL</b>’s subsequent CNN/Transformer all rely on it; the same goes for <b>Robot</b>’s VLA model. </br>"
+  },
+  {
+   "no": "07",
+   "slug": "pytorch-mlp",
+   "t": "Implementing an MLP from scratch (PyTorch basics)",
+   "h2": "Four-piece set: data, model, loss, optimizer",
+   "hook": "There is a fixed skeleton for writing PyTorch code: Dataset/DataLoader, nn.Module, loss, and optimizer. Remember these four-piece set, any model can be used.",
+   "q": "Which lines should be written for a training loop?",
+   "why": "Click \"Next\" to see the minimum runnable PyTorch training code skeleton and the role of each line.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Each step requires zero_grad; evaluation requires model.eval() + no_grad",
+    "nodes": [
+     {
+      "n": "DataLoader",
+      "d": "Batch sampling"
+     },
+     {
+      "n": "model(x)",
+      "d": "forward"
+     },
+     {
+      "n": "loss",
+      "d": "Calculate loss"
+     },
+     {
+      "n": "backward",
+      "d": "reverse"
+     },
+     {
+      "n": "optim.step",
+      "d": "renew"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① DataLoader organizes data sets into batches and automatically shuffles them"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② model(x): forward calculation layer by layer to obtain predictions"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ loss = criterion(out, y) (when using CrossEntropyLoss for classification, please note that it has built-in softmax)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ optimizer.zero_grad() → loss.backward(): Clear zero first and then accumulate gradients"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ optimizer.step(): Update parameters according to gradient; model.eval() + torch.no_grad() during evaluation"
+     }
+    ]
+   },
+   "idea": "The training code skeleton is fixed: <code>for x,y in loader: optimizer.zero_grad(); out = model(x); loss = crit(out,y); loss.backward(); optimizer.step()</code>. Note two points: <b>Gradient is cumulative</b>, so each step must be <code>zero_grad</code>; <b>Evaluation requires eval + no_grad</b>, otherwise the Dropout/BN behavior will be different and the calculation graph will be built.",
+   "fml": [
+    "loss.backward() accumulates gradients; optimizer.zero_grad() clears; optimizer.step() updates",
+    "nn.CrossEntropyLoss = LogSoftmax + NLLLoss (the input is logits, don’t softmax yourself)"
+   ],
+   "steps": [
+    "Define Dataset and DataLoader",
+    "Definition nn.Module(forward)",
+    "Choosing Loss and Optimizer",
+    "Write loop, look at loss, save weights"
+   ],
+   "pit": [
+    "Forget zero_grad: the gradients get bigger and bigger.",
+    "Probability after passing softmax to CrossEntropyLoss: training becomes slower and may not converge."
+   ],
+   "quiz": [
+    "Why must optimizer.zero_grad() be used first in the training loop?",
+    "The gradient of PyTorch defaults to <b>accumulation</b>; if not cleared, the gradient of the previous step will be used together, and the parameter update direction will be wrong."
+   ],
+   "app": "The experimental codes of <b>Computer Vision, NLP, and Reinforcement Learning</b> are all based on this skeleton."
+  },
+  {
+   "no": "08",
+   "slug": "cnn",
+   "t": "CNN: convolution, pooling, receptive field",
+   "h2": "Partial view, shared weight: this is how images should be calculated",
+   "hook": "Connect the entire graph and the number of parameters explodes. Convolution uses a small window to slide on the graph, and the same set of weights looks at all positions - it has fewer parameters and comes with translation invariance.",
+   "q": "How to calculate the convolution output size and what is the receptive field?",
+   "why": "Click \"Next\" to see the convolution kernel sliding window, output size formula and receptive field growth.",
+   "fig": {
+    "k": "steps",
+    "hint": "Output size = (H − K + 2P)/S + 1",
+    "steps": [
+     {
+      "t": "① 5×5 input, 3×3 convolution kernel, stride 1, no padding",
+      "d": {
+       "enter": "5×5",
+       "Convolution kernel": "3×3",
+       "output": "3×3"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "② Each output = corresponds to a 3×3 window multiplied item by item and then summed",
+      "d": {
+       "calculate": "9 multiplications and additions",
+       "shared": "same set of weights"
+      },
+      "hi": [
+       "shared"
+      ]
+     },
+     {
+      "t": "③ Add same padding=1: the output is still 5×5",
+      "d": {
+       "output": "5×5",
+       "cost": "Edge padding"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "④ Pooling 2×2 reduces the size by half, and the parameter is 0",
+      "d": {
+       "effect": "Downsampling, increasing receptive field",
+       "Way": "max/avg"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "⑤ Stack three layers 3×3: Receptive field 7×7 (+2 for each layer)",
+      "d": {
+       "receptive field": "3 → 5 → 7",
+       "significance": "See the “big picture” at a deeper level"
+      },
+      "hi": [
+       "receptive field"
+      ]
+     }
+    ]
+   },
+   "idea": "The key to convolution is <b>local connection + weight sharing</b>: the same convolution kernel sweeps the entire image, and each point output is its response to a local window. Output size<b>(H−K+2P)/S+1</b>. <b>Pooling</b> downsamples and enlarges the receptive field. After stacking multiple layers, the receptive field becomes larger. The shallow layers can see edges/textures, and the deep layers can see objects. This is the inductive bias of CNNs: the image is local and translation-invariant.",
+   "fml": [
+    "out = (H − K + 2P)/S + 1 Parameter quantity = C_out × C_in × K × K",
+    "Receptive field: Each time you add a layer of K×K (stride 1), the receptive field + (K−1)"
+   ],
+   "steps": [
+    "Start with LeNet style (conv→pool→conv→pool→fc)",
+    "Pay attention to the changes in channel number and size",
+    "Use batch norm + ReLU",
+    "Residual connection (ResNet) solves the degradation when going deeper"
+   ],
+   "pit": [
+    "Miscalculating the parameters of the fully connected layer: number of channels × feature map area × number of outputs, which is often a memory bottleneck.",
+    "After pooling, I forgot to flatten the feature map and then enter the full connection."
+   ],
+   "quiz": [
+    "32×32 input, 3×3 convolution, stride 1, no padding, what is the output size?",
+    "(32−3)/1 + 1 = <b>30×30</b>。"
+   ],
+   "app": "Detection/segmentation of <b>computer vision</b>, model compression of <b>end-side deployment</b> (CNN is the main force), and visual perception of <b>robots</b>."
+  },
+  {
+   "no": "09",
+   "slug": "training-tips",
+   "t": "Training techniques: normalization, learning rate, Adam",
+   "h2": "When training does not converge, in what order should we check?",
+   "hook": "There are almost always fixed reasons why training does not converge: the data is not normalized, the learning rate is too large, the loss explodes, and the labels are misplaced. Checking from a list is faster than trying blindly.",
+   "q": "Checks that should be done at the first level and checks that should be done at the last level",
+   "why": "Click \"Next\" to see the order of the checklist.",
+   "fig": {
+    "k": "steps",
+    "hint": "First let the model \"overfit a small batch\" - this is the strongest self-test",
+    "steps": [
+     {
+      "t": "① Check input and labels: Are they normalized? Are the labels aligned?",
+      "d": {
+       "enter": "[0,1] or normalized",
+       "Label": "Shape/Order"
+      },
+      "hi": [
+       "enter"
+      ]
+     },
+     {
+      "t": "② Overfitting a small batch: Can 8 samples be trained to be 100% correct?",
+      "d": {
+       "able": "There is no problem with the code",
+       "cannot": "There is a bug"
+      },
+      "hi": [
+       "able"
+      ]
+     },
+     {
+      "t": "③ Learning rate: Try starting from 1e-3 to see if the loss decreases; if it is too high, it will be NaN",
+      "d": {
+       "symptom": "loss becomes NaN/shocks"
+      },
+      "hi": [
+       "symptom"
+      ]
+     },
+     {
+      "t": "④ Normalization/BN, weight initialization, gradient clipping",
+      "d": {
+       "effect": "stable training",
+       "gradient": "Crop to 1.0"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "⑤ Add scheduling: cosine annealing/step decay for a more stable ending",
+      "d": {
+       "Effect": "In the later period, the loss will be reduced a little further."
+      },
+      "hi": [
+       "Effect"
+      ]
+     }
+    ]
+   },
+   "idea": "Checking order: <b>Data (normalization/label) → Mini-batch overfitting test → Learning rate → Initialization/BN/Gradient clipping → Learning rate scheduling</b>. The most effective self-test is \"can you train 8 samples to 100%\" - even if you can't do this, it means there is a bug in the code or data, and there is no need to check the super parameters. Adam is not sensitive to learning rate but has pitfalls (use AdamW with weight decay).",
+   "steps": [
+    "First run through the overfitting test of 8 samples",
+    "Confirm input normalization and label alignment",
+    "The learning rate starts with 1e-3, combined with warmup",
+    "Monitor gradient norm and clip if necessary"
+   ],
+   "pit": [
+    "Direct training without normalization: the input scale is 1000 times different and the gradient direction is skewed.",
+    "Only look at the final loss and not the middle: NaN usually appears early, and stopping early can save time."
+   ],
+   "quiz": [
+    "What does it mean that \"8 samples can't be trained to 100%\"?",
+    "If there are <b>bugs</b> in the code or data (such as wrong labels, wrong dimensions, and no gradient returned), it is not a hyperparameter problem."
+   ],
+   "app": "<b>ML/DL/RL</b> are all trained; the training-quantification process of <b>device-side deployment</b> also relies on stable training."
+  },
+  {
+   "no": "10",
+   "slug": "transformer-attention",
+   "t": "Getting Started with Transformer and Attention",
+   "h2": "Each word \"asks\" other words: How related are you to me?",
+   "hook": "Who does \"it\" refer to in a sentence? Previous context. The attention mechanism allows each position to score (relevance) all positions, and then sums them up weighted by the scores.",
+   "q": "What are the three vectors Q/K/V doing respectively?",
+   "why": "Click \"Next\" to see the three steps of self-attention: scoring, softmax, and weighting.",
+   "fig": {
+    "k": "steps",
+    "hint": "Similarity = Q·K / √d_k, softmax and then weight",
+    "steps": [
+     {
+      "t": "① Each word generates three vectors Q, K, and V",
+      "d": {
+       "Q": "what am i looking for",
+       "K": "what can i offer",
+       "V": "my content"
+      },
+      "hi": [
+       "Q"
+      ]
+     },
+     {
+      "t": "② Score: score = Q·K / √d_k (similarity)",
+      "d": {
+       "high score": "Related",
+       "Denominator": "√d_k prevents the value from being too large"
+      },
+      "hi": [
+       "high score"
+      ]
+     },
+     {
+      "t": "③ Softmax is normalized into weights (the sum is 1)",
+      "d": {
+       "output": "attention weight",
+       "meaning": "Who to follow"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "④ Weighted summation V to obtain a new representation of the position",
+      "d": {
+       "result": "vector of fused context",
+       "Can be parallelized": "Unlike RNN, it needs to be gradually"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ Multi-head + Position Encoding + Residual/LayerNorm composed of Block",
+      "d": {
+       "long": "different subspaces",
+       "Location": "sine/learn embedding"
+      },
+      "hi": [
+       "long"
+      ]
+     }
+    ]
+   },
+   "idea": "Self-attention:<b>Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V</b>. Q/K calculates the correlation, and V is the aggregated content. Multi-head attention splices multiple attention results, allowing the model to look at different relationship patterns at the same time. Transformer Block = multi-head attention + feedforward + residual + LayerNorm, and then stack N layers. Positional encoding injects sequential information into unordered attention; the decoder side uses a causal mask to prevent seeing the future.",
+   "fml": [
+    "Attention = softmax(QKᵀ/√d_k) V Long: Concat(head₁..head_h)Wᴼ",
+    "Complexity O(n²d): The longer the sequence, the more expensive it is; the causal mask allows each position to only look at the previous one"
+   ],
+   "steps": [
+    "First implement single-head self-attention (calculate 2 words by hand)",
+    "Adding long heads and layer normalization",
+    "Add position code",
+    "Training autoregressive models with causal masks"
+   ],
+   "pit": [
+    "Think of attention as a fixed weight: it is a dynamic weight calculated for each input.",
+    "Forgot √d_k: When d_k is large, the dot product is too large, softmax is saturated, and the gradient disappears."
+   ],
+   "quiz": [
+    "Why should attention be divided by √d_k?",
+    "The larger d_k, the larger the variance of the dot product. Softmax will saturate to close to 0/1 and the gradient disappears; dividing by √d_k keeps the variance near 1."
+   ],
+   "app": "<b>NLP</b>'s Transformer/LLM, <b>Computer Vision</b>'s ViT/VLM, <b>Device-side deployment</b>'s KV cache and attention optimization."
+  },
+  {
+   "no": "11",
+   "slug": "imitation-learning",
+   "t": "Imitation learning and behavioral cloning",
+   "h2": "Watch someone do it and learn from it",
+   "hook": "It is difficult to define rewards for many robot tasks, but they are easy to demonstrate: a person pulls the robotic arm once and records \"what they see → what they do.\" Behavioral cloning is supervised learning of this set of data.",
+   "q": "Why is it good offline but not good online?",
+   "why": "Click \"Next\" to see how the distribution shift (compounding error) occurs.",
+   "fig": {
+    "k": "steps",
+    "hint": "Closed-loop data vs offline data: samples that are not “corrected” after deviating from the trajectory",
+    "steps": [
+     {
+      "t": "① Acquisition demonstration: human remote operation and recording (images, joints, movements)",
+      "d": {
+       "sample": "100 tracks",
+       "Label": "every step"
+      },
+      "hi": [
+       "sample"
+      ]
+     },
+     {
+      "t": "② Training: input image/state, predict next action (supervised learning)",
+      "d": {
+       "loss": "MSE or Classification",
+       "Model": "CNN+MLP or Transformer"
+      },
+      "hi": [
+       "Model"
+      ]
+     },
+     {
+      "t": "③ Offline evaluation: The error on the training data is very small",
+      "d": {
+       "error": "very small",
+       "Danger": "looks successful"
+      },
+      "hi": [
+       "Danger"
+      ]
+     },
+     {
+      "t": "④ Accumulation of deviations after going online: A small error puts you in a \"state you have never seen before\", which is even more wrong.",
+      "d": {
+       "Phenomenon": "Going further and further away",
+       "reason": "Distribution shift"
+      },
+      "hi": [
+       "reason"
+      ]
+     },
+     {
+      "t": "⑤ Countermeasures: DAgger (let people fill in the wrong data), closed-loop retry, multi-modal output",
+      "d": {
+       "method": "Actively supplement data",
+       "output": "Multimodal action mixture model"
+      },
+      "hi": [
+       "method"
+      ]
+     }
+    ]
+   },
+   "idea": "Behavior cloning (BC) is the simplest form of imitation learning: using demonstration data as supervised learning samples (image/state → action). The core problem is <b>distribution shift</b>: the training data only covers the vicinity of the \"good trajectory\". Once a small error enters a new state, there is no data support. There are three types of countermeasures: <b>data</b> (DAgger actively fills in error data and adds perturbation), <b>model</b> (outputs multimodal distribution, predicts future action sequences such as ACT/diffusion strategy), and <b>closed loop</b> (retry and rollback during execution).",
+   "fml": [
+    "BC: min E_{(s,a)~D} ‖π(s) − a‖² Multimodal: π(a|s) using mixed Gaussian or diffusion model",
+    "Distribution shift: error ~ T² ε (T is time domain)"
+   ],
+   "steps": [
+    "First do data specification (image synchronization, action normalization)",
+    "Train small models and check offline errors",
+    "Before using the real machine, first close the loop to see if it is drifting.",
+    "Use Dagger to fill in the wrong data"
+   ],
+   "pit": [
+    "Just look at the offline error and go online: the distribution shift will make it fail immediately.",
+    "Movement normalization and forgetting to restore: movement scale is wrong during deployment, shaking or not moving."
+   ],
+   "app": "Grasping demonstration of <b>robot drive and control</b>, VLA data collection and fine-tuning of <b>humanoid</b>.",
+   "quiz": [
+    "Why does behavioral cloning tend to \"go astray\" on real machines?",
+    "The training data only covers the vicinity of the expert's trajectory; small deviations allow the robot to enter a state it has never seen before, and the error is amplified (distribution shift), so closed-loop correction or active data supplement is required."
+   ]
+  },
+  {
+   "no": "12",
+   "slug": "ml-capstone",
+   "t": "Synthesis: small models from data to deployment",
+   "h2": "Training, evaluation, export, and boarding: walk through the complete link",
+   "hook": "The model is not complete until it is run through on a laptop. It must be able to be exported, run on a board, and quantified into smaller sizes.",
+   "q": "Which step is most likely to make mistakes when exporting and deploying?",
+   "why": "Click \"Next\" to see a complete link and common pitfalls.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Preprocessing must be exactly the same as during training. This is the first place for deployment rollover.",
+    "nodes": [
+     {
+      "n": "data",
+      "d": "Collection/Cleaning"
+     },
+     {
+      "n": "train",
+      "d": "PyTorch"
+     },
+     {
+      "n": "Evaluate",
+      "d": "index"
+     },
+     {
+      "n": "Export",
+      "d": "ONNX"
+     },
+     {
+      "n": "reasoning",
+      "d": "ORT/RKNN"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Data and training: small model + validation set, see generalization"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Evaluation: Not only accuracy, but also latency and confidence"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Export ONNX: Pay attention to operator support, dynamic shape, and input size"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Reasoning: preprocessing alignment (scaling/normalization/BGR), measuring latency and throughput"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Quantification (int8): Calibration set, see how much the accuracy drops"
+     }
+    ]
+   },
+   "idea": "Deployment link: <b>Training → Evaluation → Export ONNX → Inference Engine (ORT/RKNN/TensorRT) → Quantification</b>. The three most common mistakes are: ① Inconsistency in preprocessing (RGB/normalization for training, BGR/0~255 for deployment); ② Operators are not supported (export fails or is removed); ③ Quantification drops (the calibration set is not enough). After exporting, you need to run the self-test of \"same picture, output on both sides is aligned\".",
+   "steps": [
+    "Align the preprocessing first (write a hard copy of the preprocessing code to share)",
+    "Export ONNX and compare numerical errors",
+    "Measuring latency and memory on the target board",
+    "Compare the accuracy after quantification, QAT if necessary"
+   ],
+   "pit": [
+    "Training and deployment preprocessing are different: accuracy drops off a cliff (most difficult to check).",
+    "Ignore the coordinate scale of post-processing: the detection frame is on the zoom map and needs to be multiplied back."
+   ],
+   "quiz": [
+    "What’s the first thing you should do after exporting ONNX?",
+    "Feed the same input and compare the output values ​​​​of the original model and ONNX to see if they are consistent (troubleshooting export/preprocessing issues)."
+   ],
+   "app": "<b>End-side AI deployment</b> Entrance to the full link; <b>Robotic arm car</b> onboard visual reasoning."
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 神经网络：层、激活、反向传播 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 神经网络：层、激活、反向传播 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 6 章 / 共 12 章</div>
+    <h1>神经网络：层、激活、反向传播</h1>
+    <p class="sub">线性模型只能画直线。加一个非线性激活，叠两层就能围出任意形状——这就是神经网络。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么没有激活函数就等于一层</h2>
+    <p>点「下一步」看两层网络如何把一条直线弯成曲线（隐藏层的空间扭曲）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="神经网络：层、激活、反向传播"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一层 = 矩阵乘法 + 激活，叠起来就能弯</h2>
+    <p>一层 = <b>z = Wx + b</b>（线性） + 激活（非线性，如 ReLU）。<b>反向传播</b>就是链式法则：从损失开始，逐层乘上局部导数（对 W 是输入的转置、对输入是权重转置 × 激活导数）得到梯度。层数越深、每层越宽，函数表达能力越强，但需要更多数据与算力。</p>
+    <div class="fml">z = Wx + b,  h = ReLU(z)        ∂L/∂W = δ·xᵀ,  δ = (Wᵀδ_next) ⊙ σ′(z)<i>ReLU 导数：z&gt;0 为 1，否则 0；Sigmoid 导数：σ(1−σ)</i></div>
+    <ul><li>先跑通 1 个隐藏层（如 8 个神经元）的小网络</li><li>确认能拟合「异或」这种线性分不开的数据</li><li>看权重/梯度是否正常运行</li><li>逐层加宽加深，观察验证集</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>所有层都用线性激活：等价于单层，训练再久也学不会非线性。</li><li>梯度过小/NaN：检查学习率、初始化（Xavier/He）、归一化。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么去掉了激活函数的多层网络等价于单层？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">矩阵乘法满足结合律：W2(W1x) = (W2W1)x，仍是线性变换。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 后续 CNN/Transformer 都靠它；<b>机器人</b> 的 VLA 模型也是。</br></p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-overfitting.html">← 上一讲 · 过拟合、正则化与数据划分</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="07-pytorch-mlp.html">下一讲 · 从零实现一个 MLP（PyTorch 基础） →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "激活提供非线性；没有它，多层乘法还是一个矩阵", "steps": [{"t": "① 输入 x=(x1,x2) → 线性层 z = W1·x + b1", "d": {"维度": "2→2", "作用": "旋转/拉伸空间"}, "hi": ["作用"]}, {"t": "② 激活 ReLU：负的变 0（折一下）", "d": {"效果": "空间被「折」成两半", "目的": "引入非线性"}, "hi": ["目的"]}, {"t": "③ 第二层 W2·h + b2：再组合", "d": {"结果": "决策边界变折线", "能力": "分段线性"}, "hi": ["结果"]}, {"t": "④ 输出层 + Sigmoid：给概率", "d": {"输出": "0~1", "损失": "交叉熵"}, "hi": ["输出"]}, {"t": "⑤ 若去掉激活：两层乘法 = 一个矩阵，还是直线", "d": {"结论": "深度失效", "所以": "每层必须有非线性"}, "hi": ["结论"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Neural Networks: Layers, Activations, Backpropagation · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 6 of 12</div>
+    <h1>Neural Networks: Layers, Activations, Backpropagation</h1>
+    <p class="sub">Linear models can only draw straight lines. Add a nonlinear activation and stack two layers to form an arbitrary shape - this is a neural network.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why is there no activation function equal to one layer?</h2>
+    <p>Click "Next" to see how the two-layer network bends a straight line into a curve (space distortion of the hidden layer).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Neural Networks: Layers, Activations, Backpropagation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>One layer = matrix multiplication + activation, stacked to bend</h2>
+    <p>One layer = <b>z = Wx + b</b> (linear) + activation (nonlinear, like ReLU). <b>Backpropagation</b> is the chain rule: starting from the loss, multiplying the local derivatives layer by layer (for W is the transpose of the input, for the input is the weight transpose × activation derivative) to get the gradient. The deeper the layers and the wider each layer, the stronger the function expression ability, but it requires more data and computing power.</p>
+    <div class="fml">z = Wx + b,  h = ReLU(z)        ∂L/∂W = δ·xᵀ,  δ = (Wᵀδ_next) ⊙ σ′(z)<i>ReLU derivative: z&gt;0 is 1, otherwise 0; Sigmoid derivative: σ(1−σ)</i></div>
+    <ul><li>First run through a small network with 1 hidden layer (such as 8 neurons)</li><li>Confirm that data that are linearly inseparable such as "XOR" can be fitted</li><li>See if the weights/gradients are functioning properly</li><li>Widen and deepen layer by layer, observe the verification set</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>All layers use linear activation: equivalent to a single layer, no matter how long you train, you will never learn nonlinearity.</li><li>Gradient is too small/NaN: Check learning rate, initialization (Xavier/He), normalization.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is a multi-layer network without the activation function equivalent to a single layer?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Matrix multiplication satisfies the associative law: W2(W1x) = (W2W1)x, which is still a linear transformation.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ML/DL</b>’s subsequent CNN/Transformer all rely on it; the same goes for <b>Robot</b>’s VLA model. </br></p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-overfitting.html">← Previous · Overfitting, regularization and data partitioning</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="07-pytorch-mlp.html">Next · Implementing an MLP from scratch (PyTorch basics) →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Activation provides nonlinearity; without it, multilayer multiplication is still a matrix", "steps": [{"t": "① Input x=(x1,x2) → linear layer z = W1·x + b1", "d": {"Dimensions": "2→2", "effect": "Rotate/stretch space"}, "hi": ["effect"]}, {"t": "② Activate ReLU: negative changes to 0 (fold it)", "d": {"Effect": "The space is \"folded\" in half", "Purpose": "Introducing non-linearity"}, "hi": ["Purpose"]}, {"t": "③ Second layer W2·h + b2: Recombine", "d": {"result": "decision boundary polyline", "ability": "Piecewise linear"}, "hi": ["result"]}, {"t": "④ Output layer + Sigmoid: Give probability", "d": {"output": "0~1", "loss": "cross entropy"}, "hi": ["output"]}, {"t": "⑤ If activation is removed: two layers of multiplication = a matrix or a straight line", "d": {"in conclusion": "deep failure", "so": "Each layer must have nonlinearity"}, "hi": ["in conclusion"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

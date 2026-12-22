@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：6 轴臂抓取流水线 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：6 轴臂抓取流水线 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 12 章 / 共 12 章</div>
+    <h1>综合：6 轴臂抓取流水线</h1>
+    <p class="sub">最后把整条链串起来：视觉给位姿、IK 求关节、轨迹规划走直线、夹爪判抓、失败重试。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>这条流水线的每一环的误差怎么传下去</h2>
+    <p>点「下一步」看流水线各环节与误差来源。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：6 轴臂抓取流水线"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看到杯子 → 伸手 → 夹住 → 抬起来</h2>
+    <p>抓取流水线的可靠性来自「每一环都有验证 + 误差预算」：检测给粗位姿，点云精修；手眼标定误差通常是主要误差源（要用棋盘格/标定板标好）；IK 要检查可行性与奇异；抓取要有力/电流判据与重试。做成可复现的流水线（日志 + 失败原因统计），比调参数更能提高成功率。</p>
+    <ul><li>先固定物体位置跑通，再放手让视觉定位</li><li>手眼标定单独验证（重投影误差）</li><li>IK 加限位/奇异检查</li><li>统计成功率与失败原因，逐项优化</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>手眼标定不准却怪控制：误差会被误当成「控制器不好」。</li><li>只做一次尝试：抓空就放弃，稳定性差。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么手眼标定误差会显著影响抓取成功率？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">它把「相机看到的位姿」转成「机械臂该去的位姿」，标定错多少，抓取就偏多少（且是系统偏差）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>交付 <b>智能机械臂小车</b> 的抓取能力；<b>人形</b> 的双臂操作前置。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-wbc-mpc.html">← 上一讲 · WBC 与 MPC 概览</a><a class="btn" href="../robot-control.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "手眼标定误差最容易背锅：它会把「看得准」变成「抓不准」", "nodes": [{"n": "检测", "d": "目标框+类别"}, {"n": "点云/抓取点", "d": "6D 位姿"}, {"n": "手眼变换", "d": "到基座坐标"}, {"n": "IK+轨迹", "d": "关节轨迹"}, {"n": "执行+判抓", "d": "电流/位置"}], "steps": [{"hi": [0, 1], "msg": "① 检测给 2D 框，用深度/点云算 6D 位姿（抓取点与接近方向）"}, {"hi": [2], "msg": "② 手眼标定把相机系位姿变到机械臂基座系（最容易出错的一步）"}, {"hi": [3], "msg": "③ IK 求关节角，检查无解/奇异/限位，再规划直线接近"}, {"hi": [4], "msg": "④ 执行抓取：闭合、电流判抓、抬升确认；失败重试 1~2 次"}, {"hi": [0], "msg": "⑤ 误差预算：检测 ±5mm、深度 ±3mm、标定 ±5mm、控制 ±2mm → 留余量"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: 6-axis arm grabbing assembly line · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 12 of 12</div>
+    <h1>Comprehensive: 6-axis arm grabbing assembly line</h1>
+    <p class="sub">Finally, the entire chain is strung together: visual positioning, IK joint calculation, trajectory planning to walk a straight line, gripper judgment, and failure retry.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to pass on the error in each link of this pipeline?</h2>
+    <p>Click "Next" to see each link in the assembly line and sources of errors.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: 6-axis arm grabbing assembly line"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>See the cup → reach out → grip → lift</h2>
+    <p>The reliability of the grasping pipeline comes from "verification + error budget in every link": rough poses are detected and point clouds are refined; hand-eye calibration errors are usually the main source of errors (checkerboard/calibration boards must be used to mark them); IK needs to check feasibility and singularity; grasping requires force/current criteria and retries. Creating a reproducible pipeline (log + failure reason statistics) can improve the success rate more than adjusting parameters.</p>
+    <ul><li>First fix the position of the object and run through it, then let go and allow visual positioning.</li><li>Separate verification of hand-eye calibration (reprojection error)</li><li>IK plus limit/single check</li><li>Statistics on success rate and failure reasons, optimizing item by item</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Inaccurate hand-eye calibration is blamed on the control: the error will be mistaken for "a bad controller".</li><li>Only try once: give up if you catch a shortcoming, poor stability.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does hand-eye calibration error significantly affect the grasping success rate?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">It converts "the position seen by the camera" into "the position where the robotic arm should go". The more the calibration is wrong, the more the grabbing will be biased (and it is a system deviation).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Delivers the grasping capabilities of the <b>intelligent robotic arm car</b>; the front-facing arms of the <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-wbc-mpc.html">← Previous · WBC and MPC Overview</a><a class="btn" href="../robot-control.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The easiest thing to blame is hand-eye calibration error: it will turn \"accurate sight\" into \"inaccurate grasp\"", "nodes": [{"n": "Detection", "d": "target box+category"}, {"n": "Point cloud/grab point", "d": "6D pose"}, {"n": "Hand-eye transformation", "d": "to base coordinates"}, {"n": "IK+trajectory", "d": "joint trajectory"}, {"n": "execution + judgment", "d": "current/position"}], "steps": [{"hi": [0, 1], "msg": "① Detect the 2D frame and use depth/point cloud to calculate the 6D pose (grasp point and approach direction)"}, {"hi": [2], "msg": "② Hand-eye calibration changes the camera system pose to the robotic arm base system (the most error-prone step)"}, {"hi": [3], "msg": "③ IK finds joint angles, checks for no solutions/singularities/limits, and then plans a straight line approach"}, {"hi": [4], "msg": "④ Execute grabbing: closing, current detection and lifting confirmation; retry 1~2 times if failed"}, {"hi": [0], "msg": "⑤ Error budget: detection ±5mm, depth ±3mm, calibration ±5mm, control ±2mm → leave a margin"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

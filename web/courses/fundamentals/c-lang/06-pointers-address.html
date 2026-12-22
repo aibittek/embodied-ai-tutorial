@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 指针（上）：地址是什么 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 指针（上）：地址是什么 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 6 章 / 共 13 章</div>
+    <h1>指针（上）：地址是什么</h1>
+    <p class="sub">指针难，是因为一开始没人告诉你它其实只做一件事：<b>存地址</b>。先把「变量 = 盒子 + 门牌号」看明白，指针就没什么神秘的。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>&amp; 和 * 分别做了什么</h2>
+    <p>声明 <code>int x = 5;</code>，x 住在地址 0x1000。点「下一步」看 <code>&amp;x</code> 取出地址、<code>int *p = &amp;x</code> 把地址装进指针、<code>*p = 9</code> 顺藤摸瓜改掉 x。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="指针（上）：地址是什么"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>变量住在内存里，门牌号就是地址</h2>
+    <p><code>&amp;x</code> 的意思是「x 的门牌号」；<code>int *p</code> 声明「p 是一个存 int 地址的变量」；<code>*p</code> 是「去 p 存的地址、取出那里的 int」。所以 <code>p</code>、<code>*p</code>、<code>&amp;p</code> 是三个完全不同的东西：地址、地址里的值、指针自己的地址。<b>指针的类型</b>决定了「顺着地址读写多少字节」——<code>int*</code> 一次操作 4 字节。</p>
+    <div class="fml">int *p = &amp;x;      *p = 9;      printf("%d", *p);<i>&amp; 取地址；* 在声明里表示「是指针」，在表达式里表示「解引用」</i></div>
+    <ul><li>先想清楚：我要存的值，还是值的地址</li><li>用 <code>&amp;</code> 把地址拿出来赋给指针</li><li>用 <code>*</code> 去读写；用前确认指针指向合法内存</li><li>给指针一个初值（<code>NULL</code> 或某个变量地址），别用它指向随机地址</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 <code>*p</code> 当成「p 乘什么」：<code>*</code> 在这里是解引用运算符。</li><li>声明了指针没赋值就用 <code>*p = 1</code>：往随机地址写数据，程序直接崩。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>int a = 3; int *p = &amp;a; *p = *p + 4;</code> 之后 a 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><code>*p</code> 就是 a，所以 a = 3+4 = <b>7</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 里寄存器、缓冲区的地址都靠指针；<b>C++</b> 的引用、<b>ROS2</b> 的消息指针，本质上是这一讲的延伸。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-arrays-strings.html">← 上一讲 · 数组与字符串：一排连号的格子</a><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="07-pointers-arrays-args.html">下一讲 · 指针（下）：数组、传参与字符串 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "& 是「问地址」，* 是「去那个地址」", "steps": [{"t": "① int x = 5; x 在内存里占 4 字节，地址 0x1000", "d": {"x 的值": 5, "x 的地址": "0x1000", "p": "未定义"}, "hi": ["x 的值", "x 的地址"]}, {"t": "② &x 取地址：得到 0x1000（一个数）", "d": {"&x": "0x1000", "x": "5", "p": "未定义"}, "hi": ["&x"]}, {"t": "③ int *p = &x; 指针 p 里装着 0x1000，它自己也有地址", "d": {"p 里的值": "0x1000", "p 指向": "x", "p 自己的地址": "0x2000"}, "hi": ["p 里的值", "p 指向"]}, {"t": "④ *p 解引用：顺着 0x1000 找到那个盒子", "d": {"*p": "5", "*p = 9": "执行后 x 变 9", "x": "5 → 9"}, "hi": ["*p = 9"]}, {"t": "⑤ 关键区别：p 是「地址」，*p 是「那个地址里的值」", "d": {"p": "0x1000", "*p": "9", "&*p": "0x1000", "*&x": "x"}, "hi": ["p", "*p"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Pointer (top): what is the address · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 6 of 13</div>
+    <h1>Pointer (top): what is the address</h1>
+    <p class="sub">Pointers are difficult because no one tells you at the beginning that they actually only do one thing: <b>Save address</b>. First understand "variable = box + house number". There is nothing mysterious about pointers.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do &amp; and * do respectively?</h2>
+    <p>Declare <code>int x = 5;</code>, x lives at address 0x1000. Click "Next" to see <code>&x</code> to take out the address, <code>int *p = &x</code> to load the address into the pointer, <code>*p = 9</code> and follow the example to change x.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Pointer (top): what is the address"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Variables live in memory, and the house number is the address.</h2>
+    <p><code>&x</code> means “the house number of So <code>p</code>, <code>*p</code>, and <code>&p</code> are three completely different things: the address, the value in the address, and the address of the pointer itself. <b>The type of pointer</b> determines "how many bytes to read and write along the address" - <code>int*</code> operates 4 bytes at a time.</p>
+    <div class="fml">int *p = &amp;x;      *p = 9;      printf("%d", *p);<i>&amp; takes the address; * means "is a pointer" in the declaration, and means "dereference" in the expression</i></div>
+    <ul><li>Think clearly first: the value I want to save, or the address of the value?</li><li>Use <code>&</code> to take out the address and assign it to the pointer</li><li>Use <code>*</code> to read and write; make sure the pointer points to legal memory before use.</li><li>Give the pointer an initial value (<code>NULL</code> or a variable address), don't use it to point to a random address</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of <code>*p</code> as "p multiplies what": <code>*</code> is the dereference operator here.</li><li>If the pointer is declared but not assigned, use <code>*p = 1</code>: write data to a random address and the program will crash directly.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b><code>int a = 3; int *p = &a; *p = *p + 4;</code> What is a after that?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><code>*p</code> is a, so a = 3+4 = <b>7</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The addresses of registers and buffers in <b>embedded systems</b> are all determined by pointers; the references of <b>C++</b> and the message pointers of <b>ROS2</b> are essentially extensions of this lecture.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-arrays-strings.html">← Previous · Arrays and strings: a grid of consecutive numbers</a><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="07-pointers-arrays-args.html">Next · Pointer (bottom): array, passing string →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "& means \"ask for the address\", * means \"go to that address\"", "steps": [{"t": "① int x = 5; x occupies 4 bytes in memory, address 0x1000", "d": {"value of x": 5, "address of x": "0x1000", "p": "undefined"}, "hi": ["value of x", "address of x"]}, {"t": "② &x gets the address: get 0x1000 (a number)", "d": {"&x": "0x1000", "x": "5", "p": "undefined"}, "hi": ["&x"]}, {"t": "③ int *p = &x; pointer p contains 0x1000, which also has its own address.", "d": {"value in p": "0x1000", "p points to": "x", "p own address": "0x2000"}, "hi": ["value in p", "p points to"]}, {"t": "④ *p dereference: follow 0x1000 to find the box", "d": {"*p": "5", "*p = 9": "After execution x becomes 9", "x": "5 → 9"}, "hi": ["*p = 9"]}, {"t": "⑤ Key difference: p is \"address\", *p is \"the value in that address\"", "d": {"p": "0x1000", "*p": "9", "&*p": "0x1000", "*&x": "x"}, "hi": ["p", "*p"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

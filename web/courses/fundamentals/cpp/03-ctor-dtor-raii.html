@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 构造、析构与 RAII · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-04 · C++编程基础 · 第 3 章 / 共 10 章</div>
+    <h1 data-i="1">构造、析构与 RAII：<br>让对象自己记得「收尾」</h1>
+    <p class="sub" data-i="2">上一章你看到对象「出生」时构造函数会自动跑一次。C++ 还有一个更聪明的设计：对象「死亡」时也会自动跑一次（析构函数）。利用它，你可以让资源（串口、文件、内存）永远被正确释放——这个理念叫 <b>RAII</b>。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手，注意看“打印顺序”</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先说一个真实会出事的小故事</h2>
+    <p data-i="5">在 C 里写串口初始化常常是这样：</p>
+    <div class="code"><span class="kw">int</span> open_serial(<span class="kw">const</span> <span class="kw">char</span>* name);
+<span class="kw">void</span> close_serial(<span class="kw">int</span> fd);
+
+<span class="kw">void</span> run() {
+    <span class="kw">int</span> fd = open_serial(<span class="st">"/dev/ttyUSB0"</span>);
+    <span class="kw">if</span> (something_wrong) <span class="kw">return</span>;   <span class="cm">// 一着急就 return 了，忘了 close！</span>
+    do_work(fd);
+    close_serial(fd);               <span class="cm">// 正常路径才会执行到</span>
+}</div>
+    <p data-i="6">一旦中途提前 <code>return</code>（或者抛异常），<code>close_serial(fd)</code> 就被跳过——串口一直开着，下次再用就报「设备忙」。这种 bug 很难找，因为它只在出错路径才出现。</p>
+    <div class="why" data-i="7">C++ 的思路：<b>把“打开”交给对象的构造函数，把“关闭”交给析构函数</b>。只要对象离了作用域（不管 normal return 还是异常），析构一定被调用，资源一定被释放。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">构造函数：出生时初始化</h2>
+    <p data-i="9">上一章的 <code>Motor(int init) : speed(init) {}</code> 就是构造函数。这里再补一个细节：冒号后面的部分叫<b>初始化列表</b>，它比在函数体里赋值更“正规”，对 <code>const</code> 成员、引用成员、没有默认构造的成员来说是唯一写法：</p>
+    <div class="code"><span class="kw">class</span> Motor {
+<span class="kw">private</span>:
+    <span class="kw">int</span> speed;
+<span class="kw">public</span>:
+    Motor(<span class="kw">int</span> init) : speed(init) {}   <span class="cm">// 初始化列表：直接构造成员</span>
+};</div>
+    <div class="why" data-i="10">习惯：能写初始化列表就写它就对了。它运行在函数体之前，且不会“先默认构造再赋值”。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="11">析构函数：对象死亡时自动执行</h2>
+    <p data-i="12">析构函数的名字是 <code>~类名</code>，没有参数、没有返回值。它在对象<b>生命周期结束</b>时自动被调用：局部对象离开它的 <code>{ }</code> 块、<code>delete</code> 堆对象时。</p>
+    <div class="code"><span class="kw">class</span> Motor {
+<span class="kw">public</span>:
+    Motor(<span class="kw">int</span> init) : speed(init) { cout &lt;&lt; <span class="st">"构造 ", speed, "\n"</span>; }
+    ~Motor()                        { cout &lt;&lt; <span class="st">"析构 ", speed, "\n"</span>; }
+<span class="kw">private</span>: <span class="kw">int</span> speed;
+};
+
+<span class="kw">void</span> demo() {
+    Motor a(10);              <span class="cm">// 打印“构造 10”</span>
+    { Motor b(20); }          <span class="cm">// 小作用域：打印“构造 20”，出块立刻“析构 20”</span>
+    cout &lt;&lt; <span class="st">"在 demo 末尾"</span>;
+}                             <span class="cm">// 出 demo：打印“析构 10”</span></div>
+    <div class="try" data-i="13"><b>试一试：</b>点按钮模拟这个程序跑一遍，盯住右侧输出顺序——你会发现 <code>b</code> 的析构<b>比 a 早</b>（因为它先离开自己的小作用域），而且析构顺序和构造顺序<b>相反</b>。</div>
+    <div class="pbtns">
+      <button id="runDemo" class="pri" data-i="14">运行 demo() ▶</button>
+      <button id="resetDemo" data-i="15">清空输出</button>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="16"><span>单步模拟</span><span>图中显示：<b>构造/析构 的调用顺序</b></span></figcaption>
+    </figure>
+    <div class="fb" id="dtorMsg">点「运行 demo()」开始。</div>
+    <div class="why" data-i="17">记住这条规律：<b>出了作用域，析构自动发生</b>。这就是 C++ 最核心的资源管理机制——不需要你写 <code>finally</code>，也不需要记得关。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="18">RAII：把资源交给对象管</h2>
+    <p data-i="19">RAII = Resource Acquisition Is Initialization（资源获取即初始化）。说白了就是一句话：<b>构造函数里拿资源，析构函数里放资源</b>。用起来是这样：</p>
+    <div class="code"><span class="kw">class</span> SerialPort {
+<span class="kw">public</span>:
+    SerialPort(<span class="kw">const</span> <span class="kw">char</span>* name) { fd = open_serial(name); }
+    ~SerialPort() { close_serial(fd); }        <span class="cm">// 无论如何都会关</span>
+    <span class="kw">bool</span> ok() <span class="kw">const</span> { <span class="kw">return</span> fd &gt;= 0; }
+<span class="kw">private</span>:
+    <span class="kw">int</span> fd;
+};
+
+<span class="kw">void</span> run() {
+    SerialPort sp(<span class="st">"/dev/ttyUSB0"</span>);   <span class="cm">// 打开</span>
+    <span class="kw">if</span> (!sp.ok()) <span class="kw">return</span>;          <span class="cm">// 提前 return 也不怕：sp 析构会关</span>
+    <span class="kw">if</span> (something_wrong) <span class="kw">return</span>;   <span class="cm">// 同理</span>
+    do_work(sp);                  <span class="cm">// 正常结束也会关</span>
+}</div>
+    <div class="try" data-i="20"><b>试一试：</b>点两个按钮对比：C 风格（提前 return 忘了 close）vs RAII（析构自动 close），看最后串口设备是“泄漏”还是“已释放”。</div>
+    <div class="pbtns">
+      <button id="cStyle" class="pri" data-i="21">C 风格：提前 return</button>
+      <button id="cppStyle" class="pri" data-i="22">RAII 风格：提前 return</button>
+      <button id="resetLeak" data-i="23">重置设备状态</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 240"></svg>
+      <figcaption data-i="24"><span>串口设备的占用状态</span><span>图中显示：<b>是否被释放</b></span></figcaption>
+    </figure>
+    <div class="fb" id="raiiMsg">设备初始状态：空闲。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="25">有一件事要小心：拷贝对象时，资源会被「复制」吗？</h2>
+    <p data-i="26">如果 <code>SerialPort</code> 被拷贝（比如 <code>SerialPort a(...); SerialPort b = a;</code>），两个对象会记着同一个 <code>fd</code>，析构时<b>关了两次</b>——典型 bug。所以真正的 RAII 类通常要<b>禁止拷贝</b>或实现「所有权转移」（下一章 <code>unique_ptr</code> 的 <code>std::move</code> 就是解决这个）。</p>
+    <div class="code"><span class="kw">class</span> SerialPort {
+    SerialPort(<span class="kw">const</span> SerialPort&amp;) = <span class="kw">delete</span>;            <span class="cm">// 禁止拷贝</span>
+    SerialPort&amp; operator=(<span class="kw">const</span> SerialPort&amp;) = <span class="kw">delete</span>;
+<span class="kw">public</span>:
+    SerialPort(<span class="kw">const</span> <span class="kw">char</span>* name) { /* ... */ }
+    ~SerialPort() { /* ... */ }
+};</div>
+    <div class="why" data-i="27">这一条现在先有个印象：<b>资源类要么不能拷贝，要么就得写清楚拷贝时谁来负责</b>。等你学到第 8 章「智能指针」，会发现标准库已经把这些都包好了：<code>unique_ptr</code>（不能拷贝，只能移动）、<code>shared_ptr</code>（引用计数，一起拥有）。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="28">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="29">构造顺序是“声明顺序”</span><span class="cx" data-i="30">成员按在类里<b>声明的顺序</b>构造，不是按初始化列表里的书写顺序；析构则完全反过来。</span></div>
+      <div class="card warn"><span class="ct" data-i="31">析构不能抛异常</span><span class="cx" data-i="32">析构里如果出错，程序可能直接终止。析构函数里别做会抛异常的事。</span></div>
+      <div class="card warn"><span class="ct" data-i="33">栈对象和堆对象都要管</span><span class="cx" data-i="34"><code>Motor m;</code>（栈）离开块自动析构；<code>new Motor()</code>（堆）要 <code>delete</code> 才析构——所以现代 C++ 尽量用栈对象或 <code>unique_ptr</code>。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="35">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="36"><span class="pno">1</span><span class="pt">局部对象是在什么时候析构的？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="37"><span class="pno">2</span><span class="pt">先构造 a，再在同一块里构造 b，析构顺序是？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="38"><span class="pno">3</span><span class="pt">RAII 用一句话怎么说？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="39">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-04</div><div class="nn" data-i="40">继承与多态：一个接口多种实现（虚函数、抽象类）</div></div>
+      <a href="../cpp.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="41">具身智能课程 · C++编程基础 · 第 3 章 / 共 10 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 构造/析构顺序 ---------- */
+var DT={lines:[],stage:0};
+var STAGES=[
+ {code:'Motor a(10);', out:T('构造 10','Construction 10')},
+ {code:'{ Motor b(20);', out:T('构造 20','Construction 20')},
+ {code:T('}  // b 离开作用域','} // b leaves scope'), out:T('析构 20','Destruction 20')},
+ {code:T('cout << "在 demo 末尾";','cout << "At the end of demo";'), out:T('打印：在 demo 末尾','Print: at the end of demo')},
+ {code:T('}  // demo 结束，a 离开作用域','} // demo ends, a leaves the scope'), out:T('析构 10','Destruction 10')}
+];
+var f1=E.fig('f1',{w:660,h:300,state:DT,draw:function(S){
+ var s='';
+ s+=E.box(24,20,330,260,'var(--bg-soft)','var(--border)',12);
+ s+=E.txt(40,46,T('demo() 的代码','code of demo()'),'muted',null,11);
+ for(var i=0;i<STAGES.length;i++){
+  var y=76+i*40, cur=(i===S.stage-1);
+  if(cur) s+=E.box(32,y-20,314,30,'var(--bg-tint)','var(--accent-blue)',7);
+  s+=E.txt(44,y+2,(i+1)+'.',cur?'a':'muted',null,12);
+  s+=E.txt(66,y+2,STAGES[i].code,cur?'pri':'muted',null,12.5);
+ }
+ s+=E.box(376,20,260,260,'var(--bg-card)','var(--border)',12);
+ s+=E.txt(392,46,T('程序输出','program output'),'muted',null,11);
+ for(i=0;i<S.lines.length;i++){
+  var t=S.lines[i].t, y2=76+i*32;
+  s+=E.txt(392,y2,(t.indexOf(T('析构','Destruction'))>=0?'× ':'+ ')+t,t.indexOf(T('析构','Destruction'))>=0?'ro':'b',null,13);
+ }
+ return s;
+}});
+function resetDT(){ DT.lines=[]; DT.stage=0; f1.render(); document.getElementById('runDemo').disabled=false; }
+document.getElementById('runDemo').addEventListener('click',function(){
+ if(DT.stage>=STAGES.length)return;
+ DT.lines.push({t:STAGES[DT.stage].out});
+ DT.stage++; f1.render();
+ var last=DT.lines[DT.lines.length-1].t;
+ document.getElementById('dtorMsg').innerHTML=T('第 ','No.')+DT.stage+T(' 步：<code>','Step: <code>')+STAGES[DT.stage-1].code+T('</code> → 输出「','</code> → output "')+last+'」'+(DT.stage>=STAGES.length?T('　<b>结束</b>：注意析构顺序是 b 先、a 后。','<b>End</b>: Note that the order of destruction is b first, then a.'):'');
+ if(DT.stage>=STAGES.length)document.getElementById('runDemo').disabled=true;
+});
+document.getElementById('resetDemo').addEventListener('click',resetDT);
+
+/* ---------- f2 RAII 泄漏对比 ---------- */
+var LK={state:'idle',log:[]};
+var f2=E.fig('f2',{w:660,h:240,state:LK,draw:function(S){
+ var s='';
+ var busy=S.state==='leak', free=S.state==='free'||S.state==='idle';
+ s+=E.box(40,50,220,90,S.state==='leak'?'var(--bg-tint)':'var(--bg-soft)',S.state==='leak'?'var(--accent-rose)':'var(--accent-teal)',14);
+ s+=E.txt(150,84,T('串口设备 fd=3','Serial device fd=3'),'pri','middle',13);
+ s+=E.txt(150,116,S.state==='leak'?T('仍被占用（泄漏）','Still occupied (leaked)'):(S.state==='free'?T('已关闭，空闲','Closed, idle'):T('空闲','idle')),S.state==='leak'?'ro':'b','middle',15);
+ s+=E.txt(300,86,T('→ 下次 open 会报「设备忙」','→ Next time it opens, it will report "Device Busy"'),'muted',null,11.5);
+ s+=E.txt(300,112,T('→ 析构自动 close，没问题','→ Destruction automatically closes, no problem'),'muted',null,11.5);
+ for(var i=0;i<S.log.length;i++) s+=E.txt(40,180+i*22,S.log[i],'muted',null,11.5);
+ return s;
+}});
+document.getElementById('cStyle').addEventListener('click',function(){
+ LK.state='leak'; LK.log=[T('C 风格：open_serial() 成功 → if (出错) return; （跳过 close）','C style: open_serial() success → if (error) return; (skip close)')];
+ f2.render();
+ document.getElementById('raiiMsg').innerHTML=T('提前 <code>return</code> 跳过了 <code>close_serial</code> → 设备<b>泄漏</b>。这类 bug 只在出错路径出现，极难查。','Skipping <code>close_serial</code> ahead of <code>return</code> → device <b>leak</b>. This type of bug only appears on the wrong path and is extremely difficult to detect.');
+});
+document.getElementById('cppStyle').addEventListener('click',function(){
+ LK.state='free'; LK.log=[T('RAII：SerialPort sp(...) 构造 → open_serial() 成功 → 提前 return → sp 析构 → close_serial()','RAII: SerialPort sp(...) construction → open_serial() success → early return → sp destruction → close_serial()')];
+ f2.render();
+ document.getElementById('raiiMsg').innerHTML=T('提前 <code>return</code> 一样会离开作用域 → <code>sp</code> 的析构函数被调用 → <b>close_serial 自动执行</b>，设备正常释放。','<code>return</code> will also leave the scope in advance → the destructor of <code>sp</code> is called → <b>close_serial is automatically executed</b> and the device is released normally.');
+});
+document.getElementById('resetLeak').addEventListener('click',function(){ LK.state='idle';LK.log=[];f2.render();document.getElementById('raiiMsg').textContent=T('设备初始状态：空闲。','Device initial state: idle.'); });
+
+/* 自测 */
+var ans=[T('离开它所在的<b>作用域</b>（代码块 <code>{ }</code> 结束）时自动析构；堆上对象要 <code>delete</code> 才析构。','It is automatically destructed when it leaves the <b>scope</b> (code block <code>{ }</code> ends); objects on the heap must be <code>delete</code> before they are destructed.'),
+ T('先析构 <b>b</b>，再析构 <b>a</b>——析构顺序与构造顺序<b>相反</b>。','Destruct <b>b</b> first, then <b>a</b> — the destruction order is <b>opposite</b> to the construction order.'),
+ T('<b>构造函数里获取资源，析构函数里释放资源</b>；对象离开作用域资源就自动归还，不用手写 close/free。','<b>Acquire resources in the constructor and release them in the destructor</b>; when the object leaves the scope, the resources are automatically returned without writing close/free manually.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"41": "Embodied Intelligence Course · C++ Programming Basics · Chapter 3 / 10 chapters in total", "40": "Inheritance and polymorphism: multiple implementations of one interface (virtual functions, abstract classes)", "39": "Next chapter", "38": "<span class=\"pno\">3<\/span><span class=\"pt\">How to say RAII in one sentence? <\/span><span class=\"pn\"><\/span>", "37": "<span class=\"pno\">2<\/span><span class=\"pt\">Construct a first, and then construct b in the same block. What is the destruction order? <\/span><span class=\"pn\"><\/span>", "36": "<span class=\"pno\">1<\/span><span class=\"pt\">When are local objects destructed? <\/span><span class=\"pn\"><\/span>", "35": "Self-test (click to see answers)", "34": "<code>Motor m;<\/code> (stack) is automatically destructed when leaving the block; <code>new Motor()<\/code> (heap) is destructed only after <code>delete<\/code> - so modern C++ tries to use stack objects or <code>unique_ptr<\/code>.", "33": "Both stack objects and heap objects must be managed", "32": "If an error occurs during destructuring, the program may terminate directly. Don't do anything in the destructor that will throw an exception.", "31": "Destruction cannot throw exceptions", "30": "Members are constructed in the order of <b>declaration<\/b> in the class, not in the order of writing in the initialization list; destruction is exactly the opposite.", "29": "Construction order is \"declaration order\"", "28": "The three most common mistakes", "27": "Here is an impression: <b>Resource classes either cannot be copied, or it is necessary to clearly indicate who is responsible for copying<\/b>. When you learn Chapter 8 \"Smart Pointers\", you will find that the standard library has already covered these: <code>unique_ptr<\/code> (cannot be copied, can only be moved), <code>shared_ptr<\/code> (reference counting, owned together).", "26": "If <code>SerialPort<\/code> is copied (such as <code>SerialPort a(...); SerialPort b = a;<\/code>), the two objects will remember the same <code>fd<\/code> and be <b>closed twice<\/b> during destruction - a typical bug. Therefore, the real RAII class usually needs to <b>forbid copying<\/b> or implement \"ownership transfer\" (<code>std::move<\/code> of <code>unique_ptr<\/code> in the next chapter solves this problem).", "25": "One thing to be careful about: when you copy an object, are the resources \"copied\"?", "24": "<span>The occupation status of the serial port device<\/span><span>The picture shows: <b>Whether it is released<\/b><\/span>", "23": "Reset device status", "22": "RAII style: early return", "21": "C style: early return", "20": "<b>Try it:<\/b> Click two buttons to compare: C style (return in advance and forget to close) vs RAII (destruction and automatic close) to see whether the final serial port device is \"leaked\" or \"released\".", "19": "RAII = Resource Acquisition Is Initialization. To put it bluntly, it’s just one sentence: <b>Take resources in the constructor and put resources in the destructor<\/b>. It works like this:", "18": "RAII: hand over resources to object management", "17": "Remember this rule: <b>Out of scope, destruction occurs automatically<\/b>. This is the core resource management mechanism of C++ - you don’t need to write <code>finally<\/code>, and you don’t need to remember to close it.", "16": "<span>Single-step simulation<\/span><span>The picture shows: <b>The calling sequence of construction/destruction<\/b><\/span>", "15": "clear output", "14": "Run demo() ▶", "13": "<b>Try it:<\/b> Click the button to simulate this program and run it again, and pay attention to the output order on the right - you will find that <code>b<\/code> is destructed <b>earlier<\/b> than a<\/b> (because it leaves its own small scope first), and the destruction order is <b>opposite to the construction order<\/b>.", "12": "The name of the destructor is <code>~class name<\/code>, with no parameters and no return value. It is automatically called at the end of the object's <b>lifecycle<\/b>: when a local object leaves its <code>{ }<\/code> block, when a <code>delete<\/code> heap object is left.", "11": "Destructor: automatically executed when the object dies", "10": "Habit: If you can write an initialization list, just write it. It runs before the function body and does not \"default construct first and then assign\".", "9": "The <code>Motor(int init) : speed(init) {}<\/code> in the previous chapter is the constructor. Here is another detail: the part after the colon is called <b>initialization list<\/b>, which is more \"formal\" than assigning values ​​in the function body. It is the only way to write <code>const<\/code> members, reference members, and members without default construction:", "8": "Constructor: initialized at birth", "7": "The idea of ​​​​C++: <b>Give \"opening\" to the constructor of the object, and hand \"closing\" to the destructor<\/b>. As long as the object leaves the scope (regardless of normal return or exception), the destructor must be called and the resources must be released.", "6": "Once <code>return<\/code> is advanced (or an exception is thrown) midway, <code>close_serial(fd)<\/code> is skipped - the serial port is always open, and \"device busy\" will be reported next time it is used. This bug is difficult to find because it only appears in the wrong path.", "5": "Writing serial port initialization in C often looks like this:", "4": "Let me first tell you a little story about something that really happened.", "3": "Recommended 50 minutes · <b>Try it<\/b> Do it first and pay attention to the \"Print Order\"", "2": "In the last chapter, you saw that the constructor will automatically run once when the object is \"born\". C++ also has a smarter design: the object will automatically run once (destructor) when it \"dies\". Using it, you can make resources (serial port, file, memory) always released correctly - this concept is called <b>RAII<\/b>.", "1": "Construction, destruction and RAII:<br>Let the object remember the \"finishing\" by itself", "0": "FND-04 · Basics of C++ Programming · Chapter 3 / 10 chapters in total"};window.__ZH_TITLE = "第3章 构造、析构与 RAII · C++编程基础";window.__EN_TITLE = "Chapter 3 Construction, Destruction and RAII · C++ Programming Basics";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

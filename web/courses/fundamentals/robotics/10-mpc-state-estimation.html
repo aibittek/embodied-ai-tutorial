@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 MPC 与状态估计：预测与「看不清时猜」 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 MPC 与状态估计：预测与「看不清时猜」 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 10 章 / 共 12 章</div>
+    <h1>MPC 与状态估计：预测与「看不清时猜」</h1>
+    <p class="sub">编码器有噪声、IMU 会漂。控制器要用的状态（现在多快、倾角多少）其实从来不是直接量到的，而是估出来的。这一讲看最简单的估计器如何跟随真实值。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>增益 K 大一点、小一点各有什么代价</h2>
+    <p>目标是「跟随一个带噪声的观测 z」。拖动 <b>K</b>：K 大跟得快但抖，K 小平滑但滞后。点「下一步」看趋近过程。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="MPC 与状态估计：预测与「看不清时猜」"></svg>
+      <figcaption><span>把 K 拖到 0.9 很快跟上；拖到 0.05 很慢</span><b id="cap">K=0.20 / z=3.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看不到真状态，就只能用一个「滤波器」去估</h2>
+    <p><b>卡尔曼滤波</b>就是「用增益 K 把预测与观测按不确定度加权」：K = σ²/(σ²+r)，不确定大就更信观测（见 AI 数学第 11 讲）。<b>MPC（模型预测控制）</b>是另一个思路：拿模型往前预测 N 步，在每一步都优化「未来 N 步的代价」，但只执行第一步，下一拍再重新预测——叫<b>滚动优化</b>。它的好处是能显式处理约束（力矩上限、关节限位、避障），所以腿式机器人、人形常用 MPC + WBC 分层：MPC 规划质心轨迹，WBC 分给各关节力矩。</p>
+    <div class="fml">卡尔曼：x̂ ← x̂ + K(z − x̂)，K = σ²/(σ²+r)        MPC：min  Σ cost(x̂ₖ, uₖ)  s.t. 约束，执行第一步，重复<i>K 是「信观测的程度」；MPC 的 N 叫预测时域</i></div>
+    <ul><li>先定要估的状态（位置/速度/姿态）与模型</li><li>用滤波器（K 小=平滑，K 大=跟得快）得到状态估计</li><li>MPC 用模型预测未来，求解带约束的小优化问题</li><li>只执行第一步，下一时刻重新预测（滚动）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>估计滞后却被当成控制滞后：往往是滤波器太钝，不是 PID 不行。</li><li>MPC 预测时域太短：看不到障碍/来不及减速；太长又算不动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>卡尔曼增益 K 越大意味着什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">越相信<b>观测</b>——估计跟得快，但噪声也进得多。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>智能感知与导航</b> 的 EKF/AMCL、<b>机器人技术基础</b> 的腿式平衡（角度/角速度估计）、<b>机器人驱动与控制</b> 的 WBC/MPC 分层。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-state-space-lqr.html">← 上一讲 · 状态空间与 LQR：多变量一起控</a><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="11-trajectory-force-wbc.html">下一讲 · 轨迹规划、力控与全身控制 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y + p.k*(p.z - y)", "init": 0, "n": 30, "maxN": 60, "params": [{"k": "k", "l": "增益 K", "min": 0.02, "max": 1, "step": 0.01, "v": 0.2}, {"k": "z", "l": "观测值 z", "min": 1, "max": 5, "step": 0.1, "v": 3}], "xlab": "更新步数", "ylab": "估计值", "target": 3, "targetLabel": "观测 z", "ro": [{"l": "估计", "e": "y", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 MPC and state estimation: prediction and "guessing when you can't see clearly" · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 10 of 12</div>
+    <h1>MPC and state estimation: prediction and "guessing when you can't see clearly"</h1>
+    <p class="sub">The encoder has noise and the IMU drifts. The state that the controller needs to use (how fast it is now, what the inclination angle is) is never directly measured, but estimated. This lesson looks at how the simplest estimator follows the true value.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are the costs of a larger gain K and a smaller gain K?</h2>
+    <p>The goal is to "follow a noisy observation z". Dragging <b>K</b>: Large K is fast but shaky, small K is smooth but laggy. Click "Next" to see the approach process.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="MPC and state estimation: prediction and "guessing when you can't see clearly""></svg>
+      <figcaption><span>Drag K to 0.9 to catch up quickly; drag it to 0.05 to be slow.</span><b id="cap_en">K=0.20 / z=3.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>If you can’t see the true state, you can only use a “filter” to estimate it.</h2>
+    <p><b>Kalman filter</b> is "using gain K to weight predictions and observations according to uncertainty": K = σ²/(σ²+r). The greater the uncertainty, the more confident the observation is (see Lecture 11 of AI Mathematics). <b>MPC (Model Predictive Control)</b> is another idea: use the model to predict N steps forward, and optimize the "cost of the next N steps" at each step, but only execute the first step and re-predict the next step - called <b>rolling optimization</b>. Its advantage is that it can explicitly handle constraints (torque upper limit, joint limit, obstacle avoidance), so legged robots and humanoids commonly use MPC + WBC layering: MPC plans the trajectory of the center of mass, and WBC distributes the torque to each joint.</p>
+    <div class="fml">Kalman: x̂ ← x̂ + K(z − x̂), K = σ²/(σ²+r) MPC: min Σ cost(x̂ₖ, uₖ) s.t. Constraint, perform the first step, repeat<i>K is the "degree of confidence in the observation"; N in MPC is called the prediction time domain</i></div>
+    <ul><li>First determine the state (position/velocity/attitude) and model to be estimated</li><li>Use filters (K small = smooth, K large = follow fast) to get the state estimate</li><li>MPC uses models to predict the future and solve small optimization problems with constraints</li><li>Only execute the first step and re-predict at the next moment (rolling)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Estimated lag is treated as control lag: often the filter is too blunt, not the PID.</li><li>The MPC prediction time domain is too short: no obstacles can be seen/no time to slow down; too long and it cannot be calculated.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does a larger Kalman gain K mean?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The more you believe in <b>observation</b> - the faster you will follow, but the more noise will enter.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>EKF/AMCL for <b>Intelligent Perception and Navigation</b>, Legged Balance (Angle/Angular Velocity Estimation) for <b>Robotics Fundamentals</b>, WBC/MPC layering for <b>Robot Drive and Control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-state-space-lqr.html">← Previous · State space and LQR: controlling multiple variables together</a><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="11-trajectory-force-wbc.html">Next · Trajectory planning, force control and whole body control →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y + p.k*(p.z - y)", "init": 0, "n": 30, "maxN": 60, "params": [{"k": "k", "l": "Gain K", "min": 0.02, "max": 1, "step": 0.01, "v": 0.2}, {"k": "z", "l": "Observations z", "min": 1, "max": 5, "step": 0.1, "v": 3}], "xlab": "Update step count", "ylab": "estimated value", "target": 3, "targetLabel": "Observation z", "ro": [{"l": "estimate", "e": "y", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

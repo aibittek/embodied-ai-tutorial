@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 视觉里程计与特征 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 视觉里程计与特征 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 3 章 / 共 12 章</div>
+    <h1>视觉里程计与特征</h1>
+    <p class="sub">同一栋楼，从两个位置拍两张照片，对应的特征点会移动。由这些位移可以反推相机移动了多少——这就是视觉里程计。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>特征点是「好认的点」，它怎么帮我们算运动</h2>
+    <p>点「下一步」看从特征提取到运动估计的链条。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="视觉里程计与特征"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>用相机估计「我走了多远」</h2>
+    <p>视觉里程计（VO）流程：特征提取→描述→匹配→几何求解→位姿变换。单目 VO 只能恢复「相对运动」到尺度未知；双目/深度相机可直接给出米制尺度。纯 VO 会累积漂移，所以后接后端优化或紧耦合 IMU（VIO）。</p>
+    <div class="fml">对极约束：x₂ᵀ E x₁ = 0，E = [t]× R        已知 3D 点：PnP 解 R, t<i>匹配后必须用 RANSAC 剔除外点</i></div>
+    <ul><li>选特征（ORB 快、SIFT 稳）</li><li>匹配 + 剔除误匹配</li><li>求解位姿（2D-2D 用 E、3D-2D 用 PnP）</li><li>累乘得到轨迹，监控漂移</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>动态物体污染匹配（行人走过）：要把动态区域剔除。</li><li>只看 RANSAC 后的内点数就当运动正确：纯旋转/平面场景会退化。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>单目的视觉里程计为什么有「尺度不确定」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为把整个场景放大 2 倍、相机位移也放大 2 倍，投影图像完全一样——尺度无法从单目图像中确定。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>视觉 SLAM</b> 前端、<b>机械臂小车</b> 的视觉抓取位姿、<b>计算机视觉</b> 的 PnP。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-lidar-pointcloud.html">← 上一讲 · 激光雷达与点云基础</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="04-2d-slam.html">下一讲 · 2D SLAM：栅格地图与扫描匹配 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "低纹理（白墙）→ 特征少 → 估计差", "nodes": [{"n": "取特征", "d": "角点/ORB"}, {"n": "描述", "d": "描述子向量"}, {"n": "匹配", "d": "最近邻+比值检验"}, {"n": "算运动", "d": "本质矩阵/PnP"}, {"n": "尺度", "d": "单目需另定"}], "steps": [{"hi": [0, 1], "msg": "① 每帧取角点并用描述子（如 ORB）编码，方便快速匹配"}, {"hi": [2], "msg": "② 帧间匹配 + 剔除误匹配（比值检验、RANSAC）"}, {"hi": [3], "msg": "③ 用匹配点算相机相对运动（本质矩阵 E 或 PnP）"}, {"hi": [4], "msg": "④ 单目有尺度不确定性，要 IMU/已知尺寸消歧；双目/深度相机直接给尺度"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Visual odometry and features · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 3 of 12</div>
+    <h1>Visual odometry and features</h1>
+    <p class="sub">If you take two photos of the same building from two locations, the corresponding feature points will move. These displacements can be used to infer how much the camera has moved - this is the visual odometry.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Feature points are "easily recognized points". How can they help us calculate motion?</h2>
+    <p>Click "Next" to see the chain from feature extraction to motion estimation.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Visual odometry and features"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Use your camera to estimate “how far I’ve traveled”</h2>
+    <p>Visual odometry (VO) process: feature extraction → description → matching → geometric solution → pose transformation. Monocular VO can only restore "relative motion" to unknown scales; binocular/depth cameras can directly give metric scales. Pure VO will accumulate drift, so follow with backend optimization or a tightly coupled IMU (VIO).</p>
+    <div class="fml">Epipolar constraints: x₂ᵀ E x₁ = 0, E = [t]× R Known 3D point: PnP solution R, t<i>After matching, RANSAC must be used to remove outliers.</i></div>
+    <ul><li>Select features (ORB is fast, SIFT is stable)</li><li>Match + eliminate false matches</li><li>Solve the pose (use E for 2D-2D, use PnP for 3D-2D)</li><li>Multiply to obtain the trajectory and monitor the drift</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Dynamic object pollution matching (pedestrians passing by): dynamic areas must be eliminated.</li><li>Just look at the number of interior points after RANSAC and assume the motion is correct: purely rotational/planar scenes will degrade.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the monocular visual odometry have "scale uncertainty"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because the entire scene is magnified by a factor of 2 and the camera displacement is also magnified by a factor of 2, the projected image is exactly the same - the scale cannot be determined from the monocular image.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Visual SLAM</b> front-end, <b>Robotic arm car</b>'s visual grasping pose, <b>Computer vision</b>'s PnP.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-lidar-pointcloud.html">← Previous · Lidar and point cloud basics</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="04-2d-slam.html">Next · 2D SLAM: Raster map and scan matching →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Low texture (white wall) → few features → poor estimation", "nodes": [{"n": "Get features", "d": "Corner/ORB"}, {"n": "describe", "d": "descriptor vector"}, {"n": "match", "d": "Nearest neighbor + ratio test"}, {"n": "Count motion", "d": "Essential Matrix/PnP"}, {"n": "scale", "d": "Single eye needs to be ordered separately"}], "steps": [{"hi": [0, 1], "msg": "① Take the corner points of each frame and encode them with descriptors (such as ORB) to facilitate quick matching"}, {"hi": [2], "msg": "② Inter-frame matching + elimination of false matches (ratio test, RANSAC)"}, {"hi": [3], "msg": "③ Use matching points to calculate relative motion of the camera (essential matrix E or PnP)"}, {"hi": [4], "msg": "④ The monocular has scale uncertainty and requires IMU/known size disambiguation; the binocular/depth camera directly gives the scale"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

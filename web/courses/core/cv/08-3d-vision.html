@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 3D 视觉：深度图与点云 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 3D 视觉：深度图与点云 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 8 章 / 共 12 章</div>
+    <h1>3D 视觉：深度图与点云</h1>
+    <p class="sub">深度相机（双目/结构光/ToF）给每个像素一个距离。把 (u,v,d) 加上内参，就得到相机坐标系下的三维点——点云。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>怎么把像素变成三维点</h2>
+    <p>点「下一步」看深度图 → 点云的换算与对齐问题。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="3D 视觉：深度图与点云"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>多了一个深度，就能知道「多远」</h2>
+    <p>深度图的每个像素是距离 Z，用内参反投影得到相机坐标下的 3D 点：<b>X=(u−cx)Z/fx, Y=(v−cy)Z/fy</b>。点云是无结构的 N×3 数组（可加颜色），处理常用体素降采样与 KD-tree 近邻搜索。深度相机有失效区域：透明、反光、太远、太近；边缘处深度与彩色可能错位（registered 对齐可缓解）。</p>
+    <div class="fml">X = (u − cx)·Z / fx        Y = (v − cy)·Z / fy        Z = depth(u,v)<i>点云 Pcam → Pworld = R·Pcam + t（用 TF/外参）</i></div>
+    <ul><li>确认深度是否与彩色对齐（registered）</li><li>反投影得到点云，滤掉 0 值</li><li>体素降采样 + 直通滤波（限定范围）</li><li>转到基座坐标做抓取/避障</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 0 深度当有效点：会出现大量无穷远点，要过滤。</li><li>忽略相机外参：点云在相机系，不在机器人坐标系。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>深度图某点 Z=2m、u=320、cx=320、fx=800，X 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">X = (320−320)×2/800 = <b>0</b>（在光轴上）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂抓取</b> 的点云配准与抓取点、<b>感知导航</b> 的深度避障、<b>3D 视觉</b> SLAM。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-segmentation.html">← 上一讲 · 分割与实例分割概览</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="09-icp.html">下一讲 · 点云处理与配准（ICP） →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "深度图与彩色图对齐（registered）后才好融合", "steps": [{"t": "① 深度相机输出：彩色图 + 深度图（每个像素一个距离）", "d": {"彩色": "H×W×3", "深度": "H×W", "单位": "毫米"}, "hi": ["深度"]}, {"t": "② 反投影：X=(u−cx)·Z/fx, Y=(v−cy)·Z/fy, Z=d", "d": {"公式": "用内参", "结果": "相机系点云"}, "hi": ["公式"]}, {"t": "③ 点云：N×3 的数组，可加颜色 N×6", "d": {"特点": "无结构、无序", "处理": "用 KD-tree/体素"}, "hi": ["处理"]}, {"t": "④ 对齐：深度与彩色是否同一视角（registered vs unregistered）", "d": {"问题": "视差导致边缘错位", "对策": "对齐/外参"}, "hi": ["问题"]}, {"t": "⑤ 转到世界坐标：用 TF 变换", "d": {"用途": "抓取/避障/SLAM"}, "hi": ["用途"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 3D Vision: Depth Maps and Point Clouds · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 8 of 12</div>
+    <h1>3D Vision: Depth Maps and Point Clouds</h1>
+    <p class="sub">Depth cameras (binocular/structured light/ToF) give each pixel a distance. Adding internal parameters to (u, v, d) will give you a three-dimensional point cloud in the camera coordinate system.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to turn pixels into three-dimensional points</h2>
+    <p>Click "Next" to see the depth map → point cloud conversion and alignment issues.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="3D Vision: Depth Maps and Point Clouds"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>With an extra depth, you can know "how far"</h2>
+    <p>Each pixel of the depth map is a distance Z, and the 3D point under the camera coordinates is obtained by back-projecting the internal parameters: <b>X=(u−cx)Z/fx, Y=(v−cy)Z/fy</b>. Point clouds are unstructured N×3 arrays (colors can be added) that handle common voxel downsampling and KD-tree nearest neighbor searches. The depth camera has failure areas: transparent, reflective, too far, too close; the depth and color may be misaligned at the edge (registered alignment can alleviate this).</p>
+    <div class="fml">X = (u − cx)·Z / fx        Y = (v − cy)·Z / fy        Z = depth(u,v)<i>Point cloud Pcam → Pworld = R·Pcam + t (using TF/external parameters)</i></div>
+    <ul><li>Confirm if depth is aligned with color (registered)</li><li>Backproject to get point cloud, filter out 0 values</li><li>Voxel downsampling + pass filtering (limited range)</li><li>Go to the base coordinates for grabbing/obstacle avoidance</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat 0 depth as a valid point: a large number of infinite points will appear and need to be filtered.</li><li>Ignore the camera external parameters: the point cloud is in the camera system, not in the robot coordinate system.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>At a certain point in the depth map, Z=2m, u=320, cx=320, fx=800, what is X?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">X = (320−320)×2/800 = <b>0</b> (on the optical axis).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Point cloud registration and grabbing points for <b>robotic arm grabbing</b>, depth obstacle avoidance for <b>perceptual navigation</b>, and <b>3D vision</b> SLAM.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-segmentation.html">← Previous · Splitting and instance splitting overview</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="09-icp.html">Next · Point cloud processing and registration (ICP) →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The depth map and the color map can only be integrated after they are registered.", "steps": [{"t": "① Depth camera output: color image + depth image (one distance for each pixel)", "d": {"color": "H×W×3", "depth": "H×W", "unit": "mm"}, "hi": ["depth"]}, {"t": "② Back projection: X=(u−cx)·Z/fx, Y=(v−cy)·Z/fy, Z=d", "d": {"formula": "Use internal reference", "result": "Camera system point cloud"}, "hi": ["formula"]}, {"t": "③ Point cloud: N×3 array, N×6 colors can be added", "d": {"Features": "No structure, disorder", "deal with": "Use KD-tree/voxel"}, "hi": ["deal with"]}, {"t": "④ Alignment: Whether depth and color are from the same viewing angle (registered vs unregistered)", "d": {"question": "Parallax causes edge misalignment", "Countermeasures": "Alignment/external parameters"}, "hi": ["question"]}, {"t": "⑤ Go to world coordinates: use TF transformation", "d": {"use": "Grasping/obstacle avoidance/SLAM"}, "hi": ["use"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

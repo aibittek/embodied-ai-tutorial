@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 STL 算法与 lambda · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 STL 算法与 lambda · C++编程基础">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++编程基础 · 第 6 章 / 共 10 章</div>
+    <h1>STL 算法与 lambda</h1>
+    <p class="sub">要给一堆传感器数据按数值排序、找出超阈值的个数，C 里要写几百行；C++ 里 <code>sort</code> + 一个 lambda 就够了。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>lambda 到底是个什么东西</h2>
+    <p>看一段按「温度降序、温度相同按 id 升序」排序的写法。点「下一步」看比较规则怎么传进 <code>sort</code>。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="STL 算法与 lambda"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把「怎么比」和「怎么排」分开写</h2>
+    <p>STL 算法（<code>sort / find / count_if / transform / for_each</code>）把「遍历」和「判断」解耦：你不写循环，只写「怎么判断/怎么比」。这个判断就是 <b>lambda</b>：<code>[](int a, int b){ return a > b; }</code>，方括号是捕获列表（把外部变量带进来），圆括号是参数。要<b>修改</b>外部变量就 <code>[&amp;]</code> 按引用捕获，只读用 <code>[=]</code> 更安全。</p>
+    <div class="fml">sort(v.begin(), v.end(), [](int a,int b){ return a&gt;b; });      count_if(v.begin(), v.end(), [](int x){ return x&gt;24; });<i>[捕获](参数){ 函数体 }；算法不关心具体比法，只要求「返回 bool」</i></div>
+    <ul><li>先想清楚「比的规则」是什么，再写 lambda</li><li>只读外部变量用 <code>[=]</code>，要改就用 <code>[&amp;]</code></li><li>多个条件用短路逻辑写清优先级</li><li>需要中间结果用 <code>transform</code> 输出到另一个容器</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>lambda 写 <code>[](int a,int b){ return a &gt;= b; }</code>：比较函数必须满足严格弱序，<code>&gt;=</code> 会让 sort 出问题。</li><li>捕获了会失效的局部变量并按引用使用：作用域结束后 lambda 变悬空。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>用 <code>count_if</code> 统计一个 <code>vector<double></code> 里大于 25.0 的个数，条件怎么写？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><code>count_if(v.begin(), v.end(), [](double x){ return x > 25.0; })</code>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 回调注册（回调本质是函数对象）、<b>机器人驱动与控制</b> 的自定义排序与筛选、<b>端侧部署</b> 的后处理 NMS 筛选。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-stl-containers.html">← 上一讲 · STL 容器：vector、map、set</a><a class="btn" href="../cpp.html">返回课程目录</a><a class="btn pri" href="07-templates.html">下一讲 · 模板：一份代码适合多种类型 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "lambda 是「写在用的时候的匿名函数」", "steps": [{"t": "① 数据 vector<int> t = {23, 27, 21, 27};", "d": {"t": "[23,27,21,27]", "目标": "降序"}, "hi": ["目标"]}, {"t": "② 默认 sort 升序：21,23,27,27", "d": {"结果": "[21,23,27,27]", "比较": "a < b"}, "hi": ["比较"]}, {"t": "③ 传 lambda：sort(t.begin(), t.end(), [](int a,int b){ return a > b; });", "d": {"结果": "[27,27,23,21]", "lambda 作用": "告诉 sort 怎么比"}, "hi": ["lambda 作用"]}, {"t": "④ 统计超阈值：count_if(t.begin(), t.end(), [](int x){ return x > 24; }) → 2", "d": {"结果": 2, "写法": "条件写成 lambda"}, "hi": ["结果"]}, {"t": "⑤ 捕获：要引用外部变量就写 [=] 或 [&]", "d": {"[=]": "按值捕获", "[&]": "按引用捕获", "例": "[threshold](int x){return x>threshold;}"}, "hi": ["[&]"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 STL algorithm and lambda · C++ Programming Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++ Programming Basics · Chapter 6 of 10</div>
+    <h1>STL algorithm and lambda</h1>
+    <p class="sub">To sort a bunch of sensor data numerically and find the number that exceeds the threshold, hundreds of lines need to be written in C; in C++, <code>sort</code> + a lambda is enough.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What exactly is lambda?</h2>
+    <p>Look at a paragraph of writing that sorts by "descending temperature, ascending id if the temperature is the same". Click "Next" to see how the comparison rules are passed into <code>sort</code>.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="STL algorithm and lambda"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Write "how to compare" and "how to arrange" separately</h2>
+    <p>The STL algorithm (<code>sort / find / count_if / transform / for_each</code>) decouples "traversal" and "judgment": you don't write loops, only "how to judge/how to compare". This judgment is <b>lambda</b>: <code>[](int a, int b){ return a > b; }</code>, the square brackets are the capture list (bringing in external variables), and the round brackets are parameters. To <b>modify</b> external variables, use <code>[&]</code> to capture them by reference. For read-only use, <code>[=]</code> is safer.</p>
+    <div class="fml">sort(v.begin(), v.end(), [](int a,int b){ return a&gt;b; });      count_if(v.begin(), v.end(), [](int x){ return x&gt;24; });<i>[Capture] (parameter) { function body }; the algorithm does not care about the specific comparison method, only requires "return bool"</i></div>
+    <ul><li>First think clearly what the "rules of comparison" are, and then write lambda</li><li>Use <code>[=]</code> for read-only external variables. If you want to change it, use <code>[&]</code></li><li>Use short-circuit logic to write clear priorities for multiple conditions</li><li>Intermediate results need to be output to another container using <code>transform</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Lambda writes <code>[](int a,int b){ return a >= b; }</code>: The comparison function must satisfy strict weak ordering, <code>>=</code> will cause problems with sort.</li><li>An invalid local variable is captured and used by reference: the lambda becomes dangling after the scope ends.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Use <code>count_if</code> to count the number greater than 25.0 in a <code>vector<double></code>. How to write the condition?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><code>count_if(v.begin(), v.end(), [](double x){ return x > 25.0; })</code>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ROS2</b> callback registration (callbacks are essentially function objects), custom sorting and filtering of <b>robot driver and control</b>, and post-processing NMS filtering of <b>end-side deployment</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-stl-containers.html">← Previous · STL containers: vector, map, set</a><a class="btn" href="../cpp.html">Course outline</a><a class="btn pri" href="07-templates.html">Next · Template: One code fits multiple types →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Lambda is \"an anonymous function written when used\"", "steps": [{"t": "① Data vector<int> t = {23, 27, 21, 27};", "d": {"t": "[23,27,21,27]", "Target": "descending order"}, "hi": ["Target"]}, {"t": "② Default sort ascending order: 21,23,27,27", "d": {"result": "[21,23,27,27]", "Compare": "a < b"}, "hi": ["Compare"]}, {"t": "③ Pass lambda: sort(t.begin(), t.end(), [](int a,int b){ return a > b; });", "d": {"result": "[27,27,23,21]", "lambda effect": "Tell sort how to compare"}, "hi": ["lambda effect"]}, {"t": "④ Statistics exceeding the threshold: count_if(t.begin(), t.end(), [](int x){ return x > 24; }) → 2", "d": {"result": 2, "Writing method": "The condition is written as lambda"}, "hi": ["result"]}, {"t": "⑤ Capture: To reference external variables, write [=] or [&]", "d": {"[=]": "capture by value", "[&]": "capture by reference", "example": "[threshold](int x){return x>threshold;}"}, "hi": ["[&]"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

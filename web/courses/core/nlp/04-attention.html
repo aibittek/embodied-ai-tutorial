@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 注意力机制 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 注意力机制 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 4 章 / 共 12 章</div>
+    <h1>注意力机制</h1>
+    <p class="sub">翻译「它」时，模型应该去看前文最相关的词。注意力用 Q（我要什么）和 K（我有什么）打分，再按分数加权 V。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Q、K、V 的直觉是什么</h2>
+    <p>点「下一步」看一次自注意力的完整计算过程。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="注意力机制"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>查表：我要找什么，谁最匹配</h2>
+    <p>注意力 = <b>softmax(QKᵀ/√d_k)·V</b>。QKᵀ 算「每个位置跟他位置的相关度」，softmax 归一化，再用权重聚合 V。好处：任意两个位置直接连接（距离不再是 O(n) 步）、可完全并行。多头让模型同时关注不同类型的关系（语法/指代/位置）。</p>
+    <div class="fml">Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V<i>多头：headᵢ = Attention(Q WᵢQ, K WᵢK, V WᵢV)</i></div>
+    <ul><li>实现单头（矩阵乘法 + softmax + 乘 V）</li><li>加多头与线性投影</li><li>可视化注意力权重</li><li>加残差与 LayerNorm</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘记缩放 √d_k：点积大 → softmax 饱和 → 梯度消失。</li><li>把注意力权重当「解释」直接相信：它只是中间计算，未必等于因果。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>注意力里 √d_k 的作用？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">缩放点积，避免维度大时点积过大导致 softmax 饱和、梯度消失。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>NLP</b> 的 Transformer、<b>CV</b> 的 ViT/VLM、<b>机器人</b> 的 VLA 动作查询。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-rnn.html">← 上一讲 · RNN 与序列建模</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="05-transformer-arch.html">下一讲 · Transformer 结构详解 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "score = Q·K/√d，softmax 后权重和为 1", "steps": [{"t": "① 每个位置由输入算出 Q、K、V", "d": {"Q": "查询", "K": "键", "V": "值"}, "hi": ["Q"]}, {"t": "② 打分：当前 Q 与所有 K 做点积 → 相关度", "d": {"例": "\"它\" 与 \"猫\" 分数最高"}, "hi": ["例"]}, {"t": "③ softmax 归一化 → 权重", "d": {"权重": "和为 1", "含义": "关注比例"}, "hi": ["权重"]}, {"t": "④ 加权求和 V 得新表示", "d": {"融合": "上下文", "输出": "新向量"}, "hi": ["融合"]}, {"t": "⑤ 多头：多组 Q/K/V 并行，拼起来", "d": {"作用": "不同关系模式", "代价": "参数多"}, "hi": ["作用"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 attention mechanism · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 4 of 12</div>
+    <h1>attention mechanism</h1>
+    <p class="sub">When translating "it", the model should look at the most relevant words in the previous text. Attention is scored using Q (what I want) and K (what I have), and V is weighted by the scores.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the intuition for Q, K, V?</h2>
+    <p>Click "Next" to see the complete calculation process of self-attention.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="attention mechanism"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Lookup table: What am I looking for and who is the best match?</h2>
+    <p>Attention = <b>softmax(QKᵀ/√d_k)·V</b>. QKᵀ calculates "the correlation between each position and its position", softmax normalizes, and then uses weights to aggregate V. Advantages: Any two locations are directly connected (the distance is no longer O(n) steps) and can be fully parallelized. Multi-heading lets the model focus on different types of relationships (syntactic/referential/positional) simultaneously.</p>
+    <div class="fml">Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V<i>Long: headᵢ = Attention(Q WᵢQ, K WᵢK, V WᵢV)</i></div>
+    <ul><li>Implement single header (matrix multiplication + softmax + multiply V)</li><li>Adding multiple heads and linear projection</li><li>Visualizing attention weights</li><li>Add residuals with LayerNorm</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forget scaling √d_k: large dot product → softmax saturation → vanishing gradient.</li><li>Believe the attention weight directly as an "explanation": it is only an intermediate calculation and may not equal causation.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the role of √d_k in attention?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Scaling the dot product to avoid softmax saturation and gradient disappearance caused by too large a dot product when the dimension is large.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>NLP</b>'s Transformer, <b>CV</b>'s ViT/VLM, <b>Robot</b>'s VLA action query.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-rnn.html">← Previous · RNN and sequence modeling</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="05-transformer-arch.html">Next · Transformer structure detailed explanation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "score = Q·K/√d, the sum of weights after softmax is 1", "steps": [{"t": "① Each position is calculated from input Q, K, V", "d": {"Q": "Query", "K": "key", "V": "value"}, "hi": ["Q"]}, {"t": "② Scoring: Dot product of current Q and all K → correlation", "d": {"example": "\"It\" and \"cat\" have the highest scores"}, "hi": ["example"]}, {"t": "③ softmax normalization → weight", "d": {"weight": "sum to 1", "meaning": "attention ratio"}, "hi": ["weight"]}, {"t": "④ Get a new representation by weighted summation V", "d": {"Fusion": "context", "output": "new vector"}, "hi": ["Fusion"]}, {"t": "⑤ Multi-head: Multiple groups of Q/K/V in parallel, put together", "d": {"effect": "different relationship models", "cost": "Many parameters"}, "hi": ["effect"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

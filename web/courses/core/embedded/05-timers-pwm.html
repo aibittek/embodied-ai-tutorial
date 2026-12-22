@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 定时器：定时、PWM、输入捕获 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 定时器：定时、PWM、输入捕获 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 5 章 / 共 13 章</div>
+    <h1>定时器：定时、PWM、输入捕获</h1>
+    <p class="sub">延时用 delay 会「卡死」CPU；定时器让硬件自己数时钟，数到了来通知你。同一个定时器还能输出方波——调占空比就能调 LED 亮度、调电机转速。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>PWM 的占空比怎么变成「半个电压」</h2>
+    <p>看一个 PWM 波形：周期固定，高电平占比（占空比）可以调。下面用占空比滑块看等效输出的平均值怎么变。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="定时器：定时、PWM、输入捕获"></svg>
+      <figcaption><span>把占空比拖到 20%，平均值跟着变成 0.2</span><b id="cap">占空比 50%</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把时间变成可数的格子</h2>
+    <p>定时器的核心是三个数：<b>预分频 PSC</b>（把主频降低）、<b>自动重装值 ARR</b>（数到多少算一个周期）、<b>计数 CNT</b>。计时 = (PSC+1)(ARR+1)/时钟频率。做 PWM 时：<b>频率 = 时钟/((PSC+1)(ARR+1))</b>，<b>占空比 = CCR/(ARR+1)</b>。相同的平均电压给电机，频率越高越平滑，但太高开关损耗大；舵机要 50Hz，电机常用 10~20kHz。</p>
+    <div class="fml">f_pwm = f_clk / ((PSC+1)*(ARR+1))        duty = CCR / (ARR+1)<i>PSC 预分频；ARR 自动重装；CCR 比较值（决定占空比）</i></div>
+    <ul><li>算：要多少频率 → 定 PSC 与 ARR</li><li>开定时器中断做 1ms 节拍，替代 delay</li><li>要 PWM 就开对应通道、设 CCR 改占空比</li><li>要测脉宽用输入捕获（记录边沿时刻）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>频率与分辨率冲突：ARR 小则分辨率低（占空比台阶粗），ARR 大则频率低。</li><li>以为 PWM 是「模拟电压」：它只是快速开关，负载端靠惯性/电感平滑。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>48MHz、PSC=47、ARR=999 的 PWM，频率是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">48MHz/(48×1000) = <b>1000Hz = 1kHz</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的三相 PWM 与 SVPWM、<b>机器人驱动与控制</b> 的舵机 50Hz 信号、LED 调光。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-interrupts.html">← 上一讲 · 中断与外部中断</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="06-encoder.html">下一讲 · 编码器接口与测速 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x< p.d?1:0", "xr": [0, 1], "yr": [-0.1, 1.3], "params": [{"k": "d", "l": "占空比", "min": 0.05, "max": 0.95, "step": 0.05, "v": 0.5}], "n": 800, "probe": {"x": 0.4}, "marks": [{"x": 0, "l": "", "c": "var(--accent-teal)"}], "xlab": "周期内位置（0~1）", "ylab": "电平", "ro": [{"l": "平均值（等效）", "e": "p.d", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Timer: timing, PWM, input capture · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 5 of 13</div>
+    <h1>Timer: timing, PWM, input capture</h1>
+    <p class="sub">Using delay for delay will "stuck" the CPU; the timer lets the hardware count the clock by itself and notify you when the count is up. The same timer can also output a square wave - adjusting the duty cycle can adjust the LED brightness and motor speed.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How does the duty cycle of PWM become "half voltage"?</h2>
+    <p>Look at a PWM waveform: the period is fixed, and the high level ratio (duty cycle) can be adjusted. Next, use the duty cycle slider to see how the average value of the equivalent output changes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Timer: timing, PWM, input capture"></svg>
+      <figcaption><span>Drag the duty cycle to 20%, and the average value will become 0.2</span><b id="cap_en">Duty cycle 50%</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Turn time into a countable grid</h2>
+    <p>The core of the timer is three numbers: <b>Prescaler PSC</b> (reduce the main frequency), <b>Auto-reload value ARR</b> (count up to one cycle), <b>Count CNT</b>. Timing = (PSC+1)(ARR+1)/clock frequency. When doing PWM: <b>Frequency = clock/((PSC+1)(ARR+1))</b>, <b>Duty cycle = CCR/(ARR+1)</b>. The same average voltage is given to the motor. The higher the frequency, the smoother it will be, but if it is too high, the switching loss will be large; the steering gear needs 50Hz, and the motor commonly uses 10~20kHz.</p>
+    <div class="fml">f_pwm = f_clk / ((PSC+1)*(ARR+1))        duty = CCR / (ARR+1)<i>PSC prescaler; ARR automatic reload; CCR comparison value (determines duty cycle)</i></div>
+    <ul><li>Calculate: How much frequency is required → Determine PSC and ARR</li><li>Enable timer interrupt to do 1ms beat, instead of delay</li><li>If you want PWM, open the corresponding channel and set CCR to change the duty cycle.</li><li>To measure pulse width, use input capture (record edge time)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Frequency and resolution conflict: A small ARR means low resolution (thick duty cycle steps), and a large ARR means low frequency.</li><li>Think of PWM as "analog voltage": it just switches quickly and the load side is smoothed by inertia/inductance.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the frequency of PWM at 48MHz, PSC=47, ARR=999?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">48MHz/(48×1000) = <b>1000Hz = 1kHz</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Three-phase PWM and SVPWM for <b>Motor drive control</b>, 50Hz servo signal for <b>Robot drive and control</b>, and LED dimming.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-interrupts.html">← Previous · Interrupts and external interrupts</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="06-encoder.html">Next · Encoder interface and speed measurement →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x< p.d?1:0", "xr": [0, 1], "yr": [-0.1, 1.3], "params": [{"k": "d", "l": "duty cycle", "min": 0.05, "max": 0.95, "step": 0.05, "v": 0.5}], "n": 800, "probe": {"x": 0.4}, "marks": [{"x": 0, "l": "", "c": "var(--accent-teal)"}], "xlab": "Position within the cycle (0~1)", "ylab": "level", "ro": [{"l": "average (equivalent)", "e": "p.d", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

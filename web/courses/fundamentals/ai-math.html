@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工智能数学基础 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+.chapter-card .foot .prog{color:var(--accent-amber);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">FND-01</span><span>★ 人工智能数学基础</span></h2>
+    <span class="sub" data-i="1">算法类 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">用「场景 → 图 → 公式 → 小实验」讲清 AI 与机器人算法背后的数学：18 章 / 4 阶段。学完能看懂并手算梯度下降、PCA/SVD、贝叶斯/卡尔曼、交叉熵、MDP、数值稳定等核心算法。</p>
+  <p class="meta-line" data-i="3">先修：无（高中数学）｜ 配套：Python 编程基础 ｜ 后续：ML/DL、CV、RL、NLP、端侧 AI、机器人技术基础 ｜ 完整大纲：docs/course-outlines/ai-math-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>阶段① 直觉与几何<em>第 1–4 章 · 14h</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">概念</span></div>
+      <h3 data-i="5">向量、内积与范数</h3>
+      <p data-i="6">能画向量并算内积 / 夹角 / 余弦相似度。</p>
+      <div class="meta" data-i="7"><span class="tag">向量</span><span class="tag teal">内积</span><span class="tag amber">余弦相似度</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：向量、内积与范数</span><a href="ai-math/01-vectors.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">概念</span></div>
+      <h3 data-i="9">矩阵与线性变换</h3>
+      <p data-i="10">理解矩阵就是一次空间变换（旋转 / 缩放 / 复合）。</p>
+      <div class="meta" data-i="11"><span class="tag">矩阵乘法</span><span class="tag teal">线性变换</span><span class="tag amber">逆矩阵</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：矩阵与线性变换</span><a href="ai-math/02-matrices.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">概念</span></div>
+      <h3 data-i="13">特征值、SVD 与 PCA</h3>
+      <p data-i="14">能用 SVD / PCA 做降维与图像压缩。</p>
+      <div class="meta" data-i="15"><span class="tag">特征值</span><span class="tag teal">SVD</span><span class="tag amber">PCA</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：特征值、SVD 与 PCA</span><a href="ai-math/03-eigen-svd-pca.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">概念</span></div>
+      <h3 data-i="17">张量与卷积基础</h3>
+      <p data-i="18">理解 CNN 的矩阵运算本质。</p>
+      <div class="meta" data-i="19"><span class="tag">张量</span><span class="tag teal">卷积核</span><span class="tag amber">滑窗</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-02 · 场景：张量与卷积基础</span><a href="ai-math/04-tensor-conv.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="21"><span class="dot" style="background:var(--accent-blue)"></span>阶段② 变化与优化<em>第 5–8 章 · 16h</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">概念</span></div>
+      <h3 data-i="22">导数、偏导与梯度</h3>
+      <p data-i="23">会算梯度并判断方向。</p>
+      <div class="meta" data-i="24"><span class="tag">导数</span><span class="tag teal">梯度</span><span class="tag amber">雅可比</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-01 · 场景：导数、偏导与梯度</span><a href="ai-math/05-derivative-gradient.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">概念</span></div>
+      <h3 data-i="26">链式法则与反向传播</h3>
+      <p data-i="27">能手推三层网络的梯度。</p>
+      <div class="meta" data-i="28"><span class="tag">链式法则</span><span class="tag teal">计算图</span><span class="tag amber">反向传播</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-05 · 场景：链式法则与反向传播</span><a href="ai-math/06-chain-rule-backprop.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">概念</span></div>
+      <h3 data-i="30">梯度下降与优化器</h3>
+      <p data-i="31">理解下山过程与学习率 / 动量 / Adam。</p>
+      <div class="meta" data-i="32"><span class="tag">梯度下降</span><span class="tag teal">学习率</span><span class="tag amber">Adam</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-05 · 场景：梯度下降与优化器</span><a href="ai-math/07-gradient-descent.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">概念</span></div>
+      <h3 data-i="34">矩阵微积分与最小二乘</h3>
+      <p data-i="35">会推导线性回归闭式解。</p>
+      <div class="meta" data-i="36"><span class="tag">矩阵求导</span><span class="tag teal">最小二乘</span><span class="tag amber">Gauss-Newton</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-02 · 场景：矩阵微积分与最小二乘</span><a href="ai-math/08-matrix-calculus-lsq.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="38"><span class="dot" style="background:var(--accent-blue)"></span>阶段③ 不确定与概率<em>第 9–13 章 · 20h</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">概念</span></div>
+      <h3 data-i="39">条件概率与贝叶斯</h3>
+      <p data-i="40">会用贝叶斯公式更新判断。</p>
+      <div class="meta" data-i="41"><span class="tag">条件概率</span><span class="tag teal">贝叶斯</span><span class="tag amber">全概率</span></div>
+      <div class="foot" data-i="42"><span>前置：CH-01 · 场景：条件概率与贝叶斯</span><a href="ai-math/09-bayes.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">概念</span></div>
+      <h3 data-i="43">常见分布与数字特征</h3>
+      <p data-i="44">认识高斯等分布与期望 / 方差 / 协方差。</p>
+      <div class="meta" data-i="45"><span class="tag">分布</span><span class="tag teal">期望</span><span class="tag amber">协方差</span></div>
+      <div class="foot" data-i="46"><span>前置：CH-09 · 场景：常见分布与数字特征</span><a href="ai-math/10-distributions.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">概念</span></div>
+      <h3 data-i="47">多元高斯与卡尔曼滤波</h3>
+      <p data-i="48">会推一维 / 二维卡尔曼的预测-更新。</p>
+      <div class="meta" data-i="49"><span class="tag">多元高斯</span><span class="tag teal">卡尔曼</span><span class="tag amber">状态估计</span></div>
+      <div class="foot" data-i="50"><span>前置：CH-10 · 场景：多元高斯与卡尔曼滤波</span><a href="ai-math/11-kalman.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">概念</span></div>
+      <h3 data-i="51">参数估计与统计推断</h3>
+      <p data-i="52">理解 MLE / MAP / 假设检验 / 蒙特卡洛。</p>
+      <div class="meta" data-i="53"><span class="tag">MLE</span><span class="tag teal">MAP</span><span class="tag amber">假设检验</span></div>
+      <div class="foot" data-i="54"><span>前置：CH-10 · 场景：参数估计与统计推断</span><a href="ai-math/12-mle.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-13</span><span class="tag violet">概念</span></div>
+      <h3 data-i="55">熵、交叉熵与 KL 散度</h3>
+      <p data-i="56">理解交叉熵为什么是分类损失。</p>
+      <div class="meta" data-i="57"><span class="tag">熵</span><span class="tag teal">交叉熵</span><span class="tag amber">KL</span></div>
+      <div class="foot" data-i="58"><span>前置：CH-03 · 场景：熵、交叉熵与 KL 散度</span><a href="ai-math/13-entropy.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="59"><span class="dot" style="background:var(--accent-blue)"></span>阶段④ 决策与数值<em>第 14–18 章 · 14h</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-14</span><span class="tag violet">概念</span></div>
+      <h3 data-i="60">马尔可夫链</h3>
+      <p data-i="61">理解状态转移矩阵与稳态分布。</p>
+      <div class="meta" data-i="62"><span class="tag">马尔可夫链</span><span class="tag teal">转移矩阵</span><span class="tag amber">稳态</span></div>
+      <div class="foot" data-i="63"><span>前置：CH-09 · 场景：马尔可夫链</span><a href="ai-math/14-markov.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-15</span><span class="tag violet">概念</span></div>
+      <h3 data-i="64">MDP 与 Bellman 方程</h3>
+      <p data-i="65">会手推网格世界的价值迭代。</p>
+      <div class="meta" data-i="66"><span class="tag">MDP</span><span class="tag teal">回报</span><span class="tag amber">Bellman</span></div>
+      <div class="foot" data-i="67"><span>前置：CH-14 · 场景：MDP 与 Bellman 方程</span><a href="ai-math/15-mdp-bellman.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-16</span><span class="tag violet">概念</span></div>
+      <h3 data-i="68">蒙特卡洛与采样</h3>
+      <p data-i="69">理解随机采样估计期望与重要性采样。</p>
+      <div class="meta" data-i="70"><span class="tag">蒙特卡洛</span><span class="tag teal">重要性采样</span></div>
+      <div class="foot" data-i="71"><span>前置：CH-10 · 场景：蒙特卡洛与采样</span><a href="ai-math/16-monte-carlo.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-17</span><span class="tag violet">概念</span></div>
+      <h3 data-i="72">数值计算与梯度检查</h3>
+      <p data-i="73">知道浮点误差、条件数与 log-sum-exp 技巧。</p>
+      <div class="meta" data-i="74"><span class="tag">浮点</span><span class="tag teal">数值稳定性</span><span class="tag amber">梯度检查</span></div>
+      <div class="foot" data-i="75"><span>前置：CH-06 · 场景：数值计算与梯度检查</span><a href="ai-math/17-numeric-stability.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-18</span><span class="tag violet">概念</span></div>
+      <h3 data-i="76">综合项目</h3>
+      <p data-i="77">把数学串成一个小系统（卡尔曼 + 规划）。</p>
+      <div class="meta" data-i="78"><span class="tag">综合</span><span class="tag teal">项目</span></div>
+      <div class="foot" data-i="79"><span>前置：CH-11 · 场景：综合项目</span><a href="ai-math/18-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+
+<footer data-i="80">
+  <span>具身智能课程 · 人工智能数学基础 · 共 18 章</span>
+</footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"80": "<span>Embodied Intelligence Course · Mathematical Foundation of Artificial Intelligence · 18 chapters in total<\/span>", "79": "<span>Prerequisite: CH-11 · Scenario: Comprehensive project<\/span><a href=\"ai-math/18-capstone.html\">Start learning →<\/a>", "78": "<span class=\"tag\">Comprehensive<\/span><span class=\"tag teal\">Project<\/span>", "77": "String mathematics together into a small system (Kalman + planning).", "76": "Comprehensive project", "75": "<span>Prerequisite: CH-06 · Scenario: Numerical calculation and gradient check<\/span><a href=\"ai-math/17-numeric-stability.html\">Start learning →<\/a>", "74": "<span class=\"tag\">Floating point<\/span><span class=\"tag teal\">Numerical stability<\/span><span class=\"tag amber\">Gradient check<\/span>", "73": "Know floating point errors, condition numbers, and log-sum-exp tricks.", "72": "Numerical calculations and gradient checks", "71": "<span>Preface: CH-10 · Scene: Monte Carlo and Sampling<\/span><a href=\"ai-math/16-monte-carlo.html\">Start learning →<\/a>", "70": "<span class=\"tag\">Monte Carlo<\/span><span class=\"tag teal\">Importance sampling<\/span>", "69": "Understand random sampling estimation expectation and importance sampling.", "68": "Monte Carlo and Sampling", "67": "<span>Prerequisite: CH-14 · Scenario: MDP and Bellman equation<\/span><a href=\"ai-math/15-mdp-bellman.html\">Start learning →<\/a>", "66": "<span class=\"tag\">MDP<\/span><span class=\"tag teal\">Return<\/span><span class=\"tag amber\">Bellman<\/span>", "65": "Can manually push the value iteration of the grid world.", "64": "MDP and Bellman equation", "63": "<span>Preface: CH-09 · Scene: Markov chain<\/span><a href=\"ai-math/14-markov.html\">Start learning →<\/a>", "62": "<span class=\"tag\">Markov chain<\/span><span class=\"tag teal\">Transition matrix<\/span><span class=\"tag amber\">Steady state<\/span>", "61": "Understand the state transition matrix and steady-state distribution.", "60": "Markov chain", "59": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ④ Decision-making and numerical values<em>Chapter 14–18 · 14h<\/em>", "58": "<span>Prerequisite: CH-03 · Scenario: Entropy, cross-entropy and KL divergence<\/span><a href=\"ai-math/13-entropy.html\">Start learning →<\/a>", "57": "<span class=\"tag\">Entropy<\/span><span class=\"tag teal\">Cross-entropy<\/span><span class=\"tag amber\">KL<\/span>", "56": "Understand why cross entropy is a classification loss.", "55": "Entropy, Cross-Entropy, and KL Divergence", "54": "<span>Prerequisite: CH-10 · Scenario: Parameter estimation and statistical inference<\/span><a href=\"ai-math/12-mle.html\">Start learning →<\/a>", "53": "<span class=\"tag\">MLE<\/span><span class=\"tag teal\">MAP<\/span><span class=\"tag amber\">Hypothesis Testing<\/span>", "52": "Understand MLE/MAP/Hypothesis Testing/Monte Carlo.", "51": "Parameter estimation and statistical inference", "50": "<span>Prerequisite: CH-10 · Scenario: Multivariate Gaussian and Kalman filter<\/span><a href=\"ai-math/11-kalman.html\">Start learning →<\/a>", "49": "<span class=\"tag\">Multiple Gaussian<\/span><span class=\"tag teal\">Kalman<\/span><span class=\"tag amber\">State Estimation<\/span>", "48": "Will push 1D/2D Kalman prediction-update.", "47": "Multivariate Gaussian and Kalman filtering", "46": "<span>Prerequisite: CH-09 · Scenario: Common distributions and numerical characteristics<\/span><a href=\"ai-math/10-distributions.html\">Start learning →<\/a>", "45": "<span class=\"tag\">Distribution<\/span><span class=\"tag teal\">Expectation<\/span><span class=\"tag amber\">Covariance<\/span>", "44": "Understand Gaussian distribution and expectation/variance/covariance.", "43": "Common distributions and numerical characteristics", "42": "<span>Prerequisite: CH-01 · Scenario: Conditional Probability and Bayes<\/span><a href=\"ai-math/09-bayes.html\">Start learning →<\/a>", "41": "<span class=\"tag\">Conditional Probability<\/span><span class=\"tag teal\">Bayesian<\/span><span class=\"tag amber\">Total Probability<\/span>", "40": "Bayesian formula will be used to update the judgment.", "39": "Conditional Probability and Bayesian", "38": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ③ Uncertainty and Probability<em>Chapter 9–13 · 20h<\/em>", "37": "<span>Prerequisite: CH-02 · Scenario: Matrix Calculus and Least Squares<\/span><a href=\"ai-math/08-matrix-calculus-lsq.html\">Start learning →<\/a>", "36": "<span class=\"tag\">Matrix derivation<\/span><span class=\"tag teal\">Least squares<\/span><span class=\"tag amber\">Gauss-Newton<\/span>", "35": "Closed form solutions to linear regression can be derived.", "34": "Matrix Calculus and Least Squares", "33": "<span>Prerequisite: CH-05 · Scenario: Gradient Descent and Optimizer<\/span><a href=\"ai-math/07-gradient-descent.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Gradient Descent<\/span><span class=\"tag teal\">Learning Rate<\/span><span class=\"tag amber\">Adam<\/span>", "31": "Understanding the downhill process and learning rate/momentum/Adam.", "30": "Gradient descent and optimizers", "29": "<span>Prerequisite: CH-05 · Scenario: Chain Rule and Backpropagation<\/span><a href=\"ai-math/06-chain-rule-backprop.html\">Start learning →<\/a>", "28": "<span class=\"tag\">Chain Rule<\/span><span class=\"tag teal\">Computational graph<\/span><span class=\"tag amber\">Backpropagation<\/span>", "27": "Able to manually push the gradient of a three-layer network.", "26": "Chain Rule and Backpropagation", "25": "<span>Prerequisite: CH-01 · Scenario: Derivatives, Partial Derivations and Gradient<\/span><a href=\"ai-math/05-derivative-gradient.html\">Start learning →<\/a>", "24": "<span class=\"tag\">Derivative<\/span><span class=\"tag teal\">Gradient<\/span><span class=\"tag amber\">Jacobian<\/span>", "23": "Can calculate the gradient and determine the direction.", "22": "Derivatives, partial derivatives and gradients", "21": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ② Changes and Optimization<em>Chapter 5–8 · 16h<\/em>", "20": "<span>Prerequisite: CH-02 · Scenario: Tensor and Convolution Basics<\/span><a href=\"ai-math/04-tensor-conv.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Tensor<\/span><span class=\"tag teal\">Convolution kernel<\/span><span class=\"tag amber\">Sliding window<\/span>", "18": "Understand the essence of matrix operations of CNN.", "17": "Tensor and convolution basics", "16": "<span>Prerequisite: CH-02 · Scenario: Eigenvalues, SVD and PCA<\/span><a href=\"ai-math/03-eigen-svd-pca.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Eigenvalue<\/span><span class=\"tag teal\">SVD<\/span><span class=\"tag amber\">PCA<\/span>", "14": "Can use SVD/PCA for dimensionality reduction and image compression.", "13": "Eigenvalues, SVD and PCA", "12": "<span>Prerequisite: CH-01 · Scenario: Matrix and Linear Transformation<\/span><a href=\"ai-math/02-matrices.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Matrix multiplication<\/span><span class=\"tag teal\">Linear transformation<\/span><span class=\"tag amber\">Inverse matrix<\/span>", "10": "Understanding a matrix is ​​a spatial transformation (rotation/scaling/composition).", "9": "Matrices and linear transformations", "8": "<span>Prefix: None · Scenario: Vector, inner product and norm<\/span><a href=\"ai-math/01-vectors.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Vector<\/span><span class=\"tag teal\">Inner product<\/span><span class=\"tag amber\">Cosine similarity<\/span>", "6": "Able to draw vectors and calculate inner product/included angle/cosine similarity.", "5": "Vectors, Inner Products and Norms", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ① Intuition and Geometry<em>Chapter 1–4 · 14h<\/em>", "3": "Prerequisites: None (High School Mathematics) | Supporting: Python programming basics | Follow-up: ML/DL, CV, RL, NLP, client-side AI, robotics basics | Full outline: docs/course-outlines/ai-math-outline.md", "2": "Use \"Scenario → Picture → Formula → Small Experiment\" to explain the mathematics behind AI and robot algorithms: 18 chapters / 4 stages. After learning, you will be able to understand and calculate by hand core algorithms such as gradient descent, PCA/SVD, Bayesian/Kalman, cross entropy, MDP, and numerical stability.", "1": "Algorithms · Explorable graphics and text", "0": "<span class=\"idx\">FND-01<\/span><span>★ Mathematical Basics of Artificial Intelligence<\/span>"};window.__ZH_TITLE = "人工智能数学基础 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Mathematical Fundamentals of Artificial Intelligence · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

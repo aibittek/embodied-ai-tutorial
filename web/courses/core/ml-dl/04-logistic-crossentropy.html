@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 分类与逻辑回归、交叉熵 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 分类与逻辑回归、交叉熵 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 4 章 / 共 12 章</div>
+    <h1>分类与逻辑回归、交叉熵</h1>
+    <p class="sub">线性模型输出可以是任意实数，但「是不是红灯」要的是 0~1 的概率。Sigmoid 把分数压到 (0,1)，交叉熵衡量「预测概率离标签多远」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么用交叉熵而不是平方误差</h2>
+    <p>拖动 <b>z</b>（模型分数）看 σ(z) 与损失 −log σ 的变化：预测错时损失增长很快。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="分类与逻辑回归、交叉熵"></svg>
+      <figcaption><span>z 越负（越自信地错），损失越大</span><b id="cap">z=-2.00</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把分数压成概率：Sigmoid</h2>
+    <p>逻辑回归：<code>p = σ(w·x + b)</code>，<code>σ(z)=1/(1+e⁻ᶻ)</code>。损失用交叉熵 <b>L = −[y log p + (1−y) log(1−p)]</b>，它对分数 z 的梯度是 <code>p − y</code>，干净且不会像平方误差那样在饱和区梯度消失。多分类用 <b>softmax</b> 输出概率向量 + 交叉熵。</p>
+    <div class="fml">p = σ(z),  z = w·x + b        L = −[y·log p + (1−y)·log(1−p)]        ∂L/∂z = p − y<i>准确率不够看：多分类看精确率/召回率、混淆矩阵、mAP</i></div>
+    <ul><li>二分类：Sigmoid + 交叉熵；多分类：softmax + 交叉熵</li><li>选阈值（默认 0.5，可调）</li><li>看混淆矩阵与精确率/召回率</li><li>不均衡数据用加权/重采样</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看准确率：类别不均衡时（99% 正常）全预测正常也有 99%。</li><li>把阈值固定 0.5：安全相关任务常要更高召回。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>模型输出 z=0（σ=0.5），真标签 y=1，交叉熵损失是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">L = −log(0.5) = <b>0.693</b>（约 ln2）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>计算机视觉</b> 的分类/检测损失、<b>端侧部署</b> 的精度评估、<b>机器人</b> 的故障分类。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-gradient-descent-loop.html">← 上一讲 · 梯度下降与训练循环</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="05-overfitting.html">下一讲 · 过拟合、正则化与数据划分 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "-log(1/(1+exp(-x)))", "xr": [-5, 5], "yr": [0, 6], "params": [], "probe": {"x": -2}, "xlab": "模型分数 z（真标签为 1）", "ylab": "交叉熵损失 −log σ(z)", "ro": [{"l": "σ(z)", "e": "1/(1+exp(-x))", "d": 3, "c": "b"}, {"l": "损失", "e": "-log(1/(1+exp(-x)))", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Classification and logistic regression: cross-entropy · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 4 of 12</div>
+    <h1>Classification and logistic regression: cross-entropy</h1>
+    <p class="sub">A linear model can output any real number, but the question "is this a red light?" needs a probability between 0 and 1. The sigmoid squashes the score into (0, 1), and cross-entropy measures how far the predicted probability is from the label.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why cross-entropy instead of squared error?</h2>
+    <p>Drag <b>z</b> (the model score) to see how σ(z) changes with the loss −log σ: the loss grows quickly when the prediction is wrong.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Classification and logistic regression: cross-entropy"></svg>
+      <figcaption><span>The more negative z is (the more confidently wrong), the larger the loss</span><b id="cap_en">z=-2.00</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Turning scores into probabilities: the sigmoid</h2>
+    <p>Logistic regression: <code>p = σ(w·x + b)</code>, <code>σ(z)=1/(1+e⁻ᶻ)</code>. The loss is cross-entropy <b>L = −[y log p + (1−y) log(1−p)]</b>. Its gradient with respect to the score z is <code>p − y</code> — clean, and unlike squared error it does not vanish in the saturated region. For multiple classes, use <b>softmax</b> to produce a probability vector, then cross-entropy.</p>
+    <div class="fml">p = σ(z),  z = w·x + b        L = −[y·log p + (1−y)·log(1−p)]        ∂L/∂z = p − y<i>Accuracy is not enough: for multi-class problems look at precision/recall, the confusion matrix, and mAP</i></div>
+    <ul><li>Two classification: Sigmoid + cross entropy; multiple classification: softmax + cross entropy</li><li>Pick a threshold (0.5 by default, adjustable)</li><li>Read the confusion matrix and precision/recall</li><li>For imbalanced data, use class weights or resampling</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Looking only at accuracy: with imbalanced classes (99% normal), predicting "normal" every time already gives 99%.</li><li>Fix the threshold at 0.5: Safety-related tasks often require higher recall.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The model outputs z=0 (σ=0.5), the true label y=1, what is the cross-entropy loss?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">L = −log(0.5) = <b>0.693</b> (approximately ln2).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Classification/detection loss of <b>computer vision</b>, accuracy evaluation of <b>end-side deployment</b>, fault classification of <b>robot</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-gradient-descent-loop.html">← Previous · Gradient descent and training loops</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="05-overfitting.html">Next · Overfitting, regularization and data partitioning →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "-log(1/(1+exp(-x)))", "xr": [-5, 5], "yr": [0, 6], "params": [], "probe": {"x": -2}, "xlab": "Model score z (true label = 1)", "ylab": "Cross-entropy loss −log σ(z)", "ro": [{"l": "σ(z)", "e": "1/(1+exp(-x))", "d": 3, "c": "b"}, {"l": "loss", "e": "-log(1/(1+exp(-x)))", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

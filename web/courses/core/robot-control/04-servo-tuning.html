@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 伺服模式与串级控制实践 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 伺服模式与串级控制实践 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 4 章 / 共 12 章</div>
+    <h1>伺服模式与串级控制实践</h1>
+    <p class="sub">伺服整定最常见的错误是先调位置环。正确顺序是：电流（力矩）→ 速度 → 位置。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>内环没调好，外环怎么调都不对</h2>
+    <p>点「下一步」看整定顺序与每个环的观察指标。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="伺服模式与串级控制实践"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>位置环带速度环，整定顺序不能乱</h2>
+    <p>串级整定的纪律：<b>由内向外</b>、每层单独验证、带宽差 5~10 倍。位置环常用 <code>u = Kp·e + 前馈</code>，前馈用目标速度/加速度算力矩，显著降低跟踪误差。低速爬行来自摩擦与齿隙，靠摩擦前馈或提高低速增益。参数要配合限幅（防积分饱和）与速度/加速度约束。</p>
+    <ul><li>按电流→速度→位置顺序整定</li><li>每层看阶跃：上升时间、超调、稳态误差</li><li>加前馈改善跟踪</li><li>记录参数与工况（负载变化要重调）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>先调位置环：内环跟不上，外环怎样都不收敛。</li><li>只看最终误差不看过程：大幅度超调虽然稳态准，但影响节拍与安全。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么整定要「从内环到外环」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">内环是外环的执行器；内环慢/振荡，外环的指令就无法被及时执行，调参会互相掩盖问题。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的关节伺服、<b>电机驱动控制</b> 的双环、<b>平衡车</b> 的串级 PID。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-interpolation-timing.html">← 上一讲 · 插值与时间律：梯形、S 曲线</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="05-force-impedance.html">下一讲 · 力控与阻抗控制直觉 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "先内后外；每层都要看阶跃响应（超调、上升时间、稳态）", "steps": [{"t": "① 电流环：给 Iq 阶跃，看响应是否在 1~2 个采样周期内跟上", "d": {"指标": "上升时间", "目标": "快、无超调", "周期": "50µs"}, "hi": ["目标"]}, {"t": "② 速度环：给速度阶跃，先 Kp 后 Ki", "d": {"看": "超调量 <10%", "积分": "消静差"}, "hi": ["看"]}, {"t": "③ 位置环：给角度阶跃，位置环一般只有 P + 前馈", "d": {"Kp": "不要太大", "加摩擦/惯量前馈": "减少跟踪误差"}, "hi": ["Kp"]}, {"t": "④ 前馈：用目标速度/加速度直接算出所需力矩", "d": {"效果": "跟踪误差大减", "适用": "轨迹跟踪"}, "hi": ["效果"]}, {"t": "⑤ 摩擦与死区：低速爬行 → 加摩擦补偿/低速增益", "d": {"现象": "低速抖/爬", "对策": "摩擦前馈、低速增益调度"}, "hi": ["对策"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Servo mode and cascade control practice · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 4 of 12</div>
+    <h1>Servo mode and cascade control practice</h1>
+    <p class="sub">The most common mistake in servo tuning is to adjust the position loop first. The correct sequence is: current (torque) → speed → position.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>The inner ring is not adjusted properly, and the outer ring is not adjusted correctly.</h2>
+    <p>Click "Next" to see the tuning sequence and the observation indicators of each ring.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Servo mode and cascade control practice"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The position loop has a speed loop, and the setting sequence cannot be messed up.</h2>
+    <p>The discipline of cascade tuning: <b>from inside to outside</b>, each layer is independently verified, and the bandwidth difference is 5~10 times. Position loops commonly use <code>u = Kp·e + feedforward</code>. Feedforward uses target speed/acceleration to calculate torque, which significantly reduces tracking errors. Low-speed crawling comes from friction and backlash, relying on friction feedforward or increasing low-speed gain. Parameters must be coordinated with limiting (preventing integral saturation) and speed/acceleration constraints.</p>
+    <ul><li>Set in the order of current → speed → position</li><li>Look at the steps at each level: rise time, overshoot, steady-state error</li><li>Add feedforward to improve tracking</li><li>Record parameters and working conditions (re-adjust when load changes)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Adjust the position ring first: the inner ring cannot keep up, and the outer ring does not converge no matter what.</li><li>Only look at the final error and not the process: although a large overshoot is steady-state and accurate, it affects the rhythm and safety.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the adjustment need to be "from the inner ring to the outer ring"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The inner loop is the actuator of the outer loop; if the inner loop is slow/oscillating, the instructions of the outer loop cannot be executed in time, and parameter adjustment will cover up each other's problems.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robot drive and control</b>'s joint servo, <b>Motor drive control</b>'s double loop, <b>Balancing car</b>'s cascade PID.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-interpolation-timing.html">← Previous · Interpolation and time law: trapezoid, S-curve</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="05-force-impedance.html">Next · Force control and resistance control intuition →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "First inside and then outside; each layer must look at the step response (overshoot, rise time, steady state)", "steps": [{"t": "① Current loop: Give Iq a step to see if the response keeps up within 1~2 sampling periods", "d": {"index": "rise time", "Target": "Fast, no overshoot", "cycle": "50µs"}, "hi": ["Target"]}, {"t": "② Speed ​​loop: Give speed step, first Kp and then Ki", "d": {"look": "Overshoot <10%", "integral": "Eliminate static difference"}, "hi": ["look"]}, {"t": "③ Position loop: given an angle step, the position loop generally only has P + feedforward", "d": {"Kp": "Not too big", "Add friction/inertia feedforward": "Reduce tracking error"}, "hi": ["Kp"]}, {"t": "④ Feedforward: directly calculate the required torque using the target speed/acceleration", "d": {"Effect": "Tracking error greatly reduced", "Applicable": "Tracking"}, "hi": ["Effect"]}, {"t": "⑤ Friction and dead zone: low speed crawling → add friction compensation/low speed gain", "d": {"Phenomenon": "Low speed shaking/crawling", "Countermeasures": "Friction feedforward, low-speed gain scheduling"}, "hi": ["Countermeasures"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 数组与字符串：一排连号的格子 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 数组与字符串：一排连号的格子 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 5 章 / 共 13 章</div>
+    <h1>数组与字符串：一排连号的格子</h1>
+    <p class="sub">要存 8 个传感器的读数，写 8 个变量太笨。数组把同样类型的数排成一排，靠编号取用——而编号从 0 开始，这是 C 最著名的坑。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么下标从 0 开始、越界会怎样</h2>
+    <p>5 个格子的数组 <code>int a[5]</code> 在内存里挨着放。点「下一步」写一个值、再故意写第 5 个格子，看它踩到了谁。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="数组与字符串：一排连号的格子"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>下标就是「从第 0 个格走几步」</h2>
+    <p>数组是「一段连续的、同类型的内存」，名字就是首地址，<code>a[i]</code> 等价于 <code>*(a+i)</code>。C <b>不检查越界</b>，所以循环条件必须自己写对（<code>i &lt; 5</code> 而不是 <code>i &lt;= 5</code>）。字符串是「以 0 结尾的 char 数组」，这个结尾的 <code>'\0'</code> 是 <code>printf("%s")</code> 和 <code>strlen</code> 能找到结尾的原因。</p>
+    <div class="fml">a[i]  ≡  *(a + i)         sizeof(a) = 5 * sizeof(int)<i>数组名 a 在多数场合会退化成首元素地址；下标 i 的合法范围是 0 到 n−1</i></div>
+    <ul><li>定义时就要写长度：<code>int a[5];</code></li><li>用 <code>for (int i = 0; i &lt; n; i++)</code> 遍历，条件是 <code>&lt;</code> 不是 <code>&lt;=</code></li><li>字符串留一位给 <code>'\0'</code>：<code>char s[6] = "hello";</code></li><li>用 <code>strlen</code> 取长度、<code>strcmp</code> 比较，别用 <code>==</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 <code>for (i = 0; i &lt;= n; i++)</code> 写出来：多访问了一个格子，这就是最常见的越界。</li><li>把 <code>char s[5] = "hello"</code>：没给结尾的 <code>'\0'</code> 留位置，打印会连后面的乱码一起输出。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>int a[4]</code> 的合法下标有哪些？<code>a[4]</code> 是什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">合法是 <b>0、1、2、3</b>；<code>a[4]</code> 已经越界，值不确定（可能是别的变量）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的采样缓冲、串口收发数组；<b>机器人驱动与控制</b> 的关节数组都从这一讲开始。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="06-pointers-address.html">下一讲 · 指针（上）：地址是什么 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "下标 5 已经不属于这个数组了", "steps": [{"t": "① int a[5]; 申请 5 个 int 格子，下标 0..4", "d": {"a[0]": "?", "a[1]": "?", "a[2]": "?", "a[3]": "?", "a[4]": "?", "越界": "-"}, "hi": ["a[0]", "a[4]"]}, {"t": "② a[2] = 7; 下标是「从开头走几步」", "d": {"a[0]": "?", "a[1]": "?", "a[2]": 7, "a[3]": "?", "a[4]": "?", "越界": "-"}, "hi": ["a[2]"]}, {"t": "③ 遍历：for (i=0;i<5;i++) 正好走完 0..4", "d": {"i": "0→4", "访问": "a[i]", "循环条件": "i < 5", "结果": "打印 0,?,7,?,?"}, "hi": ["i", "循环条件"]}, {"t": "④ 故意越界：a[5] = 99 写到数组后面那块内存", "d": {"a[5]": "99（非法）", "后果": "改了别人的变量", "编译": "不报错", "运行时": "可能崩"}, "hi": ["a[5]", "后果"]}, {"t": "⑤ 字符串 char s[]=\"Hi\" 其实是 3 个格子：'H','i','\\0'", "d": {"s[0]": "'H'", "s[1]": "'i'", "s[2]": "'\\0'", "长度": "strlen=2", "占位": "3"}, "hi": ["s[2]", "长度"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Arrays and strings: a grid of consecutive numbers · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 5 of 13</div>
+    <h1>Arrays and strings: a grid of consecutive numbers</h1>
+    <p class="sub">To store readings from 8 sensors, writing 8 variables is too stupid. Arrays arrange numbers of the same type in a row and access them by number - and the number starts from 0, which is the most famous pitfall of C.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why does the subscript start from 0 and what happens if it goes out of bounds?</h2>
+    <p>Arrays of 5 cells <code>int a[5]</code> are placed next to each other in memory. Click "Next" to write a value, and then deliberately write the fifth grid to see who it steps on.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Arrays and strings: a grid of consecutive numbers"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The subscript is "how many steps to take from the 0th cell"</h2>
+    <p>An array is "a continuous, same type of memory", the name is the first address, <code>a[i]</code> is equivalent to <code>*(a+i)</code>. C <b>does not check for out-of-bounds</b>, so the loop condition must be written correctly (<code>i < 5</code> instead of <code>i <= 5</code>). A string is a "0-terminated char array". This ending <code>'\0'</code> is the reason why <code>printf("%s")</code> and <code>strlen</code> can find the end.</p>
+    <div class="fml">a[i]  ≡  *(a + i)         sizeof(a) = 5 * sizeof(int)<i>The array name a will degenerate into the address of the first element in most cases; the legal range of the subscript i is 0 to n−1</i></div>
+    <ul><li>When defining, write the length: <code>int a[5];</code></li><li>Use <code>for (int i = 0; i < n; i++)</code> to traverse, if <code><</code> is not <code><=</code></li><li>Leave one bit in the string for <code>'\0'</code>: <code>char s[6] = "hello";</code></li><li>Use <code>strlen</code> to get the length and <code>strcmp</code> to compare. Do not use <code>==</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Write <code>for (i = 0; i <= n; i++)</code>: one more grid is visited, which is the most common out-of-bounds situation.</li><li>Put <code>char s[5] = "hello"</code>: No space is left for the ending <code>'\0'</code>, and the subsequent garbled characters will be output together with the printing.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What are the legal subscripts for <code>int a[4]</code>? What is <code>a[4]</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The legal ones are <b>0, 1, 2, 3</b>; <code>a[4]</code> has crossed the boundary and the value is uncertain (it may be another variable).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The sampling buffer and serial port transceiver array of <b>embedded system</b>; the joint array of <b>robot drive and control</b> all start from this lecture.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="06-pointers-address.html">Next · Pointer (top): what is the address →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Subscript 5 no longer belongs to this array", "steps": [{"t": "① int a[5]; apply for 5 int grids, subscript 0..4", "d": {"a[0]": "?", "a[1]": "?", "a[2]": "?", "a[3]": "?", "a[4]": "?", "Cross the line": "-"}, "hi": ["a[0]", "a[4]"]}, {"t": "② a[2] = 7; The subscript is \"a few steps from the beginning\"", "d": {"a[0]": "?", "a[1]": "?", "a[2]": 7, "a[3]": "?", "a[4]": "?", "Cross the line": "-"}, "hi": ["a[2]"]}, {"t": "③ Traversal: for (i=0;i<5;i++) exactly completes 0..4", "d": {"i": "0→4", "access": "a[i]", "loop condition": "i < 5", "result": "Print 0,?,7,?,?"}, "hi": ["i", "loop condition"]}, {"t": "④ Deliberately crossing the boundary: a[5] = 99 is written to the memory behind the array", "d": {"a[5]": "99 (illegal)", "as a result of": "Changed someone else’s variable", "compile": "No error reported", "runtime": "May collapse"}, "hi": ["a[5]", "as a result of"]}, {"t": "⑤ The string char s[]=\"Hi\" is actually 3 grids: 'H', 'i', '\\0'", "d": {"s[0]": "'H'", "s[1]": "'i'", "s[2]": "'\\0'", "length": "strlen=2", "Placeholder": "3"}, "hi": ["s[2]", "length"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

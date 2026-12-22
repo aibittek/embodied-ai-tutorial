@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 夹爪与灵巧手 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 夹爪与灵巧手 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 7 章 / 共 12 章</div>
+    <h1>夹爪与灵巧手</h1>
+    <p class="sub">夹爪能捏能放，但只能两个方向；灵巧手有 5 指 20 关节，能捏、能握、能转——但也更难控、更贵。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>夹爪、吸盘、灵巧手各自适合什么</h2>
+    <p>点「下一步」看三类末端的对比与选型。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="夹爪与灵巧手"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>末端执行器决定「能干什么」</h2>
+    <p>末端执行器三大类：<b>夹爪</b>（两指开合，最好控，适合 90% 的工业抓取）、<b>吸盘</b>（不挑形状但要求表面平整不透气）、<b>灵巧手</b>（多指多关节，能做捏、转、拧，但需要更复杂的控制与传感）。驱动方式有舵机直驱、连杆、腱绳。灵巧手最难的其实不是机械，而是「怎么知道每个指尖用了多大力」。</p>
+    <ul><li>先明确物体（大小、重量、表面、是否易碎）</li><li>按物体选末端（夹爪/吸盘/多指）</li><li>标定开度与力（电流-力关系）</li><li>留安全力限幅</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把夹爪开度当夹持力：开度是位置，力要靠电流/力传感判断。</li><li>给灵巧手用位置控制：容易捏碎/打滑，需要力控。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>要抓一张平放的硬纸板，夹爪和吸盘哪个更合适？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>吸盘</b>更合适（平板、表面平整）；夹爪也能做但要考虑薄片夹持稳定性。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>Lab4</b> 的夹爪、<b>Lab5</b> 的灵巧手与双臂灵巧操作。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-grasping.html">← 上一讲 · 抓取：接近、闭合、抬升</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="08-joint-modules.html">下一讲 · 关节模组：减速器、背隙与刚度 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "抓取方式要和物体特性匹配：吸盘怕透气、夹爪怕薄片、灵巧手怕贵", "steps": [{"t": "① 舵机/电动夹爪：两指平行开合", "d": {"优点": "便宜、稳", "缺点": "只双向", "适合": "方块/杯子"}, "hi": ["优点"]}, {"t": "② 负压吸盘：靠压差吸附", "d": {"优点": "不挑形状", "限制": "表面要平、不能透气", "适合": "纸箱/板"}, "hi": ["限制"]}, {"t": "③ 灵巧手：多指、多关节", "d": {"自由度": "10~20", "能力": "精细操作", "代价": "贵、难控、易损"}, "hi": ["代价"]}, {"t": "④ 腱绳/连杆驱动：电机在掌内，细绳传力", "d": {"特点": "紧凑", "难点": "摩擦、间隙、标定"}, "hi": ["难点"]}, {"t": "⑤ 选型：Lab4 夹爪 / Lab5 灵巧手", "d": {"阶段": "从夹爪开始", "原因": "先跑通流程再上复杂末端"}, "hi": ["原因"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Grippers and dexterous hands · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 7 of 12</div>
+    <h1>Grippers and dexterous hands</h1>
+    <p class="sub">The claws can pinch and release, but only in two directions; the dexterous hand has 5 fingers and 20 joints and can pinch, hold, and turn - but it is also more difficult to control and more expensive.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are suitable for grippers, suction cups, and dexterous hands?</h2>
+    <p>Click "Next" to see the comparison and selection of the three types of terminals.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Grippers and dexterous hands"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The end effector determines "what it can do"</h2>
+    <p>There are three major categories of end effectors: <b>Clamps</b> (two-finger opening and closing, best control, suitable for 90% of industrial grasping), <b>Suction Cups</b> (not picky about shape but require a flat and air-tight surface), <b>Dexterous Hands</b> (multiple fingers and multi-joints, capable of pinching, turning, and twisting, but requiring more complex control and sensing). The driving methods include steering gear direct drive, connecting rod, and tendon rope. The most difficult thing about dexterous hands is actually not the mechanics, but "how to know how much force is used on each fingertip."</p>
+    <ul><li>First clarify the object (size, weight, surface, whether it is fragile)</li><li>Select the end according to the object (gripper/suction cup/multi-finger)</li><li>Calibrated opening and force (current-force relationship)</li><li>Leave safety force limit</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat the clamping jaw opening as the clamping force: the opening is the position, and the force must be judged by current/force sensing.</li><li>Position control for dexterous hands: Easy to crush/slip, requires force control.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>To grab a flat piece of cardboard, which one is more suitable, a gripper or a suction cup?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>Suction cup</b> is more suitable (flat plate, flat surface); clamping claws can also be used but the stability of sheet clamping must be considered.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Lab4</b>'s gripper jaws, and <b>Lab5</b>'s dexterous hands and arms for dexterous operation.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-grasping.html">← Previous · Grasp: approach, close, lift</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="08-joint-modules.html">Next · Joint Module: Reducer, Backlash and Stiffness →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The grasping method should match the characteristics of the object: the suction cup is afraid of breathability, the clamping claw is afraid of flakes, and the dexterous hand is afraid of being expensive.", "steps": [{"t": "① Steering gear/electric gripper: open and close with two fingers in parallel", "d": {"advantage": "Cheap and stable", "shortcoming": "Only two-way", "Suitable": "cubes/cups"}, "hi": ["advantage"]}, {"t": "② Negative pressure suction cup: adsorption by pressure difference", "d": {"advantage": "Don’t pick the shape", "limit": "The surface should be flat and not breathable", "Suitable": "Carton/Board"}, "hi": ["limit"]}, {"t": "③Dexterous hands: multiple fingers and multiple joints", "d": {"degrees of freedom": "10~20", "ability": "Fine operation", "cost": "Expensive, difficult to control, easy to damage"}, "hi": ["cost"]}, {"t": "④ Tendon/connecting rod drive: The motor is in the palm, and the thin rope transmits force", "d": {"Features": "compact", "difficulty": "Friction, clearance, calibration"}, "hi": ["difficulty"]}, {"t": "⑤ Selection: Lab4 gripper / Lab5 dexterous hand", "d": {"stage": "Start with the gripper", "reason": "Go through the process first and then get to the complicated end"}, "hi": ["reason"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

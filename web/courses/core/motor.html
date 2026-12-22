@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电机驱动控制（含电机学原理与驱动板PCBA） · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-EI-02</span><span>电机驱动控制（含电机学原理与驱动板PCBA）</span></h2>
+    <span class="sub" data-i="1">电子类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">从“电机为什么会转”讲到“自己画一块 FOC 驱动板并把它调通”：原理 → 换向 → FOC → 驱动板硬件 → 保护 → 整机调试。</p>
+  <p class="meta-line" data-i="3">先修：电子技术基础、C 语言基础、嵌入式系统 ｜ 后续：Lab1 电机驱动开发板、Lab2 平衡车 ｜ 完整大纲：docs/course-outlines/motor-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 原理与基础驱动<em>第 1–3 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">电机学：从磁场到转矩</h3>
+      <p data-i="6">电流×磁场→力</p>
+      <div class="meta" data-i="7"><span class="tag">电机学</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：电机学：从磁场到转矩</span><a href="motor/01-motor-basics.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">直流有刷电机与 H 桥</h3>
+      <p data-i="10">PWM 调速与换向</p>
+      <div class="meta" data-i="11"><span class="tag">直流有刷电机与 H </span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：直流有刷电机与 H 桥</span><a href="motor/02-h-bridge.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">无刷直流（BLDC）与六步换向</h3>
+      <p data-i="14">霍尔与换向表</p>
+      <div class="meta" data-i="15"><span class="tag">无刷直流（BLDC）</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：无刷直流（BLDC）与六步换向</span><a href="motor/03-bldc-sixstep.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="17"><span class="dot" style="background:var(--accent-blue)"></span>② FOC 与伺服<em>第 4–8 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="18">FOC 是什么：把电流投影到两个轴</h3>
+      <p data-i="19">Clarke/Park 直觉</p>
+      <div class="meta" data-i="20"><span class="tag">FOC 是什么</span></div>
+      <div class="foot" data-i="21"><span>前置：CH-03 · 场景：FOC 是什么：把电流投影到两个轴</span><a href="motor/04-foc-intro.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="22">FOC 实现（上）：采样、变换、SVPWM</h3>
+      <p data-i="23">一个控制周期的步骤</p>
+      <div class="meta" data-i="24"><span class="tag">FOC 实现（上）</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-04 · 场景：FOC 实现（上）：采样、变换、SVPWM</span><a href="motor/05-foc-implementation.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="26">FOC 实现（下）：双环与观测器</h3>
+      <p data-i="27">电流环/速度环</p>
+      <div class="meta" data-i="28"><span class="tag">FOC 实现（下）</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-05 · 场景：FOC 实现（下）：双环与观测器</span><a href="motor/06-foc-loops.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="30"><span class="dot" style="background:var(--accent-blue)"></span>③ 驱动板硬件<em>第 9–10 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="31">伺服电机与控制模式</h3>
+      <p data-i="32">位置/速度/力矩</p>
+      <div class="meta" data-i="33"><span class="tag">伺服电机与控制模式</span></div>
+      <div class="foot" data-i="34"><span>前置：CH-05 · 场景：伺服电机与控制模式</span><a href="motor/07-servo-modes.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="35">编码器与磁编码器：测速与标定</h3>
+      <p data-i="36">零位与方向标定</p>
+      <div class="meta" data-i="37"><span class="tag">编码器与磁编码器</span></div>
+      <div class="foot" data-i="38"><span>前置：CH-02 · 场景：编码器与磁编码器：测速与标定</span><a href="motor/08-encoders-magnetic.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="39">驱动板设计：半桥、栅驱与电流采样</h3>
+      <p data-i="40">自举与采样电阻</p>
+      <div class="meta" data-i="41"><span class="tag">驱动板设计</span></div>
+      <div class="foot" data-i="42"><span>前置：CH-02 · 场景：驱动板设计：半桥、栅驱与电流采样</span><a href="motor/09-driver-board.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="43"><span class="dot" style="background:var(--accent-blue)"></span>④ 调试与综合<em>第 11–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="44">驱动板 PCB：布局、地与散热</h3>
+      <p data-i="45">大电流与地平面</p>
+      <div class="meta" data-i="46"><span class="tag">驱动板 PCB</span></div>
+      <div class="foot" data-i="47"><span>前置：CH-09 · 场景：驱动板 PCB：布局、地与散热</span><a href="motor/10-driver-pcb.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="48">保护与调试：过流、过压、堵转、温升</h3>
+      <p data-i="49">保护与时序</p>
+      <div class="meta" data-i="50"><span class="tag">保护与调试</span></div>
+      <div class="foot" data-i="51"><span>前置：CH-09 · 场景：保护与调试：过流、过压、堵转、温升</span><a href="motor/11-protection-debug.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="52">综合：从零调通一台 BLDC</h3>
+      <p data-i="53">可复现调试路线</p>
+      <div class="meta" data-i="54"><span class="tag">综合</span></div>
+      <div class="foot" data-i="55"><span>前置：CH-01 · 场景：综合：从零调通一台 BLDC</span><a href="motor/12-motor-commission.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="56"><span>具身智能课程 · 电机驱动控制（含电机学原理与驱动板PCBA） · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"56": "<span>Embodied Intelligence Course · Motor drive control (including electromechanical principles and drive board PCBA) · 12 chapters in total<\/span>", "55": "<span>Preface: CH-01 · Scenario: Comprehensive: Tuning a BLDC from scratch<\/span><a href=\"motor/12-motor-commission.html\">Start learning →<\/a>", "54": "<span class=\"tag\">Comprehensive<\/span>", "53": "Reproducible debugging route", "52": "Synthesis: Tuning a BLDC from scratch", "51": "<span>Premium: CH-09 · Scenario: Protection and debugging: overcurrent, overvoltage, stalling, temperature rise<\/span><a href=\"motor/11-protection-debug.html\">Start learning →<\/a>", "50": "<span class=\"tag\">Protection and Debugging<\/span>", "49": "Protection and timing", "48": "Protection and debugging: overcurrent, overvoltage, stalling, temperature rise", "47": "<span>Front: CH-09 · Scene: Driver board PCB: layout, ground and heat dissipation<\/span><a href=\"motor/10-driver-pcb.html\">Start learning →<\/a>", "46": "<span class=\"tag\">Driver board PCB<\/span>", "45": "High current and ground plane", "44": "Driver board PCB: layout, ground and heat dissipation", "43": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Debugging and Synthesis<em>Chapter 11–12<\/em>", "42": "<span>Preface: CH-02 · Scenario: Driver board design: half-bridge, gate drive and current sampling<\/span><a href=\"motor/09-driver-board.html\">Start learning →<\/a>", "41": "<span class=\"tag\">Driver board design<\/span>", "40": "Bootstrap and sampling resistor", "39": "Driver board design: half-bridge, gate drive and current sampling", "38": "<span>Preface: CH-02 · Scenario: Encoder and Magnetic Encoder: Speed ​​Measurement and Calibration<\/span><a href=\"motor/08-encoders-magnetic.html\">Start learning →<\/a>", "37": "<span class=\"tag\">Encoders and magnetic encoders<\/span>", "36": "Zero position and direction calibration", "35": "Encoders and magnetic encoders: speed measurement and calibration", "34": "<span>Premium: CH-05 · Scene: Servo motor and control mode<\/span><a href=\"motor/07-servo-modes.html\">Start learning →<\/a>", "33": "<span class=\"tag\">Servo motor and control mode<\/span>", "32": "position/speed/torque", "31": "Servo motor and control mode", "30": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Driver Board Hardware<em>Chapter 9–10<\/em>", "29": "<span>Prerequisite: CH-05 · Scenario: FOC Implementation (Part 2): Dual Loops and Observers<\/span><a href=\"motor/06-foc-loops.html\">Start learning →<\/a>", "28": "<span class=\"tag\">FOC implementation (Part 2)<\/span>", "27": "Current loop/speed loop", "26": "FOC implementation (Part 2): dual loops and observers", "25": "<span>Preface: CH-04 · Scenario: FOC implementation (Part 1): sampling, transformation, SVPWM<\/span><a href=\"motor/05-foc-implementation.html\">Start learning →<\/a>", "24": "<span class=\"tag\">FOC implementation (Part 1)<\/span>", "23": "A step to control the cycle", "22": "FOC implementation (Part 1): sampling, transformation, SVPWM", "21": "<span>Premium: CH-03 · Scene: What is FOC: Projecting current to two axes<\/span><a href=\"motor/04-foc-intro.html\">Start learning →<\/a>", "20": "<span class=\"tag\">What is FOC<\/span>", "19": "Clarke/Park Intuition", "18": "What is FOC: Projecting current onto two axes", "17": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② FOC and Servo<em>Chapter 4–8<\/em>", "16": "<span>Preface: CH-02 · Scenario: Brushless DC (BLDC) and six-step commutation<\/span><a href=\"motor/03-bldc-sixstep.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Brushless DC (BLDC)<\/span>", "14": "Hall and commutation table", "13": "Brushless DC (BLDC) and six-step commutation", "12": "<span>Preface: CH-01 · Scenario: DC brush motor and H-bridge<\/span><a href=\"motor/02-h-bridge.html\">Start learning →<\/a>", "11": "<span class=\"tag\">DC brushed motor with H <\/span>", "10": "PWM speed regulation and commutation", "9": "DC Brushed Motors and H-Bridges", "8": "<span>Prerequisites: None · Scenario: Electrical Machinery: From Magnetic Field to Torque<\/span><a href=\"motor/01-motor-basics.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Electrical Engineering<\/span>", "6": "Current × magnetic field → force", "5": "Electrical Machinery: From Field to Torque", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Principles and Basic Drivers<em>Chapter 1–3<\/em>", "3": "Prerequisites: Basic electronic technology, basic C language, embedded systems | Follow-up: Lab1 motor drive development board, Lab2 balancing car | Full outline: docs/course-outlines/motor-outline.md", "2": "From \"Why does the motor rotate\" to \"Draw a FOC driver board yourself and adjust it\": Principle → Commutation → FOC → Driver board hardware → Protection → Whole machine debugging.", "1": "Electronics · Core Curriculum · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-EI-02<\/span><span>Motor drive control (including electromechanical principles and drive board PCBA)<\/span>"};window.__ZH_TITLE = "电机驱动控制（含电机学原理与驱动板PCBA） · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Motor drive control (including electromechanical principles and driver board PCBA) · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

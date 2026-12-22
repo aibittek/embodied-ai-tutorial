@@ -1,0 +1,542 @@
+{
+ "course": {
+  "slug": "cpp",
+  "code": "FND-04",
+  "name": "C++编程基础",
+  "dir": "fundamentals",
+  "total": 10
+ },
+ "chapters": [
+  {
+   "no": "05",
+   "slug": "stl-containers",
+   "t": "STL containers: vector, map, set",
+   "h2": "Choose the container first, then write the algorithm",
+   "hook": "In C language, the array length is fixed, and you have to write your own loop for searching. C++'s STL provides ready-made containers: <code>vector</code> can automatically expand, <code>map</code> can search by keyword, and <code>set</code> can automatically remove duplicates.",
+   "q": "What exactly happens when vector is expanded?",
+   "why": "<code>vector</code> is full and then <code>push_back</code>, the capacity will be doubled and the old elements will be moved there. Click \"Next\" to see the cost of an expansion and why \"<code>reserve</code> in advance\" can save time.",
+   "fig": {
+    "k": "steps",
+    "hint": "Capacity ≠ size: size is the number of elements, capacity is the applied space",
+    "steps": [
+     {
+      "t": "① vector<int> v; initial size=0, capacity=0",
+      "d": {
+       "size": 0,
+       "capacity": 0,
+       "element": "-"
+      },
+      "hi": [
+       "capacity"
+      ]
+     },
+     {
+      "t": "② push_back(1), push_back(2): capacity 1→2, move once",
+      "d": {
+       "size": 2,
+       "capacity": 2,
+       "element": "[1,2]"
+      },
+      "hi": [
+       "size"
+      ]
+     },
+     {
+      "t": "③ push_back(3): Not enough → Open new capacity 4, copy 1,2",
+      "d": {
+       "size": 3,
+       "capacity": 4,
+       "cost": "copy 2 elements"
+      },
+      "hi": [
+       "cost"
+      ]
+     },
+     {
+      "t": "④ push_back(4), push_back(5): expand to 8, copy 4",
+      "d": {
+       "size": 5,
+       "capacity": 8,
+       "cost": "Copy 4 elements"
+      },
+      "hi": [
+       "cost"
+      ]
+     },
+     {
+      "t": "⑤ v.reserve(100) in advance: once the application is in place, no more moves will be made later.",
+      "d": {
+       "capacity": 100,
+       "Number of expansions": 0,
+       "Applicable": "Know how much to save"
+      },
+      "hi": [
+       "Number of expansions"
+      ]
+     },
+     {
+      "t": "⑥ Search and compare: map button log n; vector linear sweep n",
+      "d": {
+       "vector find value": "O(n)",
+       "map to find keys": "O(log n)",
+       "set to remove duplicates": "automatic"
+      },
+      "hi": [
+       "map to find keys"
+      ]
+     }
+    ]
+   },
+   "idea": "Three main containers: <b>vector</b> (continuous memory, fast random access, fast tail addition and deletion), <b>map</b>/<b>unordered_map</b> (key search), <b>set</b> (automatic sorting and deduplication). <code>vector</code> expansion is \"doubling + overall relocation\", so when <code>push_back</code> frequently reaches a large size, <code>reserve(n)</code> can save multiple copies in advance. Use the range for for traversal: <code>for (auto &x : v)</code>. If you want to modify the element, add <code>&</code>.",
+   "fml": [
+    "v.push_back(x);  v.size();  v.reserve(100);  for (auto &amp;x : v) sum += x;",
+    "map: m[key] = val; search m.find(key); set: s.insert(x) automatically remove duplicates"
+   ],
+   "steps": [
+    "Select the container by \"Do you need random access/Do you need to search by key/Do you want to duplicate it?\"",
+    "To traverse using range for, you need to change the element and add <code>&</code>",
+    "If you know the order of magnitude of an element, <code>reserve</code>",
+    "Use <code>find</code> instead of <code>m[key]</code> (the latter will insert the default value)"
+   ],
+   "pit": [
+    "Use <code>m[key]</code> to check for existence: if the key does not exist it will <b>insert</b> a default value.",
+    "<code>push_back</code> while traversing <code>vector</code>: Expansion will invalidate the iterator."
+   ],
+   "quiz": [
+    "What are the size and capacity of <code>vector<int> v(5)</code>? What about after <code>v.push_back(1)</code>?",
+    "Initial size=5, capacity≥5; after <code>push_back</code>, size=6, capacity may be doubled (≥10, depending on implementation)."
+   ],
+   "app": "The message queue in the <b>ROS2</b> node, the joint array of <b>Robot Drive and Control</b>, and the inference output tensor of <b>End-side deployment</b> all use vector/array."
+  },
+  {
+   "no": "06",
+   "slug": "stl-algorithms-lambda",
+   "t": "STL algorithm and lambda",
+   "h2": "Write \"how to compare\" and \"how to arrange\" separately",
+   "hook": "To sort a bunch of sensor data numerically and find the number that exceeds the threshold, hundreds of lines need to be written in C; in C++, <code>sort</code> + a lambda is enough.",
+   "q": "What exactly is lambda?",
+   "why": "Look at a paragraph of writing that sorts by \"descending temperature, ascending id if the temperature is the same\". Click \"Next\" to see how the comparison rules are passed into <code>sort</code>.",
+   "fig": {
+    "k": "steps",
+    "hint": "Lambda is \"an anonymous function written when used\"",
+    "steps": [
+     {
+      "t": "① Data vector<int> t = {23, 27, 21, 27};",
+      "d": {
+       "t": "[23,27,21,27]",
+       "Target": "descending order"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "② Default sort ascending order: 21,23,27,27",
+      "d": {
+       "result": "[21,23,27,27]",
+       "Compare": "a < b"
+      },
+      "hi": [
+       "Compare"
+      ]
+     },
+     {
+      "t": "③ Pass lambda: sort(t.begin(), t.end(), [](int a,int b){ return a > b; });",
+      "d": {
+       "result": "[27,27,23,21]",
+       "lambda effect": "Tell sort how to compare"
+      },
+      "hi": [
+       "lambda effect"
+      ]
+     },
+     {
+      "t": "④ Statistics exceeding the threshold: count_if(t.begin(), t.end(), [](int x){ return x > 24; }) → 2",
+      "d": {
+       "result": 2,
+       "Writing method": "The condition is written as lambda"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ Capture: To reference external variables, write [=] or [&]",
+      "d": {
+       "[=]": "capture by value",
+       "[&amp;]": "capture by reference",
+       "example": "[threshold](int x){return x>threshold;}"
+      },
+      "hi": [
+       "[&amp;]"
+      ]
+     }
+    ]
+   },
+   "idea": "The STL algorithm (<code>sort / find / count_if / transform / for_each</code>) decouples \"traversal\" and \"judgment\": you don't write loops, only \"how to judge/how to compare\". This judgment is <b>lambda</b>: <code>[](int a, int b){ return a > b; }</code>, the square brackets are the capture list (bringing in external variables), and the round brackets are parameters. To <b>modify</b> external variables, use <code>[&]</code> to capture them by reference. For read-only use, <code>[=]</code> is safer.",
+   "fml": [
+    "sort(v.begin(), v.end(), [](int a,int b){ return a>b; });      count_if(v.begin(), v.end(), [](int x){ return x>24; });",
+    "[Capture] (parameter) { function body }; the algorithm does not care about the specific comparison method, only requires \"return bool\""
+   ],
+   "steps": [
+    "First think clearly what the \"rules of comparison\" are, and then write lambda",
+    "Use <code>[=]</code> for read-only external variables. If you want to change it, use <code>[&]</code>",
+    "Use short-circuit logic to write clear priorities for multiple conditions",
+    "Intermediate results need to be output to another container using <code>transform</code>"
+   ],
+   "pit": [
+    "Lambda writes <code>[](int a,int b){ return a >= b; }</code>: The comparison function must satisfy strict weak ordering, <code>>=</code> will cause problems with sort.",
+    "An invalid local variable is captured and used by reference: the lambda becomes dangling after the scope ends."
+   ],
+   "quiz": [
+    "Use <code>count_if</code> to count the number greater than 25.0 in a <code>vector<double></code>. How to write the condition?",
+    "<code>count_if(v.begin(), v.end(), [](double x){ return x > 25.0; })</code>。"
+   ],
+   "app": "<b>ROS2</b> callback registration (callbacks are essentially function objects), custom sorting and filtering of <b>robot driver and control</b>, and post-processing NMS filtering of <b>end-side deployment</b>."
+  },
+  {
+   "no": "07",
+   "slug": "templates",
+   "t": "Template: One code fits multiple types",
+   "h2": "Treat \"type\" as a parameter",
+   "hook": "<code>max(3,5)</code> and <code>max(2.5,1.5)</code> have the same logic, but different types. C is written twice or relies on macros; C++ is written once using templates, and the compiler generates code using concrete types at the call site.",
+   "q": "What does <int> of vector<int> mean?",
+   "why": "Click \"Next\" to see how a <code>max</code> template is instantiated into an int version and a double version, and why the template error message is very long.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The template is \"write the blueprint first, and then finalize it when you call it\"",
+    "nodes": [
+     {
+      "n": "template blueprint",
+      "d": "template<T> max"
+     },
+     {
+      "n": "call max(3,5)",
+      "d": "Derivation T=int"
+     },
+     {
+      "n": "Instantiate the int version",
+      "d": "Generate machine code"
+     },
+     {
+      "n": "call max(2.5,1.5)",
+      "d": "Derivation T=double"
+     },
+     {
+      "n": "Instantiate the double version",
+      "d": "another code"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Write the blueprint first: template<typename T> T my_max(T a, T b){ return a>b?a:b; }——T is a placeholder temporarily"
+     },
+     {
+      "hi": [
+       1,
+       2
+      ],
+      "msg": "② Call my_max(3,5): The compiler deduces T=int from the actual parameters and generates an int version of the code"
+     },
+     {
+      "hi": [
+       3,
+       4
+      ],
+      "msg": "③ Call my_max(2.5,1.5): T=double is introduced again, and a double version is generated."
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "④ vector<int> Similarly: vector is a blueprint, and <int> is \"filling the blueprint with int\""
+     }
+    ]
+   },
+   "idea": "A template parameterizes a type: <code>template <typename T></code> followed by a function or class that uses T. The compiler deduces or explicitly specifies T based on the actual parameters in <b>each call</b> and generates the corresponding version (this is called <b>instantiation</b>). The advantage is <b>zero runtime overhead</b> (the type is determined at compile time) and support for custom types; the cost is slow compilation and long error reporting (see the last line \"with T = ...\" first). STL is all templates: <code>vector<int></code>, <code>map<string,int></code>.",
+   "fml": [
+    "template <typename T> T my_max(T a, T b){ return a > b ? a : b; } vector<int> = vector blueprint + T=int",
+    "T is a type placeholder; automatically deduced when called or specified explicitly with <T>"
+   ],
+   "steps": [
+    "When you find \"same logic, different parameter types\", draw a template",
+    "First use a simple function template (such as <code>T my_max(T,T)</code>)",
+    "For class templates, remember that the constructor/member functions are also within the class (or written as <code>ClassName<T>::</code>)",
+    "When the error is very long, first look for \"with T = ...\" to know what type of problem it is."
+   ],
+   "pit": [
+    "The template implementation is written in .cpp and declared in .h: the instantiation body cannot be found during linking (it must be written in the header file or explicitly instantiated).",
+    "Two different types are used together: <code>my_max(1, 2.5)</code> If the derivation conflicts, explicit <code>my_max<double>(1, 2.5)</code> is required."
+   ],
+   "quiz": [
+    "What happens if <code>template<typename T> T add(T a,T b){return a+b;}</code>, <code>add(1,2.5)</code>?",
+    "Template deduction conflict (T must be both int and double); change to <code>add<double>(1, 2.5)</code> or use double for both arguments."
+   ],
+   "app": "All containers of <b>ROS2</b>'s <code>rclcpp::Publisher<MsgT></code>, <b>end-side deployment</b>'s tensor template, and <b><b>STL</b></b> are templates."
+  },
+  {
+   "no": "08",
+   "slug": "smart-pointers",
+   "t": "Memory and smart pointers",
+   "h2": "Let \"release\" happen automatically with the life cycle",
+   "hook": "In C, if you forget to free after malloc, it will leak, and if you return early, it will leak. C++'s approach is to write \"who owns this memory\" into the type and automatically release it when it leaves the scope.",
+   "q": "unique_ptr and shared_ptr each control what ownership",
+   "why": "See how the reference count of <code>shared_ptr</code> changes with copying and destruction, and when it is actually released.",
+   "fig": {
+    "k": "steps",
+    "hint": "Release only when the count reaches zero; unique_ptr does not let you copy at all",
+    "steps": [
+     {
+      "t": "① auto p = make_shared<int>(5); count=1",
+      "d": {
+       "Reference counting": 1,
+       "the value pointed to": 5,
+       "end of scope": "automatic release"
+      },
+      "hi": [
+       "Reference counting"
+      ]
+     },
+     {
+      "t": "② auto q = p; make one copy, count = 2",
+      "d": {
+       "Reference counting": 2,
+       "q and p point to": "same piece",
+       "who is responsible for releasing": "the last one"
+      },
+      "hi": [
+       "Reference counting"
+      ]
+     },
+     {
+      "t": "③ Out of the block scope, q is destroyed, count = 1 (not released yet)",
+      "d": {
+       "Reference counting": 1,
+       "Memory": "Still using"
+      },
+      "hi": [
+       "Reference counting"
+      ]
+     },
+     {
+      "t": "④ p is also destroyed, count=0 → automatic delete",
+      "d": {
+       "Reference counting": 0,
+       "Memory": "released"
+      },
+      "hi": [
+       "Reference counting"
+      ]
+     },
+     {
+      "t": "⑤ unique_ptr<int> u = make_unique<int>(7); cannot be copied",
+      "d": {
+       "u2 = u": "Compilation error",
+       "transfer ownership": "std::move(u)"
+      },
+      "hi": [
+       "u2 = u"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>unique_ptr</b>: Exclusive ownership, cannot be copied, can only be transferred via <code>std::move</code>, the overhead is almost zero (as big as a raw pointer), preferred. <b>shared_ptr</b>: Shared ownership, internally maintained reference count, released when the count reaches zero; the cost is additional counting and atomic operations. <code>make_shared/make_unique</code> is safer than <code>new</code> (no leaks on exceptions). Remember the goal: <b>Don’t write delete</b>.",
+   "fml": [
+    "auto p = std::make_unique<int>(7); auto s = std::make_shared<Motor>(); auto s2 = s; // count++",
+    "unique_ptr can only be moved; shared_ptr can be copied and released when the count is reset to zero."
+   ],
+   "steps": [
+    "Use <code>unique_ptr</code> first; use <code>shared_ptr</code> only if you really need to share it with multiple parties.",
+    "Created with <code>make_unique</code> / <code>make_shared</code>",
+    "When ownership needs to be transferred <code>std::move</code>",
+    "Observe circular references: two <code>shared_ptr</code> refer to each other and will never be released, use <code>weak_ptr</code> to interrupt"
+   ],
+   "pit": [
+    "Use <code>shared_ptr</code> to pass parameters without copying but pass the value: each copy must be counted up or down (const& can be used).",
+    "Circular reference: The parent node stores the <code>shared_ptr</code> of the child node, and the child node also stores the parent's <code>shared_ptr</code>, and the count will never return to zero."
+   ],
+   "quiz": [
+    "What happens when <code>shared_ptr</code> reaches 0?",
+    "The object pointed to is <b>automatically released</b> when the last holder is destroyed (delete)."
+   ],
+   "app": "<b>ROS2</b>'s node pointer (<code>std::shared_ptr</code> managed life cycle), <b>Robot Drive and Control</b>'s multi-motor object management, <b>Device-side deployment</b>'s inference session object."
+  },
+  {
+   "no": "09",
+   "slug": "move-semantics",
+   "t": "Move semantics and performance: copy less",
+   "h2": "Instead of making a whole copy, why not just move the stuff over?",
+   "hook": "Returning a large <code>vector</code> from a function, passing by value will copy 1 million elements in its entirety. Move semantics says: I only want your pointer and length, \"adopt\" the resource to me, and you don't need to use it anymore.",
+   "q": "What is the difference between copying and moving?",
+   "why": "Look at the two paths that take a vector of 1 million elements from A to B. Click \"Next\" to see the difference in pointer, length, and time consumption.",
+   "fig": {
+    "k": "steps",
+    "hint": "After the move, the source object is only guaranteed to be \"valid but unspecified\". Do not read its content anymore.",
+    "steps": [
+     {
+      "t": "① vector<int> a has 1 million elements: ptr=0x8000, size=1e6",
+      "d": {
+       "a.ptr": "0x8000",
+       "a.size": "1,000,000",
+       "time consuming": "-"
+      },
+      "hi": [
+       "a.ptr"
+      ]
+     },
+     {
+      "t": "② Copy construction vector<int> b = a;: open a new memory and copy 1 million more",
+      "d": {
+       "b.ptr": "0x9000 (new)",
+       "time consuming": "Copy 4MB",
+       "total memory": "8MB"
+      },
+      "hi": [
+       "time consuming"
+      ]
+     },
+     {
+      "t": "③ Move constructor vector<int> b = std::move(a);: just hand over the pointer",
+      "d": {
+       "b.ptr": "0x8000 (same block)",
+       "a.ptr": "nullptr",
+       "a.size": 0,
+       "time consuming": "about 0"
+      },
+      "hi": [
+       "a.ptr",
+       "time consuming"
+      ]
+     },
+     {
+      "t": "④ Use a later: legal but the content is not specified (commonly empty)",
+      "d": {
+       "a.size": 0,
+       "Correct approach": "no longer use a",
+       "or": "a = {1,2}; reassign"
+      },
+      "hi": [
+       "Correct approach"
+      ]
+     },
+     {
+      "t": "⑤ Why there is no need to write move in the return value: The compiler has RVO/NRVO optimization",
+      "d": {
+       "return v;": "Constructed directly to the caller",
+       "handwriting move": "On the contrary, it may prevent optimization"
+      },
+      "hi": [
+       "return v;"
+      ]
+     }
+    ]
+   },
+   "idea": "C++11 divides expressions into <b>lvalues</b> (which have names and can take addresses) and <b>rvalues</b> (which are temporary and will be destroyed). The purpose of the distinction is: the rvalue will be gone anyway, and \"stealing\" its resources is more cost-effective than \"copying\" it. <code>std::move(x)</code> itself <b>does not move</b>, it just marks x as an rvalue, thus matching move construction/move assignment. The moved object is in a legal but unspecified state and is usually cleared.",
+   "fml": [
+    "vector<int> b = std::move(a);      void set(Motor m); set(std::move(m1));",
+    "std::move is just type conversion (converting to rvalue reference); what actually moves resources is the move construct"
+   ],
+   "steps": [
+    "Pass <code>const T&</code> first, only when you need to take over the resource, press value + <code>move</code>",
+    "To return large objects directly use <code>return x;</code> (rely on RVO, don’t write too much move)",
+    "<code>std::move</code> is only used when \"you are sure you will no longer use this object\"",
+    "When a custom class needs to be moved, a default is generated (<code>= default</code>)"
+   ],
+   "pit": [
+    "<code>std::move</code> Then read that object again: the content has been moved, the behavior is undefined or empty.",
+    "Use <code>const</code> references with <code>std::move</code>: <code>const</code> objects cannot be moved, and are actually copied."
+   ],
+   "quiz": [
+    "<code>vector<int> a(1000000); vector<int> b = std::move(a);</code> After that, what is the general value of <code>a.size()</code>?",
+    "Usually <b>0</b> - the resource has been transferred to b (the standard only guarantees \"legal but unspecified\")."
+   ],
+   "app": "Avoid large array copying in <code>std::move(msg)</code> in <b>ROS2</b> message publishing, buffer handover in <b>end-side deployment</b>, and <b>embedded</b>."
+  },
+  {
+   "no": "10",
+   "slug": "cpp-project",
+   "t": "Small project: object processing of serial port data",
+   "h2": "Combine classes, STL, and smart pointers into a module that can run",
+   "hook": "The last project: write \"bytes from the serial port → parse them into frames → hand them over for processing\" as a C++ module. Use classes to encapsulate state, use STL to store buffers, and use smart pointers to manage life cycles.",
+   "q": "What parts does a C++ module consist of?",
+   "why": "Click \"Next\" to see the composition and calling relationship of the module, and why it is easier to maintain than splitting it like a large file.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The interface is thin and the implementation is thick: there are only a few methods to the outside world",
+    "nodes": [
+     {
+      "n": "FrameParser",
+      "d": "feed(byte) entry"
+     },
+     {
+      "n": "ring buffer",
+      "d": "std::vector members"
+     },
+     {
+      "n": "parser",
+      "d": "row→field"
+     },
+     {
+      "n": "callback",
+      "d": "onFrame(frame)"
+     },
+     {
+      "n": "Application layer",
+      "d": "Motor/Log"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① The external interface is only feed(uint8_t): no one needs to know how to store it internally"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Internal use of vector ring buffer (Lecture 11 + STL): interrupt or main loop to fill in bytes"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Parsing is done in the feed: when a line break is encountered, cut out a frame and fill in the fields."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ After parsing, call the registered callback std::function<void(const Frame&)> (Lecture 6: lambda can be used as a callback)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ The application layer only cares about what frame it receives - no need to change the parser when changing services."
+     }
+    ]
+   },
+   "idea": "A maintainable C++ module has three boundaries: <b>narrow interface</b> (a few methods are enough), <b>state hidden in classes</b> (<code>private</code> members + invariants), <b>dependency injection</b> (callbacks/interfaces are passed in by users to facilitate testing). There is one <code>add_library</code> for each module in CMake. The header file exposes the interface and the source file hides the implementation. The debugging sequence is the same as C: first run through \"Collect Bytes Echo\", and then add parsing layer by layer.",
+   "steps": [
+    "Define the interface first: <code>feed(byte)</code>, <code>onFrame(callback)</code>, <code>reset()</code>",
+    "Put the buffer and state in <code>private</code> to ensure \"serializable at any time\"",
+    "Use <code>std::function</code> as callback, and the business code is written in the application layer",
+    "Write 3 unit tests: half frame, sticky packet, and jumbo frame"
+   ],
+   "pit": [
+    "There are a lot of implementation details in <code>#include</code> in the header file: compilation becomes slower and coupling becomes higher (if possible, pre-declare it).",
+    "Write the business logic into the parsing class: you will need to rewrite the entire class when changing protocols in the future."
+   ],
+   "quiz": [
+    "Why separate \"parsing\" and \"what to do after receiving the frame\"?",
+    "Parsing focuses on <b>bytes to structure</b>, and business focuses on <b>structure to action</b>; after separation, the parser can be tested separately, and the business can be changed without changing the parsing."
+   ],
+   "app": "The node class writing method of <b>ROS2</b> is almost the same as this structure; the CAN frame analysis of <b>Robot Drive Control</b> and the inference encapsulation of <b>End-side deployment</b> are also the same."
+  }
+ ]
+}

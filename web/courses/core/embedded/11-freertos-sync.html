@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 FreeRTOS 进阶：同步与实时性 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 FreeRTOS 进阶：同步与实时性 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 11 章 / 共 13 章</div>
+    <h1>FreeRTOS 进阶：同步与实时性</h1>
+    <p class="sub">中断收到一帧数据，怎么交给任务？两个任务都要用同一个结构体，怎么防止改一半被读？答案：队列和互斥量。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>队列、信号量、互斥量各解决什么问题</h2>
+    <p>点「下一步」看「中断→队列→任务」的传递，以及互斥量保护共享变量的过程。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="FreeRTOS 进阶：同步与实时性"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>数据传过去，还得保证「不打架」</h2>
+    <p><b>队列</b>在任务/中断间传数据（自带拷贝与阻塞）；<b>二值信号量</b>做「一件事发生了」的通知；<b>互斥量</b>保护共享资源（带优先级继承，减少优先级反转）。实时性要算<b>最坏执行时间</b>：一个控制周期内要做的事加起来必须小于周期，否则就要降采样率或拆任务。中断里只能用 <code>...FromISR</code> 接口。</p>
+    <div class="fml">xQueueSendFromISR(q, &amp;amp;b, NULL);  xQueueReceive(q, &amp;amp;b, portMAX_DELAY);<i>xSemaphoreTake(mutex, portMAX_DELAY); … xSemaphoreGive(mutex);</i></div>
+    <ul><li>中断里用 FromISR 版本，别在里面做慢活</li><li>跨任务传数据优先用队列（自带同步）</li><li>共享资源加互斥量，锁内只做必要操作</li><li>量最坏执行时间，留 30% 以上余量</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在中断里调用会阻塞的 API（xQueueSend 而非 FromISR）：系统直接挂。</li><li>锁里调用 delay 或等别的锁：容易死锁、也拖长别人等待。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么中断里不能直接用 xQueueSend？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">它不是中断安全版本，内部可能阻塞/操作调度器，应用 <b>xQueueSendFromISR</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的电流环（高优先级周期任务）、<b>智能机械臂小车</b> 的上下位机通信任务。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-freertos-tasks.html">← 上一讲 · FreeRTOS 入门：任务与调度</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="12-can-rs485.html">下一讲 · 总线 CAN / RS485：多电机通信 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "中断里只能用 xxxFromISR 版本的 API", "steps": [{"t": "① 中断收到 1 字节：xQueueSendFromISR 塞进队列", "d": {"队列": "长度 16", "放入": "1 字节", "动作": "FromISR"}, "hi": ["动作"]}, {"t": "② 任务等队列：xQueueReceive 阻塞着，有数据立刻醒", "d": {"任务": "阻塞中 → 就绪", "拿到": "1 字节", "延迟": "μs 级"}, "hi": ["拿到"]}, {"t": "③ 两任务共享变量：都先进 xSemaphoreTake(mutex)", "d": {"任务 A": "持锁", "任务 B": "等待", "状态": "安全"}, "hi": ["任务 B"]}, {"t": "④ A 改完 release；B 拿到锁再改", "d": {"结果": "不会读到改一半的数据", "耗时": "锁内要短"}, "hi": ["结果"]}, {"t": "⑤ 实时性余量：周期 1ms 里用了 0.4ms，余量 60%", "d": {"周期": "1ms", "最坏执行": "0.4ms", "余量": "0.6ms", "超了": "抖动/丢拍"}, "hi": ["余量"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 FreeRTOS Advanced: Synchronization and Real-time · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 11 of 13</div>
+    <h1>FreeRTOS Advanced: Synchronization and Real-time</h1>
+    <p class="sub">How to hand over a task when a frame of data is received during interruption? Both tasks need to use the same structure. How to prevent half of it from being read? Answer: Queues and mutexes.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What problems do queues, semaphores, and mutexes solve?</h2>
+    <p>Click "Next" to see the transfer of "Interrupt → Queue → Task" and the process of mutex protecting shared variables.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="FreeRTOS Advanced: Synchronization and Real-time"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>After the data is transmitted, it must be ensured that "there will be no fighting"</h2>
+    <p><b>Queue</b> transfers data between tasks/interrupts (with own copying and blocking); <b>Binary semaphore</b> notifies "something happened"; <b>Mutex</b> protects shared resources (with priority inheritance, reducing priority inversion). Real-time performance depends on the <b>worst execution time</b>: the sum of the things to be done in a control period must be less than the period, otherwise the sampling rate will be reduced or tasks will be split. Only the <code>...FromISR</code> interface can be used in interrupts.</p>
+    <div class="fml">xQueueSendFromISR(q, &amp;amp;b, NULL);  xQueueReceive(q, &amp;amp;b, portMAX_DELAY);<i>xSemaphoreTake(mutex, portMAX_DELAY); … xSemaphoreGive(mutex);</i></div>
+    <ul><li>Use the FromISR version in interrupts, don't do slow work in it</li><li>Prioritize the use of queues for cross-task data transfer (with built-in synchronization)</li><li>Add a mutex to shared resources, and only perform necessary operations within the lock</li><li>Measure the worst execution time and leave a margin of more than 30%</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Calling a blocking API (xQueueSend instead of FromISR) in an interrupt: the system hangs directly.</li><li>Calling delay or waiting for other locks in the lock: it is easy to deadlock and also prolongs the waiting of others.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can't xQueueSend be used directly in interrupts?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">It is not an interrupt-safe version and may internally block/manipulate the scheduler, applying <b>xQueueSendFromISR</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Motor drive control</b>'s current loop (high priority periodic task), <b>Smart robotic arm car</b>'s upper and lower computer communication tasks.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-freertos-tasks.html">← Previous · Getting Started with FreeRTOS: Tasks and Scheduling</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="12-can-rs485.html">Next · Bus CAN/RS485: Multi-motor communication →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Only the xxxFromISR version of the API can be used in interrupts", "steps": [{"t": "① Interrupt receives 1 byte: xQueueSendFromISR is inserted into the queue", "d": {"queue": "Length 16", "put in": "1 byte", "action": "FromISR"}, "hi": ["action"]}, {"t": "② Task waiting queue: xQueueReceive is blocked and wakes up immediately when there is data.", "d": {"Task": "Blocking → Ready", "get": "1 byte", "Delay": "μs level"}, "hi": ["get"]}, {"t": "③ Two tasks share variables: both advance xSemaphoreTake(mutex)", "d": {"Task A": "Hold lock", "Task B": "wait", "state": "Safety"}, "hi": ["Task B"]}, {"t": "④ A releases after changing; B gets the lock and then changes", "d": {"result": "Will not read half of the changed data", "time consuming": "The inside of the lock should be short"}, "hi": ["result"]}, {"t": "⑤ Real-time margin: 0.4ms is used in the cycle 1ms, margin 60%", "d": {"cycle": "1ms", "worst execution": "0.4ms", "margin": "0.6ms", "Exceeded": "Jitter/dropped shot"}, "hi": ["margin"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

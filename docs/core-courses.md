@@ -4,6 +4,23 @@
 
 ### 课程顺序：路线B（软件先学）
 
+### 核心课程依赖顺序总表（10门；卡片标注 电子类 / 运动控制类 / 算法类）
+
+| 序 | 课程 | 类别 | 前置 | 支撑实践 |
+|----|------|------|------|----------|
+| 01 | 嵌入式系统（含传感器驱动与RTOS） | 电子类 | C语言基础、电子技术基础 | Lab1-5 |
+| 02 | 电机驱动控制（含电机学与驱动板PCBA） | 电子类 | 嵌入式系统、电子技术基础 | Lab1/Lab2/Lab5 |
+| 03 | 机器学习与深度学习 | 算法类 | 人工智能数学基础、Python编程基础 | Lab3/Lab4/Lab5 |
+| 04 | 计算机视觉 | 算法类 | 机器学习与深度学习、Python编程基础 | Lab4/Lab5 |
+| 05 | 强化学习 | 算法类 | 机器学习与深度学习、Python编程基础 | Lab5 |
+| 06 | 自然语言处理 | 算法类 | 机器学习与深度学习、Python编程基础 | Lab3/Lab4/Lab5 |
+| 07 | 端侧AI部署与优化 | 算法类 | ML/DL、CV 或 NLP、嵌入式系统 | Lab3/Lab4/Lab5 |
+| 08 | ROS2基础 | 运动控制类 | C++/Python编程基础、机器人技术基础 | Lab4/Lab5 |
+| 09 | 智能感知与导航控制 | 运动控制类 | ROS2基础、计算机视觉 | Lab4/Lab5 |
+| 10 | 机器人驱动与控制 | 运动控制类 | 机器人技术基础、电机驱动控制、ROS2基础 | Lab4/Lab5 |
+
+> 基础课程（6门，按依赖顺序）：★人工智能数学基础（算法类）→ C语言基础（电子类）→ Python编程基础（算法类）→ C++编程基础（运动控制类）→ ★电子技术基础（电子类）→ ★机器人技术基础（运动控制类）。
+
 ---
 
 ### 电子信息方向核心课程（2门）
@@ -83,6 +100,23 @@
 ## English Version
 
 ### Course Order: Path B (Software First)
+
+### Core Course Dependency Order (10 courses; tagged Electronics / Motion Control / Algorithm)
+
+| # | Course | Category | Prerequisite | Supports Labs |
+|---|--------|----------|--------------|---------------|
+| 01 | Embedded Systems (incl. Sensor Driving & RTOS) | Electronics | C Language Basics, Electronic Technology Basics | Lab1-5 |
+| 02 | Motor Driving Control (incl. Motor Science & Driver Board PCBA) | Electronics | Embedded Systems, Electronic Technology Basics | Lab1/Lab2/Lab5 |
+| 03 | Machine Learning & Deep Learning | Algorithm | AI Mathematics Foundation, Python Basics | Lab3/Lab4/Lab5 |
+| 04 | Computer Vision | Algorithm | Machine Learning & Deep Learning, Python Basics | Lab4/Lab5 |
+| 05 | Reinforcement Learning | Algorithm | Machine Learning & Deep Learning, Python Basics | Lab5 |
+| 06 | Natural Language Processing | Algorithm | Machine Learning & Deep Learning, Python Basics | Lab3/Lab4/Lab5 |
+| 07 | Edge AI Deployment & Optimization | Algorithm | ML/DL, CV or NLP, Embedded Systems | Lab3/Lab4/Lab5 |
+| 08 | ROS2 Basics | Motion Control | C++/Python Basics, Fundamentals of Robotics | Lab4/Lab5 |
+| 09 | Intelligent Perception & Navigation Control | Motion Control | ROS2 Basics, Computer Vision | Lab4/Lab5 |
+| 10 | Robot Driving & Control | Motion Control | Fundamentals of Robotics, Motor Driving Control, ROS2 Basics | Lab4/Lab5 |
+
+> Foundations (6 courses, dependency order): ★ AI Mathematics Foundation (Algorithm) → C Language Basics (Electronics) → Python Programming Basics (Algorithm) → C++ Programming Basics (Motion Control) → ★ Electronic Technology Basics (Electronics) → ★ Fundamentals of Robotics (Motion Control).
 
 ---
 

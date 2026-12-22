@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 NumPy：整批数字一起算 · Python编程基础（含数据分析）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 NumPy：整批数字一起算 · Python编程基础（含数据分析）">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python编程基础（含数据分析） · 第 6 章 / 共 10 章</div>
+    <h1>NumPy：整批数字一起算</h1>
+    <p class="sub">要算 100 万个样本的平方，用 Python 循环要半秒，用 NumPy 一行只要几毫秒。区别在于「数组」是一种整块数据，运算会整体下推到 C。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>数组的形状和广播是怎么回事</h2>
+    <p>看形状 (3,) 的数组加上一个数、再加一个形状 (3,1) 的数组。点「下一步」看 NumPy 怎么自动把形状「对齐」。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="NumPy：整批数字一起算"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>不用写循环，一次算一整列</h2>
+    <p><b>ndarray</b> 是同类型、连续内存的多维数组，带一个 <code>shape</code>。<b>向量化</b>就是「对整块数组做运算」而不是写 for：<code>a * 2</code>、<code>np.sqrt(a)</code>。两数组形状不同时 NumPy 按<b>广播</b>规则尝试对齐：从最右维开始比，相等或其中一个为 1 就能扩。判断形状的 <code>(3,)</code> 是一维、<code>(3,1)</code> 是二维单列——<code>a[:, None]</code> 是最常用的「加一维」写法。</p>
+    <div class="fml">a.shape → (3,)      a[:, None].shape → (3,1)      (3,1)+(1,4) → (3,4)<i>右对齐逐维比较：相等或有一个是 1 则广播，否则 ValueError</i></div>
+    <ul><li>创建数组：<code>np.array(...)</code> / <code>np.zeros</code> / <code>np.arange</code></li><li>先 <code>print(a.shape)</code> 确认形状再算</li><li>用向量化写法替代 for 循环</li><li>形状对不上时，用 <code>reshape</code> 或 <code>[:, None]</code> 显式调整</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 Python list 当数组用：<code>[1,2]+[3,4]</code> 是拼接，不是逐项相加。</li><li>广播造成意外的大数组：<code>(100000,1)+(1,100000)</code> 会得到 10¹⁰ 个元素，内存直接爆。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>a = np.zeros((4,3))</code>，<code>a[:, None]</code> 的形状是什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>(4, 1, 3)</b>——在第二个维度插进一个新维度。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人工智能数学基础</b> 的矩阵运算、<b>ML/DL</b> 的张量、<b>计算机视觉</b> 的图像矩阵全用 ndarray。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-functions-modules-files.html">← 上一讲 · 函数、模块与文件</a><a class="btn" href="../python.html">返回课程目录</a><a class="btn pri" href="07-pandas.html">下一讲 · Pandas：把表格当对象 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "广播规则：从右往左比，维度相等或其中一个为 1", "steps": [{"t": "① a = np.array([1,2,3])，shape=(3,)", "d": {"a": "[1 2 3]", "shape": "(3,)", "长度": "3"}, "hi": ["shape"]}, {"t": "② a + 10：每个元素都加 10（标量广播）", "d": {"结果": "[11 12 13]", "说明": "标量视为 (1,) 自动扩展", "循环": "不用写"}, "hi": ["说明"]}, {"t": "③ b = a[:, None]，shape=(3,1)：把列变竖", "d": {"b": "[[1],[2],[3]]", "shape": "(3,1)"}, "hi": ["shape"]}, {"t": "④ b + a：形状 (3,1)+(3,) → 广播成 (3,3)", "d": {"结果": "3×3 的加法表", "每行": "b 的某元素 + 整行 a"}, "hi": ["结果"]}, {"t": "⑤ 形状不匹配且都 !=1 就报错：(2,)+(3,) 不合法", "d": {"(2,)+(3,)": "ValueError", "(3,1)+(1,4)": "(3,4) 合法"}, "hi": ["(2,)+(3,)"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 NumPy: Count whole batches of numbers together · Python Programming Basics (incl. Data Analysis)" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python Programming Basics (incl. Data Analysis) · Chapter 6 of 10</div>
+    <h1>NumPy: Count whole batches of numbers together</h1>
+    <p class="sub">Squaring 1 million samples takes half a second in a Python loop and a few milliseconds in a single line with NumPy. The difference is that "array" is a whole block of data, and the operation will be pushed down to C as a whole.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What’s going on with the shape of arrays and broadcasting?</h2>
+    <p>Look at the array of shape (3,) plus a number, plus an array of shape (3,1). Click "Next" to see how NumPy automatically "aligns" the shapes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="NumPy: Count whole batches of numbers together"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>No need to write a loop, just count the entire column at a time</h2>
+    <p><b>ndarray</b> is a multi-dimensional array of the same type, continuous memory, with a <code>shape</code>. <b>Vectorization</b> means "operating on the entire array" instead of writing for: <code>a * 2</code>, <code>np.sqrt(a)</code>. When the shapes of the two arrays are different, NumPy tries to align them according to the <b>broadcasting</b> rules: starting from the rightmost dimension, they can be expanded if they are equal or one of them is 1. <code>(3,)</code> to determine the shape is one-dimensional, and <code>(3,1)</code> is a two-dimensional single column - <code>a[:, None]</code> is the most commonly used "plus one dimension" writing method.</p>
+    <div class="fml">a.shape → (3,)      a[:, None].shape → (3,1)      (3,1)+(1,4) → (3,4)<i>Right-aligned dimension-wise comparison: broadcast if equal or one is 1, otherwise ValueError</i></div>
+    <ul><li>Create an array: <code>np.array(...)</code> / <code>np.zeros</code> / <code>np.arange</code></li><li><code>print(a.shape)</code> first to confirm the shape and then calculate</li><li>Use vectorization to replace for loops</li><li>When the shape does not match, use <code>reshape</code> or <code>[:, None]</code> to explicitly adjust</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use Python list as an array: <code>[1,2]+[3,4]</code> is splicing, not adding items one by one.</li><li>Broadcasting causes an unexpectedly large array: <code>(100000,1)+(1,100000)</code> will get 10¹⁰ elements and the memory will explode.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the shape of <code>a = np.zeros((4,3))</code>, <code>a[:, None]</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>(4, 1, 3)</b> - inserts a new dimension into the second dimension.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Matrix operations in <b>Artificial Intelligence Mathematics Basics</b>, tensors in <b>ML/DL</b>, and image matrices in <b>Computer Vision</b> all use ndarray.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-functions-modules-files.html">← Previous · Functions, modules and files</a><a class="btn" href="../python.html">Course outline</a><a class="btn pri" href="07-pandas.html">Next · Pandas: treating tables as objects →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Broadcasting rules: ratio from right to left, dimensions are equal or one of them is 1", "steps": [{"t": "① a = np.array([1,2,3])，shape=(3,)", "d": {"a": "[1 2 3]", "shape": "(3,)", "length": "3"}, "hi": ["shape"]}, {"t": "② a + 10: Add 10 to each element (scalar broadcast)", "d": {"result": "[11 12 13]", "illustrate": "Scalar treated as (1,) auto-expands", "cycle": "No need to write"}, "hi": ["illustrate"]}, {"t": "③ b = a[:, None], shape=(3,1): Make the column vertical", "d": {"b": "[[1],[2],[3]]", "shape": "(3,1)"}, "hi": ["shape"]}, {"t": "④ b + a: shape (3,1)+(3,) → broadcast into (3,3)", "d": {"result": "3×3 addition table", "per line": "An element of b + the entire row a"}, "hi": ["result"]}, {"t": "⑤ If the shapes do not match and both are !=1, an error will be reported: (2,)+(3,) is illegal.", "d": {"(2,)+(3,)": "ValueError", "(3,1)+(1,4)": "(3,4) legal"}, "hi": ["(2,)+(3,)"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

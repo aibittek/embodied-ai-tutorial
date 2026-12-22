@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：让小车/腿走起来 · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：让小车/腿走起来 · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 12 章 / 共 12 章</div>
+    <h1>综合：让小车/腿走起来</h1>
+    <p class="sub">最后跑一个小项目：二维追点或倒立摆，设计奖励、训练、评估失败案例。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>奖励设计容易怎么「作弊」</h2>
+    <p>点「下一步」看奖励设计与常见奖励漏洞。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：让小车/腿走起来"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从网格世界推进到连续控制</h2>
+    <p>RL 项目流程：<b>环境定义（状态/动作/奖励/终止）→ 训练（并行 + PPO）→ 评估（成功率、鲁棒性、平滑性）→ 迭代奖励</b>。奖励设计的坑：只奖励「离目标近」会学会「慢慢挪」；把「动作小」写进奖励可抑制抖动但可能学不动。评估必须用多个随机种子与扰动条件，而不是只报最好的一次。</p>
+    <ul><li>定义环境：状态、动作、奖励、终止</li><li>先在单环境调通，再并行加速</li><li>评估多随机种子 + 抗扰动</li><li>分析失败模式修改奖励/状态</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看 reward 不看行为：reward 涨了但行为很丑（抖动/绕圈）。</li><li>终止条件写错（成功条件太宽）：模型学会「原地触发成功」。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 RL 评估要跑多个随机种子并加扰动？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">单次结果可能运气好；评估要衡量<b>稳定性与鲁棒性</b>，否则会误导迭代方向。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 与 <b>四足</b> 的步态训练；<b>平衡车</b> 的 RL 进阶实验（见实践课）。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-sim2real.html">← 上一讲 · sim2real 与域随机化</a><a class="btn" href="../rl.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "奖励是「你想让它做什么」，不是「你想让它怎么做」", "nodes": [{"n": "状态", "d": "位置/速度/角度"}, {"n": "策略", "d": "输出力/力矩"}, {"n": "奖励", "d": "距离+姿态+速度"}, {"n": "训练", "d": "PPO/SAC"}, {"n": "评估", "d": "成功率/稳定性"}], "steps": [{"hi": [2], "msg": "① 奖励 = 靠近目标 − 距离 + 姿态惩罚 + 速度惩罚 + 成功奖励"}, {"hi": [0, 1], "msg": "② 状态要包含「速度和角度」：只给位置会变成部分可观测"}, {"hi": [3], "msg": "③ 训练：并行环境 + PPO，监控 reward 与 ep_len"}, {"hi": [4], "msg": "④ 评估看重启后成功率、抗扰动、动作平滑，而不只是回报"}, {"hi": [4], "msg": "⑤ 失败案例：原地不动/转圈/抖动——回去改奖励与终止条件"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: Let the car/legs move · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 12 of 12</div>
+    <h1>Comprehensive: Let the car/legs move</h1>
+    <p class="sub">Finally, run a small project: two-dimensional point chasing or inverted pendulum, design rewards, training, and evaluate failure cases.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to "cheat" the reward design easily</h2>
+    <p>Click "Next" to see the reward design and common reward loopholes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: Let the car/legs move"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Advancing from a grid world to continuous control</h2>
+    <p>RL project process: <b>Environment definition (state/action/reward/termination) → training (parallel + PPO) → evaluation (success rate, robustness, smoothness) → iteration reward</b>. Pitfalls in reward design: only rewarding "close to the target" will lead to learning to "move slowly"; adding "small movements" into the reward can suppress jitter but may not allow learning. The evaluation must use multiple random seeds and perturbation conditions instead of just reporting the best one.</p>
+    <ul><li>Define the environment: state, action, reward, termination</li><li>First adjust in a single environment, and then accelerate in parallel</li><li>Evaluate multiple random seeds + perturbation resistance</li><li>Analyze failure modes and modify rewards/status</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only look at the reward but not the behavior: the reward has increased but the behavior is ugly (shaking/circling).</li><li>The termination condition is written incorrectly (the success condition is too wide): the model learns to "trigger success in place".</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does RL evaluation need to run multiple random seeds and add perturbations?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">A single result may be lucky; the evaluation must measure <b>stability and robustness</b>, otherwise it will mislead the iteration direction.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Gait training of <b>humanoid</b> and <b>quadruped</b>; advanced RL experiment of <b>balance car</b> (see practical lesson).</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-sim2real.html">← Previous · sim2real and domain randomization</a><a class="btn" href="../rl.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The reward is \"what you want it to do\", not \"what you want it to do\"", "nodes": [{"n": "state", "d": "position/speed/angle"}, {"n": "Strategy", "d": "Output force/torque"}, {"n": "award", "d": "distance+attitude+speed"}, {"n": "train", "d": "PPO/SAC"}, {"n": "Evaluate", "d": "Success rate/stability"}], "steps": [{"hi": [2], "msg": "① Reward = Close to target − Distance + Attitude penalty + Speed ​​penalty + Success reward"}, {"hi": [0, 1], "msg": "② The state must include \"speed and angle\": if only the position is given, it will become partially observable."}, {"hi": [3], "msg": "③ Training: parallel environment + PPO, monitoring reward and ep_len"}, {"hi": [4], "msg": "④ The evaluation looks at the success rate, anti-disturbance, and smooth action after restart, not just the returns."}, {"hi": [4], "msg": "⑤ Failure cases: standing still/turning in circles/shaking - go back and change the reward and termination conditions"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

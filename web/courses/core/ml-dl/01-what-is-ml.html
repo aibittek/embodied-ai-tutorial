@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章 机器学习是什么 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">CORE-AI-01 · 机器学习与深度学习 · 第 1 章 / 共 12 章</div>
+    <h1 data-i="1">机器学习是什么：<br>从「写规则」换成「找规律」</h1>
+    <p class="sub" data-i="2">以前写程序，是人把规则写清楚（如果温度 &gt; 30 就开风扇）。遇到“认出这是猫”这种事，规则写不完。机器学习换了个思路：<b>不写规则，给数据和答案，让模型自己把规则“调”出来</b>。这一章你会亲手调一条直线，感受“训练”到底是什么。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先认一件事：有些规则写不出来</h2>
+    <p data-i="5">判断「温度超过 30 度」可以写成一行 <code>if</code>。但「这张图里有没有猫」怎么写？写“有尖耳朵、毛茸茸”——可猫会侧躺、会背对、会藏在被子里。规则的组合爆炸，人写不完。</p>
+    <p data-i="6">可你给它看 1000 张图、每张标注“猫/不是猫”，它能自己找到“某种像素组合意味着猫”。<b>机器学习 = 不写规则，从数据里学规则。</b></p>
+    <div class="why" data-i="7">机器人领域更明显：什么姿势会倒、什么力度会捏碎杯子、什么抓握位姿会滑——都是“感觉”而不是“公式”，所以要用学习的方法来做。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">先玩最简单的「学习」：用一条直线分两类点</h2>
+    <p data-i="9">平面上一堆点，蓝色是 A 类、青色是 B 类。模型很简单：<b>一条直线</b>，直线一侧判 A、另一侧判 B。这条直线（斜率 w、截距 b）就是这台“模型”的全部参数。</p>
+    <div class="try" data-i="10"><b>试一试：</b>拖两个滑块（w 和 b）变化这条直线，盯住右上角的「分对几个」。你要做的，就是让分对的点尽量多——这个人手做的过程，就是“训练”的直觉；而“分错几个”就是<b>损失</b>。</div>
+    <div class="ctrls">
+      <div class="ctrl">斜率 w <input type="range" id="w" min="-3" max="3" step="0.1" value="1"><span class="val" id="wv">1.0</span></div>
+      <div class="ctrl">截距 b <input type="range" id="b" min="-2" max="2" step="0.1" value="0"><span class="val" id="bv">0.0</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 360"></svg>
+      <figcaption data-i="11"><span>拖动 w、b 改变分类直线</span><span>图中显示：<b>分错的点（红圈）</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="why" data-i="12">如果点是这样「一团长条」，直线就只能分到 90% 左右，永远到不了 100%。后面的“神经网络”之所以更强，就是因为它能把点先“掰弯”再分——但“用损失衡量好坏、调参数让它变小”这个套路完全一样。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="13">把刚才的过程，翻译成专业词汇</h2>
+    <ul>
+      <li data-i="14"><b>特征</b>：用来判断的信息（这里是点的 x、y 坐标）。</li>
+      <li data-i="15"><b>标签</b>：正确答案（A 或 B）。</li>
+      <li data-i="16"><b>模型</b>：参数化的规则（这里是直线 <code>y = w·x + b</code>）。</li>
+      <li data-i="17"><b>损失（loss）</b>：分得有多差——<b>分错的个数</b>，或更平滑的“错得多离谱”。</li>
+      <li data-i="18"><b>训练</b>：不断调整参数，让损失变小；<b>推理</b>：参数固定后，拿新点来预测。</li>
+    </ul>
+    <div class="fml" data-i="19">学习问题＝选一个模型（带参数）＋定义损失＋用数据把损失调小<i>模型决定“能表达什么”，损失决定“往哪个方向改”，数据决定“改成什么样”</i></div>
+    <div class="why" data-i="20">记住这三层：<b>模型 / 损失 / 优化</b>。从线性回归到 GPT，都只是这三层变复杂了而已——第 2 章（线性回归）、第 3 章（梯度下降）就会把这套正式写出来。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="21">为什么不能直接“暴力试”？</h2>
+    <p data-i="22">刚才你手调 w、b 只花了几秒钟。但如果模型有几百万个参数（神经网络），没人能“看着调”。所以需要一种自动办法：算出“往哪个方向改参数，损失能下降”，然后一遍遍地改——这就是 <b>梯度下降</b>。</p>
+    <p data-i="23">它的想法和你在 f1 里的动作一模一样：<b>感受一下往哪个方向挪损失更小，就挪一小步，重复几千次</b>。下一章会用线性回归把这个过程算一遍。</p>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="24">一个完整的“机器学习小闭环”</h2>
+    <ul>
+      <li data-i="25"><b>收集数据</b>：样本 + 标签（x, y 对）。</li>
+      <li data-i="26"><b>划分数据</b>：训练集用来改参数，验证/测试集用来检验“是不是真的学会了”。</li>
+      <li data-i="27"><b>选模型 + 损失</b>：线性模型、交叉熵…</li>
+      <li data-i="28"><b>训练</b>：梯度下降调参数。</li>
+      <li data-i="29"><b>评估</b>：在没见过的新数据上的表现（第 5 章讲过拟合时会细讲）。</li>
+    </ul>
+    <div class="why" data-i="30">后面每门 AI 课都用这套流程：CV 里它是“检测器的训练”，RL 里它是“用回报当信号”，NLP 里它是“预测下一个词”。今天把“模型-损失-训练-评估”四步记住，后面看书就不陌生。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="31">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="32">训练数据上 100% 不等于学会了</span><span class="cx" data-i="33">模型可能只是“背下了答案”（过拟合）。必须看没见过的验证/测试数据。</span></div>
+      <div class="card warn"><span class="ct" data-i="34">模型不是“查表”</span><span class="cx" data-i="35">它学的是参数（w、b 或几百万个权重），不是存储每张图；所以能对没见过的样本做预测。</span></div>
+      <div class="card warn"><span class="ct" data-i="36">损失不是准确率</span><span class="cx" data-i="37">准确率是“数对几个”（不可导，难以优化）；损失是“错得有多离谱”的连续值，方便求梯度。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="38">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="39"><span class="pno">1</span><span class="pt">为什么“给猫写规则”很难，而给数据容易？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="40"><span class="pno">2</span><span class="pt">“特征”“标签”“模型”“损失”分别对应 f1 里的什么东西？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="41"><span class="pno">3</span><span class="pt">为什么需要验证集、测试集？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="42">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-02</div><div class="nn" data-i="43">线性回归与最小二乘：让模型「拟合」数据</div></div>
+      <a href="../ml-dl.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="44">具身智能课程 · 机器学习与深度学习 · 第 1 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+/* 两类点（确定性生成，类 A 偏左下、类 B 偏右上，且有重叠） */
+var A=[[-1.8,-1.2],[-1.2,-0.6],[-0.9,-1.5],[-0.4,-0.9],[-1.5,-0.2],[-0.2,-1.6],[0.2,-0.6],[-1.0,-0.1],[0.5,-1.2],[-0.6,-1.8]];
+var B=[[1.8,1.4],[1.1,0.6],[0.8,1.6],[0.2,1.0],[1.6,-0.2],[0.0,0.4],[1.4,0.1],[0.6,-0.4],[-0.4,0.7],[0.9,1.9]];
+var WD={w:1,b:0};
+var O={x:330,y:170},K=70;
+function sc(x,y){return {x:O.x+x*K, y:O.y-y*K};}
+function side(p){ return p[1] - (WD.w*p[0]+WD.b); }  /* >0 判 A（线上方），<0 判 B */
+var f1=E.fig('f1',{w:660,h:360,state:WD,draw:function(S){
+ var s='';
+ for(var i=-4;i<=4;i++){
+  s+=E.line(O.x+i*K,10,O.x+i*K,350,'var(--border)',1,null,'.35');
+  s+=E.line(10,O.y+i*K,650,O.y+i*K,'var(--border)',1,null,'.35');
+ }
+ s+=E.line(10,O.y,650,O.y,'var(--text-muted)',1.1)+E.line(O.x,10,O.x,350,'var(--text-muted)',1.1);
+ /* 决策线 y = w x + b */
+ var x1=-4.4,x2=4.4, p1=sc(x1,S.w*x1+S.b), p2=sc(x2,S.w*x2+S.b);
+ s+=E.line(p1.x,p1.y,p2.x,p2.y,'var(--accent-amber)',2.6);
+ s+=E.txt(p2.x-8,p2.y-10,'y = '+S.w.toFixed(1)+'x + '+S.b.toFixed(1),'am','end',12);
+ var ok=0,total=A.length+B.length;
+ A.forEach(function(p){ var right=side(p)>0; if(right)ok++; var q=sc(p[0],p[1]); s+=E.circle(q.x,q.y,6,'var(--accent-blue)',right?null:'var(--accent-rose)',right?0:2.5); });
+ B.forEach(function(p){ var right=side(p)<0; if(right)ok++; var q=sc(p[0],p[1]); s+=E.circle(q.x,q.y,6,'var(--accent-teal)',right?null:'var(--accent-rose)',right?0:2.5); });
+ s+=E.txt(24,30,T('分对 ','Pairs')+ok+' / '+total+T('　（红圈 = 分错的点）','(Red circle = wrong point)'),ok>=17?'b':'am',null,12.5);
+ s+=E.txt(330,346,T('蓝 = A 类（线“上方”判 A）· 青 = B 类（线“下方”判 B）','Blue = Category A (above the line is A) · Cyan = Category B (below the line is B)'),'muted','middle',11.5);
+ return s;
+}});
+function upd(){
+ WD.w=+document.getElementById('w').value; WD.b=+document.getElementById('b').value;
+ document.getElementById('wv').textContent=WD.w.toFixed(1); document.getElementById('bv').textContent=WD.b.toFixed(1);
+ var ok=0; A.forEach(function(p){ if(side(p)>0)ok++; }); B.forEach(function(p){ if(side(p)<0)ok++; });
+ var err=A.length+B.length-ok;
+ document.getElementById('r1').innerHTML='<span class="chip">w = <b>'+WD.w.toFixed(1)+'</b>，b = <b>'+WD.b.toFixed(1)+'</b></span>'+
+  T('<span class="chip am">分对 <b>','<span class="chip am">Pair <b>')+ok+' / '+(A.length+B.length)+'</b></span>'+
+  '<span class="chip '+(err===0?'t':'ro')+T('">损失（错几个）= <b>','">Loss (a few mistakes) = <b>')+err+'</b></span>'+
+  T('<span class="chip">准确率 = <b>','<span class="chip">Accuracy = <b>')+(ok/(A.length+B.length)*100).toFixed(0)+'%</b></span>';
+ f1.render();
+}
+['w','b'].forEach(function(id){document.getElementById(id).addEventListener('input',upd);});
+upd();
+
+var ans=[T('因为“猫”没有简单可枚的规则：形状、姿态、光照、遮挡无限多；而给大量带标注的样本，模型可以从数据统计里自己找到“像素模式和标签”的关联。','Because there are no simple and enumerable rules for "cats": there are infinite shapes, postures, lighting, and occlusions; and given a large number of labeled samples, the model can find the relationship between "pixel patterns and labels" from data statistics.'),
+ T('特征 = 点的 (x, y) 坐标；标签 = 蓝/青两类；模型 = 直线 y=wx+b（参数 w、b）；损失 = 分错的点数（或错的离谱程度）。','Features = (x, y) coordinates of points; labels = blue/cyan categories; model = straight line y=wx+b (parameters w, b); loss = number of wrong points (or how outrageous the error is).'),
+ T('为了检验模型在<b>没见过的新数据</b>上是否还能分对。只看训练集，模型可能只是“背答案”（过拟合）；验证集用于调参选择模型，测试集用于最终一次性评估。','In order to test whether the model can still classify pairs on <b>unseen new data</b>. If you only look at the training set, the model may just "memorize the answer" (overfitting); the validation set is used to adjust parameters and select the model, and the test set is used for the final one-time evaluation.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"44": "Embodied Intelligence Course · Machine Learning and Deep Learning · Chapter 1 / Total 12 Chapters", "43": "Linear regression and least squares: Let the model \"fit\" the data", "42": "Next chapter", "41": "<span class=\"pno\">3<\/span><span class=\"pt\">Why do we need a verification set and a test set? <\/span><span class=\"pn\"><\/span>", "40": "<span class=\"pno\">2<\/span><span class=\"pt\">What do \"features\", \"labels\", \"models\" and \"losses\" correspond to in f1? <\/span><span class=\"pn\"><\/span>", "39": "<span class=\"pno\">1<\/span><span class=\"pt\">Why is it difficult to \"write rules for cats\" but easy to give data? <\/span><span class=\"pn\"><\/span>", "38": "Self-test (click to see answers)", "37": "The accuracy is \"number to several\" (non-differentiable, difficult to optimize); the loss is a continuous value of \"how wrong it is\", which is convenient for finding the gradient.", "36": "Loss is not accuracy", "35": "It learns parameters (w, b or millions of weights) instead of storing each picture; so it can make predictions for unseen samples.", "34": "The model is not a \"look-up table\"", "33": "The model may simply \"know the answer\" (overfitting). Must see unseen validation/test data.", "32": "100% on training data does not mean learned", "31": "The three most common mistakes", "30": "This process is used in every subsequent AI course: in CV it is \"training of the detector\", in RL it is \"using returns as signals\", in NLP it is \"predicting the next word\". Remember the four steps of \"model-loss-training-evaluation\" today, and you will be familiar with it when you read the book later.", "29": "<b>Evaluation<\/b>: Performance on new data that has not been seen before (will be discussed in detail in Chapter 5 when we talk about overfitting).", "28": "<b>Training<\/b>: Gradient descent to tune parameters.", "27": "<b>Select model + loss<\/b>: linear model, cross entropy…", "26": "<b>Divide the data<\/b>: The training set is used to change parameters, and the verification/test set is used to check \"whether you have really learned it.\"", "25": "<b>Collect data<\/b>: sample + label (x, y pair).", "24": "A complete \"machine learning small closed loop\"", "23": "The idea is exactly the same as your action in f1: <b>To feel which direction to move in will cause less loss, just move a small step and repeat thousands of times<\/b>. The next chapter will use linear regression to calculate this process.", "22": "It only took you a few seconds to manually adjust w and b just now. But if the model has millions of parameters (neural network), no one can \"look at the tune\". So an automatic method is needed: figure out \"in which direction to change the parameters, the loss can decrease\", and then change it over and over again - this is <b>Gradient Descent<\/b>.", "21": "Why can't we just \"try violently\"?", "20": "Remember these three layers: <b>Model / Loss / Optimization<\/b>. From linear regression to GPT, these three layers have only become more complicated - Chapter 2 (Linear Regression) and Chapter 3 (Gradient Descent) will formally write this down.", "19": "Learning problem = choose a model (with parameters) + define loss + use data to reduce the loss <i>The model determines \"what can be expressed\", the loss determines \"in which direction to change\", and the data determines \"what to change\"<\/i>", "18": "<b>Training<\/b>: Continuously adjust parameters to make the loss smaller; <b>Inference<\/b>: After the parameters are fixed, use new points to predict.", "17": "<b>Loss<\/b>: How bad the score is - <b>The number of mistakes<\/b>, or more smoothly \"how wrong the score is\".", "16": "<b>Model<\/b>: parametric rules (here the straight line <code>y = w·x + b<\/code>).", "15": "<b>Tag<\/b>: Correct answer (A or B).", "14": "<b>Features<\/b>: Information used for judgment (here, the x, y coordinates of the point).", "13": "Translate the process just now into professional vocabulary", "12": "If the points are like a \"long ball\", the straight line can only be divided into about 90%, but never 100%. The reason why the latter \"neural network\" is stronger is that it can \"bend\" the points first and then divide them - but the routine of \"using losses to measure quality and adjusting parameters to make it smaller\" is exactly the same.", "11": "<span>Drag w and b to change the classification straight line<\/span><span>The picture shows: <b>Wrong points (red circles)<\/b><\/span>", "10": "<b>Try this:<\/b> Drag the two sliders (w and b) to change the straight line and keep an eye on the \"Pairs\" button in the upper right corner. What you have to do is to get as many correct points as possible - this manual process is \"training\" intuition; and \"getting a few wrong points\" is a <b>loss<\/b>.", "9": "There are a bunch of points on the plane, blue is type A and cyan is type B. The model is very simple: <b>a straight line<\/b>, one side of the straight line is judged as A and the other side is judged as B. This straight line (slope w, intercept b) is all the parameters of this \"model\".", "8": "Let’s play the simplest “learning” first: use a straight line to divide two types of points", "7": "It's even more obvious in the field of robotics: what posture will cause it to fall over, what force will crush the cup, what grip position will make it slippery - these are all \"feelings\" rather than \"formulas\", so you need to use a learning method to do it.", "6": "But if you show it 1,000 pictures, each labeled \"cat/not cat\", it can find on its own \"a certain combination of pixels that means cat\". <b>Machine learning = don’t write rules, learn rules from data. <\/b>", "5": "The judgment \"temperature exceeds 30 degrees\" can be written as one line <code>if<\/code>. But how to write \"Is there a cat in this picture?\" Write \"has pointed ears and is furry\" - but the cat will lie on its side, turn its back, and hide under the quilt. The combination of rules explodes, and people can’t finish it.", "4": "Let’s admit one thing first: some rules cannot be written down", "3": "Recommended 45 minutes · <b>Give it a try<\/b> Get started", "2": "In the past, when writing programs, people wrote the rules clearly (if the temperature is > 30, turn on the fan). When it comes to \"recognizing this is a cat\", there are endless rules. Machine learning has a different idea: <b>Don’t write rules, give data and answers, and let the model \"tune\" the rules by itself<\/b>. In this chapter, you will adjust a straight line with your own hands and feel what \"training\" is.", "1": "What is machine learning:<br>Change from \"writing rules\" to \"finding patterns\"", "0": "CORE-AI-01 · Machine Learning and Deep Learning · Chapter 1 / 12 chapters in total"};window.__ZH_TITLE = "第1章 机器学习是什么 · 机器学习与深度学习";window.__EN_TITLE = "Chapter 1 What is machine learning · Machine learning and deep learning";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 保护与调试：过流、过压、堵转、温升 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 保护与调试：过流、过压、堵转、温升 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 11 章 / 共 12 章</div>
+    <h1>保护与调试：过流、过压、堵转、温升</h1>
+    <p class="sub">调试电机最怕瞬间冒烟。硬件保护 + 软件保护 + 正确调试顺序，是让实验不出事的保障。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>上电前应该检查什么、出问题看什么</h2>
+    <p>点「下一步」看保护触发链路，以及「先低压限流」的调试纪律。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="保护与调试：过流、过压、堵转、温升"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>出问题之前，要能先「断电」</h2>
+    <p>保护要分层：<b>硬件比较器</b>（最快，直接封波）→ <b>软件任务</b>（堵转、温升、过压泄放）→ <b>电源限流</b>（最后防线）。调试顺序：不接电机先看 PWM 波形与死区 → 接电机限流开环低速 → 认相序/编码器方向 → 闭合电流环 → 加速度环 → 带负载。遇到「一转就复位」先查地线、母线电容与电源限流。</p>
+    <div class="fml">堵转判定：|I| &gt; I_max 且 |ω| &lt; ω_min，持续 t_d（常见 50~100ms）<i>泄放/钳位：V_bus 超阈值就放电，防止泵升击穿电容与 MOS</i></div>
+    <ul><li>先做硬件过流保护（比较器，µs 级响应）</li><li>软件加堵转、温升、过压判定与降额</li><li>按「开环→闭环→带载」顺序调试</li><li>每次实验都限流、记波形</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只靠软件过流：中断响应几十 µs，短路电流已足以损坏 MOS。</li><li>上电就加 100% 占空比：容易直通/堵转，瞬间过流。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么「硬件过流保护」比「软件过流保护」快得多？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">硬件比较器是纳秒~微秒级直接封波；软件要等中断与任务调度，是几十~几百微秒。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的板级调试、<b>平衡车</b> 的限流与堵转保护、<b>人形</b> 的关节安全保护。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-driver-pcb.html">← 上一讲 · 驱动板 PCB：布局、地与散热</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="12-motor-commission.html">下一讲 · 综合：从零调通一台 BLDC →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "调试纪律：可调电源限流 + 先低母线电压", "steps": [{"t": "① 上电前：万用表查短路、采样电阻、驱动供电", "d": {"检查": "母线对地不短路", "限流": "电源设 1A", "电压": "先 12V"}, "hi": ["限流"]}, {"t": "② 过流：比较器或运放 + ADC 检测，超阈值立即封波", "d": {"检测": "采样 > 阈值", "动作": "关 PWM", "速度": "µs 级"}, "hi": ["动作"]}, {"t": "③ 过压/泵升：刹车时电流回灌，母线电压抬高", "d": {"现象": "母线升高", "对策": "泄放电路/大电容", "保护": "过压封波"}, "hi": ["对策"]}, {"t": "④ 堵转：电流大而转速为 0 持续 → 判堵转、停机", "d": {"判据": "I > Imax 且 ω≈0", "持续": "几十 ms"}, "hi": ["判据"]}, {"t": "⑤ 温升：NTC 读温度，超 80℃ 降功率", "d": {"采样": "NTC 分压", "阈值": "80℃ 降额", "记录": "串口打日志"}, "hi": ["阈值"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Protection and debugging: overcurrent, overvoltage, stalling, temperature rise · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 11 of 12</div>
+    <h1>Protection and debugging: overcurrent, overvoltage, stalling, temperature rise</h1>
+    <p class="sub">When debugging a motor, you are most afraid of instantaneous smoke. Hardware protection + software protection + correct debugging sequence are the guarantee for trouble-free experiments.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What should be checked before powering on, and what to look for if there is a problem</h2>
+    <p>Click "Next" to see the protection trigger link and the debugging discipline of "low voltage and current limiting first".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Protection and debugging: overcurrent, overvoltage, stalling, temperature rise"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Before problems arise, you must be able to "cut off the power" first</h2>
+    <p>Protection should be layered: <b>Hardware comparator</b> (fastest, direct wave blocking) → <b>Software tasks</b> (stuck rotor, temperature rise, overvoltage relief) → <b>Power supply current limiting</b> (last line of defense). Debugging sequence: first check the PWM waveform and dead zone without connecting the motor → connect the motor with current-limiting open-loop low speed → identify the phase sequence/encoder direction → closed current loop → acceleration loop → with load. If you encounter "reset as soon as it turns", first check the ground wire, bus capacitance and power supply current limit.</p>
+    <div class="fml">Stall determination: |I| &gt; I_max and |ω| &lt; ω_min, lasting t_d (commonly 50~100ms)<i>Discharge/clamp: Discharge when V_bus exceeds the threshold to prevent the pump from breakdown capacitor and MOS</i></div>
+    <ul><li>First do hardware overcurrent protection (comparator, µs level response)</li><li>Software adds stall, temperature rise, overvoltage judgment and derating</li><li>Debugging in the order of "open loop → closed loop → load"</li><li>Limit the current and record the waveform in every experiment</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Relying on software overcurrent alone: ​​the interrupt response takes tens of µs, and the short-circuit current is enough to damage the MOS.</li><li>Add 100% duty cycle when powered on: easy to pass through/block, instantaneous overcurrent.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is "hardware overcurrent protection" much faster than "software overcurrent protection"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The hardware comparator directly blocks the wave in nanoseconds to microseconds; the software has to wait for interrupts and task scheduling, which takes tens to hundreds of microseconds.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Board-level debugging of <b>motor drive control</b>, current limiting and stall protection of <b>balance car</b>, and joint safety protection of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-driver-pcb.html">← Previous · Driver board PCB: layout, ground and heat dissipation</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="12-motor-commission.html">Next · Synthesis: Tuning a BLDC from scratch →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Debugging discipline: adjustable power supply current limit + lower bus voltage first", "steps": [{"t": "① Before powering on: Check the short circuit, sampling resistor, and drive power supply with a multimeter", "d": {"examine": "The busbar is not short-circuited to ground", "Current limiting": "Power supply 1A", "Voltage": "First 12V"}, "hi": ["Current limiting"]}, {"t": "② Overcurrent: Comparator or operational amplifier + ADC detection, if the threshold is exceeded, the wave will be blocked immediately", "d": {"Detection": "Sampling > Threshold", "action": "Off PWM", "speed": "μs level"}, "hi": ["action"]}, {"t": "③ Overvoltage/pump rise: current recirculates during braking and the bus voltage increases", "d": {"Phenomenon": "busbar raised", "Countermeasures": "Bleeder circuit/large capacitor", "Protect": "Overvoltage sealing wave"}, "hi": ["Countermeasures"]}, {"t": "④ Stalled rotor: The current is large and the speed is 0 continuously → judged to be stalled or shut down", "d": {"criterion": "I > Imax and ω≈0", "continued": "tens of ms"}, "hi": ["criterion"]}, {"t": "⑤ Temperature rise: NTC reading temperature, power reduction when exceeding 80℃", "d": {"sampling": "NTC partial pressure", "threshold": "80℃ derating", "Record": "Serial port logging"}, "hi": ["threshold"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

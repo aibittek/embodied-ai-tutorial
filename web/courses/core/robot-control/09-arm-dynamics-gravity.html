@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 机械臂动力学与重力补偿 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 机械臂动力学与重力补偿 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 9 章 / 共 12 章</div>
+    <h1>机械臂动力学与重力补偿</h1>
+    <p class="sub">让机械臂停在空中，电机其实一直在出力「举着」。加上重力补偿前馈，误差立马小一大截。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么前馈比调 PID 更有效</h2>
+    <p>点「下一步」看加/不加前馈的跟踪误差差别。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="机械臂动力学与重力补偿"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>不补重力，机械臂就往下掉</h2>
+    <p>机械臂动力学：<b>τ = M(θ)θ̈ + C(θ,θ̇)θ̇ + G(θ) + F</b>。<b>前馈</b>就是把这四项按期望轨迹直接算出来加到指令上（计算力矩法），PID 只负责剩余误差——比纯调 PID 效果好得多，因为重力是位置相关的确定性力矩。模型参数（质量、质心、惯量）可以用辨识方式拟出来。</p>
+    <ul><li>先做重力补偿（最有效、最稳）</li><li>再做惯量/科氏前馈</li><li>PID 只补偿残差</li><li>用测量数据辨识参数，减少模型误差</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>模型参数错（质心估不准）：补偿后反而有偏差，要辨识。</li><li>前馈算错符号：越补越偏，先小幅度试。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么重力补偿能显著减小稳态误差？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为重力力矩是已知的确定性项，前馈直接抵消它，PID 不用再靠误差「攒」出力。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的上肢/全身控制、<b>机械臂小车</b> 的臂控制、<b>机器人技术基础</b> 第 7 章。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-joint-modules.html">← 上一讲 · 关节模组：减速器、背隙与刚度</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="10-singularity-redundancy.html">下一讲 · 避奇异与冗余 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "前馈 = 用模型直接算出「需要多大力」，PID 只管剩下的误差", "steps": [{"t": "① 不加补偿：PID 要一直有稳态误差才能顶住重力", "d": {"误差": "0.5° 静差", "PID": "积分慢慢顶", "问题": "换姿态就变"}, "hi": ["误差"]}, {"t": "② 重力补偿：按当前姿态算 G(θ) 直接加进力矩指令", "d": {"效果": "静差 → 0", "依赖": "模型质量/质心"}, "hi": ["效果"]}, {"t": "③ 惯量前馈：按期望加速度算 M(θ)θ̈", "d": {"效果": "加速时误差小", "注意": "需要可靠轨迹"}, "hi": ["效果"]}, {"t": "④ 科氏/摩擦：高速/低速才显著，按需补", "d": {"顺序": "重力 > 惯量 > 摩擦"}, "hi": ["顺序"]}, {"t": "⑤ 模型不准怎么办：用辨识/在线自适应微调", "d": {"做法": "测关节力→拟合质量/质心"}, "hi": ["做法"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Robotic arm dynamics and gravity compensation · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 9 of 12</div>
+    <h1>Robotic arm dynamics and gravity compensation</h1>
+    <p class="sub">Let the robotic arm stop in the air, and the motor is actually "lifting" it. With the addition of gravity compensation feedforward, the error is immediately reduced by a large margin.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why feedforward is more effective than adjusting PID</h2>
+    <p>Click "Next" to see the difference in tracking error with/without feedforward.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Robotic arm dynamics and gravity compensation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>If gravity is not compensated, the robotic arm will fall down.</h2>
+    <p>Robotic arm dynamics:<b>τ = M(θ)θ̈ + C(θ,θ̇)θ̇ + G(θ) + F</b>. <b>Feedforward</b> is to directly calculate these four items according to the desired trajectory and add them to the command (calculating moment method). PID is only responsible for the remaining error - much better than pure PID, because gravity is a position-related deterministic moment. Model parameters (mass, center of mass, inertia) can be worked out using identification methods.</p>
+    <ul><li>Do gravity compensation first (the most effective and stable)</li><li>Then do inertia/Coriolis feedforward</li><li>PID only compensates the residual error</li><li>Use measurement data to identify parameters and reduce model errors</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The model parameters are wrong (the center of mass is not estimated accurately): there is a deviation after compensation, which needs to be identified.</li><li>Feedforward calculation error symbol: the more you compensate, the more biased it becomes, so try with a small amplitude first.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can gravity compensation significantly reduce steady-state errors?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because the gravity torque is a known deterministic term, feedforward directly offsets it, and the PID no longer needs to rely on errors to "save" power.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Upper limb/whole body control of <b>Humanoid</b>, arm control of <b>Robotic Arm Cart</b>, <b>Basics of Robotics</b> Chapter 7.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-joint-modules.html">← Previous · Joint Module: Reducer, Backlash and Stiffness</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="10-singularity-redundancy.html">Next · Avoid strangeness and redundancy →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Feedforward = Use the model to directly calculate \"how much force is needed\", and PID only takes care of the remaining error", "steps": [{"t": "① No compensation: PID must always have a steady-state error to withstand gravity", "d": {"error": "0.5° static difference", "PID": "Points gradually increase", "question": "Change your attitude"}, "hi": ["error"]}, {"t": "② Gravity compensation: Calculate G(θ) according to the current attitude and directly add the torque command", "d": {"Effect": "Static difference → 0", "rely": "Model mass/centroid"}, "hi": ["Effect"]}, {"t": "③ Inertia feedforward: Calculate M(θ)θ̈ according to the expected acceleration", "d": {"Effect": "Small error during acceleration", "Notice": "Need reliable trajectory"}, "hi": ["Effect"]}, {"t": "④ Coriolis/Friction: It is significant only at high speed/low speed, and it can be replenished as needed.", "d": {"order": "Gravity > Inertia > Friction"}, "hi": ["order"]}, {"t": "⑤ What to do if the model is inaccurate: Use identification/online adaptive fine-tuning", "d": {"practice": "Measure joint force →fit mass/center of mass"}, "hi": ["practice"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 硬件与调度：CPU/GPU/NPU · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 硬件与调度：CPU/GPU/NPU · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 6 章 / 共 12 章</div>
+    <h1>硬件与调度：CPU/GPU/NPU</h1>
+    <p class="sub">NPU 跑 CNN 快、GPU 适合并行大算子、CPU 适合控制逻辑与不规则运算。异构调度就是让它们配合。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么数据来回拷贝会变成瓶颈</h2>
+    <p>点「下一步」看异构流水线与拷贝开销。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="硬件与调度：CPU/GPU/NPU"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>各干各擅长的事</h2>
+    <p>异构流水线：<b>采集 → CPU 预处理 → NPU/GPU 推理 → CPU 后处理 → 控制</b>。坑：<b>数据拷贝</b>（CPU↔NPU 常是瓶颈）、<b>格式转换</b>（RGB/BGR、NCHW/NHWC）、<b>同步等待</b>（该流水化却串行）。优化：批处理、双缓冲、零拷贝 API、用 NPU 支持的前处理算子。</p>
+    <ul><li>用 profiler 分段计时（采集/预处理/推理/后处理）</li><li>找到最大瓶颈再优化</li><li>开双缓冲与流水线</li><li>减少拷贝与格式转换</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只优化推理时间：整体帧率没变（瓶颈在预处理/拷贝）。</li><li>多次小批量调用 NPU：启动开销累积，合并成批量更快。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么帧率上不去但推理时间很短？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">瓶颈可能在预处理/拷贝/后处理或同步等待——要分段计时看谁最慢。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂小车</b>（RK3566/RK3576 跑视觉）、<b>端侧部署</b> 的实测优化。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-fusion-memory.html">← 上一讲 · 算子融合与内存优化</a><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="07-camera-pipeline.html">下一讲 · 摄像头到推理的流水线 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "一次拷贝可能比一次推理还贵：要批处理与零拷贝", "nodes": [{"n": "摄像头", "d": "采集"}, {"n": "CPU 预处理", "d": "缩放/归一化"}, {"n": "NPU 推理", "d": "CNN"}, {"n": "CPU 后处理", "d": "NMS"}, {"n": "控制/发布", "d": "ROS 话题"}], "steps": [{"hi": [1], "msg": "① CPU 做预处理（格式转换、resize、归一化）"}, {"hi": [2], "msg": "② 数据拷到 NPU 内存 → NPU 推理 → 拷回"}, {"hi": [3], "msg": "③ CPU 后处理（NMS、坐标还原）"}, {"hi": [4], "msg": "④ 结果发布或送控制；尽量流水化（双缓冲），不要串行等"}, {"hi": [0], "msg": "⑤ 用 profiler 看每段耗时：往往预处理+拷贝比推理还长"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Hardware and scheduling: CPU/GPU/NPU · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 6 of 12</div>
+    <h1>Hardware and scheduling: CPU/GPU/NPU</h1>
+    <p class="sub">NPU runs CNN faster, GPU is suitable for parallel large operators, and CPU is suitable for control logic and irregular operations. Heterogeneous scheduling is to make them cooperate.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why copying data back and forth becomes a bottleneck</h2>
+    <p>Click "Next" to see the heterogeneous pipeline and copy overhead.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Hardware and scheduling: CPU/GPU/NPU"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Everyone does what they are good at</h2>
+    <p>Heterogeneous pipeline: <b>Acquisition → CPU preprocessing → NPU/GPU inference → CPU postprocessing → Control</b>. Pitfalls: <b>Data copy</b> (CPU↔NPU is often the bottleneck), <b>Format conversion</b> (RGB/BGR, NCHW/NHWC), <b>Synchronization waiting</b> (this is pipelined but serialized). Optimization: batch processing, double buffering, zero-copy API, pre-processing operators supported by NPU.</p>
+    <ul><li>Use profiler to segment timing (acquisition/preprocessing/inference/postprocessing)</li><li>Find the biggest bottleneck and then optimize</li><li>Enable double buffering and pipelining</li><li>Reduce copying and format conversion</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only inference time is optimized: the overall frame rate remains unchanged (the bottleneck is preprocessing/copying).</li><li>Call NPU multiple times in small batches: startup overhead accumulates, and merging into batches is faster.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the frame rate not increase but the inference time is very short?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The bottleneck may be in pre-processing/copy/post-processing or synchronization waiting - time it in sections to see who is the slowest.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robotic arm trolley</b> (RK3566/RK3576 running vision), <b>end-side deployment</b> actual measurement optimization.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-fusion-memory.html">← Previous · Operator fusion and memory optimization</a><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="07-camera-pipeline.html">Next · Camera-to-inference pipeline →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "One copy may be more expensive than one inference: batch processing and zero copy", "nodes": [{"n": "Camera", "d": "collection"}, {"n": "CPU preprocessing", "d": "Scaling/Normalization"}, {"n": "NPU inference", "d": "CNN"}, {"n": "CPU post-processing", "d": "NMS"}, {"n": "control/release", "d": "ROS topic"}], "steps": [{"hi": [1], "msg": "① CPU does preprocessing (format conversion, resize, normalization)"}, {"hi": [2], "msg": "② Copy data to NPU memory → NPU inference → copy back"}, {"hi": [3], "msg": "③CPU post-processing (NMS, coordinate restoration)"}, {"hi": [4], "msg": "④ Result release or sending control; try to streamline (double buffering), do not serialize, etc."}, {"hi": [0], "msg": "⑤ Use profiler to see how long each segment takes: preprocessing + copying often takes longer than inference."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

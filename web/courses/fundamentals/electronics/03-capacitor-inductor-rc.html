@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 电容与电感 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-05 · 电子技术基础 · 第 3 章 / 共 12 章</div>
+    <h1 data-i="1">电容与电感：<br>电路的「惯性」与「存储」</h1>
+    <p class="sub" data-i="2">电阻只管阻碍电流，电容和电感却会「记住」过去：电容两端的电压不能瞬间跳变，电感里的电流也不能。这一个“不能突变”，解释了去耦、滤波、按键去抖，也解释了电机为什么需要续流二极管。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">电容：一个会装电荷的小水塔</h2>
+    <p data-i="5">电容（单位法拉 F，常用 μF、pF）就是两块被绝缘层隔开的极板。给它接电源，电荷会一点点往极板上堆——<b>电压慢慢升高</b>；断开电源，它又能把电荷放出来。</p>
+    <p data-i="6">用水塔类比：给水塔注水需要时间（水位慢慢升），放水也需要时间。电容做的就是这个“存水 + 缓冲”，它两端的电压<b>不可能瞬间跳变</b>——这是电容最重要的性质。</p>
+    <div class="why" data-i="7">所以电容常常接在电源旁边（叫“去耦电容”）：芯片突然需要大电流时，电源线来不及送，就由这个小水塔先顶一下。以后画 STM32 电路板，每个芯片电源脚旁都会看到一个 0.1μF 电容。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">RC 充电：曲线长什么样，τ 决定什么</h2>
+    <p data-i="9">一个电阻 R 串一个电容 C，接上 12V：电容电压按指数上升，<code>V(t) = 12 × (1 − e^(−t/τ))</code>，其中 <b>τ = R × C</b> 叫时间常数（单位：秒）。它决定“充得快不快”。</p>
+    <div class="try" data-i="10"><b>试一试：</b>拖 R 或 C，看曲线变化；盯住标记点（到 τ 时刻）——电压总是到达 <b>63%</b>，无论 R、C 是多大。这就是 τ 的物理意义。</div>
+    <div class="ctrls">
+      <div class="ctrl">R <input type="range" id="cR" min="1" max="100" step="1" value="10"><span class="val" id="vR">10 kΩ</span></div>
+      <div class="ctrl">C <input type="range" id="cC" min="1" max="200" step="1" value="100"><span class="val" id="vC">100 μF</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="11"><span>12V 给 RC 充电</span><span>图中显示：<b>电容电压曲线与 τ 时刻</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="why" data-i="12">工程口诀：<b>3τ 差不多充到 95%，5τ 基本充满</b>。以后做传感器按键去抖、上电复位延时，都是在算“我给它多久才稳”。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="13">电容最常用的三个场景</h2>
+    <ul>
+      <li data-i="14"><b>去耦（电源旁）</b>：芯片电流突变时“先顶上”，把电源波动吸掉。</li>
+      <li data-i="15"><b>滤波（配合电阻）</b>：把忽高忽低的信号“抹平”。比如 PWM 调光/调速时，把它变成平滑电压。</li>
+      <li data-i="16"><b>去抖（按键）</b>：机械按键按下瞬间会“抖动”几次（几毫秒），电容把抖动滤成一次干净的跳变。</li>
+    </ul>
+    <div class="try" data-i="17"><b>试一试：</b>点按钮切换“无滤波”和“加 RC 滤波”，看按键被按下的那一段抖动波形，输出变成什么样。</div>
+    <div class="pbtns">
+      <button id="rawBtn" class="pri" data-i="18">无滤波（毛刺）</button>
+      <button id="rcBtn" class="pri" data-i="19">加 RC 去抖</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 280"></svg>
+      <figcaption data-i="20"><span>按键输入与滤波输出</span><span>图中显示：<b>抖动被抹平</b></span></figcaption>
+    </figure>
+    <div class="fb" id="filtMsg"></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="21">电感：电流不能突变的“对偶兄弟”</h2>
+    <p data-i="22">电感（单位亨利 H，常用 mH、μH）是绕成圈的导线。通电时它会产生磁场、把能量存进去；一旦想突然切断电流，它会“反抗”——产生很高的反向电压。</p>
+    <ul>
+      <li data-i="23">电容：<b>电压</b>不能突变；电感：<b>电流</b>不能突变。</li>
+      <li data-i="24">电容怕过压（别超耐压），电感怕断路（断开时会有高压尖峰）。</li>
+    </ul>
+    <div class="why" data-i="25">这就是为什么电机（线圈）两端要并一个<b>续流二极管</b>（第 4 章讲）：驱动 MOS 关断瞬间，电机线圈的电流要断，会冒出几十上百伏的尖峰，把 MOS 打坏；二极管给电流一条回路，把尖峰引走。你的 Lab1 电机驱动板上一定会有它。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="26">回头看：RC 里到底发生了什么</h2>
+    <p data-i="27">当电源刚接上时，电容电压为 0，全部 12V 落在电阻上，电流最大（充电最快）；随着电容电压升高，电阻上的电压变小、电流变小，充电就越来越慢——所以曲线越来越平，直到电压等于电源电压。</p>
+    <p data-i="28">这就是指数曲线的“来由”：<b>越接近目标，推得越慢</b>。倒过来放电也一样：放电时空电容电压最大，电阻电流最大，放得最快，越放越慢。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="29">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="30">电容“隔直通交”不是电流穿过去</span><span class="cx" data-i="31">直流稳态下电容像断路（没电流）；交流时是因为不断充放电，看起来像在“通过”。</span></div>
+      <div class="card warn"><span class="ct" data-i="32">τ 的单位要统一</span><span class="cx" data-i="33">τ = R×C：R 用 Ω、C 用 F 才是秒。10kΩ × 100μF = 10⁴ × 10⁻⁴ = <b>1 s</b>（常见就按这个算）。</span></div>
+      <div class="card warn"><span class="ct" data-i="34">电感断开时会有高压</span><span class="cx" data-i="35">线圈类负载（电机、继电器）断电必须给续流路径，否则击穿器件。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="36">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="37"><span class="pno">1</span><span class="pt">R=10kΩ、C=10μF，τ 是多少？3τ 后电容约充到百分之几？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="38"><span class="pno">2</span><span class="pt">为什么要在芯片电源脚旁边放 0.1μF 电容？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="39"><span class="pno">3</span><span class="pt">驱动电机的 MOS 为什么要并续流二极管？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="40">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-04</div><div class="nn" data-i="41">二极管：只让电往一个方向走（整流、稳压、防反接、续流）</div></div>
+      <a href="../electronics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="42">具身智能课程 · 电子技术基础 · 第 3 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 RC 充电曲线 ---------- */
+var RC={R:10,C:100};   /* kΩ, μF  => τ = R*C*1e-3 s */
+var U=12, TMAX=10;     /* 显示 0~10 s */
+var f1=E.fig('f1',{w:660,h:320,state:RC,draw:function(S){
+ var tau=S.R*S.C*1e-3;   /* s */
+ var x0=70,y0=250,w=550,h=190;
+ var s='';
+ /* 网格 */
+ for(var i=0;i<=5;i++){
+  var gx=x0+i*w/5; s+=E.line(gx,y0,gx,40,'var(--border)',1,null,'.5');
+  var t=(TMAX/5)*i; s+=E.txt(gx,y0+18,t.toFixed(0)+'s','muted','middle',10.5);
+ }
+ for(i=0;i<=6;i++){
+  var gy=y0-i*h/6; s+=E.line(x0,gy,x0+w,gy,'var(--border)',1,null,'.5');
+  s+=E.txt(x0-8,gy+4,(2*i)+'V','muted','end',10.5);
+ }
+ s+=E.line(x0,y0,x0+w,y0,'var(--text-muted)',1.2)+E.line(x0,y0,x0,40,'var(--text-muted)',1.2);
+ /* 12V 虚线 */
+ s+=E.line(x0,y0-h,x0+w,y0-h,'var(--accent-rose)',1,'4 5','.6');
+ s+=E.txt(x0+w-4,y0-h-8,T('12V（电源电压）','12V (power supply voltage)'),'ro','end',11);
+ /* 曲线 */
+ var pts='';
+ for(i=0;i<=120;i++){
+  var t=TMAX*i/120;
+  var v=U*(1-Math.exp(-t/tau));
+  var px=x0+t/TMAX*w, py=y0-v/U*h;
+  pts+=(i?' ':'')+px.toFixed(1)+','+py.toFixed(1);
+ }
+ s+='<polyline points="'+pts+'" fill="none" stroke="var(--accent-blue)" stroke-width="2.6"/>';
+ /* τ 标记 */
+ if(tau<TMAX){
+  var tx=x0+tau/TMAX*w, ty=y0-(U*(1-Math.exp(-1))/U)*h;
+  s+=E.line(tx,y0,tx,ty,'var(--accent-amber)',1.4,'4 4');
+  s+=E.circle(tx,ty,5,'var(--accent-amber)');
+  s+=E.txt(tx+8,ty-10,'τ='+tau.toFixed(2)+'s → 63%','am',null,11.5);
+ }
+ s+=E.txt(x0+w,y0+38,T('时间 t','time t'),'muted','end',11);
+ s+=E.txt(x0+6,32,T('电容电压 Vc','Capacitor voltage Vc'),'a',null,11.5);
+ return s;
+}});
+function upd1(){
+ RC.R=+document.getElementById('cR').value; RC.C=+document.getElementById('cC').value;
+ document.getElementById('vR').textContent=RC.R+' kΩ'; document.getElementById('vC').textContent=RC.C+' μF';
+ var tau=RC.R*RC.C*1e-3;
+ document.getElementById('r1').innerHTML='<span class="chip am">τ = R×C = <b>'+tau.toFixed(2)+' s</b></span>'+
+  '<span class="chip">3τ = <b>'+(3*tau).toFixed(2)+T(' s</b> → 约 95%</span>','s</b> → about 95%</span>')+
+  T('<span class="chip t">已充电：(1−e^(−t/τ))×12V；t=τ 时 <b>7.59V</b>（63%）</span>','<span class="chip t">Charged: (1−e^(−t/τ))×12V; when t=τ <b>7.59V</b> (63%)</span>');
+ f1.render();
+}
+document.getElementById('cR').addEventListener('input',upd1);
+document.getElementById('cC').addEventListener('input',upd1);
+upd1();
+
+/* ---------- f2 按键去抖 ---------- */
+var FL={filtered:false};
+/* 抖动时刻（毫秒）：按下瞬间抖动几次 */
+var JIT=[12, 18, 15, 22, 16, 20, 14, 21, 17];
+var f2=E.fig('f2',{w:660,h:280,state:FL,draw:function(S){
+ var s='',x0=60,y0=110,w=540;
+ s+=E.txt(x0,38,T('按键原始信号（有抖动）','Original key signal (with jitter)'),'muted',null,11.5);
+ /* 原始波形：按下时刻在 60..80 之间抖，随后稳定为高 */
+ var t, px, v;
+ for(t=0;t<=100;t+=0.5){
+  px=x0+t/100*w;
+  if(t<12) v=0; else if(t<26) v=((Math.floor(t*1.2)%2)===0)?1:0; else v=1;
+  if(v) s+=E.line(px,y0-26,px+3,y0-26,'var(--accent-blue)',2);
+ }
+ s+=E.txt(x0+w,y0-34,T('时间 →','time →'),'muted','end',10.5);
+ /* 输出 */
+ var yb=226;
+ s+=E.txt(x0,168,S.filtered?T('RC 滤波后的输出（干净）','RC filtered output (clean)'):T('未滤波的输出（MCU 会看到一堆假的按键！）','Unfiltered output (the MCU will see a bunch of fake button presses!)'),'muted',null,11.5);
+ for(t=0;t<=100;t+=0.5){
+  px=x0+t/100*w;
+  if(S.filtered){ v=t>=21?1:0; s+=E.line(px,yb-40*(v),px+3,yb-40*(v),'var(--accent-teal)',2); }
+  else {
+   v=(t<12)?0:(t<26?((Math.floor(t*1.2)%2)===0?1:0):1);
+   s+=E.line(px,yb-40*v,px+3,yb-40*v,v?'var(--accent-amber)':'var(--border)',v?2:1);
+  }
+ }
+ s+=E.txt(330,264,S.filtered?T('电容充放电需要时间，把 <30ms 的毛刺直接滤掉，只剩一次干净上升沿','It takes time to charge and discharge the capacitor. The glitches <30ms are directly filtered out, leaving only one clean rising edge.'):T('MCU 每毫秒读一次，会在 12~26 段读到多次 0/1 跳变→误判为“按了好多次”','MCU reads once every millisecond, and will read multiple 0/1 transitions in segments 12~26 → misjudged as "pressed many times"'),'muted','middle',11.5);
+ return s;
+}});
+document.getElementById('rawBtn').addEventListener('click',function(){
+ FL.filtered=false; f2.render();
+ document.getElementById('filtMsg').innerHTML=T('无滤波：<code>read_key()</code> 在抖动窗口（约 12~26ms）里会读到多次跳变——程序如果把每次上升沿当成一次按键，就会「按一下跳三下」。','No filtering: <code>read_key()</code> will read multiple jumps in the jitter window (about 12~26ms) — if the program treats each rising edge as a key press, it will "jump three times after one click".');
+});
+document.getElementById('rcBtn').addEventListener('click',function(){
+ FL.filtered=true; f2.render();
+ document.getElementById('filtMsg').innerHTML=T('加 RC（再加一个施密特触发器/软件延时）：电容把快速抖动滤平，输出只剩<b>一次</b>干净上升沿。硬件 RC + 软件 <code>delay_ms(20)</code> 双保险最常用。','Add RC (plus a Schmitt trigger/software delay): the capacitor smoothes out the fast jitter, leaving only <b>one</b> clean rising edge for the output. Hardware RC + software <code>delay_ms(20)</code> Double insurance is the most commonly used.');
+});
+
+/* 自测 */
+var ans=[T('τ = 10kΩ × 10μF = 10⁴ × 10⁻⁵ = <b>0.1 s</b>；3τ 后约充到 <b>95%</b>。','τ = 10kΩ × 10μF = 10⁴ × 10⁻⁵ = <b>0.1 s</b>; after 3τ, the charge will be approximately <b>95%</b>.'),
+ T('当“小水塔”：芯片瞬间需要大电流时先顶上，同时把电源线上高频噪声滤掉，保证电源电压稳定。','When the "small water tower": When the chip needs a large current in an instant, it is first lifted up. At the same time, it filters out the high-frequency noise on the power line to ensure the stability of the power supply voltage.'),
+ T('电机是线圈（电感），MOS 关断时电流想断，会产生很高反向电压尖峰；续流二极管给电流一条回路，把尖峰泄放掉，保护 MOS。','The motor is a coil (inductor). When the MOS is turned off, the current is cut off, which will produce a very high reverse voltage spike. The freewheeling diode gives the current a circuit, discharges the spike, and protects the MOS.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"42": "Embodied Intelligence Course · Basics of Electronic Technology · Chapter 3 / 12 chapters in total", "41": "Diode: only allows electricity to flow in one direction (rectification, voltage stabilization, anti-reverse connection, freewheeling)", "40": "Next chapter", "39": "<span class=\"pno\">3<\/span><span class=\"pt\">Why does the MOS that drives the motor need a freewheeling diode? <\/span><span class=\"pn\"><\/span>", "38": "<span class=\"pno\">2<\/span><span class=\"pt\">Why should we place a 0.1μF capacitor next to the chip power pin? <\/span><span class=\"pn\"><\/span>", "37": "<span class=\"pno\">1<\/span><span class=\"pt\">R=10kΩ, C=10μF, what is τ? Approximately to what percentage will the capacitor be charged after 3τ? <\/span><span class=\"pn\"><\/span>", "36": "Self-test (click to see answers)", "35": "When the coil load (motor, relay) is powered off, a freewheeling path must be provided, otherwise the device will breakdown.", "34": "There will be high voltage when the inductor is disconnected", "33": "τ = R×C: R is represented by Ω and C is represented by F. 10kΩ × 100μF = 10⁴ × 10⁻⁴ = <b>1 s<\/b> (this is the common calculation).", "32": "The units of τ should be unified", "31": "In the steady state of DC, the capacitor looks like an open circuit (no current); in AC, it looks like it is \"passing\" because it is constantly charging and discharging.", "30": "The capacitor \"blocks direct traffic\" does not allow the current to pass through it.", "29": "The three most common mistakes", "28": "This is where the exponential curve \"comes\": <b>The closer you get to the target, the slower you push<\/b>. The same goes for discharging in reverse: when discharging, the capacitor voltage is the largest, the resistor current is the largest, the discharge is the fastest, and the discharge becomes slower.", "27": "When the power is first connected, the capacitor voltage is 0, all 12V falls on the resistor, and the current is the largest (charges the fastest); as the capacitor voltage increases, the voltage on the resistor becomes smaller, the current becomes smaller, and the charging becomes slower and slower - so the curve becomes flatter and flatter until the voltage is equal to the power supply voltage.", "26": "Looking Back: What Really Happened in RC", "25": "This is why a <b>freewheeling diode<\/b> is required at both ends of the motor (coil) (discussed in Chapter 4): at the moment when the driving MOS is turned off, the current in the motor coil will be cut off, and a spike of tens or hundreds of volts will appear, destroying the MOS; the diode gives the current a circuit and leads the spike away. You must have it on your Lab1 motor driver board.", "24": "Capacitors are afraid of overvoltage (do not exceed the withstand voltage), and inductors are afraid of circuit breakage (there will be a high voltage spike when disconnected).", "23": "Capacitance: <b>voltage<\/b> cannot mutate; inductance: <b>current<\/b> cannot mutate.", "22": "An inductor (unit Henry H, often mH, μH) is a wire wound in a loop. When electricity is applied, it will generate a magnetic field and store energy in it; once the current is suddenly cut off, it will \"revolt\" - producing a very high reverse voltage.", "21": "Inductor: the \"dual brother\" whose current cannot change suddenly", "20": "<span>Key input and filter output<\/span><span>The picture shows: <b>The jitter is smoothed<\/b><\/span>", "19": "Add RC to debounce", "18": "No filtering (glitches)", "17": "<b>Try it:<\/b> Click the button to switch between \"No filter\" and \"Add RC filter\", and see what the output becomes like when the button is pressed, the jitter waveform.", "16": "<b>Debounce (key)<\/b>: The mechanical button will \"jibrate\" several times (a few milliseconds) the moment it is pressed. The capacitor filters the jitter into a clean transition.", "15": "<b>Filtering (with resistors)<\/b>: \"Smooth out\" signals that fluctuate between high and low. For example, when PWM dimming/speed adjustment, turn it into a smooth voltage.", "14": "<b>Decoupling (next to the power supply)<\/b>: When the chip current changes suddenly, it \"tops up\" first and absorbs the power fluctuations.", "13": "The three most commonly used scenarios for capacitors", "12": "Engineering tips: <b>3τ is almost charged to 95%, 5τ is basically full<\/b>. In the future, when doing sensor button debounce and power-on reset delay, we will all calculate \"how long do I need to give it to stabilize\".", "11": "<span>12V charging RC<\/span><span>The picture shows: <b>Capacitor voltage curve and τ moment<\/b><\/span>", "10": "<b>Try it:<\/b> Drag R or C and watch the curve change; keep an eye on the mark point (to τ moment) - the voltage always reaches <b>63%<\/b>, no matter how big R and C are. This is the physical meaning of τ.", "9": "A resistor R is connected in series with a capacitor C, and 12V is connected: the capacitor voltage rises exponentially, <code>V(t) = 12 × (1 − e^(−t/τ))<\/code>, where <b>τ = R × C<\/b> is called the time constant (unit: second). It determines \"how fast or not to charge\".", "8": "RC charging: what does the curve look like and what τ determines", "7": "Therefore, capacitors are often connected next to the power supply (called \"decoupling capacitors\"): when the chip suddenly needs a large current, the power line has no time to deliver it, so this small water tower will push it first. When you draw the STM32 circuit board in the future, you will see a 0.1μF capacitor next to the power pin of each chip.", "6": "Use the water tower analogy: It takes time to fill the water tower with water (the water level slowly rises), and it also takes time to drain the water. What the capacitor does is this \"water storage + buffering\". The voltage across it <b>cannot jump instantly<\/b> - this is the most important property of the capacitor.", "5": "Capacitance (unit farad F, commonly used μF, pF) is two plates separated by an insulating layer. When you connect it to the power supply, the charge will accumulate on the plate little by little - <b>the voltage slowly increases<\/b>; when the power supply is disconnected, it can release the charge again.", "4": "Capacitor: A small water tower that holds an electrical charge", "3": "Recommended 50 minutes · <b>Try it<\/b> First", "2": "The resistor only blocks the current, but the capacitor and inductor \"remember\" the past: the voltage across the capacitor cannot jump instantaneously, and neither can the current in the inductor. This \"cannot mutate\" explains decoupling, filtering, button debounce, and why the motor needs a freewheeling diode.", "1": "Capacitance and Inductance:<br>\"Inertia\" and \"Storage\" of Circuits", "0": "FND-05 · Basics of Electronic Technology · Chapter 3 / 12 chapters in total"};window.__ZH_TITLE = "第3章 电容与电感 · 电子技术基础";window.__EN_TITLE = "Chapter 3 Capacitance and Inductance · Basics of Electronic Technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

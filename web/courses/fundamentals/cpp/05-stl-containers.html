@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 STL 容器：vector、map、set · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 STL 容器：vector、map、set · C++编程基础">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++编程基础 · 第 5 章 / 共 10 章</div>
+    <h1>STL 容器：vector、map、set</h1>
+    <p class="sub">C 语言里数组长度定死、查找要自己写循环。C++ 的 STL 给了现成的容器：<code>vector</code> 能自动扩容，<code>map</code> 能按关键字查找，<code>set</code> 自动去重。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>vector 扩容时到底发生了什么</h2>
+    <p><code>vector</code> 满了再 <code>push_back</code>，容量会翻倍并把旧元素搬过去。点「下一步」看一次扩容的代价，以及为什么「提前 <code>reserve</code>」能省时间。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="STL 容器：vector、map、set"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先选容器，再写算法</h2>
+    <p>三个主力容器：<b>vector</b>（连续内存、随机访问快、尾部增删快）、<b>map</b>/<b>unordered_map</b>（按键查找）、<b>set</b>（自动排序去重）。<code>vector</code> 扩容是「倍增 + 整体搬迁」，所以频繁 <code>push_back</code> 到很大时，提前 <code>reserve(n)</code> 能省掉多次拷贝。遍历用范围 for：<code>for (auto &amp;x : v)</code>，要修改元素就加 <code>&amp;</code>。</p>
+    <div class="fml">v.push_back(x);  v.size();  v.reserve(100);  for (auto &amp;amp;x : v) sum += x;<i>map: m[key] = val; 查找 m.find(key); set: s.insert(x) 自动去重</i></div>
+    <ul><li>按「需要随机访问吗 / 需要按键查吗 / 要去重吗」选容器</li><li>要遍历时用范围 for，需要改元素加 <code>&amp;</code></li><li>知道元素数量级就先 <code>reserve</code></li><li>查找用 <code>find</code> 而不是 <code>m[key]</code>（后者会插入默认值）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用 <code>m[key]</code> 来判断存在：键不存在时它会<b>插入</b>一个默认值。</li><li>对 <code>vector</code> 边遍历边 <code>push_back</code>：扩容会让迭代器失效。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>vector<int> v(5)</code> 的 size 和 capacity 分别是多少？<code>v.push_back(1)</code> 后呢？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">初始 size=5、capacity≥5；<code>push_back</code> 后 size=6，capacity 可能翻倍（≥10，取决于实现）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 节点里的消息队列、<b>机器人驱动与控制</b> 的关节数组、<b>端侧部署</b> 的推理输出张量都用 vector/数组。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../cpp.html">返回课程目录</a><a class="btn pri" href="06-stl-algorithms-lambda.html">下一讲 · STL 算法与 lambda →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "容量 ≠ 大小：size 是元素个数，capacity 是已申请空间", "steps": [{"t": "① vector<int> v; 初始 size=0, capacity=0", "d": {"size": 0, "capacity": 0, "元素": "-"}, "hi": ["capacity"]}, {"t": "② push_back(1), push_back(2)：容量 1→2，搬一次", "d": {"size": 2, "capacity": 2, "元素": "[1,2]"}, "hi": ["size"]}, {"t": "③ push_back(3)：不够了 → 新开容量 4，把 1,2 拷过去", "d": {"size": 3, "capacity": 4, "代价": "拷贝 2 个元素"}, "hi": ["代价"]}, {"t": "④ push_back(4), push_back(5)：再扩容到 8，拷 4 个", "d": {"size": 5, "capacity": 8, "代价": "拷贝 4 个元素"}, "hi": ["代价"]}, {"t": "⑤ 提前 v.reserve(100)：一次申请到位，之后不再搬", "d": {"capacity": 100, "扩容次数": 0, "适用": "知道大概要存多少"}, "hi": ["扩容次数"]}, {"t": "⑥ 查找对比：map 按键 log n；vector 线性扫 n", "d": {"vector 找值": "O(n)", "map 找键": "O(log n)", "set 去重": "自动"}, "hi": ["map 找键"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 STL containers: vector, map, set · C++ Programming Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++ Programming Basics · Chapter 5 of 10</div>
+    <h1>STL containers: vector, map, set</h1>
+    <p class="sub">In C language, the array length is fixed, and you have to write your own loop for searching. C++'s STL provides ready-made containers: <code>vector</code> can automatically expand, <code>map</code> can search by keyword, and <code>set</code> can automatically remove duplicates.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What exactly happens when vector is expanded?</h2>
+    <p><code>vector</code> is full and then <code>push_back</code>, the capacity will be doubled and the old elements will be moved there. Click "Next" to see the cost of an expansion and why "<code>reserve</code> in advance" can save time.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="STL containers: vector, map, set"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Choose the container first, then write the algorithm</h2>
+    <p>Three main containers: <b>vector</b> (continuous memory, fast random access, fast tail addition and deletion), <b>map</b>/<b>unordered_map</b> (key search), <b>set</b> (automatic sorting and deduplication). <code>vector</code> expansion is "doubling + overall relocation", so when <code>push_back</code> frequently reaches a large size, <code>reserve(n)</code> can save multiple copies in advance. Use the range for for traversal: <code>for (auto &x : v)</code>. If you want to modify the element, add <code>&</code>.</p>
+    <div class="fml">v.push_back(x);  v.size();  v.reserve(100);  for (auto &amp;amp;x : v) sum += x;<i>map: m[key] = val; search m.find(key); set: s.insert(x) automatically remove duplicates</i></div>
+    <ul><li>Select the container by "Do you need random access/Do you need to search by key/Do you want to duplicate it?"</li><li>To traverse using range for, you need to change the element and add <code>&</code></li><li>If you know the order of magnitude of an element, <code>reserve</code></li><li>Use <code>find</code> instead of <code>m[key]</code> (the latter will insert the default value)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use <code>m[key]</code> to check for existence: if the key does not exist it will <b>insert</b> a default value.</li><li><code>push_back</code> while traversing <code>vector</code>: Expansion will invalidate the iterator.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What are the size and capacity of <code>vector<int> v(5)</code>? What about after <code>v.push_back(1)</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Initial size=5, capacity≥5; after <code>push_back</code>, size=6, capacity may be doubled (≥10, depending on implementation).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The message queue in the <b>ROS2</b> node, the joint array of <b>Robot Drive and Control</b>, and the inference output tensor of <b>End-side deployment</b> all use vector/array.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../cpp.html">Course outline</a><a class="btn pri" href="06-stl-algorithms-lambda.html">Next · STL algorithm and lambda →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Capacity ≠ size: size is the number of elements, capacity is the applied space", "steps": [{"t": "① vector<int> v; initial size=0, capacity=0", "d": {"size": 0, "capacity": 0, "element": "-"}, "hi": ["capacity"]}, {"t": "② push_back(1), push_back(2): capacity 1→2, move once", "d": {"size": 2, "capacity": 2, "element": "[1,2]"}, "hi": ["size"]}, {"t": "③ push_back(3): Not enough → Open new capacity 4, copy 1,2", "d": {"size": 3, "capacity": 4, "cost": "copy 2 elements"}, "hi": ["cost"]}, {"t": "④ push_back(4), push_back(5): expand to 8, copy 4", "d": {"size": 5, "capacity": 8, "cost": "Copy 4 elements"}, "hi": ["cost"]}, {"t": "⑤ v.reserve(100) in advance: once the application is in place, no more moves will be made later.", "d": {"capacity": 100, "Number of expansions": 0, "Applicable": "Know how much to save"}, "hi": ["Number of expansions"]}, {"t": "⑥ Search and compare: map button log n; vector linear sweep n", "d": {"vector find value": "O(n)", "map to find keys": "O(log n)", "set to remove duplicates": "automatic"}, "hi": ["map to find keys"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

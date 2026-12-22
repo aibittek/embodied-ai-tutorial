@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 线性回归与最小二乘 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 线性回归与最小二乘 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 2 章 / 共 12 章</div>
+    <h1>线性回归与最小二乘</h1>
+    <p class="sub">用温度预测电阻：散点大致在一条线上。线性回归就是找那条「误差平方和最小」的直线。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>斜率和截距是怎么被算出来的</h2>
+    <p>点图上的点改不了，但拖 <b>w</b> 和 <b>b</b> 看误差平方和怎么变。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="线性回归与最小二乘"></svg>
+      <figcaption><span>拖到谷底（w≈1），切线水平</span><b id="cap">w=1.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>找一条最贴合的直线</h2>
+    <p>模型 ŷ = w·x + b，损失 L = Σ(ŷ−y)²。对 w、b 求偏导令为 0 得闭式解；数据量大或模型非线性时用梯度下降迭代。线性回归是所有回归/神经网络的起点：一层线性 + 平方损失就是它。</p>
+    <div class="fml">ŷ = wx + b        L = (1/N)Σ(ŷᵢ − yᵢ)²        闭式：w* = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²<i>SSE 对 w 是抛物线，谷底就是最优解</i></div>
+    <ul><li>写模型与损失</li><li>求导或迭代（梯度下降）</li><li>看残差是否随机分布（有无系统性偏差）</li><li>评估：MSE、MAE、R²</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只追求训练误差最小：过拟合（下一章）。</li><li>把相关当因果：拟合好不代表 x 导致 y。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>把损失从平方和改成绝对值和，最优直线会变吗？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">会——L1（绝对值）对异常点不敏感，拟合结果可能不同（这是稳健回归的思路）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 后续全部模型；<b>机器人技术基础</b> 的标定曲线拟合、<b>AI 数学</b> 的最小二乘。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="03-gradient-descent-loop.html">下一讲 · 梯度下降与训练循环 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)", "xr": [0, 2], "showSlope": true, "probe": {"x": 1.3}, "xlab": "斜率 w（b 固定 1）", "ylab": "平方误差和", "ro": [{"l": "SSE", "e": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Linear regression and least squares · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 2 of 12</div>
+    <h1>Linear regression and least squares</h1>
+    <p class="sub">Predicting resistance from temperature: The scatter points lie roughly on a line. Linear regression is to find the straight line with the smallest sum of squared errors.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How are slope and intercept calculated?</h2>
+    <p>The points on the point chart cannot be changed, but drag <b>w</b> and <b>b</b> to see how the sum of squared errors changes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Linear regression and least squares"></svg>
+      <figcaption><span>Drag to the bottom (w≈1), the tangent line is horizontal</span><b id="cap_en">w=1.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Find the best straight line</h2>
+    <p>Model ŷ = w·x + b, loss L = Σ(ŷ−y)². Find the partial derivative of w and b and set it to 0 to get a closed-form solution; use gradient descent iteration when the amount of data is large or the model is nonlinear. Linear regression is the starting point of all regression/neural networks: one layer of linear + squared loss is it.</p>
+    <div class="fml">ŷ = wx + b L = (1/N)Σ(ŷᵢ − yᵢ)² Closed form: w* = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²<i>SSE is a parabola for w, and the bottom is the optimal solution</i></div>
+    <ul><li>Writing models and losses</li><li>Derivatives or iterations (gradient descent)</li><li>Check whether the residuals are randomly distributed (whether there is systematic bias)</li><li>Assessment: MSE, MAE, R²</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only pursue the minimum training error: overfitting (next chapter).</li><li>Treat correlation as causation: a good fit does not mean that x causes y.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If the loss is changed from the sum of squares to the sum of absolute values, will the optimal straight line change?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Yes - L1 (absolute value) is not sensitive to outliers, and the fitting results may be different (this is the idea of ​​robust regression).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ML/DL</b> All subsequent models; calibration curve fitting of <b>Basics of Robotics</b>, least squares of <b>AI Mathematics</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="03-gradient-descent-loop.html">Next · Gradient descent and training loops →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)", "xr": [0, 2], "showSlope": true, "probe": {"x": 1.3}, "xlab": "slope w (b fixed to 1)", "ylab": "sum of squared errors", "ro": [{"l": "SSE", "e": "(1*x+1-2)*(1*x+1-2)+(2*x+1-3)*(2*x+1-3)+(3*x+1-5)*(3*x+1-5)+(4*x+1-6)*(4*x+1-6)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

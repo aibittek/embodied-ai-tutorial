@@ -1,0 +1,931 @@
+{
+ "course": {
+  "slug": "nav",
+  "code": "CORE-R-02",
+  "name": "智能感知与导航控制",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "perception-estimation",
+   "t": "How does a robot know where it is: perception and estimation",
+   "h2": "What is measured does not mean it is true",
+   "hook": "The encoder says it has traveled 1 meter, but the wheels are slipping; the laser says there is a wall 2 meters ahead, but there is noise at the angle. The first lesson in navigation: distinguish between \"measurement\" and \"estimate\".",
+   "q": "Why can’t we directly use sensor readings as the real state?",
+   "why": "Look at the three lines of \"true value/measurement/estimation\": the measurement is noisy, and it is estimated to be the result of fusion. Drag the noise size to see how the estimate is dragged off.",
+   "fig": {
+    "k": "iters",
+    "step": "y + p.k*(p.z + p.n*sin(t*2.1) - y)",
+    "init": 1,
+    "n": 30,
+    "maxN": 60,
+    "params": [
+     {
+      "k": "k",
+      "l": "Gain K (degree of confidence in observation)",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05,
+      "v": 0.3
+     },
+     {
+      "k": "n",
+      "l": "Measure noise amplitude",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05,
+      "v": 0.3
+     },
+     {
+      "k": "z",
+      "l": "Observations z",
+      "min": 1,
+      "max": 5,
+      "step": 0.1,
+      "v": 3
+     }
+    ],
+    "xlab": "Update step count",
+    "ylab": "Position estimate (m)",
+    "target": 1,
+    "targetLabel": "truth value",
+    "ro": [
+     {
+      "l": "estimate",
+      "e": "y",
+      "c": "am"
+     }
+    ],
+    "cap": "K=0.30 / noise 0.30",
+    "tip": "Increase the noise and K to see how severe the vibration is."
+   },
+   "idea": "Almost all quantities in navigation are noisy: wheel speed integration will accumulate errors (slip, wheel diameter error), and laser/vision has measurement noise. Therefore, the state is not \"read\", but <b>estimated</b>: predicted by the motion model + corrected by observation (Kalman/particle filter). The quality of the estimate is expressed by <b>uncertainty</b> (variance), which is why covariance must be included in the SLAM output.",
+   "fml": [
+    "Motion model: xₖ = f(xₖ₋₁, uₖ) + noise Observation model: zₖ = h(xₖ) + noise",
+    "Estimate = Prediction (model) ⊕ Revision (observation), weighted by uncertainty"
+   ],
+   "steps": [
+    "List the state quantities (x, y, θ or pose + velocity)",
+    "Write motion model (odometer) and observation model (radar/vision)",
+    "Fusion of the two using a filter",
+    "Output the uncertainty together for decision-making by the upper level"
+   ],
+   "pit": [
+    "Think of the odometer as a precise displacement: it relies on wheels, and the slip/climb error is large.",
+    "Forget the coordinate system and timestamp: the measurement and status are not at the same time, and the fusion will be inaccurate."
+   ],
+   "quiz": [
+    "Under what circumstances are wheel odometers most likely to make errors?",
+    "Skidding, turning in place, uneven ground, wheel diameter errors - these will cause the integrated displacement to deviate from the true value."
+   ],
+   "app": "All algorithms of <b>SLAM</b> and <b>Position</b>; state estimation and Kalman filtering of <b>Basics of Robotics</b> are implemented here."
+  },
+  {
+   "no": "02",
+   "slug": "lidar-pointcloud",
+   "t": "Lidar and point cloud basics",
+   "h2": "The world swept out by a circle of rays",
+   "hook": "The two-dimensional lidar rotates 10 times per second, scanning hundreds of points each time: each point is given an angle and distance. Draw these points to form the outline of the room.",
+   "q": "How does angular resolution determine \"whether it can be seen clearly\"",
+   "why": "In the point cloud overhead view, the lower the angular resolution, the sparser the points. Drag the <b>Angular Resolution</b> slider to see how many points the same wall becomes.",
+   "fig": {
+    "k": "plot",
+    "fx": "1/cos(x)",
+    "xr": [
+     -0.9,
+     0.9
+    ],
+    "params": [],
+    "probe": {
+     "x": 0.5
+    },
+    "xlab": "Angle from front (radians)",
+    "ylab": "Measured distance (normalized)",
+    "ro": [
+     {
+      "l": "distance",
+      "e": "1/cos(x)",
+      "c": "am"
+     }
+    ],
+    "cap": "Distance 1 when facing the wall",
+    "tip": "The farther the angle, the farther away the same wall appears (oblique shot)"
+   },
+   "idea": "2D lidar outputs polar coordinates (r, θ), which when converted to Cartesian are <code>x=r·cosθ, y=r·sinθ</code>. <b>Angular resolution</b> (such as 0.5°) determines the point spacing, and <b>Ranging error</b> (±2cm) determines accuracy. When shooting obliquely, the points on the same wall will become thinner and the distance will become larger (1/cosθ in the picture). 3D radars (such as 16-line) have one more pitch angle. <b>Point cloud rasterization</b> is to count clicked grids as \"occupied/idle\", which is the basis for subsequent SLAM and cost maps.",
+   "steps": [
+    "First transfer the point to the vehicle body coordinates, then to the world coordinates (use TF)",
+    "Downsampling (voxel filtering) reduces the number of points",
+    "Rasterization: Each grid records \"hit/passed\"",
+    "Use point clouds to see obstacles and match them"
+   ],
+   "pit": [
+    "Just use plane points and ignore height: maybe think of the overhang (between the table legs) as a wall.",
+    "Ignore the timestamp involved outside the radar installation: the point cloud is misaligned with the map."
+   ],
+   "quiz": [
+    "With an angular resolution of 0.5° and a distance of 10m, what is the approximate distance between two adjacent points?",
+    "10 × 0.5°(≈0.0087rad) ≈ <b>0.087m ≈ 8.7cm</b>。"
+   ],
+   "app": "<b>SLAM</b> front-end scan matching, <b>navigation</b> cost map, <b>robot car</b> obstacle avoidance."
+  },
+  {
+   "no": "03",
+   "slug": "visual-odometry",
+   "t": "Visual odometry and features",
+   "h2": "Use your camera to estimate “how far I’ve traveled”",
+   "hook": "If you take two photos of the same building from two locations, the corresponding feature points will move. These displacements can be used to infer how much the camera has moved - this is the visual odometry.",
+   "q": "Feature points are \"easily recognized points\". How can they help us calculate motion?",
+   "why": "Click \"Next\" to see the chain from feature extraction to motion estimation.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Low texture (white wall) → few features → poor estimation",
+    "nodes": [
+     {
+      "n": "Get features",
+      "d": "Corner/ORB"
+     },
+     {
+      "n": "describe",
+      "d": "descriptor vector"
+     },
+     {
+      "n": "match",
+      "d": "Nearest neighbor + ratio test"
+     },
+     {
+      "n": "Count motion",
+      "d": "Essential Matrix/PnP"
+     },
+     {
+      "n": "scale",
+      "d": "Single eye needs to be ordered separately"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Take the corner points of each frame and encode them with descriptors (such as ORB) to facilitate quick matching"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Inter-frame matching + elimination of false matches (ratio test, RANSAC)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Use matching points to calculate relative motion of the camera (essential matrix E or PnP)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ The monocular has scale uncertainty and requires IMU/known size disambiguation; the binocular/depth camera directly gives the scale"
+     }
+    ]
+   },
+   "idea": "Visual odometry (VO) process: feature extraction → description → matching → geometric solution → pose transformation. Monocular VO can only restore \"relative motion\" to unknown scales; binocular/depth cameras can directly give metric scales. Pure VO will accumulate drift, so follow with backend optimization or a tightly coupled IMU (VIO).",
+   "fml": [
+    "Epipolar constraints: x₂ᵀ E x₁ = 0, E = [t]× R Known 3D point: PnP solution R, t",
+    "After matching, RANSAC must be used to remove outliers."
+   ],
+   "steps": [
+    "Select features (ORB is fast, SIFT is stable)",
+    "Match + eliminate false matches",
+    "Solve the pose (use E for 2D-2D, use PnP for 3D-2D)",
+    "Multiply to obtain the trajectory and monitor the drift"
+   ],
+   "pit": [
+    "Dynamic object pollution matching (pedestrians passing by): dynamic areas must be eliminated.",
+    "Just look at the number of interior points after RANSAC and assume the motion is correct: purely rotational/planar scenes will degrade."
+   ],
+   "quiz": [
+    "Why does the monocular visual odometry have \"scale uncertainty\"?",
+    "Because the entire scene is magnified by a factor of 2 and the camera displacement is also magnified by a factor of 2, the projected image is exactly the same - the scale cannot be determined from the monocular image."
+   ],
+   "app": "<b>Visual SLAM</b> front-end, <b>Robotic arm car</b>'s visual grasping pose, <b>Computer vision</b>'s PnP."
+  },
+  {
+   "no": "04",
+   "slug": "2d-slam",
+   "t": "2D SLAM: Raster map and scan matching",
+   "h2": "While walking, draw \"Where is the wall\" into the grid?",
+   "hook": "Two questions for SLAM: Where am I? What is the world like? The two depend on each other. 2D laser SLAM uses a raster map to represent the world and scan matching to obtain poses.",
+   "q": "How to use raster map \"the more you look at it, the more certain you become\"",
+   "why": "Click \"Next\" to see how the probability is updated after a grid is observed multiple times (log-odds accumulation).",
+   "fig": {
+    "k": "steps",
+    "hint": "The same cell is seen as \"occupied\" multiple times → the probability increases; the probability of seeing \"idle\" → decreases",
+    "steps": [
+     {
+      "t": "①Initial: all grids are unknown (probability 0.5, log-odds 0)",
+      "d": {
+       "lattice": "unknown",
+       "log-odds": 0,
+       "grid": "-1?"
+      },
+      "hi": [
+       "lattice"
+      ]
+     },
+     {
+      "t": "② One scan: the grid that the ray passes through is deemed to be free, and the hit point is deemed to be occupied.",
+      "d": {
+       "idle": "log-odds −0.4",
+       "occupy": "log-odds +0.8"
+      },
+      "hi": [
+       "occupy"
+      ]
+     },
+     {
+      "t": "③ Pose estimation: Align the new scan with the existing map (scan matching)",
+      "d": {
+       "method": "Correlation / ICP / Gradient",
+       "output": "Δx, Δy, Δθ"
+      },
+      "hi": [
+       "method"
+      ]
+     },
+     {
+      "t": "④ Accumulation of multiple observations: adding log-odds, the more you look at it, the more certain it becomes.",
+      "d": {
+       "Occupy grid": "+0.8×3 = +2.4",
+       "certainty": "p = 0.916"
+      },
+      "hi": [
+       "certainty"
+      ]
+     },
+     {
+      "t": "⑤ Position error → Map ghosting: backend needs to be optimized",
+      "d": {
+       "Phenomenon": "Corridor two walls",
+       "reason": "Pose drift",
+       "Countermeasures": "Loop closure + graph optimization"
+      },
+      "hi": [
+       "reason"
+      ]
+     }
+    ]
+   },
+   "idea": "The grid map cuts the space into small grids, and each grid uses probability (log-odds is used in implementation, because it can be <b>added</b> and updated) to represent occupancy. The front-end relies on <b>scan matching</b>: transfer the current frame radar to map coordinates, and find the pose with the highest score (correlation search, ICP, gradient method) where \"the hit point falls on the occupied grid and the ray passes through the free grid\". Front-end cumulative error → map ghosting, requiring back-end <b>loop detection + pose graph optimization</b>.",
+   "fml": [
+    "log-odds update: l = l + log(P(z|occ)/P(z|free)) occupancy probability p = 1/(1+e⁻ˡ)",
+    "The common map resolution is 5cm; the scanning distance is limited (such as 3~8m) to reduce erroneous correlations."
+   ],
+   "steps": [
+    "Select resolution and map range",
+    "Perform scan matching on each frame to obtain incremental pose",
+    "Update raster log-odds with hazard/hit model",
+    "Connect to the backend (SLAM Toolbox) for loopback and optimization"
+   ],
+   "pit": [
+    "Only do the front end but not the back end: after walking around, the map will not match up (ghosting).",
+    "Rays all use the same weight: distant noise points contaminate the map (limit distance/weight by angle)."
+   ],
+   "quiz": [
+    "Why do raster maps use log-odds instead of directly storing probabilities?",
+    "Because log-odds can be <b>added one after another</b> when the evidence is independent, the update is simple and the value is stable (it will not saturate to 0/1 quickly)."
+   ],
+   "app": "<b>SLAM Toolbox / Cartographer</b>, <b>Navigation</b>’s static map, <b>Robotic arm car</b>’s mapping patrol."
+  },
+  {
+   "no": "05",
+   "slug": "pose-graph",
+   "t": "Graph optimization and pose graph",
+   "h2": "I went around a circle and found that it was not correct. How can I fix it?",
+   "hook": "After walking 100 meters back to the starting point, the map showed a difference of 0.5 meters. The pose graph treats all poses as variables, and all \"how far I walked\" and \"I saw the same wall\" as constraints, and are optimized together.",
+   "q": "What the loop detection and error functions are doing",
+   "why": "Click \"Next\" to see how the error of a four-node pose graph is distributed and how it is closed after optimization.",
+   "fig": {
+    "k": "steps",
+    "hint": "The error function is \"how much is the difference between the predicted transformation and the actual constraint\". Use least squares to find the pose.",
+    "steps": [
+     {
+      "t": "① Node: The pose x1..xn at each moment are variables to be optimized",
+      "d": {
+       "variable": "x,y,θ",
+       "quantity": "1 per frame"
+      },
+      "hi": [
+       "variable"
+      ]
+     },
+     {
+      "t": "② Edge: Odometer edge (relative transformation of adjacent poses)",
+      "d": {
+       "constraint": "Δx about 1m",
+       "error": "very small"
+      },
+      "hi": [
+       "constraint"
+      ]
+     },
+     {
+      "t": "③ Loop edge: The last pose is also adjacent to the first pose → add a strong constraint",
+      "d": {
+       "loopback": "Δ = 0",
+       "weight": "high",
+       "effect": "pull back drift"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "④ Optimization: Minimize Σ errorᵀΩ error (g2o/Ceres/GTSAM)",
+      "d": {
+       "method": "Gauss-Newton/Levenberg",
+       "Ω": "information matrix",
+       "convergence": "multiple iterations"
+      },
+      "hi": [
+       "method"
+      ]
+     },
+     {
+      "t": "⑤ Result: The error is distributed to all edges and the map is closed",
+      "d": {
+       "Effect": "No ghosting of the map",
+       "cost": "The amount of calculation increases with the node",
+       "project": "Sliding window/keyframe"
+      },
+      "hi": [
+       "Effect"
+      ]
+     }
+    ]
+   },
+   "idea": "Pose Graph is the standard form of SLAM backend: <b>vertices</b> are poses, and <b>edges</b> are relative pose constraints (odometry, loop closure, IMU fusion). The goal is to minimize Σ eᵀΩe. Loop closure detection (such as scan matching score, descriptor matching) provides \"strong constraints\" and evens out the accumulated error at once. The amount of calculation increases with the number of poses. In engineering, <b>key frames</b> (not adding nodes in every frame) and local optimization are used to control the scale.",
+   "fml": [
+    "eᵢⱼ = (xⱼ⁻¹ xᵢ)⁻¹ · Δᵢⱼ(error); min Σ eᵢⱼᵀ Ωᵢⱼ eᵢⱼ",
+    "Ω is the information matrix (the \"confidence\" of the constraint): loop-closing constraints are heavily weighted"
+   ],
+   "steps": [
+    "Select keyframes as vertices",
+    "Add odometry edges (adjacent keyframes)",
+    "Detect loops and add edges",
+    "Solve the least squares and reconstruct the map"
+   ],
+   "pit": [
+    "Loopback false detection (treating similar but different places as the same place): The map is screwed up, so geometric verification must be done.",
+    "Make all frames vertices: the amount of calculation explodes and the real-time performance is not enough."
+   ],
+   "quiz": [
+    "Why is the weight of the loop constraint (information matrix) larger than the odometry?",
+    "Loopback is an observation of \"the same physical position\", which is more credible than an odometry with accumulated errors. Only with a heavy weight can the drift be pulled back."
+   ],
+   "app": "<b>SLAM backend</b>, <b>Computer Vision</b>'s Bundle Adjustment, and <b>Smart Robot Cart</b>'s mapping closed loop."
+  },
+  {
+   "no": "06",
+   "slug": "filter-localization",
+   "t": "Filter positioning: EKF and particle filtering",
+   "h2": "Where could I be: Spread a handful of particles and see who survives",
+   "hook": "Spread 500 particles to \"Where I may be\", and score, weight, and resample the particles for each observation - the outrageous particles are eliminated, and the rest is my position. This is AMCL.",
+   "q": "How does the particle cloud converge?",
+   "why": "Click \"Next\" to watch the process of the particle cloud from \"evenly spread\" to \"concentrated in one place\".",
+   "fig": {
+    "k": "steps",
+    "hint": "Particle filtering can represent multiple peaks (multiple possible positions), while EKF can only represent unimodal Gaussians.",
+    "steps": [
+     {
+      "t": "① Initial: Particles are evenly scattered throughout the map (the location is completely unknown)",
+      "d": {
+       "Number of particles": 500,
+       "distributed": "Uniform throughout the image",
+       "entropy": "very high"
+      },
+      "hi": [
+       "distributed"
+      ]
+     },
+     {
+      "t": "② Motion update: particles move forward according to odometer + noise",
+      "d": {
+       "action": "Each particle adds noise independently",
+       "distributed": "Variation"
+      },
+      "hi": [
+       "action"
+      ]
+     },
+     {
+      "t": "③ Observation update: Calculate the probability of each particle \"seeing this frame of laser\" and weight it",
+      "d": {
+       "consistent": "heavy weight",
+       "inconsistent": "Small weight"
+      },
+      "hi": [
+       "consistent"
+      ]
+     },
+     {
+      "t": "④ Resampling: copy good particles according to weight and eliminate bad particles",
+      "d": {
+       "result": "Particles converge towards true position",
+       "Effect": "Entropy decreases"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ After convergence: the particle cloud is concentrated into an estimate, and a small amount of exploration is still retained",
+      "d": {
+       "output": "pose estimation",
+       "Notice": "The problem of being carried away/kidnapped robots will diverge"
+      },
+      "hi": [
+       "Notice"
+      ]
+     }
+    ]
+   },
+   "idea": "Particle filtering (AMCL) uses a set of weighted samples to represent the belief distribution: <b>motion model</b> lets the particles disperse, <b>observation model</b> scores each particle, and <b>resampling</b> eliminates poor particles. It can handle non-Gaussian, multimodal distributions (for example, a symmetrical corridor may start with both sides). <b>EKF</b> uses Gaussian approximation, which is cheap to calculate but only has a single peak. AMCL (2D laser) + EKF (fused IMU/wheel speed) are commonly used for actual positioning.",
+   "steps": [
+    "Sprinkle initial particles (if unknown, use the entire image, if known, use the vicinity of the initial pose)",
+    "Each frame odometry pushes particles, laser calculates weights, and resamples",
+    "The scattering of the particle cloud indicates that the positioning is lost: relocation is required",
+    "Output pose and publish map→odom transformation"
+   ],
+   "pit": [
+    "The initial pose is wrong: the particles converge to the wrong place (especially obvious in symmetrical corridors).",
+    "Too few particles: it is easy to converge to wrong assumptions; too many particles cannot be calculated."
+   ],
+   "quiz": [
+    "What does it mean that AMCL's particle cloud suddenly \"exploded\"?",
+    "The positioning is lost (the robot is moved/the initial posture is wrong/the odometer is seriously slipping) and needs to be repositioned or reset to the initial posture."
+   ],
+   "app": "AMCL for <b>Navigation</b>, state estimation for <b>Robotics Fundamentals</b>, IMU fusion for <b>Humanoid</b>."
+  },
+  {
+   "no": "07",
+   "slug": "costmap-global-planning",
+   "t": "Cost map and global path planning",
+   "h2": "It’s not about whether you can walk, but “how far away from the wall is it safe?”",
+   "hook": "The map just says \"occupied/free\". The actual plan requires adding a \"cost\" around the obstacle. The closer to the wall, the higher the cost - this is the expansion layer of the cost map.",
+   "q": "How expansion radius affects path",
+   "why": "Look at the shortest path under different <b>expansion radii</b> on the same map: if the radius is small, go close to the wall, if the radius is large, take a long way around.",
+   "fig": {
+    "k": "plot",
+    "fx": "1/(1+exp(-(x-0.5)*20))",
+    "xr": [
+     0,
+     1
+    ],
+    "params": [],
+    "probe": {
+     "x": 0.5
+    },
+    "xlab": "Distance from obstacle (normalized)",
+    "ylab": "Cost (normalized)",
+    "ro": [
+     {
+      "l": "cost",
+      "e": "1/(1+exp(-(x-0.5)*20))",
+      "c": "am"
+     }
+    ],
+    "cap": "The price is about 0.5 when the distance is 0.5",
+    "tip": "Look: the cost of staying close to an obstacle is close to 1, and the cost decays to 0 when moving away from it."
+   },
+   "idea": "Cost map = multi-layer stacking: <b>static layer</b> (map), <b>obstacle layer</b> (real-time sensors), <b>inflation layer</b> (the closer to the obstacle, the higher the cost), <b>voxel layer</b> (3D obstacle). The global planning runs A*/Dijkstra on the cost map, and the path tries to avoid high-cost particles - so that the robot will not scrape against the wall. The resolution of the cost map (such as 5cm) and the expansion radius determine whether it can pass through the narrow door.",
+   "fml": [
+    "Cost: c(d) decays (such as exponential/linear) with the distance d from the obstacle, and the cost within the expansion radius R > 0",
+    "A*: f(n) = g(n) + h(n), h uses Euclidean/Manhattan distance"
+   ],
+   "steps": [
+    "Build static layer + barrier layer + expansion layer",
+    "Fixed expansion radius (≥ robot inscribed radius + safety margin)",
+    "Set robot footprint and global planner (Smac/A*)",
+    "RViz looks at the cost map and adjusts the expansion radius to see the path changes."
+   ],
+   "pit": [
+    "The expansion radius is too small: the path rubs against the wall and the actual vehicle is scratched.",
+    "The map and real-time obstacles do not overlap: objects that appear suddenly are not avoided."
+   ],
+   "quiz": [
+    "What happens if the expansion radius is set larger than half the width of the corridor?",
+    "The cost of all grids is too high, there is no feasible path, and the planning fails (the radius needs to be adjusted smaller or the cost attenuation needs to be changed)."
+   ],
+   "app": "<b>Nav2</b> planner, <b>robot car</b> channel passage, <b>balance car</b> obstacle avoidance."
+  },
+  {
+   "no": "08",
+   "slug": "local-planning",
+   "t": "Local planning and trajectory tracking",
+   "h2": "Sample a bunch of candidate trajectories and pick the best one",
+   "hook": "The global path is a series of points, how can it be turned into wheel speed? The local planner (DWA/MPPI) samples many combinations in the velocity space, simulates a short trajectory, and scores the best one - while satisfying the velocity/acceleration constraints.",
+   "q": "Why local planning should consider acceleration",
+   "why": "Click \"Next\" to see candidate trajectory sampling and cost scoring.",
+   "fig": {
+    "k": "steps",
+    "hint": "Dynamic window = set of feasible speeds limited by current speed and acceleration",
+    "steps": [
+     {
+      "t": "① Sampling speed pair (v, ω): such as 20 v × 20 ω",
+      "d": {
+       "sample": "400 groups",
+       "constraint": "v∈[vmin,vmax]",
+       "window": "limited by acceleration"
+      },
+      "hi": [
+       "sample"
+      ]
+     },
+     {
+      "t": "② Simulate forward for a short period (such as 1.5s) for each set of speeds",
+      "d": {
+       "simulation": "Integrate the trajectory",
+       "step size": "0.1s"
+      },
+      "hi": [
+       "simulation"
+      ]
+     },
+     {
+      "t": "③ Scoring: Close to the obstacle → penalty; deviating from the global path → penalty; too slow → penalty",
+      "d": {
+       "cost": "obstacle + path + velocity"
+      },
+      "hi": [
+       "cost"
+      ]
+     },
+     {
+      "t": "④ Use the lowest cost speed to issue /cmd_vel",
+      "d": {
+       "output": "(v, ω)",
+       "frequency": "20Hz"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "⑤ Too radical/too conservative will cause tremors: adjust the cost weight",
+      "d": {
+       "Speed ​​item is small": "hesitate to leave",
+       "Small obstacles": "Collide"
+      },
+      "hi": [
+       "Speed ​​item is small"
+      ]
+     }
+    ]
+   },
+   "idea": "Local planning is a \"short-time domain, high-frequency\" optimization: sampling within the feasible speed window, simulating the trajectory forward, scoring with \"obstacle cost + path following cost + speed preference\", selecting the best and executing it. DWA is simple and reliable, while MPPI uses sampling to approximate MPC and handles constraints better. The key to the parameters is <b>the balance of three sets of weights</b>: whether you want it to be faster, closer to the path, or safer.",
+   "steps": [
+    "First confirm that the speed/acceleration limiter is correct",
+    "Adjust obstacle expansion and trajectory scoring weights",
+    "Check whether the local trajectory and cost in RViz are reasonable",
+    "Smooth acceleration and avoid jitter"
+   ],
+   "pit": [
+    "The speed limit is too high: the local planning does not have time to stop and cannot brake.",
+    "Only add path weight without looking at the obstacle cost: stick to the wall."
+   ],
+   "quiz": [
+    "Why does the speed calculated by local planning need to be limited?",
+    "There are physical upper limits for actuators and safety; failure to limit the limits can lead to emergency stops/slips or collisions."
+   ],
+   "app": "<b>Nav2</b> controller, <b>balance car</b> speed command, <b>robot car</b> speed smoothing."
+  },
+  {
+   "no": "09",
+   "slug": "sensor-fusion",
+   "t": "Multi-sensor fusion",
+   "h2": "The IMU is accurate in the short term and the wheel speed is stable in the long term. It’s good together.",
+   "hook": "The IMU has high frequency and is very accurate in the short term, but the points will drift; the wheel speed/odometer will slip in the short term, but is more stable in the long term. By fusing the two, a \"stable and accurate\" attitude estimation can be obtained.",
+   "q": "What do complementary filtering and EKF combine?",
+   "why": "Click \"Next\" to see the error characteristics and fusion benefits of the two types of sensors.",
+   "fig": {
+    "k": "steps",
+    "hint": "Timestamp alignment and external parameter calibration must be done before fusion.",
+    "steps": [
+     {
+      "t": "① IMU: high frequency (100~1000Hz), short-term accuracy, integral drift",
+      "d": {
+       "Advantages": "Fast, accurate in short term",
+       "Disadvantages": "drift"
+      },
+      "hi": [
+       "Advantages"
+      ]
+     },
+     {
+      "t": "② Wheel speed odometer: low frequency (10~50Hz), long-term stability, short-term slippage",
+      "d": {
+       "Advantages": "long term stable",
+       "Disadvantages": "Skid/Spin"
+      },
+      "hi": [
+       "Advantages"
+      ]
+     },
+     {
+      "t": "③ Complementary filtering: high frequency uses IMU angle, low frequency uses odometer correction",
+      "d": {
+       "Ideas": "High pass + low pass sum",
+       "parameter": "cutoff frequency"
+      },
+      "hi": [
+       "Ideas"
+      ]
+     },
+     {
+      "t": "④ EKF: state [x, y, θ], IMU/odometer for prediction, observation for update",
+      "d": {
+       "output": "pose + covariance",
+       "can handle": "nonlinear"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "⑤ Time synchronization and external parameter calibration: if it is 20ms slower, the fusion will become worse.",
+      "d": {
+       "Alignment": "Hardware trigger/interpolation",
+       "external reference": "Installation angle, lever arm"
+      },
+      "hi": [
+       "Alignment"
+      ]
+     }
+    ]
+   },
+   "idea": "Three prerequisites for multi-sensor fusion: <b>Time alignment</b> (same moment), <b>Spatial calibration</b> (external parameters + lever arms), <b>Noise model</b> (Q and R). Algorithmically: Complementary filtering saves the most computing power (IMU is used for high frequencies and absolute reference is used for low frequencies), EKF is more versatile (nonlinear + covariance propagation), and UKF/factor graph is used for more precision. <b>The goal of fusion is not the \"average\", but weighting according to their respective uncertainties</b>.",
+   "steps": [
+    "Unified time base (hardware trigger or interpolation)",
+    "Calibrating the external participation lever arm",
+    "Set reasonable noise parameters for each sensor",
+    "Use EKF fusion to check whether the covariance converges"
+   ],
+   "pit": [
+    "The external parameters are not calibrated: systematic deviation, the more integrated it becomes, the more biased it becomes.",
+    "Q/R is inverse (Q is too small and R is too large): the filter does not trust the observations and the estimation lags behind."
+   ],
+   "quiz": [
+    "Why is time alignment necessary before fusion?",
+    "The amount of state estimation processing is at the same time - a time difference of 20ms is a systematic error of 2cm at 1m/s."
+   ],
+   "app": "Pose estimation of <b>Humanoid/balance car</b>, positioning of <b>Navigation</b>, state estimation of Chapter 10 of <b>Basics of Robotics</b>."
+  },
+  {
+   "no": "10",
+   "slug": "vln-intro",
+   "t": "Getting Started with Visual Language Navigation (VLN)",
+   "h2": "\"Go to the sofa next to the table\" - follow the instructions to navigate",
+   "hook": "The navigation target is not necessarily coordinates, it may also be \"a sentence\". The task of VLN is to split natural language into landmarks and waypoints, and then hand them over to the navigation stack for execution.",
+   "q": "How to turn a sentence into an executable path",
+   "why": "Click \"Next\" to see the disassembly of \"Command → Landmark → Waypoint → Target Point\".",
+   "fig": {
+    "k": "blocks",
+    "hint": "In the early days, we relied on rules + semantic maps, but now we have an end-to-end VLM/VLA solution.",
+    "nodes": [
+     {
+      "n": "instruction",
+      "d": "Go to the sofa at the table"
+     },
+     {
+      "n": "parse",
+      "d": "landmark/relationship"
+     },
+     {
+      "n": "semantic map",
+      "d": "where is the object"
+     },
+     {
+      "n": "waypoint",
+      "d": "waypoint"
+     },
+     {
+      "n": "Nav2",
+      "d": "implement"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Analysis command: target object \"sofa\", relationship \"beside the table\""
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Find the object location in the semantic map (visual detection + map annotation)"
+     },
+     {
+      "hi": [
+       3,
+       4
+      ],
+      "msg": "③ Set the waypoint: first to the room, then to the table, and finally to the sofa"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Leave it to NavigateToPose of Nav2 for execution. If it fails, try again/change the landmark."
+     }
+    ]
+   },
+   "idea": "The key to VLN is to <b>map reference and spatial relationships in language to maps</b>: object detection + semantic map + relationship parsing. The rule/template method is quick to get started (suitable for \"Go to XX\" in the Lab), and the end-to-end method uses VLM/VLA to directly output actions or waypoints from images + instructions, but it requires data and computing power. <b>VLA</b> goes one step further: mapping language directly to actions (chassis speed, joints) is the goal of subsequent humanoid practice.",
+   "steps": [
+    "First make the rules version of \"keyword → target point\"",
+    "Add semantic map: recognized objects with coordinates",
+    "Hand the waypoint sequence to Nav2",
+    "Recording failure cases: wrong reference, map not updated"
+   ],
+   "pit": [
+    "Treat VLN as simply giving coordinates: it does not deal with relationships such as \"next to\" and \"leftmost\".",
+    "The semantic map is not updated: the object moves to its old location."
+   ],
+   "app": "The prototype of language command navigation for <b>intelligent robotic arm car</b> and the VLA/VLN task for <b>humanoid</b>.",
+   "quiz": [
+    "In \"Go to the sofa next to the table\", what should VLN parse out first?",
+    "The target object (sofa) and the spatial relationship (next to the table) are then positioned into waypoints from the semantic map."
+   ]
+  },
+  {
+   "no": "11",
+   "slug": "nav2-troubleshooting",
+   "t": "Nav2 tunes into troubleshooting",
+   "h2": "The car doesn't move/circles/gets stuck. In what order should I check it?",
+   "hook": "Ninety percent of navigation problems are not due to \"wrong parameters\", but rather problems with one of the maps, positioning, TF, and sensors. First locate which layer is broken.",
+   "q": "How to use logs and behavior trees to locate problems",
+   "why": "Click \"Next\" to see the troubleshooting path for four typical symptoms.",
+   "fig": {
+    "k": "steps",
+    "hint": "First check whether /scan, /map and /tf are normal before changing the parameters.",
+    "steps": [
+     {
+      "t": "① The car does not move at all: first check if there is /cmd_vel, then check the map and positioning",
+      "d": {
+       "check": "topic hz /cmd_vel",
+       "reason": "No target/no path/lost positioning"
+      },
+      "hi": [
+       "check"
+      ]
+     },
+     {
+      "t": "② Running in circles: local planning cannot find a feasible speed and triggers recovery behavior",
+      "d": {
+       "check": "Is the costmap blocked by obstacles?",
+       "reason": "Excessive expansion/dirty barrier layer"
+      },
+      "hi": [
+       "reason"
+      ]
+     },
+     {
+      "t": "③ Deviation/hitting the wall: positioning jump or TF timestamp timeout",
+      "d": {
+       "check": "amcl particles, tf_echo",
+       "reason": "Initial pose/time synchronization"
+      },
+      "hi": [
+       "reason"
+      ]
+     },
+     {
+      "t": "④ Get stuck and try again: resume behavior (clear costmap, go back)",
+      "d": {
+       "look": "Behavior tree log",
+       "Countermeasures": "Change cost/add sensor"
+      },
+      "hi": [
+       "look"
+      ]
+     },
+     {
+      "t": "⑤ Parameter adjustment sequence: expansion radius → speed limit → cost weight",
+      "d": {
+       "in principle": "Only change one at a time",
+       "Record": "Comparison before and after the change"
+      },
+      "hi": [
+       "in principle"
+      ]
+     }
+    ]
+   },
+   "idea": "The troubleshooting sequence is \"Data → Positioning → Map → Planning → Parameters\": first confirm that the topic has data, complete TF, and AMCL convergence; then check whether there are \"ghost obstacles\" in the value map; and finally adjust the cost weight and speed. Nav2 is arranged using a behavior tree, and the log will show which node it has reached and where it is stuck.",
+   "steps": [
+    "See <code>ros2 topic hz</code> to confirm the data flow",
+    "Look at RViz’s TF, particle cloud, and cost map",
+    "Look at the behavior tree log to determine at which stage the failure occurred",
+    "Only change one parameter at a time and record it"
+   ],
+   "pit": [
+    "I changed the parameters a lot at the beginning: I don’t know which one got better in the end.",
+    "Ignore the logs and only look at the symptoms: The reasons for the failure are usually written directly in the logs."
+   ],
+   "quiz": [
+    "What is the most likely reason why the robot is spinning in circles?",
+    "The local planning cannot find a feasible speed (the cost map has too many obstacles/is too bloated/is surrounded), triggering the rotation recovery behavior."
+   ],
+   "app": "Joint debugging of <b>robot car</b>, autonomous navigation of <b>humanoid</b>, and any Nav2 deployment."
+  },
+  {
+   "no": "12",
+   "slug": "nav-capstone",
+   "t": "Comprehensive: mapping → positioning → navigation throughout the process",
+   "h2": "Run a complete link from scratch",
+   "hook": "Finally, run the entire process: building a map, saving the map, loading the map for positioning, and sending target point navigation. Each step can be independently verified.",
+   "q": "What are the input, output and verification standards of each step?",
+   "why": "Click \"Next\" to see the complete process and the passing standards for each step.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Mapping and navigation are two separate launches, don’t mix them together.",
+    "nodes": [
+     {
+      "n": "Mapping",
+      "d": "SLAM Toolbox"
+     },
+     {
+      "n": "Save picture",
+      "d": "map_saver"
+     },
+     {
+      "n": "Load map",
+      "d": "map_server"
+     },
+     {
+      "n": "position",
+      "d": "AMCL"
+     },
+     {
+      "n": "navigation",
+      "d": "Nav2"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Map construction: run around and watch the map gradually take shape in RViz, save it with map_saver pgm+yaml"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Loading: map_server publishes /map and checks the resolution and origin"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Positioning: RViz gives the initial pose and watches the particle cloud converge"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Navigation: Send the target point and see the global path/local trajectory/actual movement"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Record: record bag, save parameters and failure cases to form reproducible delivery"
+     }
+    ]
+   },
+   "idea": "Four steps in the whole process: <b>Mapping (SLAM Toolbox) → Saving the map (map_saver) → Loading + positioning (map_server + AMCL) → Navigation (Nav2)</b>. Each step has clear verification criteria (map shaping, particle convergence, reasonable path). The delivery should include: map files, parameter files, launch, README and known issue list.",
+   "steps": [
+    "When building a map, walk slowly and avoid sharp turns.",
+    "Check the resolution/origin/occupancy threshold after saving the image",
+    "Confirm AMCL convergence during positioning phase before navigating",
+    "If navigation fails, record it first and then change the parameters."
+   ],
+   "pit": [
+    "Mapping and navigation are enabled at the same time: two sets of SLAM/positioning are fighting each other.",
+    "If the map is inconsistent with the scene (furniture has been moved), just navigate directly: rebuild the map first."
+   ],
+   "quiz": [
+    "Why do we need different launches for mapping and navigation?",
+    "When mapping, map→odom is provided by SLAM; when navigating, it is provided by AMCL and reads the saved map. Both cannot exist at the same time."
+   ],
+   "app": "Deliver the navigation capability of <b>intelligent robotic arm car</b>; the basis for autonomous movement of <b>humanoid</b>."
+  }
+ ]
+}

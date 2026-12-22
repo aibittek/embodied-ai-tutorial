@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 二极管 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-05 · 电子技术基础 · 第 4 章 / 共 12 章</div>
+    <h1 data-i="1">二极管：<br>只让电往一个方向走的「单向阀」</h1>
+    <p class="sub" data-i="2">二极管只有两条规矩：电压不够高就断路，导通之后两端几乎固定只“吃掉”0.7V。这一条简单规则，撑起了整流、防反接、稳压和电机续流——也是你 Lab1 驱动板上一定会看到的元件。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">二极管是什么：会“认方向”的元件</h2>
+    <p data-i="5">二极管有两个脚：<b>阳极（正极，三角形那头）</b>和 <b>阴极（负极，竖线那头）</b>。它的行为像单向阀：</p>
+    <ul>
+      <li data-i="6"><b>正向</b>（阳极比阴极电位高）：被试（导通），但需要先跨过约 <b>0.7V</b> 的门槛（硅管）；导通后它两端大约维持 0.7V。</li>
+      <li data-i="7"><b>反向</b>（阳极电位低）：几乎不导电（只有极小的漏电流），像断开的开关。</li>
+    </ul>
+    <div class="why" data-i="8">为什么是 0.7V？二极管内部的 PN 结要“跨过一道势垒”才能导电。你不必会推导，但必须记住：<b>正向导通时，二极管两端大约 0.7V，剩下的电压都落在别的元件上。</b></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="9">亲手调一次：电压从 0 拉到 12V，电流什么时候出现？</h2>
+    <p data-i="10">电路很简单：电源 <code>U</code>（可调 0~12V）、电阻 <code>R=100Ω</code>、一只二极管串联。规则：<code>U &lt;= 0.7V</code> 时二极管不导通，电流为 0；<code>U &gt; 0.7V</code> 时导通，电流 <code>I = (U − 0.7) / R</code>。</p>
+    <div class="try" data-i="11"><b>试一试：</b>把电源从 0V 慢慢拖到 12V，盯住电流读数——什么时候突然有电流？二极管两端电压是不是一直“卡”在 0.7V？</div>
+    <div class="ctrls">
+      <div class="ctrl">电源 U <input type="range" id="u" min="0" max="12" step="0.1" value="5"><span class="val" id="uv">5.0 V</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="12"><span>拖动电源电压</span><span>图中显示：<b>电流与二极管压降</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="fml" data-i="13">导通条件：U &gt; 0.7V　→　I = (U − 0.7) / R　　U_D = 0.7V<i>U_D 是二极管自身吃掉的电压；剩下的 (U − 0.7V) 全加在电阻 R 上</i></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="14">整流：把忽正忽负的交流变成只朝一个方向</h2>
+    <p data-i="15">市电是 50Hz 正弦波，电压一半时间正、一半时间负。如果把它接到二极管再串电阻，负半周直接被“挡掉”，只剩正半周——这就是<b>半波整流</b>。再在输出处并一个电容，电容把峰值存起来、把凹下去的部分“填平”，就变成接近直流的平滑电压。</p>
+    <div class="try" data-i="16"><b>试一试：</b>切换“无滤波”和“加电容滤波”，看输出从“一半时间没电”变成“接近平稳的小锯齿”。</div>
+    <div class="pbtns">
+      <button id="raw" class="pri" data-i="17">无滤波（半波）</button>
+      <button id="cap" class="pri" data-i="18">加电容滤波</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 280"></svg>
+      <figcaption data-i="19"><span>输入正弦 → 输出</span><span>图中显示：<b>半波 / 滤波后</b></span></figcaption>
+    </figure>
+    <div class="fb" id="rectMsg"></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="20">另外三个你最常看到的用法</h2>
+    <ul>
+      <li data-i="21"><b>防反接</b>：电源入口串一只二极管。接反时它反向截止，后面的电路不会烧。代价是正常工作时它会吃掉 0.7V（所以低压电路要用“理想二极管”芯片替代）。</li>
+      <li data-i="22"><b>续流</b>：并在线圈（继电器、电机）两端。开关断开瞬间，线圈电流想突然断掉，会冒出很高反向电压；二极管给它一条回路，把尖峰泄掉——第 5 章 MOS 驱动电机时，每个半桥旁边都会有它。</li>
+      <li data-i="23"><b>稳压（稳压二极管/Zener）</b>：让它工作在<b>反向击穿</b>区，两端就能稳定在某个电压（如 3.3V、5.1V），常见于小电流钳位、保护引脚。</li>
+    </ul>
+    <div class="why" data-i="24">注意区分：普通二极管靠<b>正向导通</b>（0.7V），稳压管靠<b>反向击穿</b>（5.1V 等）。别把稳压管正着接——那只能当普通二极管用。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="25">算两遍，把它变成你的</h2>
+    <p data-i="26">用上面的公式算：电源 5V、电阻 330Ω、二极管一只（0.7V）。</p>
+    <div class="fml" data-i="27">I = (5 − 0.7) / 330 ≈ <em>13 mA</em>；电阻上电压 = 4.3V；二极管上电压 = 0.7V<i>4.3 + 0.7 = 5V ✔ 电压守恒（KVL）</i></div>
+    <p data-i="28">再看反接：电源还是 5V，但把二极管反过来（阴极朝电源正极）。这时二极管反向截止，电路几乎没有电流（除了微安级漏电流），电阻上也没有压降——<b>5V 全落在二极管两端</b>。只要没超过它的反向耐压（常见 50~100V），它就不会坏。</p>
+    <div class="why" data-i="29">「反接时管子承受几乎全部电压」这一点很重要：如果电源电压高于它的反向耐压，就会击穿损坏。选型时别只看电流，也要看反向耐压。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="30">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="31">导通时 0.7V 不能忽略</span><span class="cx" data-i="32">算 5V 回路电流时，要用 (5−0.7) 而不是 5；在低压电路（3.3V）里，0.7V 已经占了 20%。</span></div>
+      <div class="card warn"><span class="ct" data-i="33">稳压管是「反着用」的</span><span class="cx" data-i="34">Zener 靠反向击穿稳压；正向接就只能当普通二极管（0.7V 压降）。</span></div>
+      <div class="card warn"><span class="ct" data-i="35">续流二极管千万别接反</span><span class="cx" data-i="36">它必须“反着并”在线圈两端：正常工作时截止、断开时才导通泄放。接反了一通电就短路。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="37">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="38"><span class="pno">1</span><span class="pt">9V 电源串 1kΩ 与一只硅二极管，电流约多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="39"><span class="pno">2</span><span class="pt">二极管反向接在 5V 上（耐压 100V），会烧吗？电流大概多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="40"><span class="pno">3</span><span class="pt">为什么电机两端要并一只反向的二极管？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="41">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-05</div><div class="nn" data-i="42">三极管与 MOS：用小电流控制大电流（开关与放大）</div></div>
+      <a href="../electronics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="43">具身智能课程 · 电子技术基础 · 第 4 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var R=100, VF=0.7;
+
+/* ---------- f1 二极管工作点 ---------- */
+var DI={u:5};
+var f1=E.fig('f1',{w:660,h:320,state:DI,draw:function(S){
+ var on=S.u>VF, i=on?(S.u-VF)/R:0;
+ var s='';
+ /* 左侧电路 */
+ s+=E.txt(30,30,T('电路','circuit'),'muted',null,11.5);
+ s+=E.box(30,50,150,44,'var(--bg-soft)','var(--accent-rose)',8);
+ s+=E.txt(105,78,'U = '+S.u.toFixed(1)+' V','ro','middle',12.5);
+ s+=E.line(180,72,230,72,'var(--text-muted)',2);
+ /* 电阻 */
+ s+=E.box(230,54,80,36,'var(--bg-soft)','var(--accent-blue)',6);
+ s+=E.txt(270,78,'100Ω','pri','middle',11.5);
+ s+=E.line(310,72,350,72,'var(--text-muted)',2);
+ /* 二极管符号（三角形 + 竖线） */
+ s+='<polygon points="350,54 350,90 388,72" fill="'+(on?'var(--accent-amber)':'var(--border)')+'" stroke="var(--accent-amber)" stroke-width="2"/>';
+ s+=E.line(388,52,388,92,'var(--accent-amber)',3);
+ s+=E.txt(370,116,on?T('导通（U_D=0.7V）','On (U_D=0.7V)'):T('截止','Deadline'),'am','middle',11.5);
+ s+=E.line(388,72,470,72,'var(--text-muted)',2);
+ /* 电流显示 */
+ s+=E.txt(30,164,T('电流 I = ','Current I =')+(i*1000).toFixed(1)+' mA',on?'b':'muted',null,13);
+ s+=E.txt(30,192,on?'（U − 0.7）/ R = ('+S.u.toFixed(1)+' − 0.7) / 100':T('电源还没超过 0.7V 门槛，没电流','The power supply has not exceeded the 0.7V threshold and there is no current.'),'muted',null,11.5);
+ /* 右侧 I-V 曲线 */
+ var x0=430,y0=270,w=210,h=190;
+ s+=E.txt(x0-6,y0+34,'U (V)','muted',null,11);
+ s+=E.txt(x0-10,y0-h+4,'I','muted','end',11);
+ s+=E.line(x0,y0,x0+w,y0,'var(--text-muted)',1.2)+E.line(x0,y0,x0,y0-h,'var(--text-muted)',1.2);
+ var pts='';
+ for(var k=0;k<=120;k++){
+  var uu=12*k/120, ii=(uu>VF)?(uu-VF)/R:0;
+  var px=x0+uu/12*w, py=y0-ii/0.12*h;
+  pts+=(k?' ':'')+px.toFixed(1)+','+py.toFixed(1);
+ }
+ s+='<polyline points="'+pts+'" fill="none" stroke="var(--accent-blue)" stroke-width="2.2"/>';
+ var px=x0+S.u/12*w, py=y0-i/0.12*h;
+ s+=E.circle(px,py,5,'var(--accent-amber)');
+ s+=E.txt(x0+w/2,y0+28,T('工作点随 U 移动','The working point moves with U'),'muted','middle',10.5);
+ return s;
+}});
+function upd(){
+ DI.u=+document.getElementById('u').value;
+ document.getElementById('uv').textContent=DI.u.toFixed(1)+' V';
+ var on=DI.u>VF, i=on?(DI.u-VF)/R:0;
+ document.getElementById('r1').innerHTML='<span class="chip">U = <b>'+DI.u.toFixed(1)+' V</b></span>'+
+  '<span class="chip '+(on?'t':'ro')+T('">二极管 <b>','">Diode <b>')+(on?T('导通','conduction'):T('截止','Deadline'))+'</b></span>'+
+  '<span class="chip am">I = <b>'+(i*1000).toFixed(1)+' mA</b></span>'+
+  '<span class="chip">U_D = <b>'+(on?'0.70':'0.00')+' V</b></span>'+
+  T('<span class="chip">电阻上电压 = <b>','<span class="chip">Voltage across resistor = <b>')+(on?(DI.u-VF).toFixed(2):'0.00')+' V</b></span>';
+ f1.render();
+}
+document.getElementById('u').addEventListener('input',upd);
+upd();
+
+/* ---------- f2 半波整流与滤波 ---------- */
+var RE={cap:false};
+var f2=E.fig('f2',{w:660,h:280,state:RE,draw:function(S){
+ var s='',x0=70,w=520;
+ /* 输入正弦 */
+ var y0=100, amp=44;
+ s+=E.txt(x0,30,T('输入：正弦（交流，有正有负）','Input: Sine (AC, positive or negative)'),'muted',null,11.5);
+ var pts='';
+ for(var k=0;k<=120;k++){
+  var t=k/120*2*Math.PI*2; var v=Math.sin(t);
+  pts+=(k?' ':'')+(x0+k/120*w).toFixed(1)+','+(y0-v*amp).toFixed(1);
+ }
+ s+=E.line(x0,y0,x0+w,y0,'var(--border)',1,'3 4','.6');
+ s+='<polyline points="'+pts+'" fill="none" stroke="var(--accent-blue)" stroke-width="2.2"/>';
+ /* 输出 */
+ var yo=228;
+ s+=E.txt(x0,156,S.cap?T('输出：整流 + 电容滤波（≈平稳的锯齿）','Output: rectification + capacitor filtering (≈ smooth sawtooth)'):T('输出：半波整流（只有正半周）','Output: half-wave rectification (only positive half cycle)'),'muted',null,11.5);
+ s+=E.line(x0,yo,x0+w,yo,'var(--border)',1,'3 4','.6');
+ var po='';
+ if(!S.cap){
+  for(k=0;k<=120;k++){
+   t=k/120*2*Math.PI*2; v=Math.max(0,Math.sin(t));
+   po+=(k?' ':'')+(x0+k/120*w).toFixed(1)+','+(yo-v*amp).toFixed(1);
+  }
+ }else{
+  /* 滤波：峰值保持后缓慢下降 */
+  var vprev=0;
+  for(k=0;k<=120;k++){
+   t=k/120*2*Math.PI*2; var vin=Math.max(0,Math.sin(t));
+   var v=Math.max(vin, vprev*0.94);
+   vprev=v;
+   po+=(k?' ':'')+(x0+k/120*w).toFixed(1)+','+(yo-v*amp).toFixed(1);
+  }
+ }
+ s+='<polyline points="'+po+'" fill="none" stroke="var(--accent-amber)" stroke-width="2.4"/>';
+ s+=E.txt(330,272,S.cap?T('电容在峰值时充电、在下降段慢慢放，把“凹下去”的部分填平','The capacitor is charged at the peak and slowly discharged during the descending period to fill in the "concave" part.'):T('负半周被二极管挡住 → 一半时间没有输出','The negative half cycle is blocked by the diode → there is no output half the time'),'muted','middle',11.5);
+ return s;
+}});
+document.getElementById('raw').addEventListener('click',function(){ RE.cap=false; f2.render(); document.getElementById('rectMsg').innerHTML=T('半波整流：二极管只让正半周通过，负半周被截止——输出有一半时间是 0。','Half-wave rectification: The diode only lets the positive half cycle pass and the negative half cycle is blocked — the output is 0 half the time.'); });
+document.getElementById('cap').addEventListener('click',function(){ RE.cap=true; f2.render(); document.getElementById('rectMsg').innerHTML=T('加一只滤波电容并在输出端：电压升到峰值时电容充满，输入下降时电容慢慢放电“顶住”电压 → 输出变成接近直流的小锯齿。','Add a filter capacitor and put it at the output: when the voltage rises to the peak, the capacitor is full. When the input drops, the capacitor slowly discharges to "withstand" the voltage → the output becomes a small sawtooth close to DC.'); });
+
+/* 自测 */
+var ans=['I = (9 − 0.7)/1000 = <b>8.3 mA</b>。',
+ T('不会烧（5V 远低于 100V 耐压）。电流是极小的反向漏电流（微安级甚至更小），可视为 <b>0</b>。','It will not burn (5V is much lower than the 100V withstand voltage). The current is a very small reverse leakage current (microamps or less) and can be considered <b>0</b>.'),
+ T('电机是线圈（电感），开关断开时电流想突然断掉，会产生很高的反向电压尖峰；反向并的二极管在此时导通，为电流提供泄放回路，保护 MOS 管。','The motor is a coil (inductor). When the switch is turned off, the current is suddenly cut off, which will produce a high reverse voltage spike. The reverse-parallel diode conducts at this time, providing a leakage circuit for the current and protecting the MOS tube.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"43": "Embodied Intelligence Course · Basics of Electronic Technology · Chapter 4 / 12 chapters in total", "42": "Transistors and MOS: Using small currents to control large currents (switching and amplification)", "41": "Next chapter", "40": "<span class=\"pno\">3<\/span><span class=\"pt\">Why do we need a reverse diode at both ends of the motor? <\/span><span class=\"pn\"><\/span>", "39": "<span class=\"pno\">2<\/span><span class=\"pt\">If the diode is connected to 5V in reverse (withstand voltage 100V), will it burn? How much is the current? <\/span><span class=\"pn\"><\/span>", "38": "<span class=\"pno\">1<\/span><span class=\"pt\">9V power string 1kΩ and a silicon diode, what is the approximate current? <\/span><span class=\"pn\"><\/span>", "37": "Self-test (click to see answers)", "36": "It must be \"opposite\" at both ends of the coil: it is cut off during normal operation and conducts and releases when it is disconnected. If the connection is reversed, it will be short-circuited as soon as the power is turned on.", "35": "Never connect the freewheeling diode backwards", "34": "Zener relies on reverse breakdown to stabilize voltage; if connected forward, it can only be used as an ordinary diode (0.7V voltage drop).", "33": "The voltage regulator tube is used \"reversely\"", "32": "When calculating the 5V loop current, use (5−0.7) instead of 5; in a low-voltage circuit (3.3V), 0.7V already accounts for 20%.", "31": "0.7V when turned on cannot be ignored", "30": "The three most common mistakes", "29": "\"The tube withstands almost all the voltage when connected in reverse\" is very important: if the power supply voltage is higher than its reverse withstand voltage, it will break down and be damaged. When selecting, don’t just look at the current, but also the reverse withstand voltage.", "28": "Look at the reverse connection again: the power supply is still 5V, but the diode is reversed (the cathode faces the positive pole of the power supply). At this time, the diode is reverse-blocked, there is almost no current in the circuit (except for microamp leakage current), and there is no voltage drop across the resistor - <b>5V is all across the diode<\/b>. As long as its reverse withstand voltage is not exceeded (commonly 50~100V), it will not be broken.", "27": "I = (5 − 0.7) / 330 ≈ <em>13 mA<\/em>; voltage on resistor = 4.3V; voltage on diode = 0.7V<i>4.3 + 0.7 = 5V ✔ Voltage conservation (KVL)<\/i>", "26": "Use the above formula to calculate: power supply 5V, resistor 330Ω, one diode (0.7V).", "25": "Count it twice and make it yours", "24": "Pay attention to the distinction: ordinary diodes rely on <b>forward conduction<\/b> (0.7V), and voltage regulator tubes rely on <b>reverse breakdown<\/b> (5.1V, etc.). Don't connect the voltage regulator tube directly - it can only be used as an ordinary diode.", "23": "<b>Voltage stabilization (Zener diode/Zener)<\/b>: Let it work in the <b>reverse breakdown<\/b> zone, and both ends can be stabilized at a certain voltage (such as 3.3V, 5.1V). It is common in small current clamps and protection pins.", "22": "<b>Freewheeling<\/b>: And at both ends of the coil (relay, motor). At the moment when the switch is turned off, if the coil current is suddenly cut off, a very high reverse voltage will appear; the diode will give it a loop to drain the peak - Chapter 5 When MOS drives a motor, it will be found next to every half-bridge.", "21": "<b>Anti-reverse connection<\/b>: A diode is connected in series with the power inlet. When connected reversely, it will cut off in the reverse direction and the subsequent circuit will not burn. The trade-off is that it eats up 0.7V during normal operation (so low voltage circuits are replaced with \"ideal diode\" chips).", "20": "The other three uses you’ll see most often", "19": "<span>Input sine → output<\/span><span>The picture shows: <b>Half wave/after filtering<\/b><\/span>", "18": "Add capacitor filter", "17": "No filtering (half wave)", "16": "<b>Try it:<\/b> Switch between \"no filter\" and \"add capacitor filter\" and watch the output change from \"no power half the time\" to \"nearly smooth small sawtooth\".", "15": "Mains power is a 50Hz sine wave, with the voltage positive half the time and negative half the time. If it is connected to a diode and connected in series with a resistor, the negative half cycle is directly \"blocked\", leaving only the positive half cycle - this is <b>half-wave rectification<\/b>. Then add a capacitor to the output. The capacitor stores the peak value and \"fills in\" the concave part, turning it into a smooth voltage close to DC.", "14": "Rectification: turning the exchanges that are sometimes positive and sometimes negative into only one direction", "13": "Conducting condition: U > 0.7V→I = (U − 0.7) / R U_D = 0.7V<i>U_D is the voltage consumed by the diode itself; the remaining (U − 0.7V) is all added to the resistor R<\/i>", "12": "<span>Drag the supply voltage<\/span><span>The picture shows: <b>Current and diode voltage drop<\/b><\/span>", "11": "<b>Try this:<\/b> Slowly drag the power supply from 0V to 12V and keep an eye on the current reading - when does the current suddenly flow? Is the voltage across the diode always \"stuck\" at 0.7V?", "10": "The circuit is very simple: power supply <code>U<\/code> (adjustable 0~12V), resistor <code>R=100Ω<\/code>, and a diode in series. Rule: When <code>U <= 0.7V<\/code>, the diode does not conduct, and the current is 0; when <code>U > 0.7V<\/code>, it conducts, and the current <code>I = (U − 0.7) / R<\/code>.", "9": "Adjust it by yourself: when the voltage is pulled from 0 to 12V, when does the current appear?", "8": "Why 0.7V? The PN junction inside the diode must \"cross a potential barrier\" to conduct electricity. You don't have to be able to deduce, but you must remember:<b>When conducting forward, there is about 0.7V across the diode, and the rest of the voltage falls on other components. <\/b>", "7": "<b>Reverse<\/b> (low anode potential): Almost non-conductive (only minimal leakage current), like an open switch.", "6": "<b>Forward<\/b> (the anode has a higher potential than the cathode): The subject (conducts), but it needs to cross the threshold (silicon tube) of about <b>0.7V<\/b> first; after it is turned on, it maintains approximately 0.7V at both ends.", "5": "A diode has two legs: <b>anode (positive pole, the triangle end)<\/b> and <b>cathode (negative pole, the vertical line end)<\/b>. It behaves like a one-way valve:", "4": "What is a diode: a component that can \"recognize direction\"", "3": "Recommended 45 minutes · <b>Give it a try<\/b> Get started", "2": "There are only two rules for diodes: if the voltage is not high enough, it will break, and after it is turned on, both ends will almost always \"take\" 0.7V. This simple rule supports rectification, anti-reverse connection, voltage stabilization and motor freewheeling-it is also a component you will definitely see on the Lab1 driver board.", "1": "Diode:<br>A \"one-way valve\" that only allows electricity to go in one direction", "0": "FND-05 · Basics of Electronic Technology · Chapter 4 / 12 chapters in total"};window.__ZH_TITLE = "第4章 二极管 · 电子技术基础";window.__EN_TITLE = "Chapter 4 Diode·Basics of Electronic Technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

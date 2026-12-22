@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 模仿学习与行为克隆 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 模仿学习与行为克隆 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 11 章 / 共 12 章</div>
+    <h1>模仿学习与行为克隆</h1>
+    <p class="sub">很多机器人任务难以定义奖励，但很容易演示：人拉一遍机械臂，录下「看到什么 → 做什么」。行为克隆就是监督学习这组数据。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么离线很好、上线就漂</h2>
+    <p>点「下一步」看分布偏移（compounding error）是怎么发生的。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="模仿学习与行为克隆"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看人做一遍，照着学</h2>
+    <p>行为克隆（BC）是模仿学习最简单形式：把演示数据当监督学习样本（图像/状态 → 动作）。核心问题是<b>分布偏移</b>：训练数据只覆盖「好轨迹」附近，一旦小错进入新状态就无数据支撑。对策有三类：<b>数据</b>（DAgger 主动补错处数据、加扰动）、<b>模型</b>（输出多峰分布、预测未来动作序列如 ACT/扩散策略）、<b>闭环</b>（执行中重试与回退）。</p>
+    <div class="fml">BC：min E_{(s,a)~D} ‖π(s) − a‖²        多模态：π(a|s) 用混合高斯或扩散模型<i>分布偏移：误差 ~ T² ε（T 为时域）</i></div>
+    <ul><li>先做数据规范（图像同步、动作归一化）</li><li>训练小模型，检查离线误差</li><li>上真机前先闭环看是否漂</li><li>用 DAgger 补错处数据</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看离线误差就上线：分布偏移会让它立刻失败。</li><li>动作归一化忘了还原：部署时动作尺度错，抖或不动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>行为克隆为什么在真机上容易「越走越偏」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">训练数据只覆盖专家轨迹附近；小偏差让机器人进入没见过的状态，误差再被放大（分布偏移），所以要闭环纠偏或主动补数据。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的抓取示范、<b>人形</b> 的 VLA 数据采集与微调。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-transformer-attention.html">← 上一讲 · Transformer 与注意力入门</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="12-ml-capstone.html">下一讲 · 综合：从数据到部署的小模型 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "闭环数据 vs 离线数据：偏离轨迹后没有「纠回来」的样本", "steps": [{"t": "① 采集示范：人遥操作，记录 (图像, 关节, 动作)", "d": {"样本": "100 条轨迹", "标签": "每步动作"}, "hi": ["样本"]}, {"t": "② 训练：输入图像/状态，预测下一步动作（监督学习）", "d": {"损失": "MSE 或 分类", "模型": "CNN+MLP 或 Transformer"}, "hi": ["模型"]}, {"t": "③ 离线评估：在训练数据上误差很小", "d": {"误差": "很小", "危险": "看起来成功"}, "hi": ["危险"]}, {"t": "④ 上线后偏差累积：一个小误差让你进入「没见过的状态」，那就更错", "d": {"现象": "越走越偏", "原因": "分布偏移"}, "hi": ["原因"]}, {"t": "⑤ 对策：DAgger（让人在错处补数据）、闭环重试、多模态输出", "d": {"方法": "主动补数据", "输出": "多峰动作用混合模型"}, "hi": ["方法"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Imitation learning and behavioral cloning · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 11 of 12</div>
+    <h1>Imitation learning and behavioral cloning</h1>
+    <p class="sub">It is difficult to define rewards for many robot tasks, but they are easy to demonstrate: a person pulls the robotic arm once and records "what they see → what they do." Behavioral cloning is supervised learning of this set of data.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why is it good offline but not good online?</h2>
+    <p>Click "Next" to see how the distribution shift (compounding error) occurs.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Imitation learning and behavioral cloning"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Watch someone do it and learn from it</h2>
+    <p>Behavior cloning (BC) is the simplest form of imitation learning: using demonstration data as supervised learning samples (image/state → action). The core problem is <b>distribution shift</b>: the training data only covers the vicinity of the "good trajectory". Once a small error enters a new state, there is no data support. There are three types of countermeasures: <b>data</b> (DAgger actively fills in error data and adds perturbation), <b>model</b> (outputs multimodal distribution, predicts future action sequences such as ACT/diffusion strategy), and <b>closed loop</b> (retry and rollback during execution).</p>
+    <div class="fml">BC: min E_{(s,a)~D} ‖π(s) − a‖² Multimodal: π(a|s) using mixed Gaussian or diffusion model<i>Distribution shift: error ~ T² ε (T is time domain)</i></div>
+    <ul><li>First do data specification (image synchronization, action normalization)</li><li>Train small models and check offline errors</li><li>Before using the real machine, first close the loop to see if it is drifting.</li><li>Use Dagger to fill in the wrong data</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Just look at the offline error and go online: the distribution shift will make it fail immediately.</li><li>Movement normalization and forgetting to restore: movement scale is wrong during deployment, shaking or not moving.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does behavioral cloning tend to "go astray" on real machines?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The training data only covers the vicinity of the expert's trajectory; small deviations allow the robot to enter a state it has never seen before, and the error is amplified (distribution shift), so closed-loop correction or active data supplement is required.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Grasping demonstration of <b>robot drive and control</b>, VLA data collection and fine-tuning of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-transformer-attention.html">← Previous · Getting Started with Transformer and Attention</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="12-ml-capstone.html">Next · Synthesis: small models from data to deployment →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Closed-loop data vs offline data: samples that are not “corrected” after deviating from the trajectory", "steps": [{"t": "① Acquisition demonstration: human remote operation and recording (images, joints, movements)", "d": {"sample": "100 tracks", "Label": "every step"}, "hi": ["sample"]}, {"t": "② Training: input image/state, predict next action (supervised learning)", "d": {"loss": "MSE or Classification", "Model": "CNN+MLP or Transformer"}, "hi": ["Model"]}, {"t": "③ Offline evaluation: The error on the training data is very small", "d": {"error": "very small", "Danger": "looks successful"}, "hi": ["Danger"]}, {"t": "④ Accumulation of deviations after going online: A small error puts you in a \"state you have never seen before\", which is even more wrong.", "d": {"Phenomenon": "Going further and further away", "reason": "Distribution shift"}, "hi": ["reason"]}, {"t": "⑤ Countermeasures: DAgger (let people fill in the wrong data), closed-loop retry, multi-modal output", "d": {"method": "Actively supplement data", "output": "Multimodal action mixture model"}, "hi": ["method"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

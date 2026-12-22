@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 张量与卷积基础 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-01 · 人工智能数学基础 · 第 4 章 / 共 18 章</div>
+    <h1 data-i="1">张量与卷积：<br>图像怎么变成「特征地图」</h1>
+    <p class="sub" data-i="2">图像是三层数字（RGB），不是矩阵；而卷积就是拿一个小窗口在图上滑，每滑一格做一次“对应相乘再相加”。这一章你会亲手拖这个窗口，看它如何在图像里找边缘——CNN 的全部秘密都在这里。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">图像不是矩阵，是三阶张量</h2>
+    <p data-i="5">一张 64×64 的彩色图，其实是 <b>64×64×3</b> 个数：三个通道（红、绿、蓝）各是一张 64×64 的灰度图。再多张图一起喂给网络，就变成 <b>批量 × 高 × 宽 × 通道</b> 的四阶张量。</p>
+    <p data-i="6">“张量”没有玄学，它只是<b>多维数组</b>：标量 0 阶、向量 1 阶、矩阵 2 阶、彩色图 3 阶、一批图 4 阶。PyTorch 里的一切都是张量。</p>
+    <div class="why" data-i="7">记住一句话：<b>矩阵乘法管“一层”，卷积管“一张图”</b>。卷积运算的对象是“带通道的图像”，所以它是张量运算，不是普通的矩阵乘法。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">卷积：小窗口滑动，每格「对应相乘再相加」</h2>
+    <p data-i="9">下面是一张 5×5 的灰度小图（每格 0~9）和一个 3×3 的卷积核。把核放在左上角，窗口里的 9 个数与核的 9 个权重逐项相乘、再全部加起来——得到一个输出数。然后把窗口往右挪一格，再算下一个数。</p>
+    <div class="try" data-i="10"><b>试一试：</b>用两个滑块移动卷积核的位置（行、列），看它盖住哪 9 个数、算出什么值。右下角是“扫完整张图”得到的 3×3 输出（叫<b>特征图</b>）。</div>
+    <div class="ctrls">
+      <div class="ctrl">窗口行 <input type="range" id="kr" min="0" max="2" step="1" value="0"><span class="val" id="krv">0</span></div>
+      <div class="ctrl">窗口列 <input type="range" id="kc" min="0" max="2" step="1" value="0"><span class="val" id="kcv">0</span></div>
+      <div class="ctrl">卷积核 <select id="kern" style="padding:5px 8px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text-primary)">
+        <option value="sobelV">竖直边缘（右减左）</option>
+        <option value="sobelH">水平边缘（下减上）</option>
+        <option value="avg">均值（模糊）</option>
+        <option value="sharpen">锐化（中心加重）</option>
+      </select></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 360"></svg>
+      <figcaption data-i="11"><span>拖滑块移动 3×3 窗口</span><span>图中显示：<b>窗口 × 核 → 输出值</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="fml" data-i="12">out(i, j) = Σₘ Σₙ img(i+m, j+n) · kernel(m, n)<i>窗口覆盖区域的 9 对数字相乘后求和；把窗口滑遍全图（步长=1）就得到特征图</i></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="13">为什么不同的核，能找出不同的东西</h2>
+    <p data-i="14">换一个核（下拉框里选），同一个窗口的 9 个数会算出不同结果；扫完整张图，得到的特征图也在“突出”不同的结构：</p>
+    <ul>
+      <li data-i="15"><b>竖直边缘核</b>（右正左负）：图像左右亮度差越大，输出越大 → 显示竖直边界。</li>
+      <li data-i="16"><b>水平边缘核</b>：突显上下亮度差 → 水平边界。</li>
+      <li data-i="17"><b>均值核</b>：输出是周围平均 → 模糊、去掉毛刺。</li>
+      <li data-i="18"><b>锐化核</b>：中心加大、周围减 → 强化与周围的差异。</li>
+    </ul>
+    <div class="why" data-i="19">CNN 的“学习”就是<b>学这些核里的 9 个数</b>（以及更多层、更多通道的核）。第 1 层学过简单边缘，后面层组合出角、纹理、物体部件——这和一节讲的特征提取是同一件事，只是它自动学，不用人设计。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="20">输出尺寸怎么算？以及参数为什么这么少</h2>
+    <p data-i="21">输入 5×5、核 3×3、步长 1、不填充：输出 3×3。公式是：</p>
+    <div class="fml" data-i="22">out = (H − K + 2P) / S + 1<i>H 输入边长，K 核边长，P 填充圈数，S 步长（滑几格）</i></div>
+    <p data-i="23">为什么卷积比“把图拉平接全连接”省得多？因为同一个核在整张图上<b>共享权重</b>：不管图像多大，一个 3×3 核永远只有 9 个参数。一个 64×64 的图接全连接层要 64×64×N 个权重，而卷积只要 9×N。参数少 → 不容易过拟合、也更容易在板子上跑（第 8 章端侧部署还记得这个好处）。</p>
+    <div class="why" data-i="24">步长 S 变大 → 输出变小、计算变少；填充 P 加一圈 0 → 输出能保持原尺寸。这些是 CNN 设计里常见的可调项，现在先知道它们影响“输出尺寸”即可。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="25">手算一次，确认你真的会了</h2>
+    <p data-i="26">窗口是 <code>[[1,2,1],[0,1,0],[1,2,1]]</code>，核是 <code>[[1,0,−1],[1,0,−1],[1,0,−1]]</code>（竖直边缘）：</p>
+    <div class="fml" data-i="27">= (1−1)+(0−0)+(1−1) 沿每一行相加？<br>逐项：1·1+2·0+1·(−1) = 0；0·1+1·0+0·(−1)=0；1·1+2·0+1·(−1)=0<br>总和 = <em>0</em><i>说明这个窗口左右对称，没有竖直边缘——输出 0 不是“没算”，而是“这里没有竖直变化”</i></div>
+    <p data-i="28">如果窗口右边一列是 9、左边一列是 1，输出就会变成大的正数——那说明这里刚好有一条“左暗右亮”的竖直边。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="29">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="30">卷积不是「对应相乘」</span><span class="cx" data-i="31">它是“对应相乘再全部相加”，输出<b>一个数</b>（不是一张小图）。叫“卷积核/滤波器”都一样。</span></div>
+      <div class="card warn"><span class="ct" data-i="32">通道数 ≠ 核的个数</span><span class="cx" data-i="33">输入 3 通道时，每个核也要是 3 通道（3 张 3×3 叠起来）；一个核卷完得到一个通道的特征图。</span></div>
+      <div class="card warn"><span class="ct" data-i="34">深度网络里卷积核是学出来的</span><span class="cx" data-i="35">手设计的 Sobel 只在传统 CV 用；CNN 里层内的权重先随机、训练时更新成“最有用的核”。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="36">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="37"><span class="pno">1</span><span class="pt">一张 128×128 的彩色图，张量尺寸（不算批量）是多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="38"><span class="pno">2</span><span class="pt">输入 32×32、核 3×3、P=0、S=1，输出多大？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="39"><span class="pno">3</span><span class="pt">为什么卷积比全连接省参数？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="40">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-05</div><div class="nn" data-i="41">导数、偏导与梯度：方向导数、雅可比与海塞</div></div>
+      <a href="../ai-math.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="42">具身智能课程 · 人工智能数学基础 · 第 4 章 / 共 18 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+/* 5×5 测试图：左暗右亮，中间有竖直边 */
+var IMG=[
+ [1,2,1,8,9],
+ [0,1,2,9,8],
+ [1,1,2,9,9],
+ [0,2,1,8,9],
+ [1,1,2,9,8]
+];
+var KERNELS={
+ sobelV:{name:T('竖直边缘','vertical edge'),k:[[1,0,-1],[1,0,-1],[1,0,-1]]},
+ sobelH:{name:T('水平边缘','horizontal edge'),k:[[1,1,1],[0,0,0],[-1,-1,-1]]},
+ avg:{name:T('均值模糊','mean blur'),k:[[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]]},
+ sharpen:{name:T('锐化','sharpen'),k:[[0,-1,0],[-1,5,-1],[0,-1,0]]}
+};
+var CV={row:0,col:0,kern:'sobelV'};
+
+function convAt(r,c,K){ var s=0; for(var m=0;m<3;m++)for(var n=0;n<3;n++) s+=IMG[r+m][c+n]*K[m][n]; return s; }
+function featureMap(K){
+ var out=[]; for(var i=0;i<3;i++){ out.push([]); for(var j=0;j<3;j++) out[i].push(convAt(i,j,K)); }
+ return out;
+}
+
+var f1=E.fig('f1',{w:660,h:360,state:CV,draw:function(S){
+ var K=KERNELS[S.kern].k, s='',i,j;
+ /* 左：输入 5×5 */
+ s+=E.txt(30,26,T('输入图（5×5）','Input image (5×5)'),'muted',null,11.5);
+ for(i=0;i<5;i++)for(j=0;j<5;j++){
+  var x=30+j*44, y=36+i*44;
+  var inWin=(i>=S.row&&i<S.row+3&&j>=S.col&&j<S.col+3);
+  s+=E.box(x,y,40,40,inWin?'var(--bg-tint)':'var(--bg-soft)',inWin?'var(--accent-blue)':'var(--border)',6);
+  s+=E.txt(x+20,y+26,String(IMG[i][j]),'pri','middle',14);
+ }
+ /* 中：核 */
+ s+=E.txt(262,26,T('卷积核（3×3）','Convolution kernel (3×3)'),'muted',null,11.5);
+ for(i=0;i<3;i++)for(j=0;j<3;j++){
+  var kx=262+j*46, ky=36+i*46;
+  s+=E.box(kx,ky,42,42,'var(--bg-soft)','var(--accent-amber)',6);
+  var val=K[i][j]; var lab=(Math.abs(val-1/9)<1e-6)?'1/9':String(val);
+  s+=E.txt(kx+21,ky+27,lab,'am','middle',13);
+ }
+ /* 箭头 */
+ s+=E.arrow(430,90,470,90,'var(--text-muted)',2);
+ s+=E.txt(450,78,T('卷积','convolution'),'muted','middle',10.5);
+ /* 右：输出 3×3 */
+ var out=featureMap(K);
+ s+=E.txt(480,26,T('特征图（3×3）','Feature map (3×3)'),'muted',null,11.5);
+ for(i=0;i<3;i++)for(j=0;j<3;j++){
+  var ox=480+j*46, oy=36+i*46, hi=(i===S.row&&j===S.col);
+  s+=E.box(ox,oy,42,42,hi?'var(--bg-tint)':'var(--bg-soft)',hi?'var(--accent-teal)':'var(--border)',6);
+  s+=E.txt(ox+21,oy+27,out[i][j].toFixed(1),hi?'b':'muted','middle',12);
+ }
+ /* 下方：当前窗口算式 */
+ var terms=[]; for(i=0;i<3;i++)for(j=0;j<3;j++){ var w=K[i][j]; if(Math.abs(w)>1e-6) terms.push(IMG[S.row+i][S.col+j]+'×'+(Math.abs(w-1/9)<1e-6?'1/9':w)); }
+ s+=E.txt(30,286,T('当前窗口算式： ','Current window calculation:')+terms.slice(0,9).join(' + '),'muted',null,12);
+ s+=E.txt(30,314,'= '+convAt(S.row,S.col,K).toFixed(2)+T('　（这就是特征图里高亮格子的值）','(This is the value of the highlighted grid in the feature map)'),'b',null,13.5);
+ s+=E.txt(30,342,T('窗口滑过整张图（2×2=4 次移动）就得到右侧 3×3 特征图','Slide the window across the entire image (2×2=4 moves) to get the 3×3 feature map on the right'),'muted',null,11.5);
+ return s;
+}});
+function upd(){
+ CV.row=+document.getElementById('kr').value; CV.col=+document.getElementById('kc').value; CV.kern=document.getElementById('kern').value;
+ document.getElementById('krv').textContent=CV.row; document.getElementById('kcv').textContent=CV.col;
+ var K=KERNELS[CV.kern].k, v=convAt(CV.row,CV.col,K);
+ document.getElementById('r1').innerHTML=T('<span class="chip">窗口位置 <b>(','<span class="chip">Window position <b>(')+CV.row+', '+CV.col+')</b></span>'+
+  T('<span class="chip am">卷积核 <b>','<span class="chip am">Convolution kernel <b>')+KERNELS[CV.kern].name+'</b></span>'+
+  T('<span class="chip t">输出值 <b>','<span class="chip t">Output value <b>')+v.toFixed(2)+'</b></span>'+
+  T('<span class="chip">（最大化/最小化时最明显）</span>','<span class="chip">(most obvious when maximizing/minimizing)</span>');
+ f1.render();
+}
+document.getElementById('kr').addEventListener('input',upd);
+document.getElementById('kc').addEventListener('input',upd);
+document.getElementById('kern').addEventListener('change',upd);
+upd();
+
+var ans=[T('3 阶：<b>128×128×3</b>（高×宽×通道）。再加批量如 32 张，就是 4 阶 <b>32×128×128×3</b>。','Level 3: <b>128×128×3</b> (height×width×channels). Adding a batch size of 32 sheets, it is level 4 <b>32×128×128×3</b>.'),
+ T('out = (32 − 3 + 0)/1 + 1 = <b>30</b>，即 30×30。每边缩 2 —— 因为 3×3 的窗口从第 1 格滑到第 30 格就到头了。','out = (32 − 3 + 0)/1 + 1 = <b>30</b>, which is 30×30. Shrink by 2 on each side — because the 3×3 window ends when it slides from the 1st to the 30th cell.'),
+ T('因为同一个卷积核在整张图上<b>共享权重</b>：一个 3×3 核只有 9 个参数，与图像大小无关；而全连接层的权重数随像素数平方级增长。','Because the same convolution kernel <b>shares weights</b> on the entire image: a 3×3 kernel has only 9 parameters, which is independent of the image size; and the number of weights of the fully connected layer increases with the square of the number of pixels.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"42": "Embodied Intelligence Course · Mathematical Foundation of Artificial Intelligence · Chapter 4 / 18 chapters in total", "41": "Derivatives, partial derivatives and gradients: directional derivatives, Jacobi and Hesse", "40": "Next chapter", "39": "<span class=\"pno\">3<\/span><span class=\"pt\">Why does convolution require fewer parameters than full connection? <\/span><span class=\"pn\"><\/span>", "38": "<span class=\"pno\">2<\/span><span class=\"pt\">Input 32×32, core 3×3, P=0, S=1, how big is the output? <\/span><span class=\"pn\"><\/span>", "37": "<span class=\"pno\">1<\/span><span class=\"pt\">What is the tensor size (not counting batches) of a 128×128 color image? <\/span><span class=\"pn\"><\/span>", "36": "Self-test (click to see answers)", "35": "The hand-designed Sobel is only used in traditional CV; the weights in the CNN layers are first randomized and updated to the \"most useful kernel\" during training.", "34": "The convolution kernel in the deep network is learned", "33": "When inputting 3 channels, each kernel must also have 3 channels (three 3×3 sheets stacked up); after one kernel is rolled up, a feature map of one channel is obtained.", "32": "Number of channels ≠ number of cores", "31": "It is \"corresponding multiplication and then addition of all\", outputting <b>a number<\/b> (not a small picture). It's the same name as \"convolution kernel/filter\".", "30": "Convolution is not \"corresponding multiplication\"", "29": "The three most common mistakes", "28": "If the right column of the window is 9 and the left column is 1, the output will become a large positive number - that means there happens to be a vertical edge of \"dark on the left and bright on the right\".", "27": "= (1−1)+(0−0)+(1−1) Add along each row? <br>Item by item: 1·1+2·0+1·(−1) = 0; 0·1+1·0+0·(−1)=0; 1·1+2·0+1·(−1)=0<br>Sum = <em>0<\/em><i>Explanation that this window is symmetrical and has no vertical edges - the output of 0 is not \"not counted\", but \"no vertical change here\"<\/i>", "26": "The window is <code>[[1,2,1],[0,1,0],[1,2,1]]<\/code>, and the kernel is <code>[[1,0,−1],[1,0,−1],[1,0,−1]]<\/code> (vertical edge):", "25": "Calculate it by hand once to make sure you really know it", "24": "The step size S becomes larger → the output becomes smaller and the calculation becomes less; padding P adds a circle of 0 → the output can maintain the original size. These are common adjustable items in CNN design. Now just know that they affect the \"output size\".", "23": "Why is convolution so much less expensive than \"flattening the graph to fully connected\"? Because the same kernel <b>shares weight<\/b> on the entire image: no matter how big the image is, a 3×3 kernel will always have only 9 parameters. A 64×64 graph connected to a fully connected layer requires 64×64×N weights, while the convolution only requires 9×N. Fewer parameters → less prone to overfitting and easier to run on the board (remember this benefit in Chapter 8 End-to-side deployment).", "22": "out = (H − K + 2P) / S + 1<i>H input side length, K core side length, P the number of filling circles, S step size (slide a few grids)<\/i>", "21": "Input 5×5, kernel 3×3, stride 1, no padding: output 3×3. The formula is:", "20": "How to calculate the output size? And why are there so few parameters?", "19": "The \"learning\" of CNN is to <b>learn the 9 numbers in these kernels<\/b> (and kernels with more layers and more channels). The first layer has learned simple edges, and subsequent layers combine corners, textures, and object parts - this is the same thing as the feature extraction discussed in the previous section, except that it learns it automatically and does not require human design.", "18": "<b>Sharpening core<\/b>: Increase the center and decrease the surrounding → Strengthen the difference with the surrounding.", "17": "<b>Mean value kernel<\/b>: The output is the average of the surroundings → blurring and removing burrs.", "16": "<b>Horizontal edge kernel<\/b>: Highlight the upper and lower brightness difference → horizontal boundary.", "15": "<b>Vertical edge kernel<\/b> (right positive and left negative): The greater the brightness difference between the left and right sides of the image, the greater the output → display vertical boundaries.", "14": "If you change a kernel (select from the drop-down box), the 9 numbers in the same window will calculate different results; after scanning the entire picture, the obtained feature map will also \"highlight\" different structures:", "13": "Why can different cores find different things?", "12": "out(i, j) = Σₘ Σₙ img(i+m, j+n) · kernel(m, n)<i>Multiply the 9 pairs of numbers in the window coverage area and sum them up; slide the window across the entire image (step size = 1) to get the feature map<\/i>", "11": "<span>Drag the slider to move the 3×3 window<\/span><span>The picture shows: <b>Window × Kernel → Output Value<\/b><\/span>", "10": "<b>Try it:<\/b> Use the two sliders to move the position (row, column) of the convolution kernel to see which 9 numbers it covers and what value it calculates. The lower right corner is the 3×3 output (called <b>Feature Map<\/b>) obtained by \"scanning the entire image\".", "9": "Below is a 5×5 grayscale image (each grid is 0~9) and a 3×3 convolution kernel. Place the kernel in the upper left corner, multiply the 9 numbers in the window with the 9 weights of the kernel one by one, and then add them all up - to get an output number. Then move the window one space to the right and calculate the next number.", "8": "Convolution: The small window slides, and each grid \"corresponds to multiplication and then addition\"", "7": "Remember one sentence: <b>The matrix multiplication tube is \"one layer\" and the convolution tube is \"one picture\"<\/b>. The object of the convolution operation is an \"image with channels\", so it is a tensor operation, not an ordinary matrix multiplication.", "6": "\"Tensor\" has no metaphysics, it's just a <b>multidimensional array<\/b>: a scalar of order 0, a vector of order 1, a matrix of order 2, a color image of order 3, and a batch of images of order 4. Everything in PyTorch is a tensor.", "5": "A 64×64 color image is actually <b>64×64×3<\/b>: each of the three channels (red, green, and blue) is a 64×64 grayscale image. When multiple pictures are fed to the network together, it becomes a fourth-order tensor of <b>Batch × Height × Width × Channel<\/b>.", "4": "The image is not a matrix, it is a third-order tensor", "3": "Recommended 50 minutes · <b>Try it<\/b> First", "2": "The image is a three-layer number (RGB), not a matrix; and convolution is to slide a small window on the image, and do a \"corresponding multiplication and addition\" every time you slide a cell. In this chapter, you will drag this window by hand to see how it finds edges in the image - all the secrets of CNN are here.", "1": "Tensors and convolution: <br>How to turn an image into a \"feature map\"", "0": "FND-01 · Mathematical Fundamentals of Artificial Intelligence · Chapter 4 / 18 chapters in total"};window.__ZH_TITLE = "第4章 张量与卷积基础 · 人工智能数学基础";window.__EN_TITLE = "Chapter 4 Tensor and Convolution Basics · Mathematical Basics of Artificial Intelligence";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 端侧对话部署概览 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 端侧对话部署概览 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 11 章 / 共 12 章</div>
+    <h1>端侧对话部署概览</h1>
+    <p class="sub">端侧大模型的瓶颈不是算力，是内存带宽与显存（KV cache）。先算清预算，再决定用多大模型、多长上下文。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>「能装下」和「能跑快」是两回事</h2>
+    <p>拖模型参数规模与上下文长度，看内存与延迟怎么变。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="端侧对话部署概览"></svg>
+      <figcaption><span>上下文翻倍，KV cache 与延迟近似翻倍</span><b id="cap">bw=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>板子上也要能聊天，怎么算这笔账</h2>
+    <p>端侧 LLM 预算：<b>权重内存 = 参数量 × 每参数字节</b>（int8 约 1 字节/参数，4 亿参数≈400MB）、<b>KV cache = 2×层×头×d×长度×字节</b>。延迟由内存带宽与 KV cache 长度决定。对策：量化（int8/int4）、限制上下文、KV cache 量化、投机解码、分时推理（和视觉共享 NPU）。</p>
+    <div class="fml">权重 ≈ P × 1B（int8）；KV ≈ 2·L·H·d·T·1B<i>min 延迟 ≈ (权重 + KV) / 带宽</i></div>
+    <ul><li>先算权重大小与可用内存</li><li>再算 KV cache（按目标上下文长度）</li><li>量化到 int8/int4 看掉点</li><li>实测首 token 延迟与 token/s</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看参数量不看带宽：小模型也可能跑不快（带宽卡）。</li><li>上下文设很长：KV cache 吃满内存，直接 OOM。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>4 亿参数的 int8 模型，仅权重占多少内存？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">约 <b>400MB</b>（1 字节/参数）；再要算上 KV cache 与运行时开销。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧AI部署</b> 第 09/10 章、<b>桌面机器人</b> 的本地对话、<b>人形</b> 的端侧语言模型。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-asr-tts.html">← 上一讲 · 语音识别与 TTS 概览</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="12-nlp-capstone.html">下一讲 · 综合：给机器人接一个语音对话 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x*p.bw", "xr": [0.5, 8], "params": [{"k": "bw", "l": "每 token 带宽成本 (GB/s)", "min": 0.2, "max": 2, "step": 0.1, "v": 0.6}], "probe": {"x": 4}, "xlab": "上下文长度（千 token）", "ylab": "相对推理延迟", "ro": [{"l": "相对延迟", "e": "x*p.bw", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Overview of client-side dialogue deployment · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 11 of 12</div>
+    <h1>Overview of client-side dialogue deployment</h1>
+    <p class="sub">The bottleneck of large end-side models is not computing power, but memory bandwidth and video memory (KV cache). Calculate the budget first, and then decide how big the model and how long the context will be.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>"Being able to hold it down" and "being able to run fast" are two different things.</h2>
+    <p>Drag the model parameter scale and context length to see how memory and latency change.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Overview of client-side dialogue deployment"></svg>
+      <figcaption><span>The context is doubled, and the KV cache and latency are approximately doubled.</span><b id="cap_en">bw=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>We need to be able to chat on the board, so how do we calculate this score?</h2>
+    <p>End-side LLM budget: <b>Weight memory = parameter amount × bytes per parameter</b> (int8 is about 1 byte/parameter, 400 million parameters ≈ 400MB), <b>KV cache = 2×layer×header×d×length×bytes</b>. Latency is determined by memory bandwidth and KV cache length. Countermeasures: quantization (int8/int4), restricted context, KV cache quantization, speculative decoding, time-sharing inference (and vision shared NPU).</p>
+    <div class="fml">Weight ≈ P × 1B (int8); KV ≈ 2·L·H·d·T·1B<i>min delay ≈ (weight + KV) / bandwidth</i></div>
+    <ul><li>First calculate the weight size and available memory</li><li>Then calculate the KV cache (according to the target context length)</li><li>Quantizing to int8/int4 is a bit disappointing</li><li>Measured first token delay and token/s</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only look at the number of parameters and not the bandwidth: small models may not run fast (bandwidth card).</li><li>The context setting is very long: the KV cache fills up the memory and directly OOMs.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>An int8 model with 400 million parameters, how much memory does only the weights occupy?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">About <b>400MB</b> (1 byte/parameter); including KV cache and runtime overhead.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Deployment of client-side AI</b> Chapter 09/10, local dialogue of <b>desktop robot</b>, client-side language model of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-asr-tts.html">← Previous · Speech Recognition and TTS Overview</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="12-nlp-capstone.html">Next · Comprehensive: Give the robot a voice conversation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x*p.bw", "xr": [0.5, 8], "params": [{"k": "bw", "l": "Bandwidth cost per token (GB/s)", "min": 0.2, "max": 2, "step": 0.1, "v": 0.6}], "probe": {"x": 4}, "xlab": "Context length (thousand tokens)", "ylab": "relative inference latency", "ro": [{"l": "relative delay", "e": "x*p.bw", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

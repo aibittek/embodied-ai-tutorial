@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 逻辑门与布尔代数：0 和 1 的世界 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 逻辑门与布尔代数：0 和 1 的世界 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 7 章 / 共 12 章</div>
+    <h1>逻辑门与布尔代数：0 和 1 的世界</h1>
+    <p class="sub">数字电路不讲电压大小，只讲高低。与、或、非、异或四门是所有芯片的最小积木，它们的行为可以穷举成一张表。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>输入两位，四种组合，输出分别是什么</h2>
+    <p>点「下一步」看四组输入依次流过与、或、非、异或，输出如何变化。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="逻辑门与布尔代数：0 和 1 的世界"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>真值表就是门的「说明书」</h2>
+    <p>四种门：<b>与</b>（都要 1 才 1）、<b>或</b>（有一个 1 就 1）、<b>非</b>（取反）、<b>异或</b>（不同为 1，可用「A·B′ + A′·B」表示）。布尔代数用 <code>+</code> 表示或、<code>·</code> 表示与、<code>′</code> 表示非，可以用<b>真值表</b>穷举验证任意化简是否等价。NAND/NOR 是「万能门」——只用一种就能搭出所有逻辑，所以芯片里最常用。</p>
+    <div class="fml">AND: Y=A·B    OR: Y=A+B    NOT: Y=A′    XOR: Y=A·B′+A′·B<i>按位与/或/异或在 C 里是 &amp; | ~ ^，是嵌入式中操作寄存器的日常手段</i></div>
+    <ul><li>列出所有输入组合（2ⁿ 行）写真值表</li><li>写出「输出为 1 的行」对应的乘积项再相加（合取范式）</li><li>用布尔代数或卡诺图化简</li><li>上位机 C 代码里用位运算实现：<code>reg |= (1<<3)</code> 置位、<code>&amp;=~</code> 清位、<code>^=</code> 翻转</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把逻辑非 <code>!</code> 与按位取反 <code>~</code> 混用：前者只处理真假，后者按位取反。</li><li>真值表写漏行：2 个输入必须 4 行，3 个输入 8 行。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>A=1, B=1 时，XOR 与 XNOR 各是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">XOR = <b>0</b>（相同为 0），XNOR = <b>1</b>（相同为 1）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 寄存器位操作（<code>GPIOA-&gt;ODR |= 1&lt;&lt;5</code>）、<b>电机驱动控制</b> 的 PWM 极性、<b>数字电路</b> 后续组合逻辑。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-opamp.html">← 上一讲 · 运算放大器：放大与比较</a><a class="btn" href="../electronics.html">返回课程目录</a><a class="btn pri" href="08-combinational-logic.html">下一讲 · 组合逻辑：把若干门拼成功能 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "异或：两个输入不同才为 1——加法器里的「和」就是它", "steps": [{"t": "① 输入 A=0, B=0", "d": {"A": 0, "B": 0, "AND": 0, "OR": 0, "NOT A": 1, "XOR": 0}, "hi": ["AND", "OR", "XOR"]}, {"t": "② 输入 A=0, B=1", "d": {"A": 0, "B": 1, "AND": 0, "OR": 1, "NOT A": 1, "XOR": 1}, "hi": ["OR", "XOR"]}, {"t": "③ 输入 A=1, B=0", "d": {"A": 1, "B": 0, "AND": 0, "OR": 1, "NOT A": 0, "XOR": 1}, "hi": ["NOT A", "XOR"]}, {"t": "④ 输入 A=1, B=1", "d": {"A": 1, "B": 1, "AND": 1, "OR": 1, "NOT A": 0, "XOR": 0}, "hi": ["AND", "XOR"]}, {"t": "⑤ 布尔代数：Y = A·B + A′·B′（同或）可化简成 XNOR", "d": {"式子": "A·B + A′·B′", "含义": "A 与 B 相同", "化简": "减小门数"}, "hi": ["含义"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Logic Gates and Boolean Algebra: The World of 0s and 1s · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 7 of 12</div>
+    <h1>Logic Gates and Boolean Algebra: The World of 0s and 1s</h1>
+    <p class="sub">Digital circuits don't care about the size of the voltage, only the level. The four gates of AND, OR, NOT, and XOR are the smallest building blocks of all chips, and their behaviors can be summarized in a table.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Input two digits, four combinations, what are the outputs?</h2>
+    <p>Click "Next" to see how the four sets of inputs flow through AND, OR, NOT, and XOR in sequence, and how the output changes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Logic Gates and Boolean Algebra: The World of 0s and 1s"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The truth table is the "instruction manual" for the door</h2>
+    <p>Four types of gates: <b>AND</b> (all 1s are 1), <b>OR</b> (one 1 is 1), <b>NOT</b> (reverse), <b>XOR</b> (different is 1, which can be represented by "A·B′ + A′·B"). Boolean algebra uses <code>+</code> to represent OR, <code>·</code> to represent AND, and <code>′</code> to represent NOT. You can use <b>truth table</b> to exhaustively verify whether any simplification is equivalent. NAND/NOR is a "universal gate" - only one type can be used to build all logic, so it is the most commonly used in chips.</p>
+    <div class="fml">AND: Y=A·B    OR: Y=A+B    NOT: Y=A′    XOR: Y=A·B′+A′·B<i>Bitwise AND/OR/XOR in C is &amp; | ~ ^, which is the daily means of operating registers in embedded systems.</i></div>
+    <ul><li>List all input combinations (2ⁿ rows) in the true value table</li><li>Write the product terms corresponding to the "rows with output 1" and add them (conjunctive normal form)</li><li>Simplify using Boolean algebra or Karnaugh map</li><li>The host computer C code uses bit operations to implement: <code>reg |= (1<<3)</code> set, <code>&=~</code> clear, <code>^=</code> flip</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Mix logical negation <code>!</code> and bitwise negation <code>~</code>: the former only handles true and false, and the latter bitwise negation.</li><li>The truth table is written with missing rows: 2 inputs must have 4 rows, 3 inputs must have 8 rows.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>When A=1, B=1, what are XOR and XNOR?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">XOR = <b>0</b> (identical is 0), XNOR = <b>1</b> (identical is 1).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Embedded systems</b> register bit operations (<code>GPIOA->ODR |= 1<<5</code>), PWM polarity for <b>motor drive control</b>, <b>digital circuits</b> subsequent combinational logic.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-opamp.html">← Previous · Op Amp: Amplification and Comparison</a><a class="btn" href="../electronics.html">Course outline</a><a class="btn pri" href="08-combinational-logic.html">Next · Combinational logic: combine several gates into functions →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "XOR: The two inputs must be different to be 1 - this is the \"sum\" in the adder", "steps": [{"t": "① Input A=0, B=0", "d": {"A": 0, "B": 0, "AND": 0, "OR": 0, "NOT A": 1, "XOR": 0}, "hi": ["AND", "OR", "XOR"]}, {"t": "② Input A=0, B=1", "d": {"A": 0, "B": 1, "AND": 0, "OR": 1, "NOT A": 1, "XOR": 1}, "hi": ["OR", "XOR"]}, {"t": "③ Input A=1, B=0", "d": {"A": 1, "B": 0, "AND": 0, "OR": 1, "NOT A": 0, "XOR": 1}, "hi": ["NOT A", "XOR"]}, {"t": "④ Input A=1, B=1", "d": {"A": 1, "B": 1, "AND": 1, "OR": 1, "NOT A": 0, "XOR": 0}, "hi": ["AND", "XOR"]}, {"t": "⑤ Boolean algebra: Y = A·B + A′·B′ (identical OR) can be simplified to XNOR", "d": {"formula": "A·B + A′·B′", "meaning": "A is the same as B", "Simplify": "Reduce the number of gates"}, "hi": ["meaning"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

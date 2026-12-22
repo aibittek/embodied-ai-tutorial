@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 驱动板 PCB：布局、地与散热 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 驱动板 PCB：布局、地与散热 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 10 章 / 共 12 章</div>
+    <h1>驱动板 PCB：布局、地与散热</h1>
+    <p class="sub">电机一转就复位、PWM 一开 ADC 就跳——十有八九是布局。大电流回路走线长、功率地和信号地共用阻抗，就会这样。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>地层怎么分、散热靠什么</h2>
+    <p>点「下一步」看正确的分区布局与几个典型错误。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="驱动板 PCB：布局、地与散热"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>同样的原理图，布局不同性能天差地别</h2>
+    <p>三条布局原则：<b>大电流环路面积最小</b>（母线电容→上桥→电机→采样→地，尽量短）、<b>功率地与信号地分开再单点汇合</b>（否则地弹把采样污染）、<b>敏感信号远离开关节点的 dV/dt</b>（栅极、采样差分远离相线铜皮）。散热靠：MOS 的铜面积、散热过孔、必要时加金属基板；温度用 NTC 监测。</p>
+    <ul><li>先摆功率器件（紧、短）再摆信号</li><li>画一条粗的功率回路，把电容放在它入口</li><li>设计地平面分割与单点汇合</li><li>打样后示波器看振铃、串扰，再迭代</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>功率地与信号地串着走：开关电流在地阻上产生压降，ADC 读数跳。</li><li>MOS 散热不管：满载温升超标，长期可靠性差。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么采样电阻要开尔文走线？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">避免大电流铜皮的压降串进测量回路——只取电阻两端的真实压差。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的打样调试、<b>火柴 FOC 板</b> 的改版经验。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-driver-board.html">← 上一讲 · 驱动板设计：半桥、栅驱与电流采样</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="11-protection-debug.html">下一讲 · 保护与调试：过流、过压、堵转、温升 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "功率区与信号区分开，单点/星形接地", "nodes": [{"n": "电源输入", "d": "大电容就近"}, {"n": "三相桥", "d": "短而宽的铜"}, {"n": "采样网络", "d": "开尔文走线"}, {"n": "栅驱", "d": "贴近 MOS"}, {"n": "MCU/ADC", "d": "远理论干扰区"}], "steps": [{"hi": [0, 1], "msg": "① 电源入口大电容紧靠半桥，三相桥的铜皮短、宽、厚"}, {"hi": [2], "msg": "② 采样电阻两端用差分（开尔文）走线到运放，不经过大电流铜皮"}, {"hi": [3], "msg": "③ 栅驱紧贴 MOS，栅极回路最短（高频 di/dt 环路小）"}, {"hi": [4], "msg": "④ 功率地（PGND）与信号地（AGND）分开，在一点（或单点）汇合"}, {"hi": [1], "msg": "⑤ 散热：铺铜 + 过孔阵列 + 散热焊盘（MOS 底部）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Driver board PCB: layout, ground and heat dissipation · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 10 of 12</div>
+    <h1>Driver board PCB: layout, ground and heat dissipation</h1>
+    <p class="sub">The motor resets as soon as it rotates, and the ADC jumps as soon as the PWM is turned on—nine times out of ten, this is the layout. This will happen if the high-current loop traces are long and the power ground and signal ground share impedance.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to divide the strata and what to rely on for heat dissipation</h2>
+    <p>Click "Next" to see the correct partition layout and several typical errors.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Driver board PCB: layout, ground and heat dissipation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The same schematic diagram, different layout and performance are very different</h2>
+    <p>Three layout principles: <b>Minimize the area of ​​the large current loop</b> (bus capacitance → upper bridge → motor → sampling → ground, as short as possible), <b>separate the power ground and signal ground and then merge at a single point</b> (otherwise the ground bounce will contaminate the sampling), <b>keep sensitive signals away from the dV/dt of the switch node</b> (gate and sampling differential are away from the phase line copper). Heat dissipation depends on: MOS copper area, heat dissipation vias, and metal substrate if necessary; the temperature is monitored by NTC.</p>
+    <ul><li>Place the power device first (tight and short) and then place the signal</li><li>Draw a thick power loop and place the capacitor at its entrance</li><li>Design ground plane division and single point convergence</li><li>After proofing, check the ringing and crosstalk on the oscilloscope, and then iterate</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The power ground and signal ground are connected in series: the switching current produces a voltage drop on the ground resistance, and the ADC reading jumps.</li><li>MOS heat dissipation is ignored: the temperature rise at full load exceeds the standard and the long-term reliability is poor.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the sampling resistor need to be routed in Kelvin?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Prevent the voltage drop of high current copper from entering the measurement loop - only take the true voltage difference across the resistor.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Prototyping and debugging of <b>Motor drive control</b>, experience in revision of <b>Match FOC board</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-driver-board.html">← Previous · Driver board design: half-bridge, gate drive and current sampling</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="11-protection-debug.html">Next · Protection and debugging: overcurrent, overvoltage, stalling, temperature rise →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Power area is separated from signal area, single point/star grounding", "nodes": [{"n": "Power input", "d": "Large capacitor nearby"}, {"n": "three phase bridge", "d": "short and wide copper"}, {"n": "sampling network", "d": "Kelvin trace"}, {"n": "gate drive", "d": "Close to MOS"}, {"n": "MCU/ADC", "d": "Far theoretical interference zone"}], "steps": [{"hi": [0, 1], "msg": "① The large capacitor at the power inlet is close to the half-bridge, and the copper of the three-phase bridge is short, wide and thick."}, {"hi": [2], "msg": "② Use differential (Kelvin) wiring at both ends of the sampling resistor to the op amp, without passing through high-current copper."}, {"hi": [3], "msg": "③ The gate driver is close to the MOS, and the gate loop is the shortest (the high-frequency di/dt loop is small)"}, {"hi": [4], "msg": "④ The power ground (PGND) and the signal ground (AGND) are separated and meet at one point (or single point)"}, {"hi": [1], "msg": "⑤ Heat dissipation: copper + via array + heat dissipation pad (MOS bottom)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

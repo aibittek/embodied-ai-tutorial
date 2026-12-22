@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 中断与外部中断 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 中断与外部中断 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 4 章 / 共 13 章</div>
+    <h1>中断与外部中断</h1>
+    <p class="sub">主循环里轮询按键，按的那一下可能正好错过了（在 delay 里）。中断让硬件直接把 CPU 叫来：有事件就立刻处理。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>中断为什么比轮询快、代价是什么</h2>
+    <p>点「下一步」看主循环被中断打断的时序，以及为什么中断里不能做慢活。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="中断与外部中断"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先放下手里的事，立刻去响应</h2>
+    <p>中断三要素：<b>中断源</b>（外部引脚跳变、定时器溢出、串口收到）、<b>向量表</b>（哪个中断进哪个函数）、<b>优先级</b>（NVIC 配置谁先）。中断服务函数（ISR）的纪律：<b>快进快出</b>，只做「记标志/搬数据」，复杂逻辑丢给主循环或任务。中断与主循环共享的变量必须加 <code>volatile</code>，否则编译器优化后主循环读不到新值。</p>
+    <div class="fml">void HAL_GPIO_EXTI_Callback(uint16_t pin){ if(pin == GPIO_PIN_0) flag = 1; }      volatile int flag;<i>HAL 写法：EXTI0_IRQHandler → HAL_GPIO_EXTI_IRQHandler() 自动清挂起位 → 回调 HAL_GPIO_EXTI_Callback()；若自己写寄存器版 ISR，必须手动清中断标志，否则退出后立刻又进来</i></div>
+    <ul><li>开中断、配优先级、写 ISR</li><li>ISR 里只做置标志或把数据放进缓冲</li><li>主循环里处理业务</li><li>共享变量加 <code>volatile</code>；必要时关中断做原子操作</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在 ISR 里 printf/延时：卡住其他中断，系统像死机。</li><li>自己写 ISR 时忘了清中断标志：退出后立刻又进来，看起来像「停在 ISR 里」。用 HAL 时清标志由 HAL_GPIO_EXTI_IRQHandler 代劳。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 ISR 里不能调用 delay_ms(100)？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">延时期间其他中断进不来、主循环也停了，系统会丢掉事件（并且阻塞式延时会让实时性彻底失效）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的编码器计数、串口接收；<b>电机驱动控制</b> 的 PWM 更新与过流保护都靠中断。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-gpio.html">← 上一讲 · GPIO：输入输出与上下拉</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="05-timers-pwm.html">下一讲 · 定时器：定时、PWM、输入捕获 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "中断服务函数要短：进得去、出得来", "steps": [{"t": "① 主循环在忙：delay 或算数据", "d": {"CPU": "主循环", "事件": "按键来了", "状态": "轮询会错过"}, "hi": ["事件"]}, {"t": "② 事件触发中断：CPU 保存现场跳到 ISR", "d": {"动作": "保存寄存器", "跳转": "EXTI0_IRQHandler", "耗时": "约几十 ns"}, "hi": ["跳转"]}, {"t": "③ ISR 里只做最少的事：置标志位", "d": {"ISR 内容": "flag = 1;", "耗时": "< 1µs", "禁止": "长延时/打印"}, "hi": ["ISR 内容"]}, {"t": "④ 返回主循环继续，主循环看到 flag 再处理", "d": {"主循环": "if(flag) 处理", "好处": "响应快", "分工": "ISR 快、主循环慢"}, "hi": ["好处"]}, {"t": "⑤ 优先级：多个中断同时来，高优先级先响应", "d": {"NVIC": "可配抢占优先级", "原则": "电机/安全 > 通信 > 显示"}, "hi": ["原则"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Interrupts and external interrupts · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 4 of 13</div>
+    <h1>Interrupts and external interrupts</h1>
+    <p class="sub">The main loop polls the keys, and the pressed one may happen to be missed (in delay). Interrupts allow the hardware to call the CPU directly: if there is an event, it will be processed immediately.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why is interrupt faster than polling and what is the cost?</h2>
+    <p>Click "Next" to see the timing of the main loop being interrupted by an interrupt, and why slow work cannot be done during the interrupt.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Interrupts and external interrupts"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Put down what you are doing and respond immediately</h2>
+    <p>Three elements of interrupt: <b>Interrupt source</b> (external pin transition, timer overflow, serial port reception), <b>Vector table</b> (which interrupt goes to which function), <b>Priority</b> (who is configured first by NVIC). The discipline of the interrupt service function (ISR): <b>Fast in and fast out</b>, only "record flags/move data", leaving complex logic to the main loop or task. Variables shared between the interrupt and the main loop must be added <code>volatile</code>, otherwise the main loop cannot read the new value after the compiler optimizes it.</p>
+    <div class="fml">void HAL_GPIO_EXTI_Callback(uint16_t pin){ if(pin == GPIO_PIN_0) flag = 1; }      volatile int flag;<i>HAL style: EXTI0_IRQHandler -&gt; HAL_GPIO_EXTI_IRQHandler() clears the pending bit for you -&gt; callback HAL_GPIO_EXTI_Callback(). If you write the register-level ISR yourself, you must clear the interrupt flag by hand, or it fires again immediately on return.</i></div>
+    <ul><li>Enable interrupts, configure priorities, and write ISR</li><li>The ISR only sets the flag or puts the data into the buffer.</li><li>Process business in the main loop</li><li>Add <code>volatile</code> to shared variables; turn off interrupts to perform atomic operations when necessary</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Printf/delay in ISR: other interrupts are stuck, and the system seems to freeze.</li><li>In a hand-written ISR, forgetting to clear the interrupt flag makes it re-enter at once, so the program looks stuck in the ISR. With HAL, HAL_GPIO_EXTI_IRQHandler clears the flag for you.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can't delay_ms(100) be called in ISR?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">During the delay period, other interrupts cannot come in, the main loop is stopped, and the system will lose events (and blocking delays will completely invalidate real-time performance).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Embedded system</b>'s encoder counting and serial port reception; <b>Motor drive control</b>'s PWM update and over-current protection all rely on interrupts.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-gpio.html">← Previous · GPIO: input and output and pull-down</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="05-timers-pwm.html">Next · Timer: timing, PWM, input capture →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The interrupt service function should be short: easy to get in and easy to get out.", "steps": [{"t": "① The main loop is busy: delay or calculating data", "d": {"CPU": "main loop", "event": "The button is coming", "state": "Polling will be missed"}, "hi": ["event"]}, {"t": "② Event triggered interrupt: CPU saves the scene and jumps to ISR", "d": {"action": "save register", "Jump": "EXTI0_IRQHandler", "time consuming": "About tens of ns"}, "hi": ["Jump"]}, {"t": "③ Only do the minimum thing in the ISR: set the flag bit", "d": {"ISR content": "flag = 1;", "time consuming": "< 1µs", "prohibit": "long delay/print"}, "hi": ["ISR content"]}, {"t": "④ Return to the main loop to continue. The main loop sees the flag and then processes it.", "d": {"main loop": "if(flag) processing", "benefit": "Fast response", "Division of labor": "ISR is fast, main loop is slow"}, "hi": ["benefit"]}, {"t": "⑤ Priority: Multiple interrupts come at the same time, high priority responds first", "d": {"NVIC": "Configurable preemption priority", "in principle": "Motor/Safety > Communication > Display"}, "hi": ["in principle"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

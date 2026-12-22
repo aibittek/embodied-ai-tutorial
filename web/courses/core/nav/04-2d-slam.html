@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 2D SLAM：栅格地图与扫描匹配 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 2D SLAM：栅格地图与扫描匹配 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 4 章 / 共 12 章</div>
+    <h1>2D SLAM：栅格地图与扫描匹配</h1>
+    <p class="sub">SLAM 的两个问题：我在哪？世界什么样？两者互相依赖。2D 激光 SLAM 用栅格地图表示世界，用扫描匹配求位姿。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>栅格地图怎么「越看越确定」</h2>
+    <p>点「下一步」看一个格子被多次观测后概率如何更新（log-odds 累积）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="2D SLAM：栅格地图与扫描匹配"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一边走，一边把「哪有墙」画进格子</h2>
+    <p>栅格地图把空间切成小格，每格用概率（实现上用 log-odds，因为可以<b>相加</b>更新）表示占用。前端靠<b>扫描匹配</b>：把当前帧雷达转到地图坐标，找让「命中点落在占用格、射线穿过空闲格」得分最高的位姿（相关性搜索、ICP、梯度法）。前端累积误差 → 地图重影，需要后端<b>回环检测 + 位姿图优化</b>。</p>
+    <div class="fml">log-odds 更新：l = l + log(P(z|occ)/P(z|free))        占用概率 p = 1/(1+e⁻ˡ)<i>地图分辨率常见 5cm；扫描距离限制（如 3~8m）减少错误关联</i></div>
+    <ul><li>选分辨率与地图范围</li><li>对每帧做扫描匹配得增量位姿</li><li>用危险/命中模型更新栅格 log-odds</li><li>接后端（SLAM Toolbox）做回环与优化</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只做前端不做后端：走一圈回来地图对不上（重影）。</li><li>射线全用同一权重：远处噪声点污染地图（要限制距离/按角度加权）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么栅格地图用 log-odds 而不是直接存概率？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为证据独立时 log-odds 可以<b>逐次相加</b>，更新简单且数值稳定（不会很快饱和到 0/1）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>SLAM Toolbox / Cartographer</b>、<b>导航</b> 的静态地图、<b>机械臂小车</b> 的建图巡逻。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-visual-odometry.html">← 上一讲 · 视觉里程计与特征</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="05-pose-graph.html">下一讲 · 图优化与位姿图 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "同一格被多次看到「占用」→ 概率升高；看到「空闲」→ 降低", "steps": [{"t": "① 初始：所有格子未知（概率 0.5，log-odds 0）", "d": {"格子": "未知", "log-odds": 0, "栅格": "-1?"}, "hi": ["格子"]}, {"t": "② 一次扫描：射线穿过的格子判为空闲，命中点判为占用", "d": {"空闲": "log-odds −0.4", "占用": "log-odds +0.8"}, "hi": ["占用"]}, {"t": "③ 位姿估计：把新扫描与已有地图对齐（扫描匹配）", "d": {"方法": "相关性 / ICP / 梯度", "输出": "Δx, Δy, Δθ"}, "hi": ["方法"]}, {"t": "④ 多次观测累积：log-odds 相加，越看越确定", "d": {"占用格子": "+0.8×3 = +2.4", "确定度": "p = 0.916"}, "hi": ["确定度"]}, {"t": "⑤ 位姿误差 → 地图重影：后端要优化", "d": {"现象": "走廊两道墙", "原因": "位姿漂移", "对策": "回环+图优化"}, "hi": ["原因"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 2D SLAM: Raster map and scan matching · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 4 of 12</div>
+    <h1>2D SLAM: Raster map and scan matching</h1>
+    <p class="sub">Two questions for SLAM: Where am I? What is the world like? The two depend on each other. 2D laser SLAM uses a raster map to represent the world and scan matching to obtain poses.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to use raster map "the more you look at it, the more certain you become"</h2>
+    <p>Click "Next" to see how the probability is updated after a grid is observed multiple times (log-odds accumulation).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="2D SLAM: Raster map and scan matching"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>While walking, draw "Where is the wall" into the grid?</h2>
+    <p>The grid map cuts the space into small grids, and each grid uses probability (log-odds is used in implementation, because it can be <b>added</b> and updated) to represent occupancy. The front-end relies on <b>scan matching</b>: transfer the current frame radar to map coordinates, and find the pose with the highest score (correlation search, ICP, gradient method) where "the hit point falls on the occupied grid and the ray passes through the free grid". Front-end cumulative error → map ghosting, requiring back-end <b>loop detection + pose graph optimization</b>.</p>
+    <div class="fml">log-odds update: l = l + log(P(z|occ)/P(z|free)) occupancy probability p = 1/(1+e⁻ˡ)<i>The common map resolution is 5cm; the scanning distance is limited (such as 3~8m) to reduce erroneous correlations.</i></div>
+    <ul><li>Select resolution and map range</li><li>Perform scan matching on each frame to obtain incremental pose</li><li>Update raster log-odds with hazard/hit model</li><li>Connect to the backend (SLAM Toolbox) for loopback and optimization</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only do the front end but not the back end: after walking around, the map will not match up (ghosting).</li><li>Rays all use the same weight: distant noise points contaminate the map (limit distance/weight by angle).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do raster maps use log-odds instead of directly storing probabilities?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because log-odds can be <b>added one after another</b> when the evidence is independent, the update is simple and the value is stable (it will not saturate to 0/1 quickly).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>SLAM Toolbox / Cartographer</b>, <b>Navigation</b>’s static map, <b>Robotic arm car</b>’s mapping patrol.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-visual-odometry.html">← Previous · Visual odometry and features</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="05-pose-graph.html">Next · Graph optimization and pose graph →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The same cell is seen as \"occupied\" multiple times → the probability increases; the probability of seeing \"idle\" → decreases", "steps": [{"t": "①Initial: all grids are unknown (probability 0.5, log-odds 0)", "d": {"lattice": "unknown", "log-odds": 0, "grid": "-1?"}, "hi": ["lattice"]}, {"t": "② One scan: the grid that the ray passes through is deemed to be free, and the hit point is deemed to be occupied.", "d": {"idle": "log-odds −0.4", "occupy": "log-odds +0.8"}, "hi": ["occupy"]}, {"t": "③ Pose estimation: Align the new scan with the existing map (scan matching)", "d": {"method": "Correlation / ICP / Gradient", "output": "Δx, Δy, Δθ"}, "hi": ["method"]}, {"t": "④ Accumulation of multiple observations: adding log-odds, the more you look at it, the more certain it becomes.", "d": {"Occupy grid": "+0.8×3 = +2.4", "certainty": "p = 0.916"}, "hi": ["certainty"]}, {"t": "⑤ Position error → Map ghosting: backend needs to be optimized", "d": {"Phenomenon": "Corridor two walls", "reason": "Pose drift", "Countermeasures": "Loop closure + graph optimization"}, "hi": ["reason"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

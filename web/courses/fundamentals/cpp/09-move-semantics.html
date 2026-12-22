@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 移动语义与性能：少拷贝 · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 移动语义与性能：少拷贝 · C++编程基础">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++编程基础 · 第 9 章 / 共 10 章</div>
+    <h1>移动语义与性能：少拷贝</h1>
+    <p class="sub">把一个大 <code>vector</code> 从一个函数返回，按值传递会整体拷贝 100 万个元素。移动语义说：我只要你的指针和长度，把资源「过继」给我，你别再用了。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>拷贝和移动到底差在哪</h2>
+    <p>看一段把 100 万个元素的 vector 从 A 传到 B 的两条路径。点「下一步」看指针、长度、耗时的差别。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="移动语义与性能：少拷贝"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>与其复印一整份，不如把东西搬过去</h2>
+    <p>C++11 把表达式分成<b>左值</b>（有名字，能取地址）和<b>右值</b>（临时的、将要销毁的）。区分的目的就是：右值反正要没了，「偷」它的资源比「复印」划算。<code>std::move(x)</code> 本身<b>不移动</b>，它只是把 x 标记成右值，从而匹配到移动构造/移动赋值。移动后的对象处于合法但未指定状态，通常被清空。</p>
+    <div class="fml">vector&lt;int&gt; b = std::move(a);      void set(Motor m); set(std::move(m1));<i>std::move 只是类型转换（转成右值引用）；真正搬资源的是移动构造</i></div>
+    <ul><li>优先传 <code>const T&amp;</code>，需要接管资源时才按值 + <code>move</code></li><li>大对象返回直接用 <code>return x;</code>（靠 RVO，别多写 move）</li><li><code>std::move</code> 只在「确定不再用这个对象」时用</li><li>自定义类需要移动时学生成默认（<code>= default</code>）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li><code>std::move</code> 之后又去读那个对象：内容已经搬走，行为未定义或为空。</li><li>用 <code>const</code> 引用配 <code>std::move</code>：<code>const</code> 对象不能被移动，实际还是走了拷贝。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>vector<int> a(1000000); vector<int> b = std::move(a);</code> 之后，<code>a.size()</code> 一般是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">通常是 <b>0</b>——资源已经转移给 b（标准只保证「合法但未指定」）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 消息发布中的 <code>std::move(msg)</code>、<b>端侧部署</b> 的缓冲区交接、<b>嵌入式</b> 里避免大数组拷贝。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-smart-pointers.html">← 上一讲 · 内存与智能指针</a><a class="btn" href="../cpp.html">返回课程目录</a><a class="btn pri" href="10-cpp-project.html">下一讲 · 小工程：串口数据的对象化处理 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "移动之后源对象只保证「合法但未指定」，别再读它的内容", "steps": [{"t": "① vector<int> a 有 100 万个元素：ptr=0x8000, size=1e6", "d": {"a.ptr": "0x8000", "a.size": "1,000,000", "耗时": "-"}, "hi": ["a.ptr"]}, {"t": "② 拷贝构造 vector<int> b = a;：新开内存再拷 100 万个", "d": {"b.ptr": "0x9000（新）", "耗时": "复制 4MB", "总内存": "8MB"}, "hi": ["耗时"]}, {"t": "③ 移动构造 vector<int> b = std::move(a);：只是把指针交过去", "d": {"b.ptr": "0x8000（同一块）", "a.ptr": "nullptr", "a.size": 0, "耗时": "约 0"}, "hi": ["a.ptr", "耗时"]}, {"t": "④ 之后使用 a：合法但内容未指定（常见为空）", "d": {"a.size": 0, "正确做法": "不再用 a", "或": "a = {1,2}; 重新赋值"}, "hi": ["正确做法"]}, {"t": "⑤ 为什么返回值不用写 move：编译器有 RVO/NRVO 优化", "d": {"return v;": "直接构造到调用方", "手写 move": "反而可能阻止优化"}, "hi": ["return v;"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Move semantics and performance: copy less · C++ Programming Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++ Programming Basics · Chapter 9 of 10</div>
+    <h1>Move semantics and performance: copy less</h1>
+    <p class="sub">Returning a large <code>vector</code> from a function, passing by value will copy 1 million elements in its entirety. Move semantics says: I only want your pointer and length, "adopt" the resource to me, and you don't need to use it anymore.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the difference between copying and moving?</h2>
+    <p>Look at the two paths that take a vector of 1 million elements from A to B. Click "Next" to see the difference in pointer, length, and time consumption.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Move semantics and performance: copy less"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Instead of making a whole copy, why not just move the stuff over?</h2>
+    <p>C++11 divides expressions into <b>lvalues</b> (which have names and can take addresses) and <b>rvalues</b> (which are temporary and will be destroyed). The purpose of the distinction is: the rvalue will be gone anyway, and "stealing" its resources is more cost-effective than "copying" it. <code>std::move(x)</code> itself <b>does not move</b>, it just marks x as an rvalue, thus matching move construction/move assignment. The moved object is in a legal but unspecified state and is usually cleared.</p>
+    <div class="fml">vector&lt;int&gt; b = std::move(a);      void set(Motor m); set(std::move(m1));<i>std::move is just type conversion (converting to rvalue reference); what actually moves resources is the move construct</i></div>
+    <ul><li>Pass <code>const T&</code> first, only when you need to take over the resource, press value + <code>move</code></li><li>To return large objects directly use <code>return x;</code> (rely on RVO, don’t write too much move)</li><li><code>std::move</code> is only used when "you are sure you will no longer use this object"</li><li>When a custom class needs to be moved, a default is generated (<code>= default</code>)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li><code>std::move</code> Then read that object again: the content has been moved, the behavior is undefined or empty.</li><li>Use <code>const</code> references with <code>std::move</code>: <code>const</code> objects cannot be moved, and are actually copied.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b><code>vector<int> a(1000000); vector<int> b = std::move(a);</code> After that, what is the general value of <code>a.size()</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Usually <b>0</b> - the resource has been transferred to b (the standard only guarantees "legal but unspecified").</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Avoid large array copying in <code>std::move(msg)</code> in <b>ROS2</b> message publishing, buffer handover in <b>end-side deployment</b>, and <b>embedded</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-smart-pointers.html">← Previous · Memory and smart pointers</a><a class="btn" href="../cpp.html">Course outline</a><a class="btn pri" href="10-cpp-project.html">Next · Small project: object processing of serial port data →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "After the move, the source object is only guaranteed to be \"valid but unspecified\". Do not read its content anymore.", "steps": [{"t": "① vector<int> a has 1 million elements: ptr=0x8000, size=1e6", "d": {"a.ptr": "0x8000", "a.size": "1,000,000", "time consuming": "-"}, "hi": ["a.ptr"]}, {"t": "② Copy construction vector<int> b = a;: open a new memory and copy 1 million more", "d": {"b.ptr": "0x9000 (new)", "time consuming": "Copy 4MB", "total memory": "8MB"}, "hi": ["time consuming"]}, {"t": "③ Move constructor vector<int> b = std::move(a);: just hand over the pointer", "d": {"b.ptr": "0x8000 (same block)", "a.ptr": "nullptr", "a.size": 0, "time consuming": "about 0"}, "hi": ["a.ptr", "time consuming"]}, {"t": "④ Use a later: legal but the content is not specified (commonly empty)", "d": {"a.size": 0, "Correct approach": "no longer use a", "or": "a = {1,2}; reassign"}, "hi": ["Correct approach"]}, {"t": "⑤ Why there is no need to write move in the return value: The compiler has RVO/NRVO optimization", "d": {"return v;": "Constructed directly to the caller", "handwriting move": "On the contrary, it may prevent optimization"}, "hi": ["return v;"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

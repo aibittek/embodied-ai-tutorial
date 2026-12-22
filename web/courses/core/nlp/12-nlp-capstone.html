@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：给机器人接一个语音对话 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：给机器人接一个语音对话 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 12 章 / 共 12 章</div>
+    <h1>综合：给机器人接一个语音对话</h1>
+    <p class="sub">把 KWS、ASR、LLM（带工具调用）、TTS 串起来，让机器人真的能按说话办事。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>这条链路的失败点在哪</h2>
+    <p>点「下一步」看端到端时序与每段的兜底。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：给机器人接一个语音对话"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从「听到」到「做到」的端到端时序</h2>
+    <p>端到端语音助手 = <b>唤醒 + ASR + 对话管理 + 工具调用 + TTS</b>。可靠性靠「每段的超时/重试/兜底」：ASR 失败让用户重说、工具失败报错并回退、网络断开用本地提示。体验靠「流式与打断」：边说边识别、可随时打断播放。</p>
+    <ul><li>先做「语音→文字→固定回复」的最小链路</li><li>加 LLM 与工具调用</li><li>加超时、重试、打断</li><li>记录失败率与平均响应延迟</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>没有超时：网络抖一下，机器人卡住不说话。</li><li>把 LLM 输出直接执行：必须校验与权限控制。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么每段都要设计「失败兜底」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">端到端链路里任何一环都可能失败（网络、识别、模型、设备），没有兜底就会整体卡死或误动作。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>桌面机器人</b> 交付（小智 AI 方案）；<b>人形</b> 的多模态交互入口。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-edge-llm.html">← 上一讲 · 端侧对话部署概览</a><a class="btn" href="../nlp.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "每段都要有超时与兜底：网络断了、ASR 错了、工具失败了", "nodes": [{"n": "唤醒", "d": "KWS"}, {"n": "ASR", "d": "文字"}, {"n": "对话管理", "d": "状态/上下文"}, {"n": "工具调用", "d": "set_led"}, {"n": "TTS", "d": "播放"}], "steps": [{"hi": [0, 1], "msg": "① 唤醒 → 录音 → ASR 得到文本（失败则提示重说）"}, {"hi": [2], "msg": "② 对话管理：维护上下文、判断是闲聊还是设备指令"}, {"hi": [3], "msg": "③ 工具调用：参数校验、执行、回传结果"}, {"hi": [4], "msg": "④ TTS 播放回复；失败/超时给兜底提示"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: Give the robot a voice conversation · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 12 of 12</div>
+    <h1>Comprehensive: Give the robot a voice conversation</h1>
+    <p class="sub">Connect KWS, ASR, LLM (with tool call), and TTS to make the robot really do what it says.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Where is the failure point of this link?</h2>
+    <p>Click "Next" to see the end-to-end timing and the details of each segment.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: Give the robot a voice conversation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>End-to-end timing from "hearing" to "doing"</h2>
+    <p>End-to-end voice assistant = <b>Wake + ASR + Dialog Management + Tool Invocation + TTS</b>. Reliability relies on "timeout/retry/recovery of each segment": if ASR fails, the user will be asked to retry, if the tool fails, an error will be reported and rolled back, and if the network is disconnected, a local prompt will be used. The experience relies on "streaming and interruption": recognition while speaking, and playback can be interrupted at any time.</p>
+    <ul><li>First make the minimum link of "voice → text → fixed reply"</li><li>Add LLM and tool calls</li><li>Add timeout, retry, interrupt</li><li>Record failure rate and average response delay</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>There is no timeout: the network shakes and the robot is stuck and does not speak.</li><li>Execute LLM output directly: verification and permission control are required.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is it necessary to design a "failure cover" in every paragraph?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Any link in the end-to-end link may fail (network, identification, model, device), and if there is no guarantee, the whole thing will get stuck or malfunction.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Desktop robot</b> delivery (Xiaozhi AI solution); <b>Humanoid</b> multi-modal interaction portal.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-edge-llm.html">← Previous · Overview of client-side dialogue deployment</a><a class="btn" href="../nlp.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Each segment must have a timeout and a caveat: the network is down, the ASR is wrong, the tool fails.", "nodes": [{"n": "wake", "d": "KWS"}, {"n": "ASR", "d": "Word"}, {"n": "Conversation management", "d": "state/context"}, {"n": "Tool call", "d": "set_led"}, {"n": "TTS", "d": "play"}], "steps": [{"hi": [0, 1], "msg": "① Wake up → Record → ASR to get the text (if failed, prompt to repeat)"}, {"hi": [2], "msg": "② Dialogue management: maintain context, determine whether it is chatting or device instructions"}, {"hi": [3], "msg": "③ Tool call: parameter verification, execution, return results"}, {"hi": [4], "msg": "④ TTS playback reply; failure/timeout prompts"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

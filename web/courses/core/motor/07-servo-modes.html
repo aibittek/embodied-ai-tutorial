@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 伺服电机与控制模式 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 伺服电机与控制模式 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 7 章 / 共 12 章</div>
+    <h1>伺服电机与控制模式</h1>
+    <p class="sub">同样的电机，可以让它「转到 30°」「以 300rpm 转」「出 2N·m 的力」。这三种模式就是伺服的三环：位置、速度、力矩。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>总线舵机和伺服电机差在哪</h2>
+    <p>点「下一步」看三种模式对应的反馈与指令，以及选型时要看什么。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="伺服电机与控制模式"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一个伺服，三种听话方式</h2>
+    <p>伺服三环嵌套：<b>位置环→速度环→电流(力矩)环</b>，外环输出给内环做目标。选型要点：<b>额定扭矩与峰值扭矩</b>（峰值能持续多久）、<b>额定转速</b>、<b>编码器分辨率</b>（定位精度）、<b>背部间隙</b>（减速器）、<b>通信接口</b>（CAN/RS485/脉冲）。舵机本质是「带位置反馈的小电机 + 简化位置环」，便宜但精度/带宽低；关节模组把电机+减速器+编码器+驱动器包在一起，是人形的标准件。</p>
+    <div class="fml">位置模式：ω* = Kp·(θ*−θ)        速度模式：Iq* = Kp·(ω*−ω) + Ki∫<i>模式切换要平滑：先降速度再切，避免指令跳变</i></div>
+    <ul><li>先做位置模式：确认零点、方向、限位</li><li>估负载惯量，按惯量比选电机</li><li>需要柔顺就切力矩/阻抗模式（要力/电流反馈）</li><li>看背隙与重复定位精度是否满足</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把舵机当伺服用：舵机没有高带宽电流环，不能做力控。</li><li>位置环 Kp 给太大：高惯量负载会振荡（惯量比是硬约束）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>要做「轻拿鸡蛋」的柔顺抓取，该用哪种模式？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>力矩/电流模式</b>（或力控/阻抗模式）——位置模式一碰就顶死。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的抓取与伺服整定、<b>人形</b> 的关节与灵巧手、<b>平衡车</b> 的速度环。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-foc-loops.html">← 上一讲 · FOC 实现（下）：双环与观测器</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="08-encoders-magnetic.html">下一讲 · 编码器与磁编码器：测速与标定 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "位置环包速度环包电流环：越外越慢、越准", "nodes": [{"n": "位置指令", "d": "转到多少度"}, {"n": "位置环", "d": "→ 速度指令"}, {"n": "速度环", "d": "→ 电流指令"}, {"n": "电流环", "d": "→ 电压"}, {"n": "电机+编码器", "d": "反馈"}], "steps": [{"hi": [0, 1], "msg": "① 位置模式：给目标角度，位置环输出速度指令（机器人关节最常用）"}, {"hi": [2], "msg": "② 速度模式：给目标转速，速度环输出电流（平衡车/传送带常用）"}, {"hi": [3], "msg": "③ 力矩（电流）模式：直接给 Iq，出力（力控、柔顺抓取需要）"}, {"hi": [4], "msg": "④ 反馈：编码器/磁编码器；总线舵机是「内置位置环 + 串口/CAN 指令」的低成本版"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Servo motor and control mode · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 7 of 12</div>
+    <h1>Servo motor and control mode</h1>
+    <p class="sub">The same motor can "turn to 30°", "rotate at 300rpm" and "output 2N·m of force". These three modes are the three rings of servo: position, speed, and torque.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What is the difference between bus servo and servo motor?</h2>
+    <p>Click "Next" to see the feedback and instructions corresponding to the three modes, and what to look for when selecting.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Servo motor and control mode"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>One servo, three obedient ways</h2>
+    <p>The three servo loops are nested: <b>Position loop → Speed ​​loop → Current (torque) loop</b>. The output of the outer loop is used as a target for the inner loop. Key points for selection: <b>Rated torque and peak torque</b> (how long the peak value lasts), <b>Rated speed</b>, <b>Encoder resolution</b> (positioning accuracy), <b>Back clearance</b> (reducer), <b>Communication interface</b> (CAN/RS485/pulse). The essence of the servo is "a small motor with position feedback + a simplified position loop", which is cheap but has low accuracy/bandwidth. The joint module packages the motor + reducer + encoder + driver together and is a standard part of the humanoid.</p>
+    <div class="fml">Position mode: ω* = Kp·(θ*−θ) Velocity mode: Iq* = Kp·(ω*−ω) + Ki∫<i>Mode switching should be smooth: reduce the speed first and then switch to avoid command jumps.</i></div>
+    <ul><li>First do the position mode: confirm the zero point, direction, and limit</li><li>Estimate the load inertia and select the motor based on the inertia ratio.</li><li>If you need compliance, use torque/impedance mode (requires force/current feedback)</li><li>Check whether the backlash and repeat positioning accuracy are met</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use the servo as a servo: The servo does not have a high-bandwidth current loop and cannot perform force control.</li><li>Position loop Kp is too large: high inertia loads will oscillate (the inertia ratio is a hard constraint).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Which mode should be used to achieve a smooth grasping of eggs?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>Torque/Current Mode</b> (or Force Control/Impedance Mode) - Position mode is dead at first touch.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The grasping and servo tuning of <b>robot drive and control</b>, the joints and dexterous hands of <b>humanoid</b>, and the speed loop of <b>balance car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-foc-loops.html">← Previous · FOC implementation (Part 2): dual loops and observers</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="08-encoders-magnetic.html">Next · Encoders and magnetic encoders: speed measurement and calibration →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The position loop wraps the speed loop and the current loop wraps: the farther out, the slower and more accurate it is.", "nodes": [{"n": "position command", "d": "to what degree"}, {"n": "position ring", "d": "→ Speed ​​command"}, {"n": "speed ring", "d": "→ Current command"}, {"n": "current loop", "d": "→ Voltage"}, {"n": "Motor + encoder", "d": "feedback"}], "steps": [{"hi": [0, 1], "msg": "① Position mode: given the target angle, the position loop outputs the speed command (most commonly used for robot joints)"}, {"hi": [2], "msg": "② Speed ​​mode: Give the target speed and the speed loop outputs current (commonly used for balancing cars/conveyor belts)"}, {"hi": [3], "msg": "③ Torque (current) mode: directly give Iq and output force (required for force control and compliant grasping)"}, {"hi": [4], "msg": "④ Feedback: Encoder/magnetic encoder; bus servo is a low-cost version of \"built-in position loop + serial port/CAN command\""}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

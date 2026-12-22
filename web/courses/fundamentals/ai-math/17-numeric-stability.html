@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第17章 数值计算与梯度检查 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第17章 数值计算与梯度检查 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 17 章 / 共 18 章</div>
+    <h1>数值计算与梯度检查</h1>
+    <p class="sub">公式没错、代码没错，训练却输出 NaN——大多数时候不是模型的问题，是浮点数「不够大」。看一个最典型的坑：softmax。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>softmax 的溢出是怎么发生的</h2>
+    <p>softmax(z)ᵢ = exp(zᵢ)/Σexp(zⱼ)。当 z=[1000,1001] 时 exp(1000) 直接溢出成 Infinity，Infinity/Infinity=NaN。点「下一步」看两种写法。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="数值计算与梯度检查"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>同样的公式，算出来为什么是 NaN</h2>
+    <p>浮点数只有有限精度：double 在 1e308 附近溢出，接近 0 时下溢，相减相近大数会丢有效位。工程对策：<b>log-sum-exp 技巧</b>（先减最大值）、<b>加 ε 防 log(0)</b>、<b>梯度检查</b>（数值梯度 vs 解析梯度对比，误差应在 1e-6 量级）。<b>梯度检查</b>的公式：<b>(L(θ+ε)−L(θ−ε)) / (2ε)</b>，用来验证反向传播写对没有。</p>
+    <div class="fml">softmax(z)ᵢ = exp(zᵢ − m) / Σⱼ exp(zⱼ − m)，m = max(z)        num_grad = [L(θ+ε) − L(θ−ε)] / (2ε)<i>减最大值不改变结果（分子分母同乘 e^−m），但避免 exp 溢出</i></div>
+    <ul><li>看到 NaN：先查 log/exp 与除零</li><li>softmax/交叉熵一律先减最大值再算</li><li>比较解析梯度与数值梯度，误差过大说明反传有 bug</li><li>检查 dtype、学习率与损失量级</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用 float32 做大整数计数或累加：精度不够，会「卡住」不涨。</li><li>把 log(0) 直接算：概率为 0 时要加 ε 或用 logits 形式（log_softmax）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 softmax 减同一个常数结果不变？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">分子分母都乘了 e^(−c)，约掉，所以不变——但指数不会溢出。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 训练稳定性、<b>端侧部署</b> 的量化误差与 int8 溢出检查、任何写数值代码的场合。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="16-monte-carlo.html">← 上一讲 · 蒙特卡洛与采样</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="18-capstone.html">下一讲 · 综合项目：从数学到具身智能 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "关键一步：所有 z 先减去最大值", "steps": [{"t": "① 输入 logits z=[1000, 1001]", "d": {"z1": 1000, "z2": 1001, "exp(z1)": "待算", "exp(z2)": "待算", "结果": "-"}, "hi": ["z1", "z2"]}, {"t": "② 直接 exp：double 最大约 1.8e308，exp(1000)=Infinity", "d": {"exp(z1)": "Infinity", "exp(z2)": "Infinity", "和": "Infinity", "结果": "NaN"}, "hi": ["exp(z1)", "结果"]}, {"t": "③ 改进：每个 z 先减去 max(z)=1001", "d": {"z1−max": -1, "z2−max": 0, "exp": "0.368, 1.000", "和": 1.368, "结果": "-"}, "hi": ["z1−max", "z2−max"]}, {"t": "④ softmax = [0.368/1.368, 1/1.368] = [0.269, 0.731]", "d": {"概率1": 0.269, "概率2": 0.731, "和": 1, "溢出": "无"}, "hi": ["概率1", "概率2"]}, {"t": "⑤ 数学上没变：减去同一个常数会约掉，但数值上安全了", "d": {"恒等": "softmax(z)=softmax(z−c)", "取 c": "c = max(z)", "收益": "防溢出、不改变结果"}, "hi": ["恒等", "收益"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 17 Numerical calculations and gradient checks · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 17 of 18</div>
+    <h1>Numerical calculations and gradient checks</h1>
+    <p class="sub">The formula is correct and the code is correct, but the training output is NaN - most of the time it is not a problem with the model, but a floating point number that is "not large enough". Let’s look at one of the most typical pitfalls: softmax.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How does softmax overflow occur?</h2>
+    <p>softmax(z)ᵢ = exp(zᵢ)/Σexp(zⱼ). When z=[1000,1001] exp(1000) directly overflows into Infinity, Infinity/Infinity=NaN. Click "Next" to see two ways of writing.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Numerical calculations and gradient checks"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The same formula, calculate why it is NaN</h2>
+    <p>Floating point numbers have only limited precision: double overflows near 1e308 and underflows when close to 0. Subtracting similar large numbers will lose significant bits. Engineering countermeasures: <b>log-sum-exp technique</b> (subtract the maximum value first), <b>add ε to prevent log(0)</b>, <b>gradient check</b> (comparison of numerical gradient vs analytical gradient, the error should be in the order of 1e-6). The formula of <b>Gradient Check</b>: <b>(L(θ+ε)−L(θ−ε)) / (2ε)</b>, used to verify whether the back propagation is written correctly.</p>
+    <div class="fml">softmax(z)ᵢ = exp(zᵢ − m) / Σⱼ exp(zⱼ − m)，m = max(z)        num_grad = [L(θ+ε) − L(θ−ε)] / (2ε)<i>Subtracting the maximum value does not change the result (the numerator and denominator are multiplied by e^−m), but avoids exp overflow</i></div>
+    <ul><li>See NaN: check log/exp first and divide by zero</li><li>Softmax/cross entropy always reduces the maximum value first and then calculates it.</li><li>Compare the analytical gradient and the numerical gradient. If the error is too large, it means there is a bug in the backpropagation.</li><li>Check dtype, learning rate and loss magnitude</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use float32 to count or accumulate large integers: the accuracy is not enough and it will get "stuck".</li><li>Calculate log(0) directly: when the probability is 0, add ε or use logits form (log_softmax).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does softmax subtract the same constant and the result remains unchanged?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The numerator and denominator are both multiplied by e^(−c) and reduced, so they remain unchanged - but the exponent will not overflow.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ML/DL</b> training stability, <b>end-side deployment</b> quantization error and int8 overflow checking, any situation where you write numerical code.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="16-monte-carlo.html">← Previous · Monte Carlo and Sampling</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="18-capstone.html">Next · Integrated Project: From Mathematics to Embodied Intelligence →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The key step: subtract the maximum value from all z first", "steps": [{"t": "① Enter logits z=[1000, 1001]", "d": {"z1": 1000, "z2": 1001, "exp(z1)": "To be calculated", "exp(z2)": "To be calculated", "result": "-"}, "hi": ["z1", "z2"]}, {"t": "② Direct exp: double maximum is about 1.8e308, exp(1000)=Infinity", "d": {"exp(z1)": "Infinity", "exp(z2)": "Infinity", "and": "Infinity", "result": "NaN"}, "hi": ["exp(z1)", "result"]}, {"t": "③ Improvement: subtract max(z)=1001 for each z first", "d": {"z1−max": -1, "z2−max": 0, "exp": "0.368, 1.000", "and": 1.368, "result": "-"}, "hi": ["z1−max", "z2−max"]}, {"t": "④ softmax = [0.368/1.368, 1/1.368] = [0.269, 0.731]", "d": {"Probability 1": 0.269, "Probability 2": 0.731, "and": 1, "overflow": "none"}, "hi": ["Probability 1", "Probability 2"]}, {"t": "⑤ No change in mathematics: subtracting the same constant will eliminate it, but it is numerically safe", "d": {"Equality": "softmax(z)=softmax(z−c)", "Take c": "c = max(z)", "income": "Anti-spill, does not change results"}, "hi": ["Equality", "income"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

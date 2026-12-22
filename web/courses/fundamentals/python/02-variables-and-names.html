@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 变量与名字 · Python编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-03 · Python编程基础 · 第 2 章 / 共 10 章</div>
+    <h1 data-i="1">变量与名字：<br>Python 的变量不是盒子，是「标签」</h1>
+    <p class="sub" data-i="2">上一章你把变量想成盒子，这在 C 里是对的；但在 Python 里更准确的说法是：<b>名字是贴在值上的标签</b>。这个差别听着小，却解释了 Python 里最让人惊讶的现象——改 b，a 怎么也变了？</p>
+    <div class="meta" data-i="3">建议 40 分钟 · 每节的 <b>试一试</b> 先猜再点</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">从「盒子」换成「标签」</h2>
+    <p data-i="5">在 C 里，<code>int a = 5;</code> 是拿一个盒子 a，放进 5。在 Python 里，<code>a = 5</code> 更像是：<b>先做出一个 5，再把写着 a 的标签贴上去</b>。</p>
+    <p data-i="6">于是 <code>a = a + 1</code> 在 Python 里也说得通：先在右边算出 6（一个<b>新的</b>数），再把标签 a 从 5 上撕下来、贴到 6 上。旧的 5 没人贴，就被回收了。</p>
+    <div class="why" data-i="7">为什么 Python 要这么设计？因为 Python 里所有东西——数字、字符串、列表，甚至函数和模型——都是“对象”，标签可以贴到任何对象上。理解这一点，后面学「函数传参」「列表被函数改掉」就不会困惑。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">两张标签贴到同一个对象上：会发生什么？</h2>
+    <p data-i="9">如果 <code>b = a</code>，并不是复制了一份，而是<b>把第二张标签 b 贴到 a 贴着的那个对象上</b>。接下来这一步就会让你吃惊：</p>
+    <div class="try" data-i="10"><b>试一试：</b>按顺序点按钮：① <code>b = a</code>（或 <code>b = a.copy()</code>）② <code>b.append(3)</code>，盯紧 a 和 b 两个标签后面的列表。</div>
+    <div class="pbtns">
+      <button id="al1" class="pri">b = a</button>
+      <button id="al2" class="pri">b = a.copy()</button>
+      <button id="al3" class="pri">b.append(3)</button>
+      <button id="alReset" data-i="11">重置</button>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="12"><span>标签 → 列表对象</span><span>图中显示：<b>a、b 是否指向同一个对象</b></span></figcaption>
+    </figure>
+    <div class="fb" id="aliasMsg">a 指向列表 [1, 2]；b 还不存在。</div>
+    <div class="why" data-i="13">结论：<b><code>b = a</code> 是「多贴一张标签」，<code>b = a.copy()</code> 才是「复制一份新列表」</b>。以后写代码时，如果函数里改了一个列表，调用者手里的同名列表也变了，八成就是这个原因。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="14">类型与转换：<code>int()</code>、<code>float()</code>、<code>str()</code></h2>
+    <p data-i="15">Python 的变量不用你声明类型，但每个<b>值</b>是有类型的。类型不同不能直接混算，要转换——转换就是“换一种盒子装同一个意思”。</p>
+    <div class="pbtns" id="castBtns">
+      <button data-e="int('23')">int("23")</button>
+      <button data-e="int(3.9)">int(3.9)</button>
+      <button data-e="float('3.5')">float("3.5")</button>
+      <button data-e="str(5) + 'kg'">str(5) + "kg"</button>
+      <button data-e="int('abc')">int("abc")</button>
+    </div>
+    <div class="code" id="castOut" style="min-height:110px">&gt;&gt;&gt; <span class="cm">（点按钮看结果，最后一个故意报错）</span></div>
+    <p data-i="16">注意两个细节：<code>int(3.9)</code> 是<b>砍掉</b>小数（得 3，不是四舍五入）；<code>int("abc")</code> 会 <b>ValueError</b>，因为文字里没有数字。串口发来的传感器数据是文字，所以第一件事往往是 <code>float(text)</code>。</p>
+    <div class="why" data-i="17">读传感器时你会写：<code>temp = float(line.strip())</code>——把收到的字符串变成数字，才能做运算和画图。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="18">f-string：把变量嵌进句子里</h2>
+    <p data-i="19">打印结果时，最常用的是 <code>f"..."</code>：字符串前面加个 f，里面用 <code>{}</code> 把变量或表达式放进去，Python 会当场算好再拼成一句话。</p>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 260"></svg>
+      <figcaption data-i="20"><span>拖动滑块改变 temp</span><span>图中显示：<b>f-string 的原文与输出</b></span></figcaption>
+    </figure>
+    <div class="ctrls">
+      <div class="ctrl">temp <input type="range" id="temp" min="0" max="40" step="0.5" value="23.5"><span class="val" id="tempVal">23.5</span></div>
+    </div>
+    <div class="code" id="fstrCode">print(f"现在温度 {temp} 度")</div>
+    <div class="why" data-i="21"><code>{temp}</code> 不只是能放变量，还能放算式：<code>f"{temp:.1f}"</code> 保留 1 位小数，<code>f"{temp*9/5+32:.1f}°F"</code> 当场换算成华氏度。这是 Python 打印最省事的方式。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="22">起名字的规矩（以及为什么重要）</h2>
+    <ul>
+      <li data-i="23">只能用字母、数字、下划线，<b>不能以数字开头</b>：<code>motor1</code> 可以，<code>1motor</code> 不行。</li>
+      <li data-i="24">区分大小写：<code>Temp</code> 和 <code>temp</code> 是两个不同的名字。</li>
+      <li data-i="25">不能用关键字：<code>for</code>、<code>if</code>、<code>class</code>、<code>import</code> 等。</li>
+      <li data-i="26">习惯：<b>小写 + 下划线</b>（<code>motor_speed</code>、<code>left_angle</code>），让名字说出里面装什么。</li>
+    </ul>
+    <div class="why" data-i="27">机器人项目里变量很多，<code>a</code>、<code>b</code>、<code>c1</code> 这种名字两周后你自己都看不懂。用 <code>left_motor_pwm</code>、<code>imu_yaw</code> 这种名字，是专业和业余的分界线。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="28">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="29"><code>b = a</code> 不是复制</span><span class="cx" data-i="30">对列表、字典、numpy 数组这类“可变对象”，<code>b = a</code> 只是多了一张标签；想独立一份用 <code>b = a.copy()</code>（或 <code>a[:]</code>）。</span></div>
+      <div class="card warn"><span class="ct" data-i="31"><code>int(3.9)</code> 是 3，不是 4</span><span class="cx" data-i="32">转换是“砍掉”小数，不是四舍五入；要四舍五入用 <code>round(3.9)</code>。</span></div>
+      <div class="card warn"><span class="ct" data-i="33">变量名别覆盖内置名字</span><span class="cx" data-i="34"><code>list = [1,2]</code>、<code>str = "a"</code> 会把内置类型名盖住，后面用不了 <code>list()</code>。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="35">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="36"><span class="pno">1</span><span class="pt"><code>a=[1,2]; b=a; b.append(3);</code> 之后 a 是什么？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="37"><span class="pno">2</span><span class="pt"><code>int("3.5")</code> 会成功吗？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="38"><span class="pno">3</span><span class="pt"><code>x = "5"; y = x + 1</code> 会发生什么？怎么改？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="39">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-03</div><div class="nn" data-i="40">列表、字典、集合：装很多数据的三种容器</div></div>
+      <a href="../python.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="41">具身智能课程 · Python编程基础 · 第 2 章 / 共 10 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- 01/02 标签模型 ---------- */
+var AL={aItems:[1,2], bItems:null, shared:false, hasB:false};
+var f1=E.fig('f1',{w:660,h:300,state:AL,draw:function(S){
+ var s='';
+ function listCard(x,y,items,fill,stroke,label){
+  var w=210,h=76;
+  var o=E.box(x,y,w,h,fill,stroke,12);
+  o+=E.txt(x+14,y+24,label,'muted',null,11);
+  for(var i=0;i<items.length;i++){
+   o+=E.box(x+70+i*44,y+34,38,30,'var(--bg-card)','var(--border)',6);
+   o+=E.txt(x+70+i*44+19,y+54,String(items[i]),'pri','middle',13);
+  }
+  if(!items.length)o+=E.txt(x+105,y+54,T('（空）','(null)'),'muted','middle',12);
+  return o;
+ }
+ /* a 的卡片 */
+ var ax=300, ay=40;
+ s+=listCard(ax,ay,S.aItems,'var(--bg-soft)','var(--accent-blue)',T('a → 列表对象（id #1）','a → list object (id #1)'));
+ /* 标签 a */
+ s+=E.box(40,ay+20,70,34,'var(--bg-card)','var(--accent-blue)',17)+E.txt(75,ay+42,'a','a','middle',16);
+ s+=E.arrow(114,ay+37,ax-6,ay+37,'var(--accent-blue)',2);
+ /* b */
+ if(S.hasB){
+  if(S.shared){
+   s+=E.box(40,ay+84,70,34,'var(--bg-card)','var(--accent-teal)',17)+E.txt(75,ay+106,'b','b','middle',16);
+   s+='<path d="M114 '+(ay+101)+' C 200 '+(ay+101)+' 200 '+(ay+80)+' '+(ax-6)+' '+(ay+80)+'" fill="none" stroke="var(--accent-teal)" stroke-width="2"/>';
+   s+=E.txt(ax+220,ay+70,T('← 同一个对象','← same object'),'b',null,11);
+  }else{
+   var bx=300,by=150;
+   s+=listCard(bx,by,S.bItems,'var(--bg-soft)','var(--accent-teal)',T('b → 列表对象（copy，id #2）','b → list object (copy, id #2)'));
+   s+=E.box(40,by+20,70,34,'var(--bg-card)','var(--accent-teal)',17)+E.txt(75,by+42,'b','b','middle',16);
+   s+=E.arrow(114,by+37,bx-6,by+37,'var(--accent-teal)',2);
+  }
+ }
+ s+=E.txt(330,282,S.hasB?(S.shared?T('两张标签贴在同一个列表上：改任何一张，另一个看到的内容也变','Two labels are attached to the same list: change either one, and the content seen by the other one will also change.'):T('b 是独立的一份 copy：改 b 不会影响 a','b is an independent copy: changing b will not affect a')):T('先点上面按钮建立 b','First click the button above to create b'),'muted','middle',13);
+ return s;
+}});
+function alMsg(t){document.getElementById('aliasMsg').innerHTML=t;}
+document.getElementById('al1').addEventListener('click',function(){
+ AL.hasB=true;AL.shared=true;AL.bItems=null;f1.render();
+ alMsg(T('<code>b = a</code>：没有复制列表，只是把标签 b 也贴到同一个列表上（图里两条线指向同一张卡片）。','<code>b = a</code>: The list is not copied, but the label b is also attached to the same list (the two lines in the picture point to the same card).'));
+});
+document.getElementById('al2').addEventListener('click',function(){
+ AL.hasB=true;AL.shared=false;AL.bItems=AL.aItems.slice();f1.render();
+ alMsg(T('<code>b = a.copy()</code>：复制出一份新列表（图里出现第二张卡片），a、b 各自独立。','<code>b = a.copy()</code>: Copy a new list (the second card appears in the picture), a and b are independent.'));
+});
+document.getElementById('al3').addEventListener('click',function(){
+ if(!AL.hasB){alMsg(T('还没有 b，先点 <code>b = a</code> 或 <code>b = a.copy()</code>。','There is no b yet, click <code>b = a</code> or <code>b = a.copy()</code> first.'));return;}
+ if(AL.shared){ AL.aItems.push(3); }
+ else { AL.bItems.push(3); }
+ f1.render();
+ alMsg(AL.shared?T('<code>b.append(3)</code>：b 改的是那个共享列表 → <b>a 也变成 [1, 2, 3]</b>！','<code>b.append(3)</code>: b changes the shared list → <b>a also becomes [1, 2, 3]</b>!'):T('<code>b.append(3)</code>：只改了 b 的副本，a 仍是 [1, 2]。','<code>b.append(3)</code>: Only the copy of b is changed, a is still [1, 2].'));
+});
+document.getElementById('alReset').addEventListener('click',function(){
+ AL.aItems=[1,2];AL.bItems=null;AL.hasB=false;AL.shared=false;f1.render();
+ alMsg(T('已重置：a 指向列表 [1, 2]；b 还不存在。','Reset: a points to list [1, 2]; b does not exist yet.'));
+});
+
+/* ---------- 03 类型转换 ---------- */
+var castOut=document.getElementById('castOut'),clines=[];
+document.querySelectorAll('#castBtns button').forEach(function(b){
+ b.addEventListener('click',function(){
+  document.querySelectorAll('#castBtns button').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');
+  var k=b.dataset.e,out,ok=true;
+  if(k==="int('23')"){out=T('23　（文字 → 整数）','23 (literal → integer)');}
+  else if(k==='int(3.9)'){out=T('3　（砍掉小数，不是四舍五入）','3 (Cut off decimals, not round)');}
+  else if(k==="float('3.5')"){out=T('3.5　（文字 → 小数）','3.5　(text → decimal)');}
+  else if(k==="str(5) + 'kg'"){out=T("'5kg'　（整数 → 文字，然后拼接）","'5kg' (integer → text, then concatenated)");}
+  else {out='<span style="color:var(--accent-rose)">ValueError: invalid literal for int() with base 10: \'abc\'</span>';ok=false;}
+  clines.push({k:k,out:out});
+  castOut.innerHTML=clines.map(function(l){
+   return '<div>&gt;&gt;&gt; '+E.esc(l.k)+'</div><div style="color:var(--accent-teal);padding-left:14px">'+l.out+'</div>';
+  }).join('');
+ });
+});
+
+/* ---------- 04 f-string ---------- */
+var FS={t:23.5};
+var f2=E.fig('f2',{w:660,h:260,state:FS,draw:function(S){
+ var s='';
+ s+=E.box(30,30,600,74,'var(--bg-soft)','var(--border)',12);
+ s+=E.txt(48,60,T('源码：','Source code:'),'muted',null,12);
+ s+=E.txt(100,72,T('print(f"现在温度 {temp} 度")','print(f"The current temperature is {temp} degrees")'),'pri',null,15);
+ s+=E.arrow(330,112,330,140,'var(--text-muted)',2);
+ s+=E.box(30,146,600,80,'var(--bg-card)','var(--accent-amber)',12);
+ s+=E.txt(48,178,T('实际输出：','Actual output:'),'muted',null,12);
+ s+=E.txt(130,196,T('现在温度 ','current temperature')+S.t.toFixed(1)+T(' 度','Spend'),'am',null,20);
+ return s;
+}});
+var tEl=document.getElementById('temp');
+tEl.addEventListener('input',function(){
+ FS.t=+tEl.value; document.getElementById('tempVal').textContent=FS.t.toFixed(1); f2.render();
+ document.getElementById('fstrCode').innerHTML='temp = '+FS.t.toFixed(1)+T('\nprint(f"现在温度 {temp} 度")\nprint(f"华氏 = {temp*9/5+32:.1f}°F")','print(f"Current temperature: {temp} °C")');
+});
+tEl.dispatchEvent(new Event('input'));
+
+/* ---------- 自测 ---------- */
+var ans=[T('<b>[1, 2, 3]</b>：<code>b = a</code> 是同一张列表的两张标签，b.append 改的就是它。','<b>[1, 2, 3]</b>: <code>b = a</code> are two tags of the same list, and b.append changes it.'),
+ T('不会。<code>int("3.5")</code> 报 <b>ValueError</b>：字符串里有小数点，得先 <code>float("3.5")</code> 再 <code>int(...)</code>。','Won\'t. <code>int("3.5")</code> reports <b>ValueError</b>: There is a decimal point in the string, so you must first <code>float("3.5")</code> and then <code>int(...)</code>.'),
+ T('<b>TypeError</b>：字符串和整数不能相加。改成 <code>y = int(x) + 1</code>（得 6）或 <code>y = x + "1"</code>（得 "51"）。','<b>TypeError</b>: Strings and integers cannot be added. Change to <code>y = int(x) + 1</code> (gets 6) or <code>y = x + "1"</code> (gets "51").')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"41": "Embodied Intelligence Course · Python Programming Basics · Chapter 2 / 10 chapters in total", "40": "Lists, dictionaries, and sets: three types of containers that hold a lot of data", "39": "Next chapter", "38": "<span class=\"pno\">3<\/span><span class=\"pt\"><code>x = \"5\"; y = x + 1<\/code> What happens? How to change it? <\/span><span class=\"pn\"><\/span>", "37": "Will <span class=\"pno\">2<\/span><span class=\"pt\"><code>int(\"3.5\")<\/code> succeed? <\/span><span class=\"pn\"><\/span>", "36": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>a=[1,2]; b=a; b.append(3);<\/code> What is a after? <\/span><span class=\"pn\"><\/span>", "35": "Self-test (click to see answers)", "34": "<code>list = [1,2]<\/code>, <code>str = \"a\"<\/code> will cover the built-in type name, and <code>list()<\/code> cannot be used later.", "33": "Variable names override built-in names", "32": "The conversion is \"cutting off\" decimals, not rounding; to round, use <code>round(3.9)<\/code>.", "31": "<code>int(3.9)<\/code> is 3, not 4", "30": "For \"mutable objects\" such as lists, dictionaries, and numpy arrays, <code>b = a<\/code> is just an extra tag; if you want to have a separate tag, use <code>b = a.copy()<\/code> (or <code>a[:]<\/code>).", "29": "<code>b = a<\/code> is not a copy", "28": "The three most common mistakes", "27": "There are many variables in the robot project. You won’t be able to understand names like <code>a<\/code>, <code>b<\/code>, and <code>c1<\/code> after two weeks. Using names like <code>left_motor_pwm<\/code> and <code>imu_yaw<\/code> is the dividing line between professional and amateur.", "26": "Habit: <b>Lowercase + underscore<\/b> (<code>motor_speed<\/code>, <code>left_angle<\/code>) to let the name tell what's inside.", "25": "Keywords cannot be used: <code>for<\/code>, <code>if<\/code>, <code>class<\/code>, <code>import<\/code>, etc.", "24": "Case sensitivity: <code>Temp<\/code> and <code>temp<\/code> are two different names.", "23": "Only letters, numbers, and underscores can be used, <b>cannot start with a number<\/b>: <code>motor1<\/code> is OK, <code>1motor<\/code> is not OK.", "22": "The rules of naming (and why it matters)", "21": "<code>{temp}<\/code> can not only put variables, but also calculation formulas: <code>f\"{temp:.1f}\"<\/code> retains 1 decimal place, <code>f\"{temp*9/5+32:.1f}°F\"<\/code> is converted to Fahrenheit on the spot. This is the easiest way to print in Python.", "20": "<span>Drag the slider to change temp<\/span><span>The picture shows: <b>The original text and output of f-string<\/b><\/span>", "19": "When printing results, the most commonly used one is <code>f\"...\"<\/code>: add an f in front of the string, and use <code>{}<\/code> to put variables or expressions in it. Python will calculate it on the spot and spell it into a sentence.", "18": "f-string: embed variables into sentences", "17": "When reading the sensor, you will write: <code>temp = float(line.strip())<\/code> - to convert the received string into a number before doing calculations and drawing.", "16": "Pay attention to two details: <code>int(3.9)<\/code> <b>cuts<\/b> the decimal (gets 3, not rounded); <code>int(\"abc\")<\/code> will cause <b>ValueError<\/b> because there are no numbers in the text. The sensor data sent from the serial port is text, so the first thing is often <code>float(text)<\/code>.", "15": "Python variables do not require you to declare a type, but each <b>value<\/b> has a type. Different types cannot be mixed directly, they need to be converted - conversion means \"changing a box to contain the same meaning\".", "14": "Types and conversions: <code>int()<\/code>, <code>float()<\/code>, <code>str()<\/code>", "13": "Conclusion: <b><code>b = a<\/code> means \"attach one more label\", and <code>b = a.copy()<\/code> means \"copy a new list\"<\/b>. When writing code in the future, if a list is changed in the function, the list with the same name in the caller's hand will also change. This is probably the reason.", "12": "<span>Label → List Object<\/span><span>The picture shows: <b>Whether a and b point to the same object<\/b><\/span>", "11": "reset", "10": "<b>Try it:<\/b> Click the buttons in order: ① <code>b = a<\/code> (or <code>b = a.copy()<\/code>) ② <code>b.append(3)<\/code>, keep an eye on the list behind the a and b labels.", "9": "If <code>b = a<\/code>, it is not a copy, but <b>pasting the second label b to the object where a is pasted<\/b>. This next step will surprise you:", "8": "Two labels are attached to the same object: what happens?", "7": "Why is Python designed this way? Because everything in Python—numbers, strings, lists, even functions and models—is an “object,” labels can be attached to any object. Understand this, and you will not be confused when you learn \"function parameters\" and \"lists are modified by functions\" later.", "6": "So <code>a = a + 1<\/code> also makes sense in Python: first calculate 6 (a <b>new<\/b> number) on the right, then tear off the label a from 5 and paste it on 6. The old 5 was recycled as no one posted it.", "5": "In C, <code>int a = 5;<\/code> takes a box a and puts 5 in it. In Python, <code>a = 5<\/code> is more like: <b>First make a 5 and then put a label with a on it<\/b>.", "4": "Change from \"box\" to \"label\"", "3": "Recommended 40 minutes · <b>Try it<\/b> for each section Guess before clicking", "2": "In the last chapter you thought of variables as boxes, which is true in C; but in Python it's more accurate to say that <b>names are labels<\/b> attached to values. This difference sounds small, but it explains the most surprising phenomenon in Python - changing b, how come a also changes?", "1": "Variables and names:<br>Python’s variables are not boxes, but “labels”", "0": "FND-03 · Basics of Python Programming · Chapter 2 / 10 chapters in total"};window.__ZH_TITLE = "第2章 变量与名字 · Python编程基础";window.__EN_TITLE = "Chapter 2 Variables and Names · Basics of Python Programming";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

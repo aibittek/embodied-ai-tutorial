@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 强化学习是什么：试错与回报 · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 强化学习是什么：试错与回报 · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 1 章 / 共 12 章</div>
+    <h1>强化学习是什么：试错与回报</h1>
+    <p class="sub">监督学习给你「这一步该怎么做」的标签；强化学习只告诉你「刚才那一步有多好」。它要靠试错找出好策略。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>强化学习和监督学习的关键区别</h2>
+    <p>点「下一步」看智能体与环境的循环：观察→动作→奖励→新状态。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="强化学习是什么：试错与回报"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>没有标准答案，只有「好坏」</h2>
+    <p>RL 五要素：<b>智能体、环境、状态、动作、奖励</b>。与监督学习相比：没有标签只有奖励、数据是自己生成的（非独立同分布）、奖励可能稀疏且延迟。所以 RL 的关键问题是<b>信用分配</b>（哪一步导致了后来的奖励）与<b>探索-利用</b>（试新的还是用已知好的）。</p>
+    <ul><li>明确状态、动作、奖励的定义</li><li>先跑通最简单的环境（多臂老虎机）</li><li>看奖励曲线是否上升</li><li>再上 MDP 与算法</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把奖励当损失：奖励要最大化，损失要最小化（符号别搞反）。</li><li>忽略探索：只走已知路，找不到更优策略。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么说 RL 的数据是「非独立同分布」的？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">数据由当前策略采样，策略变了数据分布就变，前后样本相关。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>强化学习</b> 全课；<b>机器人</b> 的步态与操作控制、<b>人形</b> 的全身策略。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="02-mdp.html">下一讲 · 马尔可夫决策过程（MDP） →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "标签变成「回报」：稀疏、延迟、不告诉你正确答案", "nodes": [{"n": "智能体", "d": "策略 π"}, {"n": "动作 a", "d": "选一个"}, {"n": "环境", "d": "物理/仿真"}, {"n": "状态 s′", "d": "新观测"}, {"n": "奖励 r", "d": "打分"}], "steps": [{"hi": [0, 1], "msg": "① 智能体看状态 s，按策略选动作 a"}, {"hi": [2, 4], "msg": "② 环境给出新状态 s′ 和奖励 r（可能延迟很久）"}, {"hi": [3], "msg": "③ 循环继续：智能体的目标是最大化长期累计回报"}, {"hi": [0], "msg": "④ 学的是策略 π(a|s)，不是「标准答案」"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 What is reinforcement learning: trial and error and reward · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 1 of 12</div>
+    <h1>What is reinforcement learning: trial and error and reward</h1>
+    <p class="sub">Supervised learning gives you a label of "how to do this step"; reinforcement learning only tells you "how good was the step just now". It relies on trial and error to find good strategies.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Key Differences between Reinforcement Learning and Supervised Learning</h2>
+    <p>Click "Next" to see the cycle between the agent and the environment: observation → action → reward → new state.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="What is reinforcement learning: trial and error and reward"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>There is no standard answer, only "good or bad"</h2>
+    <p>Five elements of RL: <b>Agent, environment, state, action, reward</b>. Compared with supervised learning: there are no labels but rewards, the data is self-generated (non-independently identically distributed), and rewards may be sparse and delayed. So the key issues in RL are <b>credit allocation</b> (which step leads to subsequent rewards) and <b>exploration-exploitation</b> (try new ones or use known ones).</p>
+    <ul><li>Clear definitions of status, actions, and rewards</li><li>Run through the simplest environment first (multi-armed bandit machine)</li><li>See if the reward curve rises</li><li>Let’s talk about MDP and algorithms</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat rewards as losses: rewards should be maximized and losses should be minimized (don’t reverse the signs).</li><li>Ignore exploration: just follow the known path and cannot find a better strategy.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is it said that RL data is "non-independently identically distributed"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The data is sampled by the current strategy. When the strategy changes, the data distribution changes, and the previous and later samples are related.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Reinforcement Learning</b> full course; <b>Robot</b> gait and operation control, <b>Humanoid</b> whole-body strategy.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="02-mdp.html">Next · Markov Decision Process (MDP) →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Labels become \"rewards\": sparse, delayed, not telling you the correct answer", "nodes": [{"n": "agent", "d": "Strategy π"}, {"n": "Action a", "d": "choose one"}, {"n": "environment", "d": "Physics/Simulation"}, {"n": "state s′", "d": "new observations"}, {"n": "reward r", "d": "Score"}], "steps": [{"hi": [0, 1], "msg": "① The agent looks at the state s and selects action a according to the strategy"}, {"hi": [2, 4], "msg": "② The environment gives a new state s′ and reward r (may be delayed for a long time)"}, {"hi": [3], "msg": "③ The cycle continues: the agent’s goal is to maximize the long-term cumulative return"}, {"hi": [0], "msg": "④ What you learn is the strategy π(a|s), not the \"standard answer\""}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

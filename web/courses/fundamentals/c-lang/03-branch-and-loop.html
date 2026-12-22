@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 判断与循环 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-02 · C语言基础 · 第 3 章 / 共 12 章</div>
+    <h1 data-i="1">判断与循环：<br>让程序会“选”，也会“重复”</h1>
+    <p class="sub" data-i="2">上一章程序只会从上往下一条条执行。可现实里的控制程序必须会两件事：<b>如果太热就开风扇</b>（选择），以及 <b>每 1 毫秒测一次直到永远</b>（循环）。这一章把这两个“让程序有脑子”的工具讲透。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">程序需要“看情况走不同的路”</h2>
+    <p data-i="5">上一章的程序是一条直路：第 1 行 → 第 2 行 → 第 3 行。但「温度超过 30 度就打开风扇」没法写成一条直路，因为要不要开，取决于温度。于是就有了 <code>if</code>：</p>
+    <div class="code"><span class="kw">if</span> (temp &gt; 30) {
+    fan = 1;   <span class="cm">// 条件成立：走这条</span>
+} <span class="kw">else</span> {
+    fan = 0;   <span class="cm">// 条件不成立：走这条</span>
+}</div>
+    <div class="try" data-i="6"><b>试一试：</b>拖动温度滑块，看条件 <code>temp &gt; 30</code> 是真是假、程序走了哪条分支、风扇状态怎么变。</div>
+    <div class="ctrls">
+      <div class="ctrl">温度 temp <input type="range" id="t" min="0" max="50" step="1" value="22"><span class="val" id="tv">22°C</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="7"><span>拖动温度</span><span>图中显示：<b>条件真假 + 走的分支</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">比较与逻辑：条件怎么写</h2>
+    <p data-i="9">括号里的 <code>temp &gt; 30</code> 就叫<b>条件表达式</b>，它的结果只有「真（1）」或「假（0）」。常用的比较符：</p>
+    <ul>
+      <li data-i="10"><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>：大于、小于、大于等于、小于等于。</li>
+      <li data-i="11"><code>==</code>：<b>判断相等</b>（注意是两个等号！一个 <code>=</code> 是赋值）。</li>
+      <li data-i="12"><code>!=</code>：不等于。</li>
+      <li data-i="13"><code>&amp;&amp;</code> 并且、<code>||</code> 或者、<code>!</code> 取反：把多个条件组合起来。</li>
+    </ul>
+    <div class="fml" data-i="14"><span class="kw">if</span> (temp &gt; 30 &amp;&amp; fan == 0) { … }<i>读作：温度大于 30 并且 风扇当前是关着的</i></div>
+    <div class="try" data-i="15"><b>试一试：</b>想一想下面这行会怎样——<code>if (x = 5)</code>（只有一个等号）。它会把 5 赋给 x，并且条件永远为真！这就是为什么编译器见到这类写法会给你警告。</div>
+    <div class="why" data-i="16">初学者 90% 的“条件怎么永远成立/永远不成立”的 bug，都是把 <code>==</code> 写成了 <code>=</code>。看到一个 <code>if</code> 里只有等号，立刻警觉。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="17">循环：让机器重复做事（for）</h2>
+    <p data-i="18">「把 1 到 n 加起来」要是没循环，得写 n 行。有了 <code>for</code>，三行就够：</p>
+    <div class="code"><span class="kw">int</span> sum = 0;
+<span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= n; i++) {
+    sum = sum + i;      <span class="cm">// 每一轮把当前的 i 加到 sum</span>
+}</div>
+    <p data-i="19"><code>for</code> 的三个部分分别是：<b>从哪开始</b>（i=1）、<b>什么时候继续</b>（i&lt;=n）、<b>每轮之后怎么做</b>（i++ 就是加 1）。下面一步步执行给你看：</p>
+    <div class="try" data-i="20"><b>试一试：</b>先设 n=5，点「下一步」一步步走完，看 i 与 sum 怎么变；走完后再设 n=10 看结果是不是 55。</div>
+    <div class="ctrls">
+      <div class="ctrl">n <input type="range" id="n" min="1" max="10" step="1" value="5"><span class="val" id="nv">5</span></div>
+    </div>
+    <div class="pbtns">
+      <button id="step" class="pri" data-i="21">下一步 ▶</button>
+      <button id="auto" data-i="22">自动跑完</button>
+      <button id="reset" data-i="23">重置</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="24"><span>单步执行 for 循环</span><span>图中显示：<b>当前 i 与累加结果 sum</b></span></figcaption>
+    </figure>
+    <div class="fb" id="loopMsg">点「下一步」开始执行。</div>
+    <div class="why" data-i="25"><code>i++</code> 读作「i 自增 1」，等价于 <code>i = i + 1</code>。为什么从 0 开始写常见？因为 C 的数组下标从 0 开始——第 5 章你会看到 <code>for (i=0; i&lt;5; i++)</code> 是标准写法。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="26">while 与 break：不知道要循环多少次的时候</h2>
+    <p data-i="27"><code>for</code> 适合「知道次数」的循环；<code>while</code> 适合「不知道次数，只知道条件」的循环——比如「一直等到按键按下」：</p>
+    <div class="code"><span class="kw">while</span> (key == 0) {
+    <span class="cm">// 什么都没按：原地等（真实程序里会顺手做点别的或睡眠）</span>
+}
+<span class="cm">// 走到这里说明按键被按了</span></div>
+    <p data-i="28">有时循环中途要跳出去，用 <code>break</code>（直接结束整个循环）或 <code>continue</code>（跳过这一轮、进入下一轮）：</p>
+    <div class="code"><span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 100; i++) {
+    <span class="kw">if</span> (is_button_pressed()) <span class="kw">break</span>;   <span class="cm">// 一按到就跳出</span>
+    <span class="kw">if</span> (i % 2 == 0) <span class="kw">continue</span>;        <span class="cm">// 偶数轮跳过后面</span>
+    <span class="cm">// …只处理奇数轮…</span>
+}</div>
+    <div class="why" data-i="29">单片机的 <code>main()</code> 里通常有一个 <code>while (1) { … }</code> 死循环——程序永远不结束，每一圈读一次传感器、算一次控制量、输出一次 PWM。这就是「主循环」，从 Lab1 开始你会天天写它。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="30">合起来：一个按键控制 LED 翻转的真实小例子</h2>
+    <div class="code"><span class="kw">int</span> led = 0;
+<span class="kw">int</span> last_key = 0;                <span class="cm">// 上一轮按键状态（记住历史）</span>
+
+<span class="kw">while</span> (1) {                      <span class="cm">// 主循环，永远跑</span>
+    <span class="kw">int</span> key = read_key();        <span class="cm">// 1 = 按下，0 = 松开</span>
+    <span class="kw">if</span> (key == 1 &amp;&amp; last_key == 0) {   <span class="cm">// 只在“刚按下”的那一瞬间触发</span>
+        led = !led;              <span class="cm">// 翻转 0↔1</span>
+        set_led(led);
+    }
+    last_key = key;              <span class="cm">// 记住这一轮的状态，供下一轮比较</span>
+    delay_ms(10);                <span class="cm">// 每 10ms 循环一次</span>
+}</div>
+    <p data-i="31">读法：<b>判断 + 循环 + 变量记住历史</b>，三样东西凑出了「按一下灯亮、再按一下灯灭」。这正是后面「桌面机器人按键交互」「平衡车模式切换」的基本套路。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="32">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="33"><code>if (x = 5)</code> 不是比较</span><span class="cx" data-i="34">一个等号是赋值，条件永远为真。判等要写 <code>==</code>；为避免手滑，有人写 <code>if (5 == x)</code>。</span></div>
+      <div class="card warn"><span class="ct" data-i="35"><code>for (i=0; i&lt;=n; i++)</code> 会多跑一次</span><span class="cx" data-i="36">“小于等于”会让循环多执行一轮。想跑 n 次通常写 <code>i &lt; n</code> 或从 0 到 n-1。</span></div>
+      <div class="card warn"><span class="ct" data-i="37">循环条件写错会死循环</span><span class="cx" data-i="38"><code>while (i &lt; n)</code> 里忘了 <code>i++</code>，程序就永远卡在那里——单片机表现为“死机”。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="39">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="40"><span class="pno">1</span><span class="pt"><code>for (int i=0;i&lt;5;i++)</code> 里 i 依次取哪些值？循环跑几次？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="41"><span class="pno">2</span><span class="pt"><code>if (temp &lt;= 30)</code> 当 temp=30 时走 if 还是 else？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="42"><span class="pno">3</span><span class="pt"><code>break</code> 和 <code>continue</code> 的区别？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="43">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-04</div><div class="nn" data-i="44">函数：把一段工作打包（参数、返回值、作用域）</div></div>
+      <a href="../c-lang.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="45">具身智能课程 · C语言基础 · 第 3 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 if/else 分支 ---------- */
+var IF={t:22};
+var f1=E.fig('f1',{w:660,h:300,state:IF,draw:function(S){
+ var on=S.t>30, s='';
+ s+=E.txt(24,28,T('条件：temp > 30','Condition: temp > 30'),'muted',null,12.5);
+ /* 条件框 */
+ s+=E.box(240,48,180,44,on?'var(--bg-tint)':'var(--bg-soft)',on?'var(--accent-teal)':'var(--border)',10);
+ s+=E.txt(330,76,'temp('+S.t+') > 30 ?','pri','middle',13);
+ /* 两个分支 */
+ s+=E.poly([[330,92],[330,120]],'var(--text-muted)',1.8);
+ s+=E.line(190,120,470,120,'var(--text-muted)',1.8);
+ s+=E.line(190,120,190,146,'var(--text-muted)',1.8)+E.line(470,120,470,146,'var(--text-muted)',1.8);
+ s+=E.box(90,146,200,50,on?'var(--bg-tint)':'var(--bg-soft)',on?'var(--accent-teal)':'var(--border)',10);
+ s+=E.txt(190,166,on?T('✔ 走这里','✔ Go here'):T('（不走）','(not leaving)'),'muted','middle',11);
+ s+=E.txt(190,184,T('fan = 1（开风扇）','fan = 1 (turn on the fan)'),'pri','middle',12.5);
+ s+=E.box(370,146,200,50,!on?'var(--bg-tint)':'var(--bg-soft)',!on?'var(--accent-teal)':'var(--border)',10);
+ s+=E.txt(470,166,!on?T('✔ 走这里','✔ Go here'):T('（不走）','(not leaving)'),'muted','middle',11);
+ s+=E.txt(470,184,T('fan = 0（关风扇）','fan = 0 (turn off the fan)'),'pri','middle',12.5);
+ s+=E.line(190,196,190,220,'var(--text-muted)',1.6)+E.line(470,196,470,220,'var(--text-muted)',1.6);
+ s+=E.line(190,220,470,220,'var(--text-muted)',1.6)+E.line(330,220,330,238,'var(--text-muted)',1.6);
+ /* 结果 */
+ s+=E.box(230,238,200,44,on?'var(--bg-tint)':'var(--bg-soft)',on?'var(--accent-amber)':'var(--border)',10);
+ s+=E.txt(330,266,'fan = '+(on?'1':'0'),on?'am':'muted','middle',16);
+ return s;
+}});
+function upd1(){
+ IF.t=+document.getElementById('t').value;
+ document.getElementById('tv').textContent=IF.t+'°C';
+ document.getElementById('r1').innerHTML='<span class="chip">temp = <b>'+IF.t+'°C</b></span>'+
+  '<span class="chip '+(IF.t>30?'t':'')+'">temp &gt; 30 → <b>'+(IF.t>30?T('真（1）','True(1)'):T('假（0）','false(0)'))+'</b></span>'+
+  '<span class="chip am">fan = <b>'+(IF.t>30?T('1 开','1 open'):T('0 关','0 off'))+'</b></span>';
+ f1.render();
+}
+document.getElementById('t').addEventListener('input',upd1);
+upd1();
+
+/* ---------- f2 for 循环单步 ---------- */
+var LP={n:5,i:0,sum:0,running:false};
+var f2=E.fig('f2',{w:660,h:300,state:LP,draw:function(S){
+ var s='';
+ s+=E.txt(24,28,'int sum = 0 ;　for (int i = 1; i <= '+S.n+'; i++)　sum = sum + i ;','muted',null,11.5);
+ /* i 与 sum 两个盒子 */
+ s+=E.box(40,50,180,74,S.i? 'var(--bg-tint)':'var(--bg-soft)','var(--accent-blue)',12);
+ s+=E.txt(56,74,T('i（当前轮次）','i (current round)'),'muted',null,11);
+ s+=E.txt(200,110,S.i>S.n?T('结束','Finish'):(S.i?String(S.i):'—'),'a','end',22);
+ s+=E.box(250,50,180,74,'var(--bg-soft)','var(--accent-teal)',12);
+ s+=E.txt(266,74,T('sum（累加结果）','sum (accumulated result)'),'muted',null,11);
+ s+=E.txt(410,110,String(S.sum),'b','end',28);
+ /* 判定条件 */
+ var cond=S.i<=S.n;
+ s+=E.box(460,50,170,74,cond?'var(--bg-tint)':'var(--bg-soft)',cond?'var(--accent-teal)':'var(--border)',12);
+ s+=E.txt(545,76,'i <= '+S.n+' ?','muted','middle',11.5);
+ s+=E.txt(545,106,cond?T('真 → 进循环','true → enter loop'):T('假 → 退出','false → exit'),cond?'b':'muted','middle',13);
+ /* 轨迹条 */
+ s+=E.txt(40,160,T('循环轨迹：','Loop track:'),'muted',null,11.5);
+ for(var k=1;k<=S.n;k++){
+  var done=k<=S.i, x=40+(k-1)*56;
+  s+=E.box(x,174,46,44,done?'var(--bg-tint)':'var(--bg-soft)',done?'var(--accent-blue)':'var(--border)',8);
+  s+=E.txt(x+23,192,'i='+k,'pri','middle',11);
+  var acc=0; for(var j=1;j<=Math.min(k,S.i);j++)acc+=j;
+  s+=E.txt(x+23,210,'s='+acc,done?'a':'muted','middle',11);
+ }
+ s+=E.txt(40,252,S.i>S.n?T('循环结束：sum = 1+2+…+','End of loop: sum = 1+2+…+')+S.n+' = '+S.sum:T('点「下一步」执行一轮：i 取 ','Click "Next" to execute one round: i takes')+Math.min(S.i+1,S.n)+T('，sum 加上它',', sum plus it'),S.i>S.n?'t':'muted',null,13);
+ return s;
+}});
+function loopMsg(){
+ var m=document.getElementById('loopMsg');
+ if(LP.i>LP.n){ m.innerHTML=T('循环结束：<b>sum = ','End of loop:<b>sum =')+LP.sum+T('</b>。判断 i<=n 不成立，退出循环。','</b>. Determine if i<=n is not true and exit the loop.'); return; }
+ m.innerHTML=T('第 ','No.')+LP.i+T(' 轮：i=','Wheel: i=')+LP.i+'，sum = '+LP.sum+'。';
+}
+document.getElementById('step').addEventListener('click',function(){
+ if(LP.running)return;
+ if(LP.i>=LP.n){ document.getElementById('loopMsg').textContent=T('已经跑完了，点「重置」再来。','The run has finished, click "Reset" and try again.'); return; }
+ LP.i++; LP.sum+=LP.i; f2.render(); loopMsg();
+ if(LP.i>=LP.n){ LP.i=LP.n+1; f2.render(); loopMsg(); }
+});
+document.getElementById('auto').addEventListener('click',function(){
+ if(LP.running||LP.i>=LP.n){return;}
+ LP.running=true;
+ var timer=setInterval(function(){
+  if(LP.i>=LP.n){ clearInterval(timer); LP.i=LP.n+1; LP.running=false; f2.render(); loopMsg(); return; }
+  LP.i++; LP.sum+=LP.i; f2.render(); loopMsg();
+ },420);
+});
+document.getElementById('reset').addEventListener('click',function(){
+ LP.i=0;LP.sum=0;LP.running=false;f2.render();
+ document.getElementById('loopMsg').textContent=T('已重置。点「下一步」开始执行。','Reset. Click "Next" to start execution.');
+});
+document.getElementById('n').addEventListener('input',function(e){
+ LP.n=+e.target.value; LP.i=0;LP.sum=0;LP.running=false;
+ document.getElementById('nv').textContent=LP.n; f2.render();
+ document.getElementById('loopMsg').textContent=T('n 改为 ','n changed to')+LP.n+T('，循环已重置。',', the loop has been reset.');
+});
+
+/* 自测 */
+var ans=[T('i 依次是 <b>0, 1, 2, 3, 4</b>，循环跑 <b>5 次</b>（i=5 时条件不成立就退出了）。','i is <b>0, 1, 2, 3, 4</b> in sequence, and the loop runs <b>5 times</b> (it exits if the condition is not true when i=5).'),
+ T('temp=30 时 30&lt;=30 成立，走 <b>if 分支</b>。注意 &lt;= 包含等于。','When temp=30, 30&lt;=30 holds, so the <b>if branch</b> runs. Note that &lt;= includes equality.'),
+ T('<code>break</code> 直接<b>结束整个循环</b>；<code>continue</code> 只是<b>跳过本轮剩下的语句</b>，继续下一轮。','<code>break</code> directly <b>ends the entire loop</b>; <code>continue</code> just <b>skips the remaining statements of this round</b> and continues to the next round.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"45": "Embodied Intelligence Course · C Language Basics · Chapter 3 / 12 chapters in total", "44": "Function: Package a piece of work (parameters, return value, scope)", "43": "Next chapter", "42": "<span class=\"pno\">3<\/span><span class=\"pt\">What is the difference between <code>break<\/code> and <code>continue<\/code>? <\/span><span class=\"pn\"><\/span>", "41": "<span class=\"pno\">2<\/span><span class=\"pt\"><code>if (temp <= 30)<\/code> When temp=30, do if or else? <\/span><span class=\"pn\"><\/span>", "40": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>For (int i=0;i<5;i++)<\/code> What values ​​does i take in sequence? How many cycles do you run? <\/span><span class=\"pn\"><\/span>", "39": "Self-test (click to see answers)", "38": "If <code>i++<\/code> is forgotten in <code>while (i < n)<\/code>, the program will always be stuck there - the microcontroller will \"crash\".", "37": "If the loop condition is written incorrectly, it will cause an infinite loop.", "36": "\"Less than or equal to\" will cause the loop to execute one more round. If you want to run n times, you usually write <code>i < n<\/code> or from 0 to n-1.", "35": "<code>for (i=0; i<=n; i++)<\/code> will run one more time", "34": "An equal sign is an assignment, and the condition is always true. When judging, you should write <code>==<\/code>; to avoid slippery hands, some people write <code>if (5 == x)<\/code>.", "33": "<code>if (x = 5)<\/code> is not a comparison", "32": "The three most common mistakes", "31": "How to read: <b>Judgment + Loop + Variable to remember history<\/b>, three things come together to \"click once to turn on the light, click again to turn off the light\". This is exactly the basic routine of \"desktop robot button interaction\" and \"balancing car mode switching\" later.", "30": "Put it all together: a small real-life example of button-controlled LED flipping", "29": "There is usually an infinite loop of <code>while (1) { … }<\/code> in the <code>main()<\/code> of the microcontroller - the program never ends. It reads the sensor once, calculates the control amount, and outputs PWM once every circle. This is the \"main loop\", and you will write it every day starting from Lab1.", "28": "Sometimes you want to jump out of a loop, use <code>break<\/code> (to end the entire loop directly) or <code>continue<\/code> (to skip this round and enter the next round):", "27": "<code>for<\/code> is suitable for loops that \"know the number of times\"; <code>while<\/code> is suitable for loops that \"don't know the number of times, only know the conditions\" - such as \"wait until the button is pressed\":", "26": "while and break: when you don’t know how many times to loop", "25": "<code>i++<\/code> is read as \"i increments by 1\", which is equivalent to <code>i = i + 1<\/code>. Why does writing common start from 0? Because array subscripts in C start at 0 - you'll see in Chapter 5 that <code>for (i=0; i<5; i++)<\/code> is standard.", "24": "<span>Single-step execution of for loop<\/span><span>The picture shows: <b>The current i and the accumulated result sum<\/b><\/span>", "23": "reset", "22": "Automatically finished", "21": "Next ▶", "20": "<b>Try it:<\/b> First set n=5, click \"Next\" to complete it step by step, and see how i and sum change; after completing the process, set n=10 and see if the result is 55.", "19": "The three parts of <code>for<\/code> are: <b>Where to start<\/b> (i=1), <b>When to continue<\/b> (i<=n), and <b>What to do after each round<\/b> (i++ means adding 1). The following is a step-by-step implementation for you to see:", "18": "\"Add 1 to n\" would take n lines if there was no loop. With <code>for<\/code>, three lines are enough:", "17": "Loop: Let the machine do something repeatedly (for)", "16": "90% of beginners’ bugs about “how do conditions always hold/never hold true” are caused by writing <code>==<\/code> into <code>=<\/code>. If you see an <code>if<\/code> with only an equal sign in it, be alert immediately.", "15": "<b>Try this:<\/b> Consider what the following line would look like - <code>if (x = 5)<\/code> (only one equal sign). It will assign 5 to x and the condition will always be true! This is why the compiler will give you a warning when seeing this kind of writing.", "14": "<span class=\"kw\">if<\/span> (temp > 30 && fan == 0) { … }<i>Reads: The temperature is greater than 30 and the fan is currently off<\/i>", "13": "<code>&&<\/code> and, <code>||<\/code> or, <code>!<\/code> Negation: combine multiple conditions.", "12": "<code>!=<\/code>: Not equal.", "11": "<code>==<\/code>: <b>Judge equality<\/b> (note the two equal signs! One <code>=<\/code> is assignment).", "10": "<code>><\/code> <code><<\/code> <code>>=<\/code> <code><=<\/code>: greater than, less than, greater than or equal to, less than or equal to.", "9": "The <code>temp > 30<\/code> in the brackets is called a <b>conditional expression<\/b>, and its result is only \"true (1)\" or \"false (0)\". Commonly used comparison operators:", "8": "Comparison and logic: how to write conditions", "7": "<span>Drag temperature<\/span><span>The picture shows: <b>Condition true and false + branch taken<\/b><\/span>", "6": "<b>Try it:<\/b> Drag the temperature slider to see whether the condition <code>temp > 30<\/code> is true or false, which branch the program takes, and how the fan status changes.", "5": "The program in the previous chapter was a straight path: line 1 → line 2 → line 3. But \"turn on the fan when the temperature exceeds 30 degrees\" cannot be written as a straight line, because whether to turn it on or not depends on the temperature. So there is <code>if<\/code>:", "4": "Programs need to \"take different paths depending on the situation\"", "3": "Recommended 45 minutes · <b>Give it a try<\/b> Get started", "2": "The program in the previous chapter will only be executed one by one from top to bottom. But in reality, the control program must know two things: <b>Turn on the fan if it's too hot<\/b> (selection), and <b>Test every 1 millisecond forever<\/b> (loop). This chapter explains thoroughly these two tools for \"making programs have brains\".", "1": "Judgment and looping:<br>Let the program be able to \"select\" and \"repeat\"", "0": "FND-02 · Basics of C Language · Chapter 3 / 12 chapters in total"};window.__ZH_TITLE = "第3章 判断与循环 · C语言基础";window.__EN_TITLE = "Chapter 3 Judgment and Loop · Basics of C Language";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

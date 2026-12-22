@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 机械结构与综合项目：把机器人造出来 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 机械结构与综合项目：把机器人造出来 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 12 章 / 共 12 章</div>
+    <h1>机械结构与综合项目：把机器人造出来</h1>
+    <p class="sub">前面都是数学，最后回到铁：一个关节要多大扭矩、多快、能不能承受负载，决定了选什么电机、什么减速器、什么轴承。这一讲把结构选型的链条走一遍。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>扭矩、转速、减速比三者怎么互相牵制</h2>
+    <p>点「下一步」看选型链条：任务需求 → 所需扭矩与转速 → 减速比 → 电机与驱动 → 结构（轴承/材料/强度 FEA）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="机械结构与综合项目：把机器人造出来"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从「要多大扭矩」倒推「选什么减速器」</h2>
+    <p>机械设计的取舍三角：<b>扭矩大</b>（减速比大）、<b>转速高</b>（减速比小）、<b>精度高</b>（背隙小、刚度高）三者难同时满足。常用策略是「电机高速 + 减速器换扭矩」：直流电机几千转、几牛米，经 1:50 谐波减速器变成几十转、几十牛米。选型还要看<b>背隙</b>（影响定位精度）、<b>负载惯量比</b>（影响稳定性）与<b>轴承/连杆刚度</b>（影响 FEA 变形）。</p>
+    <ul><li>先算静态（举着）+ 动态（加速）两笔力矩，取较大者并留余量</li><li>选减速比：让电机的额定转速对应到关节目标最快转速</li><li>校核背隙与刚度是否满足精度</li><li>画 SolidWorks 模型、做 FEA 看最大应力与变形，再定轴承与材料</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只照扭矩选型：忽略转速与背隙，最后动不快或定位不准。</li><li>不校核惯量比：负载惯量远大于电机惯量时系统会振荡，调 PID 也调不好。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>电机额定 3000rpm、1N·m，经 1:50 减速器后，关节最大转速与理论扭矩约是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">转速 3000/50=<b>60rpm</b>，扭矩约 1×50=<b>50N·m</b>（未计效率与背隙）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形陪伴机器人</b> 的关节模组与本体结构、<b>智能机械臂小车</b> 的臂体与夹爪、<b>机器人驱动与控制</b> 的关节选型。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-trajectory-force-wbc.html">← 上一讲 · 轨迹规划、力控与全身控制</a><a class="btn" href="../robotics.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "减速比越大扭矩越大、转速越低——这就是取舍", "nodes": [{"n": "任务需求", "d": "负载·速度·精度"}, {"n": "扭矩/转速", "d": "τ = mgl 等"}, {"n": "减速比 i", "d": "扭矩 ×i，转速 ÷i"}, {"n": "电机选型", "d": "功率/电流"}, {"n": "结构与FEA", "d": "轴承/刚度"}], "steps": [{"hi": [0], "msg": "① 从任务开始：要托多重、走多快、定位精度多少"}, {"hi": [1], "msg": "② 估算关节需求：力矩（含重力+加速）与最高转速"}, {"hi": [2], "msg": "③ 定减速比 i：把电机的高转速换成大力矩（谐波/A1 行星减速器）"}, {"hi": [3], "msg": "④ 按「扭矩×转速」算功率，选电机与驱动器（还要留 1.5~2 倍余量）"}, {"hi": [4], "msg": "⑤ 结构校核：轴承承受径向/轴向力、连杆刚度、用 FEA 看应力与变形"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Mechanical Structures and Integrated Projects: Building the Robot · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 12 of 12</div>
+    <h1>Mechanical Structures and Integrated Projects: Building the Robot</h1>
+    <p class="sub">The first part is all mathematics, and finally it comes back to iron: how much torque a joint needs, how fast it is, and whether it can bear the load determines which motor, reducer, and bearing to choose. This lecture walks through the chain of structural selection.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How do torque, speed, and reduction ratio restrain each other?</h2>
+    <p>Click "Next" to see the selection chain: task requirements → required torque and speed → reduction ratio → motor and drive → structure (bearing/material/strength FEA).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Mechanical Structures and Integrated Projects: Building the Robot"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>From "how much torque is needed" work backwards to "which reducer to choose"</h2>
+    <p>The trade-off triangle of mechanical design: <b>High torque</b> (large reduction ratio), <b>High speed</b> (small reduction ratio), <b>High precision</b> (small backlash, high stiffness) are difficult to satisfy at the same time. A commonly used strategy is "motor high speed + reducer for torque": the DC motor's thousands of revolutions and several Nm are transformed into tens of revolutions and tens of Nm by the 1:50 harmonic reducer. Selection also depends on <b>backlash</b> (affects positioning accuracy), <b>load inertia ratio</b> (affects stability) and <b>bearing/connecting rod stiffness</b> (affects FEA deformation).</p>
+    <ul><li>Calculate the static (lifting) + dynamic (accelerating) torques first, take the larger one and leave a margin</li><li>Select the reduction ratio: let the motor’s rated speed correspond to the joint’s target fastest speed</li><li>Check whether the backlash and stiffness meet the accuracy</li><li>Draw a SolidWorks model, do FEA to see the maximum stress and deformation, and then determine the bearing and material.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Select according to torque only: ignore speed and backlash, and end up not moving fast or positioning inaccurately.</li><li>Not checking the inertia ratio: when the load inertia is much larger than the motor inertia, the system will oscillate and the PID cannot be adjusted well.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The motor is rated at 3000rpm, 1N·m, and after passing through a 1:50 reducer, what is the approximate maximum speed and theoretical torque of the joint?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Rotation speed 3000/50=<b>60rpm</b>, torque about 1×50=<b>50N·m</b> (not counting efficiency and backlash).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The joint module and body structure of <b>humanoid companion robot</b>, the arm body and gripper of <b>intelligent robotic arm car</b>, and the joint selection of <b>robot drive and control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-trajectory-force-wbc.html">← Previous · Trajectory planning, force control and whole body control</a><a class="btn" href="../robotics.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The larger the reduction ratio, the greater the torque and the lower the speed - this is the trade-off", "nodes": [{"n": "Mission requirements", "d": "Load·Speed·Accuracy"}, {"n": "Torque/speed", "d": "τ = mgl etc."}, {"n": "Reduction ratio i", "d": "Torque ×i, speed ÷i"}, {"n": "Motor selection", "d": "Power/Current"}, {"n": "Structure and FEA", "d": "Bearing/stiffness"}], "steps": [{"hi": [0], "msg": "① Start with the task: how much weight should be carried, how fast should it go, and how accurate should the positioning be?"}, {"hi": [1], "msg": "② Estimate joint requirements: torque (including gravity + acceleration) and maximum speed"}, {"hi": [2], "msg": "③ Fixed reduction ratio i: convert the high speed of the motor into a large torque (harmonic/A1 planetary reducer)"}, {"hi": [3], "msg": "④ Calculate the power according to \"torque × speed\" and select the motor and driver (leave 1.5~2 times margin)"}, {"hi": [4], "msg": "⑤ Structural check: Bearings bear radial/axial force, connecting rod stiffness, use FEA to see stress and deformation"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

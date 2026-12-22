@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 雅可比矩阵：关节速度 → 末端速度 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 雅可比矩阵：关节速度 → 末端速度 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 6 章 / 共 12 章</div>
+    <h1>雅可比矩阵：关节速度 → 末端速度</h1>
+    <p class="sub">电机转速有限。手臂在某个姿态下，转一点关节末端走很远；换一个姿态，转同样多末端几乎不动。这个「换算比例」就是雅可比矩阵。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>什么姿态下末端会对某个方向「失灵」</h2>
+    <p>拖两个关节角滑块，看末端位置和右下角 <b>det J</b>。紫色箭头是「只转 θ₁ 时末端瞬时速度的方向」。把 θ₂ 拖到 0（手臂伸直），看提示怎么变。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="雅可比矩阵：关节速度 → 末端速度"></svg>
+      <figcaption><span>把 θ₂ 拖到 0°，观察 det J 掉到 0 附近</span><b id="cap">θ₁=60° θ₂=40°</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>为什么手臂伸直时反而「抬不动」</h2>
+    <p>末端位置是关节角的函数 x = L1cosθ₁ + L2cos(θ₁+θ₂)，对它求偏导就得到<b>雅可比矩阵</b> J = [[−L1s₁−L2s₁₂, −L2s₁₂],[L1c₁+L2c₁₂, L2c₁₂]]。它把关节速度 (θ̇₁,θ̇₂) 线性映射成末端速度 (ẋ,ẏ)：<b>ẋ = J·θ̇</b>。当 |det J|→0 时 J 不可逆，这叫<b>奇异位形</b>——此时末端某个方向的速度无法由关节速度产生（手臂完全伸直时，想再沿手臂方向往外推是不可能的）。工程上用 <b>DLS（阻尼最小二乘）</b>代替直接求逆来避开爆炸的关节速度。</p>
+    <div class="fml">ẋ = J(θ) · θ̇      J = ∂x/∂θ      det J = 0 → 奇异，J⁻¹ 不存在<i>J 随姿态变化：同一个机械臂在不同位置的「换算比例」不同</i></div>
+    <ul><li>写出末端位置对角度的解析式</li><li>逐项求偏导组装 J（2×2 情形就四项）</li><li>算 det J 判断离奇异多远</li><li>用 J⁻¹ 或阻尼最小二乘把末端目标速度换成关节速度</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把雅可比当常数矩阵：它依赖当前关节角，每步都要重算。</li><li>在奇异点附近直接用 J⁻¹：数值爆炸，关节会突然抽搐。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>det J 接近 0 意味着什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">雅可比不可逆，末端在某些方向无法产生速度——即<b>奇异位形</b>，常见于手臂完全伸直或折回。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的轨迹跟踪、力控（雅可比转置把末端力变关节力矩）、<b>机器人技术基础</b> 后续动力学。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-inverse-kinematics.html">← 上一讲 · 逆运动学：末端位置 → 关节角</a><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="07-dynamics-basics.html">下一讲 · 动力学基础：力矩让关节加速 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "jac", "L1": 2, "L2": 1.5, "t1": 60, "t2": 40};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Jacobian matrix: joint velocity → terminal velocity · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 6 of 12</div>
+    <h1>Jacobian matrix: joint velocity → terminal velocity</h1>
+    <p class="sub">The motor speed is limited. In a certain posture of the arm, the end of the joint can be turned a little and it will go a long way; in another posture, the end of the arm can be turned the same amount and barely move. This "conversion ratio" is the Jacobian matrix.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>In what posture will the terminal "fail" in a certain direction?</h2>
+    <p>Drag the two joint angle sliders to see the end position and the lower right corner <b>det J</b>. The purple arrow is "the direction of the terminal instantaneous speed when only turning θ₁". Drag θ₂ to 0 (arm straight) and see how the prompt changes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Jacobian matrix: joint velocity → terminal velocity"></svg>
+      <figcaption><span>Drag θ₂ to 0° and observe that det J drops to near 0</span><b id="cap_en">θ₁=60° θ₂=40°</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Why can’t I lift my arms when I straighten them?</h2>
+    <p>The end position is a function of the joint angle x = L1cosθ₁ + L2cos(θ₁+θ₂). Taking the partial derivative of it, we get <b>Jacobian matrix</b> J = [[−L1s₁−L2s₁₂, −L2s₁₂],[L1c₁+L2c₁₂, L2c₁₂]]. It linearly maps joint velocities (θ̇₁,θ̇₂) to terminal velocities (ẋ,ẏ):<b>ẋ = J·θ̇</b>. When |det J|→0, J is irreversible. This is called a <b>singular configuration</b> - at this time, the speed in a certain direction at the end cannot be generated by the joint speed (when the arm is fully extended, it is impossible to push outward in the direction of the arm). In engineering, <b>DLS (damped least squares)</b> is used instead of direct inversion to avoid explosive joint velocities.</p>
+    <div class="fml">ẋ = J(θ) · θ̇ J = ∂x/∂θ det J = 0 → singular, J⁻¹ does not exist<i>J changes with posture: the "conversion ratio" of the same robotic arm at different positions is different</i></div>
+    <ul><li>Write the analytical expression of the end position versus angle</li><li>Find partial derivatives to assemble J term by term (in the case of 2×2, there are four terms)</li><li>Calculate det J to determine how far it is from the singularity</li><li>Convert terminal target velocity to joint velocity using J⁻¹ or damped least squares</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of the Jacobian as a constant matrix: it depends on the current joint angle and is recalculated at every step.</li><li>Use J⁻¹ directly near the singular point: the value explodes and the joints will suddenly twitch.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does it mean if det J is close to 0?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Jacobi is irreversible, and the end cannot generate speed in certain directions - that is, <b>singular configuration</b>, which is common when the arm is fully extended or folded back.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robot drive and control</b> trajectory tracking, force control (Jacobian transposition converts end force into joint torque), <b>Robot technology basics</b> subsequent dynamics.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-inverse-kinematics.html">← Previous · Inverse kinematics: end position → joint angle</a><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="07-dynamics-basics.html">Next · Basics of dynamics: Torque accelerates joints →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "jac", "L1": 2, "L2": 1.5, "t1": 60, "t2": 40, "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

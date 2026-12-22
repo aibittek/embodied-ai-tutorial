@@ -1,0 +1,870 @@
+{
+ "course": {
+  "slug": "c-lang",
+  "code": "FND-02",
+  "name": "C语言基础",
+  "dir": "fundamentals",
+  "total": 13
+ },
+ "chapters": [
+  {
+   "no": "05",
+   "slug": "arrays-strings",
+   "t": "Arrays and strings: a grid of consecutive numbers",
+   "h2": "The subscript is \"how many steps to take from the 0th cell\"",
+   "hook": "To store readings from 8 sensors, writing 8 variables is too stupid. Arrays arrange numbers of the same type in a row and access them by number - and the number starts from 0, which is the most famous pitfall of C.",
+   "q": "Why does the subscript start from 0 and what happens if it goes out of bounds?",
+   "why": "Arrays of 5 cells <code>int a[5]</code> are placed next to each other in memory. Click \"Next\" to write a value, and then deliberately write the fifth grid to see who it steps on.",
+   "fig": {
+    "k": "steps",
+    "hint": "Subscript 5 no longer belongs to this array",
+    "steps": [
+     {
+      "t": "① int a[5]; apply for 5 int grids, subscript 0..4",
+      "d": {
+       "a[0]": "?",
+       "a[1]": "?",
+       "a[2]": "?",
+       "a[3]": "?",
+       "a[4]": "?",
+       "Cross the line": "-"
+      },
+      "hi": [
+       "a[0]",
+       "a[4]"
+      ]
+     },
+     {
+      "t": "② a[2] = 7; The subscript is \"a few steps from the beginning\"",
+      "d": {
+       "a[0]": "?",
+       "a[1]": "?",
+       "a[2]": 7,
+       "a[3]": "?",
+       "a[4]": "?",
+       "Cross the line": "-"
+      },
+      "hi": [
+       "a[2]"
+      ]
+     },
+     {
+      "t": "③ Traversal: for (i=0;i<5;i++) exactly completes 0..4",
+      "d": {
+       "i": "0→4",
+       "access": "a[i]",
+       "loop condition": "i &lt; 5",
+       "result": "Print 0,?,7,?,?"
+      },
+      "hi": [
+       "i",
+       "loop condition"
+      ]
+     },
+     {
+      "t": "④ Deliberately crossing the boundary: a[5] = 99 is written to the memory behind the array",
+      "d": {
+       "a[5]": "99 (illegal)",
+       "as a result of": "Changed someone else’s variable",
+       "compile": "No error reported",
+       "runtime": "May collapse"
+      },
+      "hi": [
+       "a[5]",
+       "as a result of"
+      ]
+     },
+     {
+      "t": "⑤ The string char s[]=\"Hi\" is actually 3 grids: 'H', 'i', '\\0'",
+      "d": {
+       "s[0]": "'H'",
+       "s[1]": "'i'",
+       "s[2]": "'\\0'",
+       "length": "strlen=2",
+       "Placeholder": "3"
+      },
+      "hi": [
+       "s[2]",
+       "length"
+      ]
+     }
+    ]
+   },
+   "idea": "An array is \"a continuous, same type of memory\", the name is the first address, <code>a[i]</code> is equivalent to <code>*(a+i)</code>. C <b>does not check for out-of-bounds</b>, so the loop condition must be written correctly (<code>i < 5</code> instead of <code>i <= 5</code>). A string is a \"0-terminated char array\". This ending <code>'\\0'</code> is the reason why <code>printf(\"%s\")</code> and <code>strlen</code> can find the end.",
+   "fml": [
+    "a[i]  ≡  *(a + i)         sizeof(a) = 5 * sizeof(int)",
+    "The array name a will degenerate into the address of the first element in most cases; the legal range of the subscript i is 0 to n−1"
+   ],
+   "steps": [
+    "When defining, write the length: <code>int a[5];</code>",
+    "Use <code>for (int i = 0; i < n; i++)</code> to traverse, if <code><</code> is not <code><=</code>",
+    "Leave one bit in the string for <code>'\\0'</code>: <code>char s[6] = \"hello\";</code>",
+    "Use <code>strlen</code> to get the length and <code>strcmp</code> to compare. Do not use <code>==</code>"
+   ],
+   "pit": [
+    "Write <code>for (i = 0; i <= n; i++)</code>: one more grid is visited, which is the most common out-of-bounds situation.",
+    "Put <code>char s[5] = \"hello\"</code>: No space is left for the ending <code>'\\0'</code>, and the subsequent garbled characters will be output together with the printing."
+   ],
+   "quiz": [
+    "What are the legal subscripts for <code>int a[4]</code>? What is <code>a[4]</code>?",
+    "The legal ones are <b>0, 1, 2, 3</b>; <code>a[4]</code> has crossed the boundary and the value is uncertain (it may be another variable)."
+   ],
+   "app": "The sampling buffer and serial port transceiver array of <b>embedded system</b>; the joint array of <b>robot drive and control</b> all start from this lecture."
+  },
+  {
+   "no": "06",
+   "slug": "pointers-address",
+   "t": "Pointer (top): what is the address",
+   "h2": "Variables live in memory, and the house number is the address.",
+   "hook": "Pointers are difficult because no one tells you at the beginning that they actually only do one thing: <b>Save address</b>. First understand \"variable = box + house number\". There is nothing mysterious about pointers.",
+   "q": "What do & and * do respectively?",
+   "why": "Declare <code>int x = 5;</code>, x lives at address 0x1000. Click \"Next\" to see <code>&x</code> to take out the address, <code>int *p = &x</code> to load the address into the pointer, <code>*p = 9</code> and follow the example to change x.",
+   "fig": {
+    "k": "steps",
+    "hint": "& means \"ask for the address\", * means \"go to that address\"",
+    "steps": [
+     {
+      "t": "① int x = 5; x occupies 4 bytes in memory, address 0x1000",
+      "d": {
+       "value of x": 5,
+       "address of x": "0x1000",
+       "p": "undefined"
+      },
+      "hi": [
+       "value of x",
+       "address of x"
+      ]
+     },
+     {
+      "t": "② &x gets the address: get 0x1000 (a number)",
+      "d": {
+       "&amp;x": "0x1000",
+       "x": "5",
+       "p": "undefined"
+      },
+      "hi": [
+       "&amp;x"
+      ]
+     },
+     {
+      "t": "③ int *p = &x; pointer p contains 0x1000, which also has its own address.",
+      "d": {
+       "value in p": "0x1000",
+       "p points to": "x",
+       "p own address": "0x2000"
+      },
+      "hi": [
+       "value in p",
+       "p points to"
+      ]
+     },
+     {
+      "t": "④ *p dereference: follow 0x1000 to find the box",
+      "d": {
+       "*p": "5",
+       "*p = 9": "After execution x becomes 9",
+       "x": "5 → 9"
+      },
+      "hi": [
+       "*p = 9"
+      ]
+     },
+     {
+      "t": "⑤ Key difference: p is \"address\", *p is \"the value in that address\"",
+      "d": {
+       "p": "0x1000",
+       "*p": "9",
+       "&amp;*p": "0x1000",
+       "*&amp;x": "x"
+      },
+      "hi": [
+       "p",
+       "*p"
+      ]
+     }
+    ]
+   },
+   "idea": "<code>&x</code> means “the house number of So <code>p</code>, <code>*p</code>, and <code>&p</code> are three completely different things: the address, the value in the address, and the address of the pointer itself. <b>The type of pointer</b> determines \"how many bytes to read and write along the address\" - <code>int*</code> operates 4 bytes at a time.",
+   "fml": [
+    "int *p = &x;      *p = 9;      printf(\"%d\", *p);",
+    "& takes the address; * means \"is a pointer\" in the declaration, and means \"dereference\" in the expression"
+   ],
+   "steps": [
+    "Think clearly first: the value I want to save, or the address of the value?",
+    "Use <code>&</code> to take out the address and assign it to the pointer",
+    "Use <code>*</code> to read and write; make sure the pointer points to legal memory before use.",
+    "Give the pointer an initial value (<code>NULL</code> or a variable address), don't use it to point to a random address"
+   ],
+   "pit": [
+    "Think of <code>*p</code> as \"p multiplies what\": <code>*</code> is the dereference operator here.",
+    "If the pointer is declared but not assigned, use <code>*p = 1</code>: write data to a random address and the program will crash directly."
+   ],
+   "quiz": [
+    "<code>int a = 3; int *p = &a; *p = *p + 4;</code> What is a after that?",
+    "<code>*p</code> is a, so a = 3+4 = <b>7</b>."
+   ],
+   "app": "The addresses of registers and buffers in <b>embedded systems</b> are all determined by pointers; the references of <b>C++</b> and the message pointers of <b>ROS2</b> are essentially extensions of this lecture."
+  },
+  {
+   "no": "07",
+   "slug": "pointers-arrays-args",
+   "t": "Pointer (bottom): array, passing string",
+   "h2": "The function cannot get your variable unless you give it the address",
+   "hook": "In the previous lecture, we knew that pointers store addresses. Now to answer a practical question: Why can't <code>swap(a,b)</code> change the caller's variables? Because C parameter transfer always means \"copying the value\".",
+   "q": "How to make a function actually modify the caller's variables",
+   "why": "Look at the two steps: when the value is passed, the function changes to a copy, and the caller's x remains unchanged; after changing to passing the address, the function changes to the original box along the pointer. Click \"Next\".",
+   "fig": {
+    "k": "steps",
+    "hint": "Pass value = copy; pass address = give house number",
+    "steps": [
+     {
+      "t": "① Caller: int x=1, y=2; swap(x, y);",
+      "d": {
+       "x": 1,
+       "y": 2,
+       "a in the function": "copy",
+       "b in the function": "copy"
+      },
+      "hi": [
+       "x",
+       "y"
+      ]
+     },
+     {
+      "t": "② Passing value: a and b are copies of x and y (different addresses)",
+      "d": {
+       "address of a": "0x3000 (new)",
+       "b's address": "0x3004 (new)",
+       "address of x": "0x1000"
+      },
+      "hi": [
+       "address of a"
+      ]
+     },
+     {
+      "t": "③ Exchange a and b in the function: only the copies are replaced",
+      "d": {
+       "a": 2,
+       "b": 1,
+       "x": 1,
+       "y": 2,
+       "result": "x, y remain unchanged"
+      },
+      "hi": [
+       "a",
+       "b",
+       "result"
+      ]
+     },
+     {
+      "t": "④ Change the pointer version: swap(&x, &y), the function receives 0x1000 and 0x1004",
+      "d": {
+       "pa": "0x1000",
+       "pb": "0x1004",
+       "Write via *pa": "What changed is x"
+      },
+      "hi": [
+       "pa",
+       "pb"
+      ]
+     },
+     {
+      "t": "⑤ Exchange along address: *pa and *pb are exchanged, the caller has really changed",
+      "d": {
+       "x": 2,
+       "y": 1,
+       "in conclusion": "success"
+      },
+      "hi": [
+       "x",
+       "y"
+      ]
+     }
+    ]
+   },
+   "idea": "Function parameters in C are passed by value: the formal parameters are copies of the actual parameters. If you want to \"change it to the outside\", pass in the <b>address</b> and use <code>*</code> to change it in the function. Arrays are a special case: the array name passed in will degenerate into the first address, so changing <code>arr[i]</code> in the function is to change the original array - this is why the array parameter must pass another length. The same goes for strings, which are judged by the ending <code>'\\0'</code>.",
+   "fml": [
+    "void swap(int *a, int *b){ int t=*a; *a=*b; *b=t; } Call: swap(&x,&y);",
+    "The formal parameter type must be int* to receive &x; *a within the function is the variable itself"
+   ],
+   "steps": [
+    "Judgment: Do I need to change this parameter? Use pointers if necessary",
+    "Add <code>&</code> at the call point and <code>*</code> in the function.",
+    "When the array is used as a parameter, the length is also passed: <code>void f(int a[], int n)</code>",
+    "Do not return the address of local variables (invalid when the function ends)"
+   ],
+   "pit": [
+    "Pass an array to the function, thinking that <code>sizeof(a)</code> can also get the total length: only the pointer size is left in the function.",
+    "I thought that <code>%s</code> would automatically know how long the string is: it kept reading <code>'\\0'</code>, and if it didn't, it would read randomly."
+   ],
+   "quiz": [
+    "<code>void inc(int *p){ (*p)++; }</code> How to call x to add 1?",
+    "<code>inc(&x);</code>——Pass the address, dereference it in the function and then increment it."
+   ],
+   "app": "The driver interfaces of <b>embedded systems</b> are almost all <code>HAL_xxx(&handle, ...)</code> such pointer parameters; the same is true for the PID structure of <b>robot driver control</b>. </br>"
+  },
+  {
+   "no": "08",
+   "slug": "struct-enum",
+   "t": "Structures and Enumerations: Bundling related data together",
+   "h2": "If the sensor has more than one value, package it into a \"type\"",
+   "hook": "An IMU has an id, three-axis acceleration, and status. Using three separate arrays is awkward. Packing them into a <code>struct</code> can be passed and copied as a variable.",
+   "q": "What trouble does struct solve?",
+   "why": "Define a <code>struct Imu</code>, which becomes a new type. Click \"Next\" to see how it is declared, accessed using dot notation, and accessed through pointers and arrows.",
+   "fig": {
+    "k": "steps",
+    "hint": "Dot . to access members; use -> for pointers",
+    "steps": [
+     {
+      "t": "① Define type: struct Imu { int id; float ax; int ok; };",
+      "d": {
+       "id": "int",
+       "ax": "float",
+       "ok": "int",
+       "size": "About 12 bytes"
+      },
+      "hi": [
+       "id",
+       "ax",
+       "ok"
+      ]
+     },
+     {
+      "t": "② Declare variables: struct Imu a; it is a whole block of 12 bytes",
+      "d": {
+       "a.id": "?",
+       "a.ax": "?",
+       "a.ok": "?"
+      },
+      "hi": [
+       "a.id"
+      ]
+     },
+     {
+      "t": "③ Assignment: a.id = 1; a.ax = 0.12f; a.ok = 1;",
+      "d": {
+       "a.id": 1,
+       "a.ax": 0.12,
+       "a.ok": 1
+      },
+      "hi": [
+       "a.id",
+       "a.ax"
+      ]
+     },
+     {
+      "t": "④ Overall assignment b = a will copy 12 bytes together",
+      "d": {
+       "b.id": 1,
+       "b.ax": 0.12,
+       "Change b.ax": "a.ax is not affected"
+      },
+      "hi": [
+       "Change b.ax"
+      ]
+     },
+     {
+      "t": "⑤ Pointer access: struct Imu *p = &a; p->ax is equivalent to (*p).ax",
+      "d": {
+       "p->id": 1,
+       "p->ax": 0.12,
+       "(*p).ax": "Same as p->ax"
+      },
+      "hi": [
+       "p->ax"
+      ]
+     },
+     {
+      "t": "⑥ Enumeration makes the status readable: enum { STOP, RUN, ERR }; state = RUN;",
+      "d": {
+       "STOP": 0,
+       "RUN": 1,
+       "ERR": 2,
+       "state": "RUN"
+      },
+      "hi": [
+       "RUN"
+      ]
+     }
+    ]
+   },
+   "idea": "<code>struct</code> packs several fields into one new type. The payoff: a single variable carries a whole group of data, which makes passing it to functions and storing several devices in an array much easier. To access members, use the dot <code>a.ax</code>; if you hold a pointer, use the arrow <code>p->ax</code>. The catch is <b>memory alignment</b>: the compiler may insert gaps, so <code>sizeof</code> is often larger than the sum of the fields. An enumeration (<code>enum</code>) gives names to a group of constants, replacing magic numbers like \"0 means stop, 1 means run\".",
+   "fml": [
+    "struct Imu { int id; float ax; int ok; };      sizeof(struct Imu) ≥ 12",
+    "a.ax is a member; p->ax is equivalent to (*p).ax"
+   ],
+   "steps": [
+    "List members by \"What fields are required for a device\"",
+    "Name the type and declare variables",
+    "When initializing, write each field first (or <code>= {0}</code>)",
+    "To modify a function, pass a pointer using <code>-></code>"
+   ],
+   "pit": [
+    "Forgetting the <code>struct</code> keyword or <code>typedef</code>: writing <code>struct Imu</code> everywhere in C is verbose, so people often use <code>typedef struct {...} Imu;</code>.",
+    "Use <code>==</code> to compare two structures: C does not allow it, you must compare field by field or <code>memcmp</code> (use with caution when there is alignment padding)."
+   ],
+   "quiz": [
+    "<code>struct Pt{int x,y;}; struct Pt *p=&a;</code> How to assign 1 to a.x?",
+    "<code>p->x = 1;</code> or <code>(*p).x = 1;</code>."
+   ],
+   "app": "<b>Embedded systems</b> use structs to describe peripheral handles and sensor frames, and enums to express state machines; a <b>ROS2</b> message type is the upgraded version of the same idea."
+  },
+  {
+   "no": "09",
+   "slug": "heap-malloc",
+   "t": "Dynamic memory and common crashes",
+   "h2": "It is decided at run time how big it is, and you have to borrow it from the \"heap\"",
+   "hook": "The array length must be determined at compile time. But a frame of serial port data may be 10 bytes or 200 bytes - in this case, memory can only be applied for during runtime, which is malloc. If you borrow something, you have to pay it back, otherwise it will be a leak.",
+   "q": "What are the respective responsibilities of malloc and free?",
+   "why": "Look at the process of \"application → use → forget to release\", and then see where the memory goes after the program exits.",
+   "fig": {
+    "k": "steps",
+    "hint": "The stack is automatically restored after the function ends; the heap needs to be free by itself.",
+    "steps": [
+     {
+      "t": "① int *p = malloc(5 * sizeof(int));",
+      "d": {
+       "p points to": "20 bytes on heap",
+       "on the stack": "p itself 8 bytes",
+       "Return value check": "To evaluate to NULL"
+      },
+      "hi": [
+       "p points to"
+      ]
+     },
+     {
+      "t": "② Check before use: if (!p) { error handling }",
+      "d": {
+       "p": "Not NULL",
+       "memory on heap": "Uninitialized (random value)"
+      },
+      "hi": [
+       "p"
+      ]
+     },
+     {
+      "t": "③ Read and write: p[0] = 42; using malloc will not automatically clear it",
+      "d": {
+       "p[0]": 42,
+       "p[1..4]": "random value",
+       "Clear": "Use calloc"
+      },
+      "hi": [
+       "p[0]"
+      ]
+     },
+     {
+      "t": "④ free(p); Return to the system, p becomes a dangling pointer",
+      "d": {
+       "heap": "released",
+       "p": "Still pointing to the old address",
+       "Correct approach": "p = NULL after free"
+      },
+      "hi": [
+       "p",
+       "Correct approach"
+      ]
+     },
+     {
+      "t": "⑤ Forgot free: the function returns and the local variable p disappears, but no one returns the 20 bytes.",
+      "d": {
+       "result": "memory leak",
+       "long run": "Memory is getting less and less",
+       "Embedded": "crashed after a few days"
+      },
+      "hi": [
+       "result"
+      ]
+     }
+    ]
+   },
+   "idea": "The memory is divided into two parts: local variables are placed on the <b>stack</b>, and the function returns and are automatically recycled (fast, but the space is small); the <b>heap</b> is applied for by <code>malloc</code> and released by <code>free</code> (large, but needs to be managed by yourself). Three common types of crashes: <b>Leak</b> (only borrow but not return), <b>Dangling pointer</b> (reused after free), <b>Out-of-bounds write</b> (write beyond the application range). There is no automatic recycling in C, which is why C++ later introduced smart pointers.",
+   "fml": [
+    "int *p = malloc(n * sizeof(int)); if (!p) error; … free(p); p = NULL;",
+    "The return value of malloc is void*, and NULL is returned on failure; NULL must be set manually after free."
+   ],
+   "steps": [
+    "First calculate how many bytes are needed and check for multiplication overflow",
+    "NULL immediately after application",
+    "Initialized with <code>memset</code>/<code>calloc</code>",
+    "Each path (including early return) must go to free; or use a fixed-size static buffer instead"
+   ],
+   "pit": [
+    "Free the same pointer twice: undefined behavior, common cause of crashes.",
+    "Malloc/free in interrupts: Heap operations are not thread-safe. In RTOS, special interfaces or early allocation are required."
+   ],
+   "quiz": [
+    "Why do I need to write <code>p = NULL</code> after <code>free(p)</code>?",
+    "Let subsequent misuse (<code>*p</code> or <code>free</code> again) be immediately exposed as a null pointer access, rather than quietly corrupting the memory."
+   ],
+   "app": "In <b>embedded systems</b>, RTOS task stacks and queue buffers, variable-length <b>ROS2</b> messages, and <b>C++</b> smart pointers (Chapter 8) all deal with this same problem."
+  },
+  {
+   "no": "10",
+   "slug": "debug-build",
+   "t": "Debugging and Engineering Habits",
+   "h2": "If you don’t understand the error message, it means there is no compilation information.",
+   "hook": "The red text on the screen that novices fear most is actually a friend: it tells you the file, line number and error type in the first line. Learn to read it, and then learn to separate files, and you will change from \"being able to write\" to \"being able to maintain\".",
+   "q": "How many passes does a piece of code have to go through from .c to the board?",
+   "why": "Click \"Next\" to see what each level of the compilation pipeline does and where errors usually occur.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Errors can be caught in the first level, don’t rush to download",
+    "nodes": [
+     {
+      "n": "preprocessing",
+      "d": "#include / Macro expansion"
+     },
+     {
+      "n": "compile",
+      "d": "C → Assembly (check syntax)"
+     },
+     {
+      "n": "compilation",
+      "d": "assembly → object file"
+     },
+     {
+      "n": "Link",
+      "d": "Merge library (check undefined)"
+     },
+     {
+      "n": "download",
+      "d": "Burn to Flash"
+     },
+     {
+      "n": "debug",
+      "d": "Breakpoint/serial port"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Preprocessing: Insert the file contents of #include and expand the macro - if the header file cannot be found, an error will be reported at this level"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Compile: Check the syntax and type. You most often see \"expected ';'\" - the line where you go back and read the newspaper."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Assembly: Each .c becomes an object file of machine instructions"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Link: Put together multiple .o and libraries, and report \"undefined reference\" indicating that the function is only declared but not implemented."
+     },
+     {
+      "hi": [
+       5
+      ],
+      "msg": "⑤ Read the warning before taking action: implicit conversion, uninitialized variables, many \"wrong running\" are ignored here"
+     }
+    ]
+   },
+   "idea": "When reading an error report, only look at three points: <b>File, line number, and error type</b>; \"expected X before Y\" usually means a semicolon is missing from the previous line. In the project, the code is split into <code>sensor.c/h</code>: <code>.h</code> only contains the \"statements that others need to know\", and <code>.c</code> contains the implementation. The three-piece debugging set: <b>breakpoint</b> to look at variables, <b>watch</b> to stare at changes in a variable, and <b>serial port printing</b> are always useful in embedded systems.",
+   "steps": [
+    "Read warnings first and fix them - they are often real bugs",
+    "Looking at the error from top to bottom, the first one repaired often disappears along with it.",
+    "Before adding a function, think about: which .h should this declaration be placed in?",
+    "Break the point at a suspicious point and first look at the \"before entry\" and \"after exit\" variable values."
+   ],
+   "pit": [
+    "Only look at the last line to report an error: the real root cause is usually in the first line.",
+    "I used printf to debug but forgot to add <code>\\n</code>: the buffer is not refreshed and it looks like it is not executed."
+   ],
+   "quiz": [
+    "What does the error <code>undefined reference to 'imu_read'</code> mean?",
+    "<b>The linking phase</b> cannot find the implementation of this function: either .c is not added to the project, or the function name is misspelled."
+   ],
+   "app": "The engineering organization of <b>embedded systems</b>, the small projects of <b>C++</b>, and the package splitting of <b>ROS2</b> are all based on this set of habits."
+  },
+  {
+   "no": "11",
+   "slug": "ring-buffer",
+   "t": "Queues and Ring Buffers",
+   "h2": "The data from the serial port cannot be lost: rotate it and store it",
+   "hook": "A callback is called every time a byte comes in the interrupt, and the main loop does not process it so fast. How to save? Use a fixed-size array, and the write pointer wraps around to the beginning when it reaches the end - this is the ring buffer, the most commonly used embedded data structure.",
+   "q": "What does it mean when head and tail catch up?",
+   "why": "Imagine an 8-cell buffer, head is the \"next writing position\", and tail is the \"next reading position\". Click \"Next\" to write two bytes, read one, and then wait until the head catches up with the tail.",
+   "fig": {
+    "k": "steps",
+    "hint": "head==tail has two possibilities: empty or full (it depends on counting or leaving one more space to distinguish)",
+    "steps": [
+     {
+      "t": "① Initial: head=0, tail=0, count=0 (empty)",
+      "d": {
+       "head": 0,
+       "tail": 0,
+       "count": 0,
+       "state": "null"
+      },
+      "hi": [
+       "state"
+      ]
+     },
+     {
+      "t": "② Write A and B: first put buf[head] and then head=(head+1)%8",
+      "d": {
+       "head": 2,
+       "tail": 0,
+       "count": 2,
+       "buf[0]": "A",
+       "buf[1]": "B"
+      },
+      "hi": [
+       "head",
+       "count"
+      ]
+     },
+     {
+      "t": "③ Read out: take buf[tail], tail=(tail+1)%8",
+      "d": {
+       "head": 2,
+       "tail": 1,
+       "count": 1,
+       "read out": "A"
+      },
+      "hi": [
+       "tail",
+       "read out"
+      ]
+     },
+     {
+      "t": "④ Keep writing: head will return to 0 when it reaches 8, and it will not cross the boundary.",
+      "d": {
+       "head": "8→0",
+       "tail": 1,
+       "count": "continue to grow",
+       "key": "Modulo % 8"
+      },
+      "hi": [
+       "head"
+      ]
+     },
+     {
+      "t": "⑤ If you write again when it is full (count==8), the data will be lost and an overflow will be reported.",
+      "d": {
+       "count": 8,
+       "Write again": "discard/report error",
+       "deal with": "Slow down the upstream speed or increase buffering"
+      },
+      "hi": [
+       "Write again"
+      ]
+     }
+    ]
+   },
+   "idea": "The ring buffer uses two subscripts to rotate in the fixed array: <b>head writes, tail reads</b>, both advance according to <code>(i+1) % N</code>. There are two ways to judge empty/full: save another <code>count</code> (least error-prone), or deliberately leave a space empty (<code>head+1==tail</code> is full). It transfers bytes between interrupts and the main loop and serves as a queue in RTOS. It is the minimal implementation of the \"producer-consumer\" model.",
+   "fml": [
+    "buf[head] = c; head = (head + 1) % N; count++; Read: c = buf[tail]; tail = (tail + 1) % N; count--;",
+    "head write pointer, tail read pointer, count count (used to distinguish empty and full)"
+   ],
+   "steps": [
+    "In the interrupt, only \"write one cell and move the head\" is done, and no time-consuming processing is done.",
+    "In the main loop, \"Press count>0 to read one cell and move tail\"",
+    "When the shared head/tail/count is rewritten with both interrupts and main loop, <code>volatile</code> should be added and interrupts should be turned off as needed.",
+    "Give a clear strategy when full: throw new data (keep old) or throw away old data"
+   ],
+   "pit": [
+    "Use <code>head == tail</code> to determine if it is full: the same condition applies when it is empty, and it will be misjudged.",
+    "Forget <code>volatile</code>: the compiler caches variables in registers, and the main loop never sees the new value changed by the interrupt."
+   ],
+   "quiz": [
+    "8-cell buffer, count=0, tail=3, what are the count, head, and tail after writing 3 bytes continuously?",
+    "count=<b>3</b>, head=6, tail remains 3."
+   ],
+   "app": "It is used for serial port transceiver of <b>embedded system</b>, topic queue of <b>ROS2</b>, and sampling buffer of <b>motor drive control</b>."
+  },
+  {
+   "no": "12",
+   "slug": "data-structures",
+   "t": "Common data structures: stack, queue, linked list",
+   "h2": "How the data is presented determines how it is retrieved",
+   "hook": "The same bunch of numbers are stored in arrays, stacks, queues, and linked lists, but the order and cost of taking them out are completely different. The most commonly used in embedded systems are stacks, ring queues and linked lists.",
+   "q": "What scenarios are suitable for stacks, queues, and linked lists?",
+   "why": "Click \"Next\" to see the operating rules and typical uses of the three structures.",
+   "fig": {
+    "k": "steps",
+    "hint": "Stack: last in, first out; queue: first in, first out; linked list: no need to move data when changing pointer",
+    "steps": [
+     {
+      "t": "① Stack (last in, first out): push 3, push 5, the top of the stack is 5",
+      "d": {
+       "bottom of stack→top": "[3,5]",
+       "top": "5",
+       "pop out": "5"
+      },
+      "hi": [
+       "top"
+      ]
+     },
+     {
+      "t": "② Queue (first in, first out): 3 and 5 enter the queue, and take 3 first when leaving the queue.",
+      "d": {
+       "head → tail": "[3,5]",
+       "Dequeue": "3",
+       "Embedded implementation": "ring buffer"
+      },
+      "hi": [
+       "Dequeue"
+      ]
+     },
+     {
+      "t": "③ Linked list: each node = data + next pointer, insertion only changes the pointer",
+      "d": {
+       "node": "[value|next]",
+       "insert": "O(1)",
+       "Find": "O(n)"
+      },
+      "hi": [
+       "insert"
+      ]
+     },
+     {
+      "t": "④ Array vs linked list: Array random access is O(1), insertion requires moving; linked list insertion is O(1), access requires traversal",
+      "d": {
+       "Array access": "O(1)",
+       "Linked list insertion": "O(1)",
+       "trade-off": "Which one has more access/insertion?"
+      },
+      "hi": [
+       "trade-off"
+      ]
+     },
+     {
+      "t": "⑤ Search and sort: sequential search O(n), binary search O(log n) (need to be in order)",
+      "d": {
+       "Two points": "Cut in half each time",
+       "sort": "qsort / bubbling introduction"
+      },
+      "hi": [
+       "Two points"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Stack</b>: push/pop are all on the same end (function call stack, bracket matching, undo). <b>Queue</b>: Input from one end and output from the other end (serial port data, RTOS messages), commonly used in embedded <b>Ring Buffer</b> implementation. <b>Linked list</b>: The node contains a next pointer. Insertion and deletion only change the pointer (O(1)), but access requires traversal (O(n)). <b>Binary search</b> requires ordering, and it is cut in half each time (O(log n)); use <code>qsort</code> first for sorting, and then talk about search. The core question in selection: Do you more often \"access by location\" or \"insert and delete\".",
+   "fml": [
+    "Stack: push(x) to the top, pop() from the top; Queue: enqueue to the end, dequeue from the beginning",
+    "Array access O(1) / linked list insertion O(1); binary search O(log n) but requires ordering"
+   ],
+   "steps": [
+    "Judge first: \"last in first out\" → stack; \"first in first out\" → queue",
+    "The number of elements is fixed and must be accessed quickly → array; frequent insertion and deletion → linked list",
+    "Need to search → Sort first and then use binary division, or build an index",
+    "All buffers in the embedded system give priority to ring buffers (fixed length, no malloc)"
+   ],
+   "pit": [
+    "Use a linked list for frequent random access: it must be traversed from the beginning every time, which is much slower than an array.",
+    "Stack overflow: The recursion is too deep or the local array is large, using up the stack space.",
+    "Binary search forgets that the array must be ordered: the result is random."
+   ],
+   "quiz": [
+    "Which structure should be used for \"function call, bracket matching, browser back\"? Which one should be used for \"queuing the bytes received by the serial port\"?",
+    "The former uses <b>stack</b> (last in, first out), and the latter uses <b>queue</b> (first in, first out, embedded with ring buffer)."
+   ],
+   "app": "The ring buffer and RTOS queue of <b>embedded system</b>, the sampling buffer of <b>motor drive control</b>, the message queue of <b>ROS2</b>, and the trajectory cache of <b>robot drive and control</b>."
+  },
+  {
+   "no": "13",
+   "slug": "uart-command-project",
+   "t": "Small project: Serial port command line control LED",
+   "h2": "Turn the previous 11 lectures into a small system that can run",
+   "hook": "The host computer sends a line of text <code>led on</code>, and the board lights up the LED and replies with <code>OK</code>. This 20-line little project uses arrays, pointers, structures, state machines, ring buffers, and printf.",
+   "q": "How many stages does a line of command go through from the serial port to the LED?",
+   "why": "Click \"Next\" to see how bytes are moved into the buffer, how they are cut into commands, how they are executed and echoed.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Only do one thing in each paragraph, only when mistakes are made can it be easily positioned",
+    "nodes": [
+     {
+      "n": "UART interrupt",
+      "d": "1 byte received"
+     },
+     {
+      "n": "ring buffer",
+      "d": "Temporary storage of unprocessed bytes"
+     },
+     {
+      "n": "Parse line by line",
+      "d": "If \\n occurs, cut to one line"
+     },
+     {
+      "n": "command matching",
+      "d": "led / help"
+     },
+     {
+      "n": "implement",
+      "d": "GPIO write 1/0"
+     },
+     {
+      "n": "echo",
+      "d": "printf OK"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① UART receives a byte to trigger an interrupt: only \"save\", no cleaning or parsing"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Store in the ring buffer - this is the usage in Lecture 11. It decouples the interrupt and the main loop."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ The main loop continuously fetches bytes to form lines. When encountering the newline character \\n, it cuts out the complete command (char array in Lecture 5)."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Use strcmp to compare command strings (Lecture 7). If they match, enter the corresponding action."
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Execution: Write GPIO. Note that state variables are used to record the current state of the LED, rather than inferring the hardware."
+     },
+     {
+      "hi": [
+       5
+      ],
+      "msg": "⑥ Echo OK / ERROR to let the host computer know the result; this step makes debugging easier"
+     }
+    ]
+   },
+   "idea": "The structure of this project is the prototype of all embedded command lines: <b>Interrupt only receives bytes → Ring buffer transfer → Main loop line cutting → Parser dispatch → Executor action → Echo feedback</b>. Separating \"parsing\" and \"execution\" is the basis for subsequent writing state machines, protocols, and RTOS tasks. The command table uses a <code>struct { const char *name; void (*fn)(void); }</code> array. To add a command, you only need to add one line.",
+   "steps": [
+    "First write the minimum version of \"collect bytes + echo\"",
+    "Add a ring buffer to decouple interrupts from the main loop",
+    "Press \\n to cut lines and use strcmp to match commands",
+    "Write the action as a function, register it with the command table, and finally add help output"
+   ],
+   "pit": [
+    "Parse the entire command directly in the interrupt: it takes a long time and will drag out other interrupts.",
+    "Use global variables to pass status everywhere: Change it to \"Whoever owns this status can change it\", otherwise functions will be added later to fight with each other."
+   ],
+   "quiz": [
+    "If the command list uses structure array + function pointer, how many changes should be made to add a new <code>blink</code> command?",
+    "As long as you <b>add a row</b> to the command table, the code will be parsed and executed without touching it - this is the benefit of table driving."
+   ],
+   "app": "The serial port protocol of <b>embedded system</b>, the node command line parameters of <b>ROS2</b>, and the debugging interface of <b>robot driver control</b> all use this structure."
+  }
+ ]
+}

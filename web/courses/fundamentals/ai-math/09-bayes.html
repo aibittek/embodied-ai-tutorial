@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 条件概率与贝叶斯公式 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 条件概率与贝叶斯公式 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 9 章 / 共 18 章</div>
+    <h1>条件概率与贝叶斯公式</h1>
+    <p class="sub">机器人出门时只有 50% 把握自己在 A 区。它看到一张图片，传感器说「像 A」的准确率 90%——猜错的概率 10%。看完这张图，把握变成多少？贝叶斯公式就是「按证据调权重」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>新证据该把把握改到多少</h2>
+    <p>初始信念（先验）是 0.5。每来一次观测，就按「该观测在真/假情况下出现的可能性」重新加权。拖动<b>传感器准确率</b>和<b>误报率</b>，看曲线最终稳定在多少。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="条件概率与贝叶斯公式"></svg>
+      <figcaption><span>拖低准确率、拖高误报率，看最终信念掉到多少</span><b id="cap">准确率 0.90 / 误报率 0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>看到新证据，怎么改主意</h2>
+    <p>贝叶斯公式：<b>P(A|B) = P(B|A)·P(A) / P(B)</b>。分母用全概率公式展开：P(B)=P(B|A)P(A)+P(B|¬A)P(¬A)。本例：0.9×0.5 / (0.9×0.5 + 0.2×0.5) = 0.45/0.55 ≈ <b>0.818</b>。注意「误报率 0.2」把 0.9 的把握拉低了不少——这说明只看准确率是不够的。</p>
+    <div class="fml">P(A|B) = P(B|A)·P(A) / [ P(B|A)P(A) + P(B|¬A)P(¬A) ]<i>P(A) 先验；P(B|A) 似然（真时出这个证据的概率）；P(A|B) 后验（看完证据后的信念）</i></div>
+    <ul><li>写下先验 P(A)</li><li>估似然 P(B|A)（命中率）和 P(B|¬A)（误报率）</li><li>算分母（两种情况的加权和）</li><li>相除得后验；有新证据就把后验当新先验继续</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忽略先验：稀有事件即使检测很准，后验也可能很低（疾病筛查的经典陷阱）。</li><li>把 P(B|A) 和 P(A|B) 搞反：前者是「有病时检出率」，后者是「检出时有病的概率」。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>P(A)=0.01，P(B|A)=0.99，P(B|¬A)=0.05，求 P(A|B)。</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">0.0099/(0.0099+0.05×0.99)=0.0099/0.0594≈<b>0.167</b>——只有 16.7%。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>感知导航</b> 的贝叶斯滤波/AMCL 定位、<b>计算机视觉</b> 的 RANSAC 模型选择、<b>AI 数学</b> 后面的 MLE/MAP 与卡尔曼滤波。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-matrix-calculus-lsq.html">← 上一讲 · 矩阵微积分与最小二乘</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="10-distributions.html">下一讲 · 常见分布与数字特征 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y*p.lik/(y*p.lik+(1-y)*p.fl)", "init": 0.5, "n": 12, "maxN": 20, "params": [{"k": "lik", "l": "准确率", "min": 0.55, "max": 0.98, "step": 0.01, "v": 0.9}, {"k": "fl", "l": "误报率", "min": 0.02, "max": 0.45, "step": 0.01, "v": 0.2}], "xlab": "观测次数", "ylab": "信念 P(A)", "ro": [{"l": "当前信念", "e": "y", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Conditional Probability and Bayesian Formula · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 9 of 18</div>
+    <h1>Conditional Probability and Bayesian Formula</h1>
+    <p class="sub">The robot is only 50% sure it is in area A when it goes out. It sees an image and the sensor says "like A" 90% of the time - and guesses wrong 10% of the time. After reading this picture, how confident do you think it will be? Bayes' formula is "adjusting weight according to evidence".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How much confidence should be changed based on new evidence?</h2>
+    <p>The initial belief (prior) is 0.5. Each time an observation comes, it is reweighted according to the "possibility of the observation occurring under true/false conditions". Drag <b>Sensor Accuracy</b> and <b>False Alarm Rate</b> to see where the curve finally stabilizes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Conditional Probability and Bayesian Formula"></svg>
+      <figcaption><span>Drag down the accuracy rate and raise the false alarm rate to see how low your final belief drops.</span><b id="cap_en">Accuracy rate 0.90 / False alarm rate 0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>How do you change your mind when you see new evidence?</h2>
+    <p>Bayesian formula: <b>P(A|B) = P(B|A)·P(A) / P(B)</b>. The denominator is expanded using the full probability formula: P(B)=P(B|A)P(A)+P(B|¬A)P(¬A). This example: 0.9×0.5 / (0.9×0.5 + 0.2×0.5) = 0.45/0.55 ≈ <b>0.818</b>. Note that the "false positive rate of 0.2" lowers the confidence of 0.9 by a lot - this shows that just looking at the accuracy rate is not enough.</p>
+    <div class="fml">P(A|B) = P(B|A)·P(A) / [ P(B|A)P(A) + P(B|¬A)P(¬A) ]<i>P(A) prior; P(B|A) likelihood (probability of this evidence if true); P(A|B) posterior (belief after viewing the evidence)</i></div>
+    <ul><li>Write the prior P(A)</li><li>Estimated likelihood P(B|A) (hit rate) and P(B|¬A) (false alarm rate)</li><li>Calculate the denominator (weighted sum of the two cases)</li><li>Divide to get the posterior; if there is new evidence, treat the posterior as the new prior and continue.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Ignoring the prior: even if the detection of rare events is accurate, the posterior may be low (a classic pitfall of disease screening).</li><li>Reverse P(B|A) and P(A|B): the former is the "detection rate when the disease is detected", and the latter is the "probability of the disease when the disease is detected".</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>P(A)=0.01, P(B|A)=0.99, P(B|¬A)=0.05, find P(A|B).</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">0.0099/(0.0099+0.05×0.99)=0.0099/0.0594≈<b>0.167</b>—only 16.7%.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Bayesian filtering/AMCL positioning of <b>Perceptual Navigation</b>, RANSAC model selection of <b>Computer Vision</b>, MLE/MAP and Kalman filtering behind <b>AI Mathematics</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-matrix-calculus-lsq.html">← Previous · Matrix Calculus and Least Squares</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="10-distributions.html">Next · Common distributions and numerical characteristics →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y*p.lik/(y*p.lik+(1-y)*p.fl)", "init": 0.5, "n": 12, "maxN": 20, "params": [{"k": "lik", "l": "Accuracy", "min": 0.55, "max": 0.98, "step": 0.01, "v": 0.9}, {"k": "fl", "l": "False alarm rate", "min": 0.02, "max": 0.45, "step": 0.01, "v": 0.2}], "xlab": "Number of observations", "ylab": "Belief P(A)", "ro": [{"l": "current beliefs", "e": "y", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

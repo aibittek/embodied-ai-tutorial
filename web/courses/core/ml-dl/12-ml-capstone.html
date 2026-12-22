@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：从数据到部署的小模型 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：从数据到部署的小模型 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 12 章 / 共 12 章</div>
+    <h1>综合：从数据到部署的小模型</h1>
+    <p class="sub">模型在笔记本上跑通不算完，要能导出来、在板子上跑、还能量化变小。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>导出与部署时最容易在哪一步出错</h2>
+    <p>点「下一步」看一条完整链路与常见坑。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：从数据到部署的小模型"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>训练、评估、导出、上板：走一遍完整链路</h2>
+    <p>部署链路：<b>训练 → 评估 → 导出 ONNX → 推理引擎（ORT/RKNN/TensorRT）→ 量化</b>。三处最易错：① 预处理不一致（训练用 RGB/归一化，部署用 BGR/0~255）；② 算子不支持（导出失败或被拆掉）；③ 量化掉点（校准集不够）。导出后要跑「同一张图，两边输出对齐」的自检。</p>
+    <ul><li>先对齐预处理（写死一份预处理代码共用）</li><li>导出 ONNX 并对比数值误差</li><li>在目标板测延迟与内存</li><li>量化后对比精度，必要时 QAT</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>训练与部署预处理不同：精度断崖式下降（最难查）。</li><li>忽略后处理的坐标尺度：检测框在缩放图上，要乘回去。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>导出 ONNX 后第一件事该做什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">喂同一个输入，比对原模型与 ONNX 的输出数值是否一致（排查导出/预处理问题）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧AI部署</b> 全链路的入口；<b>机械臂小车</b> 的板载视觉推理。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-imitation-learning.html">← 上一讲 · 模仿学习与行为克隆</a><a class="btn" href="../ml-dl.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "预处理必须和训练时完全一致，这是部署翻车第一名", "nodes": [{"n": "数据", "d": "收集/清洗"}, {"n": "训练", "d": "PyTorch"}, {"n": "评估", "d": "指标"}, {"n": "导出", "d": "ONNX"}, {"n": "推理", "d": "ORT/RKNN"}], "steps": [{"hi": [0, 1], "msg": "① 数据与训练：小模型 + 验证集，看泛化"}, {"hi": [2], "msg": "② 评估：不只准确率，看延迟与置信度"}, {"hi": [3], "msg": "③ 导出 ONNX：注意算子支持、动态 shape、输入尺寸"}, {"hi": [4], "msg": "④ 推理：预处理对齐（缩放/归一化/BGR）、测延迟与吞吐"}, {"hi": [4], "msg": "⑤ 量化（int8）：校准集，看精度掉多少"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Synthesis: small models from data to deployment · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 12 of 12</div>
+    <h1>Synthesis: small models from data to deployment</h1>
+    <p class="sub">The model is not complete until it is run through on a laptop. It must be able to be exported, run on a board, and quantified into smaller sizes.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Which step is most likely to make mistakes when exporting and deploying?</h2>
+    <p>Click "Next" to see a complete link and common pitfalls.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Synthesis: small models from data to deployment"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Training, evaluation, export, and boarding: walk through the complete link</h2>
+    <p>Deployment link: <b>Training → Evaluation → Export ONNX → Inference Engine (ORT/RKNN/TensorRT) → Quantification</b>. The three most common mistakes are: ① Inconsistency in preprocessing (RGB/normalization for training, BGR/0~255 for deployment); ② Operators are not supported (export fails or is removed); ③ Quantification drops (the calibration set is not enough). After exporting, you need to run the self-test of "same picture, output on both sides is aligned".</p>
+    <ul><li>Align the preprocessing first (write a hard copy of the preprocessing code to share)</li><li>Export ONNX and compare numerical errors</li><li>Measuring latency and memory on the target board</li><li>Compare the accuracy after quantification, QAT if necessary</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Training and deployment preprocessing are different: accuracy drops off a cliff (most difficult to check).</li><li>Ignore the coordinate scale of post-processing: the detection frame is on the zoom map and needs to be multiplied back.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What’s the first thing you should do after exporting ONNX?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Feed the same input and compare the output values ​​​​of the original model and ONNX to see if they are consistent (troubleshooting export/preprocessing issues).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>End-side AI deployment</b> Entrance to the full link; <b>Robotic arm car</b> onboard visual reasoning.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-imitation-learning.html">← Previous · Imitation learning and behavioral cloning</a><a class="btn" href="../ml-dl.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Preprocessing must be exactly the same as during training. This is the first place for deployment rollover.", "nodes": [{"n": "data", "d": "Collection/Cleaning"}, {"n": "train", "d": "PyTorch"}, {"n": "Evaluate", "d": "index"}, {"n": "Export", "d": "ONNX"}, {"n": "reasoning", "d": "ORT/RKNN"}], "steps": [{"hi": [0, 1], "msg": "① Data and training: small model + validation set, see generalization"}, {"hi": [2], "msg": "② Evaluation: Not only accuracy, but also latency and confidence"}, {"hi": [3], "msg": "③ Export ONNX: Pay attention to operator support, dynamic shape, and input size"}, {"hi": [4], "msg": "④ Reasoning: preprocessing alignment (scaling/normalization/BGR), measuring latency and throughput"}, {"hi": [4], "msg": "⑤ Quantification (int8): Calibration set, see how much the accuracy drops"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

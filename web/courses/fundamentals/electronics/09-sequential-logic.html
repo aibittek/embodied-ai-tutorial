@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 时序逻辑：记住状态的电路 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 时序逻辑：记住状态的电路 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 9 章 / 共 12 章</div>
+    <h1>时序逻辑：记住状态的电路</h1>
+    <p class="sub">组合逻辑给什么算什么，没有记忆。把 D 触发器接上时钟，就能在时钟沿记住输入——寄存器、计数器、状态机都是它的组合。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>时钟沿到来时，寄存器的值怎么变</h2>
+    <p>点「下一步」看 D 触发器在时钟上升沿采样 D，然后 Q 跟着变；再看两个触发器级联怎么数 0→1→2→3。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="时序逻辑：记住状态的电路"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>有了时钟，电路才能「记住上一步」</h2>
+    <p><b>D 触发器</b>在时钟上升沿把 D 采到 Q，其余时刻保持不变——它把「时间」切成离散的节拍。把触发器和组合逻辑接起来：<b>寄存器</b>（多个触发器并排存一个字）、<b>计数器</b>（每拍加 1，用于定时/分频）、<b>状态机</b>（下一状态 = f(当前状态, 输入)）。所有这些都用同一句话描述：<b>在时钟沿更新</b>。</p>
+    <div class="fml">D 触发器：Qₙ₊₁ = D（在 CLK 上升沿）        计数器：Qₙ₊₁ = Qₙ + 1<i>时钟（CLK）决定什么时候更新；组合逻辑决定更新成什么</i></div>
+    <ul><li>先画状态图：有哪些状态、什么条件转到哪</li><li>把状态编码成二进制（分配触发器）</li><li>写出每个触发器的 D 输入逻辑</li><li>上板验证：用 LED 或串口把状态打出来</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忽略建立/保持时间：D 在时钟沿附近变化会让输出不确定（亚稳态）。</li><li>异步复位/置位的优先级没想清：上电初值不可控，状态机跑到未知状态。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>3 个 D 触发器级联成计数器，能从 0 数到几？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">2³ = <b>8</b> 个状态，即 0~7。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的定时器/分频器、<b>电机驱动控制</b> 的 PWM 计数寄存器、<b>数字电路</b> 的 CPU 时序。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-combinational-logic.html">← 上一讲 · 组合逻辑：把若干门拼成功能</a><a class="btn" href="../electronics.html">返回课程目录</a><a class="btn pri" href="10-interface-circuits.html">下一讲 · 接口电路：让芯片之间说上话 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "只在时钟沿动作：这就是「同步」", "steps": [{"t": "① 初始：Q=0，D=1，时钟为低", "d": {"CLK": 0, "D": 1, "Q": 0, "状态": "等待"}, "hi": ["Q"]}, {"t": "② 时钟上升沿到来：采样 D=1", "d": {"CLK": "↑", "D": 1, "Q": "0 → 1"}, "hi": ["Q"]}, {"t": "③ 时钟保持高，D 变成 0：Q 不变（只在沿采样）", "d": {"CLK": 1, "D": 0, "Q": 1, "说明": "沿之间不改"}, "hi": ["说明"]}, {"t": "④ 下一个上升沿才采到 D=0，Q 变 0", "d": {"CLK": "↑", "D": 0, "Q": "1 → 0"}, "hi": ["Q"]}, {"t": "⑤ 两个触发器级联 + 反馈 = 2 位计数器：0,1,2,3,0…", "d": {"Q1Q0": "00→01→10→11", "再回": "00", "用途": "分频/计数"}, "hi": ["Q1Q0"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Sequential logic: circuits that remember states · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 9 of 12</div>
+    <h1>Sequential logic: circuits that remember states</h1>
+    <p class="sub">Combinational logic is nothing but memory. By connecting a D flip-flop to a clock, the input can be remembered on the edge of the clock - registers, counters, and state machines are all combinations of it.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How does the value of the register change when the clock edge arrives?</h2>
+    <p>Click "Next" to see the D flip-flop sampling D on the rising edge of the clock, and then Q changes accordingly; and then see how the two flip-flops are cascaded to count 0→1→2→3.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Sequential logic: circuits that remember states"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>With a clock, the circuit can "remember the previous step"</h2>
+    <p><b>D flip-flop</b> samples D to Q on the rising edge of the clock and remains unchanged at other times - it cuts "time" into discrete beats. Connect flip-flops and combinational logic: <b>Register</b> (multiple flip-flops store one word side by side), <b>Counter</b> (increase by 1 for each beat, used for timing/frequency division), <b>State machine</b> (next state = f(current state, input)). All of this is described in the same sentence: <b>Update on clock edge</b>.</p>
+    <div class="fml">D flip-flop: Qₙ₊₁ = D (on CLK rising edge) Counter: Qₙ₊₁ = Qₙ + 1<i>The clock (CLK) determines when to update; the combinational logic determines what to update to</i></div>
+    <ul><li>First draw the state diagram: what states are there and what conditions go to where?</li><li>Encode state into binary (assign trigger)</li><li>Write the D input logic for each flip-flop</li><li>Board verification: use LED or serial port to print out the status</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Ignore setup/hold time: D varying near the clock edge makes the output undetermined (metastable).</li><li>The priority of asynchronous reset/set is not clear: the initial power-on value is uncontrollable, and the state machine runs into an unknown state.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>3 D flip-flops are cascaded into a counter. How many can it count from 0?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">2³ = <b>8</b> states, that is, 0~7.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Timer/divider for <b>embedded systems</b>, PWM count register for <b>motor drive control</b>, CPU timing for <b>digital circuits</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-combinational-logic.html">← Previous · Combinational logic: combine several gates into functions</a><a class="btn" href="../electronics.html">Course outline</a><a class="btn pri" href="10-interface-circuits.html">Next · Interface circuit: Let chips talk to each other →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Act only on the clock edge: this is \"synchronization\"", "steps": [{"t": "① Initial: Q=0, D=1, clock is low", "d": {"CLK": 0, "D": 1, "Q": 0, "state": "wait"}, "hi": ["Q"]}, {"t": "② The rising edge of the clock arrives: sampling D=1", "d": {"CLK": "↑", "D": 1, "Q": "0 → 1"}, "hi": ["Q"]}, {"t": "③ The clock remains high, D becomes 0: Q remains unchanged (only sampled on the edge)", "d": {"CLK": 1, "D": 0, "Q": 1, "illustrate": "Do not change between edges"}, "hi": ["illustrate"]}, {"t": "④ D=0 is detected on the next rising edge, and Q becomes 0", "d": {"CLK": "↑", "D": 0, "Q": "1 → 0"}, "hi": ["Q"]}, {"t": "⑤ Two flip-flops cascaded + feedback = 2-bit counter: 0,1,2,3,0…", "d": {"Q1Q0": "00→01→10→11", "Come back again": "00", "use": "Frequency division/counting"}, "hi": ["Q1Q0"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

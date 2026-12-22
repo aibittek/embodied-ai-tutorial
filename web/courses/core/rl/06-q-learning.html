@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 Q-learning 与探索策略 · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 Q-learning 与探索策略 · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 6 章 / 共 12 章</div>
+    <h1>Q-learning 与探索策略</h1>
+    <p class="sub">Q-learning 把 Q(s,a) 存进表格，用 TD 更新，动作用 ε-greedy 选：大部分选当前最好的，偶尔随机探索。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>ε 大小怎么影响学习</h2>
+    <p>点「下一步」看 Q 表更新与 ε-greedy 的选择概率。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="Q-learning 与探索策略"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>用 Q 表记住「每个状态下每个动作值多少」</h2>
+    <p>Q-learning 是 <b>off-policy</b>：更新用 <code>maxₐ′ Q(s′,a′)</code>（最优估计），而行为用 ε-greedy 探索。这使它能学最优策略同时保持探索。表格版只能处理离散小状态；状态连续/高维时要用神经网络近似（DQN）。<b>探索衰减</b>：训练初期 ε=1 多探索，后期降到 0.05 收敛。</p>
+    <div class="fml">Q(s,a) ← Q(s,a) + α [ r + γ·maxₐ′ Q(s′,a′) − Q(s,a) ]<i>ε-greedy：ε 概率随机，1−ε 概率选 argmax Q</i></div>
+    <ul><li>建 Q 表（状态 × 动作）</li><li>循环：选动作（ε-greedy）→ 更新 Q → 衰减 ε</li><li>看 Q 热力图是否稳定</li><li>收敛后评估策略表现</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 max 写成 min：奖励最大化写成最小化了。</li><li>ε 一直很大不衰减：学到的策略一直抖、不稳。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>Q-learning 的更新目标是什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>r + γ·maxₐ′ Q(s′,a′)</b>（即时奖励 + 下一状态最优动作价值）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>强化学习</b> 的 DQN、<b>机器人</b> 的离散决策（如选模式/抓取策略）。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-mc-td.html">← 上一讲 · 蒙特卡洛与时序差分</a><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="07-policy-gradient.html">下一讲 · 策略梯度与 REINFORCE →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "ε 大：多探索；ε 小：多用已知；常退火从 1 降到 0.05", "steps": [{"t": "① 状态 s，看 Q 表四个动作的值", "d": {"上": 0.2, "右": 0.5, "下": 0.1, "左": 0.0}, "hi": ["右"]}, {"t": "② ε-greedy：以 ε 概率随机、1−ε 概率选 max", "d": {"ε": 0.2, "选右": "概率 0.8+0.2/4", "其他": "各 0.05"}, "hi": ["ε"]}, {"t": "③ 执行动作，观察 r、s′", "d": {"动作": "右", "奖励": "-0.04", "新状态": "s′"}, "hi": ["新状态"]}, {"t": "④ 更新：Q(s,a) ← Q + α[r + γ maxₐ′Q(s′,a′) − Q]", "d": {"α": 0.1, "γ": 0.9, "目标": "r + γ max Q(s′)", "注意": "max 是下一步的最优"}, "hi": ["目标"]}, {"t": "⑤ 反复后 Q 收敛；策略取 argmax", "d": {"收敛": "Q 表稳定", "策略": "每个状态选最大"}, "hi": ["策略"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Q-learning and exploration strategies · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 6 of 12</div>
+    <h1>Q-learning and exploration strategies</h1>
+    <p class="sub">Q-learning saves Q(s,a) into the table, updates it with TD, and selects actions with ε-greedy: most of them choose the current best, and occasionally explore randomly.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How ε size affects learning</h2>
+    <p>Click "Next" to see the Q table update and the selection probability of ε-greedy.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Q-learning and exploration strategies"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Use the Q table to remember "how much each action is worth in each state"</h2>
+    <p>Q-learning is <b>off-policy</b>: updates are explored with <code>maxₐ′ Q(s′,a′)</code> (optimal estimate), while behavior is explored with ε-greedy. This allows it to learn optimal strategies while maintaining exploration. The tabular version can only handle discrete small states; when the state is continuous/high-dimensional, neural network approximation (DQN) must be used. <b>Exploration decay</b>: In the early stage of training, ε=1 is used for more exploration, and in the later stage, it is reduced to 0.05 to converge.</p>
+    <div class="fml">Q(s,a) ← Q(s,a) + α [ r + γ·maxₐ′ Q(s′,a′) − Q(s,a) ]<i>ε-greedy: ε probability is random, 1−ε probability selects argmax Q</i></div>
+    <ul><li>Build Q table (state × action)</li><li>Loop: Select action (ε-greedy) → Update Q → Decay ε</li><li>Check whether the Q heat map is stable</li><li>Evaluate strategy performance after convergence</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Write max as min: Reward maximization is written as minimization.</li><li>ε is always large and does not decay: the learned strategy is always shaking and unstable.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What are the updated goals of Q-learning?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>r + γ·maxₐ′ Q(s′,a′)</b> (immediate reward + optimal action value of next state).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>DQN of <b>reinforcement learning</b>, discrete decision-making of <b>robot</b> (such as mode selection/grasping strategy).</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-mc-td.html">← Previous · Monte Carlo and timing difference</a><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="07-policy-gradient.html">Next · Policy Gradient and REINFORCE →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Large ε: explore more; small ε: use known ones more; constant annealing is reduced from 1 to 0.05", "steps": [{"t": "① In state s, look at the values ​​of the four actions in the Q table", "d": {"superior": 0.2, "right": 0.5, "Down": 0.1, "Left": 0.0}, "hi": ["right"]}, {"t": "② ε-greedy: select max randomly with ε probability and 1−ε probability", "d": {"ε": 0.2, "Choose right": "Probability 0.8+0.2/4", "other": "0.05 each"}, "hi": ["ε"]}, {"t": "③ Execute the action and observe r, s′", "d": {"action": "right", "award": "-0.04", "new status": "s′"}, "hi": ["new status"]}, {"t": "④ Update: Q(s,a) ← Q + α[r + γ maxₐ′Q(s′,a′) − Q]", "d": {"α": 0.1, "γ": 0.9, "Target": "r + γ max Q(s′)", "Notice": "max is the next best step"}, "hi": ["Target"]}, {"t": "⑤ Q converges after iteration; the strategy takes argmax", "d": {"convergence": "Q means stable", "Strategy": "Choose the maximum for each state"}, "hi": ["Strategy"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

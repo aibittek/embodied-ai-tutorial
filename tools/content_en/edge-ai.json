@@ -1,0 +1,957 @@
+{
+ "course": {
+  "slug": "edge-ai",
+  "code": "CORE-AI-05",
+  "name": "端侧AI部署与优化",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "edge-budget",
+   "t": "Why can't you just move the model to the board?",
+   "h2": "Calculate three accounts first: memory, computing power, and bandwidth",
+   "hook": "A 5ms model on a laptop can run for several minutes on STM32. Before putting it on the board, calculate the balance first: how much memory, computing power, and bandwidth are needed.",
+   "q": "Why bandwidth is often the real bottleneck",
+   "why": "Drag the model size and bandwidth to see how the inference time changes.",
+   "fig": {
+    "k": "plot",
+    "fx": "x/p.bw",
+    "xr": [
+     0.5,
+     20
+    ],
+    "params": [
+     {
+      "k": "bw",
+      "l": "Memory bandwidth (GB/s)",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "v": 8
+     }
+    ],
+    "probe": {
+     "x": 8
+    },
+    "xlab": "Model size (MB)",
+    "ylab": "Theoretical minimum inference time (ms)",
+    "ro": [
+     {
+      "l": "time",
+      "e": "x/p.bw",
+      "d": 2,
+      "c": "am"
+     }
+    ],
+    "cap": "Bandwidth 8 GB/s",
+    "tip": "The smaller the bandwidth, the slower the same model; this is the \"memory wall\""
+   },
+   "idea": "Three accounts: <b>Memory</b> (weight + activation + buffer), <b>Computing power</b> (FLOPs / peak), <b>Bandwidth</b> (how many weights are read in each layer). Inference time ≈ (weight + activated reading and writing) / bandwidth, often more stuck than computing power - this is called <b>memory wall</b>. Therefore, quantization (int8) not only reduces memory but also increases speed, and the effect is often better than changing hardware.",
+   "fml": [
+    "Memory ≈ parameter amount × bytes per parameter + activation buffer time ≈ total memory access/bandwidth",
+    "FLOPs determine computing power requirements, but are actually limited by bandwidth"
+   ],
+   "steps": [
+    "Estimating weights and activating memory",
+    "Calculate the minimum time when bandwidth is limited",
+    "Compare board specifications (memory, bandwidth, NPU computing power)",
+    "If it’s not enough, then quantify/prun/reduce the resolution."
+   ],
+   "pit": [
+    "Only the number of parameters is counted, regardless of activation: the activation memory is also very large when inputting at a large resolution.",
+    "Ignore CPU↔NPU copy: moving data back and forth will eat up time."
+   ],
+   "quiz": [
+    "20MB model, bandwidth 4GB/s, calculate the theoretical minimum inference time.",
+    "20MB/4GB/s = <b>5ms</b> (not counting activation and copy overhead)."
+   ],
+   "app": "<b>End-side deployment</b> All subsequent chapters; <b>Robotic arm trolley</b> Calculate this account first when selecting the board (RK3566/RK3576)."
+  },
+  {
+   "no": "02",
+   "slug": "formats-frameworks",
+   "t": "Model format and inference framework",
+   "h2": "Regardless of the deployment of the training framework, it must first \"change the format\"",
+   "hook": "The PyTorch model cannot be run directly on the board. It must be exported to ONNX and then transferred to the target backend (RKNN/TensorRT/TFLite).",
+   "q": "What are the most common failures when exporting",
+   "why": "Click \"Next\" to see the conversion chain and common pitfalls of training → ONNX → target backend.",
+   "fig": {
+    "k": "blocks",
+    "hint": "If the operator is not supported, either the operator must be changed or the framework must fall back to the CPU.",
+    "nodes": [
+     {
+      "n": "PyTorch",
+      "d": ".pt training"
+     },
+     {
+      "n": "ONNX",
+      "d": "common interchange format"
+     },
+     {
+      "n": "RKNN",
+      "d": "RK board NPU"
+     },
+     {
+      "n": "TensorRT",
+      "d": "NVIDIA GPU"
+     },
+     {
+      "n": "TFLite",
+      "d": "Mobile phone/microcontrol"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① torch.onnx.export: Pay attention to opset, dynamic/static shape, input name"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Check value: For the same input, the output of PyTorch and ONNX should be almost equal"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ rknn-toolkit2 to RKNN: Quantification requires calibration set; see if unsupported operators are reported"
+     },
+     {
+      "hi": [
+       3,
+       4
+      ],
+      "msg": "④ Same as TensorRT (Jetson)/TFLite (mobile phone): conversion + verification + speed measurement"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "⑤ Board end: RKNN runtime / ORT loading, measuring first frame and steady-state delay"
+     }
+    ]
+   },
+   "idea": "Conversion chain: <b>Training framework → ONNX (general) → Target backend (RKNN/TensorRT/TFLite)</b>. Three pitfalls: <b>Operator not supported</b> (custom/new operator), <b>input shape</b> (static vs dynamic), <b>numeric inconsistency</b> (preprocessing/postprocessing or accuracy difference). After exporting, \"the same input ratio value\" must be used.",
+   "fml": [
+    "torch.onnx.export(model, dummy, 'm.onnx', opset_version=13, input_names=['images'])",
+    "Verification: max|y_torch − y_onnx| < 1e-3 (fp32)"
+   ],
+   "steps": [
+    "Export ONNX (fixed input size is easier)",
+    "Run onnxruntime to compare the values",
+    "Convert the target backend and run calibration/quantification",
+    "Board end loading and speed measurement"
+   ],
+   "pit": [
+    "The preprocessing for training and deployment is different: the model output is correct but the overall result is wrong.",
+    "A custom operator is used: it can be exported, but an error is reported when transferred to RKNN."
+   ],
+   "quiz": [
+    "Why do you need to run onnxruntime first to compare after exporting ONNX?",
+    "Confirm that the export does not change the values ​​(troubleshoot operator/shape/accuracy issues), and then locate the problem in the conversion rather than the model."
+   ],
+   "app": "<b>Deployment</b> Chapter 03~10 and all board-side experiments."
+  },
+  {
+   "no": "03",
+   "slug": "quantization",
+   "t": "Quantification: PTQ vs. QAT",
+   "h2": "Replace 32-digit decimals with 8-digit integers",
+   "hook": "INT8 quantization compresses weights and activations from 32-bit floats to 8-bit integers: the model is 4x smaller, and on hardware with INT8 multiply-add it is usually faster and more power-efficient too — at the cost of some accuracy loss (it depends on the model and the calibration data).",
+   "q": "How are scale and zero point determined and where does the error come from?",
+   "why": "Drag <b>scale</b> to see the quantization step and error of floating point values ​​(orange) mapped to int8 scales (blue).",
+   "fig": {
+    "k": "plot",
+    "fx": "round(x/p.s)*p.s",
+    "xr": [
+     -2,
+     2
+    ],
+    "yr": [
+     -2,
+     2
+    ],
+    "params": [
+     {
+      "k": "s",
+      "l": "Quantization step size scale",
+      "min": 0.05,
+      "max": 0.6,
+      "step": 0.05,
+      "v": 0.2
+     }
+    ],
+    "probe": {
+     "x": 0.55
+    },
+    "xlab": "raw floating point value x",
+    "ylab": "Quantized value q·s",
+    "ro": [
+     {
+      "l": "Quantized value",
+      "e": "round(x/p.s)*p.s",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "scale=0.20",
+    "tip": "The larger the scale, the thicker the steps and the greater the error."
+   },
+   "idea": "Quantization maps floating point v to integer q: <b>q = round(v/scale) + zp</b>, and the inverse transformation <b>v ≈ (q−zp)·scale</b>. The scale is determined by the calibration set statistics (max/quantile/minimize error). <b>PTQ</b> (post-training quantification) is fast and only requires a calibration set; <b>QAT</b> (quantification awareness training) simulates quantization during training, which is more accurate but time-consuming. Errors mainly come from: dynamic range of activations, outliers, per-channel vs per-tensor.",
+   "fml": [
+    "q = clip(round(v/s) + z, -128, 127)        v̂ = (q − z)·s",
+    "Error: When the scale is unified, outliers expand the range and the resolution of the remaining values ​​becomes coarser."
+   ],
+   "steps": [
+    "Prepare a calibration set (several hundred images, consistent with the real distribution)",
+    "Equipped with PTQ (per-channel weight, per-tensor activation)",
+    "Compare the accuracy before and after quantization (drop points <1~2% acceptable)",
+    "Too much loss → QAT or use int16/mixed precision"
+   ],
+   "pit": [
+    "The calibration set is too small or inconsistent with the real scene: the accuracy drops a lot.",
+    "Activate outliers without truncation: the entire layer resolution is dragged down by one value."
+   ],
+   "quiz": [
+    "Why should the calibration set be consistent with the real data distribution?",
+    "Scale is derived from calibration data statistics; distribution inconsistency will lead to incorrect range estimation, resulting in clipping of effective signals or too coarse resolution."
+   ],
+   "app": "Vision/speech/VLA deployment of <b>Device-side deployment</b>, int8 quantization of <b>RKNN</b>, and device-side model of <b>Humanoid</b>."
+  },
+  {
+   "no": "04",
+   "slug": "pruning-distill",
+   "t": "Pruning and Distillation",
+   "h2": "There are two ways to reduce parameters: delete them, or teach them to be small",
+   "hook": "Pruning removes unimportant weights/channels; distillation allows primary school students (small models) to imitate the output of teachers (large models).",
+   "q": "Why unstructured pruning often doesn't speed up",
+   "why": "Click \"Next\" to see the relationship between sparsity and hardware acceleration.",
+   "fig": {
+    "k": "steps",
+    "hint": "Hardware acceleration requires \"structured\" sparseness (whole channel/whole block). Most hardware does not accelerate scattered sparseness.",
+    "steps": [
+     {
+      "t": "① Pruning: Remove weights close to 0 (unstructured)",
+      "d": {
+       "sparsity": "30~50%",
+       "result": "Fewer parameters",
+       "accelerate": "uncertain"
+      },
+      "hi": [
+       "accelerate"
+      ]
+     },
+     {
+      "t": "② Structured pruning: delete the entire channel/filter",
+      "d": {
+       "Effect": "Really getting smaller and faster",
+       "cost": "Accuracy drops more"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "③ Distillation: A small model learns the output distribution of a large model (soft label)",
+      "d": {
+       "teacher": "large model",
+       "student": "small model",
+       "loss": "KL divergence"
+      },
+      "hi": [
+       "loss"
+      ]
+     },
+     {
+      "t": "④ The smooth distribution of temperature T allows students to learn \"similar categories\"",
+      "d": {
+       "T": ">1 smoother",
+       "effect": "relationship between classes"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "⑤ Combination: Distillation + Quantification + Pruning, superposition of effects",
+      "d": {
+       "order": "distillation → pruning → quantification"
+      },
+      "hi": [
+       "order"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Pruning</b>: unstructured (sparse but unchanged shape, most hardware does not accelerate) vs structured (deleting channels, really becoming smaller and faster). <b>Knowledge distillation</b>: Fitting a small model to the softmax output of a large model (soft labels with temperature T) can learn more (similarity between classes) than using only hard labels. Three compression methods are usually used in conjunction: <b>Distillation → Pruning → Quantization</b>.",
+   "fml": [
+    "Distillation loss: L = α·CE(y, p_s) + (1−α)·T²·KL(p_t^T || p_s^T)",
+    "Sparsity = proportion of pruned weights; structured pruning needs to be re-exported/fine-tuned"
+   ],
+   "steps": [
+    "Distill out smaller student models first",
+    "Then do structured pruning and fine-tuning",
+    "final quantification",
+    "Verify accuracy and latency at every step"
+   ],
+   "pit": [
+    "Just do unstructured pruning and expect speedup: the hardware will not get faster.",
+    "No temperature is added during distillation: the soft label distribution is too sharp and students cannot learn similar information."
+   ],
+   "quiz": [
+    "Why does distillation work better than a small model trained with only hard labels?",
+    "Soft labels include \"similarity between categories\" (for example, cats and dogs are more similar than cats and cars), and students learn more structural information."
+   ],
+   "app": "Model compression for <b>end-side deployment</b> and lightweight policy network for <b>humanoid</b>."
+  },
+  {
+   "no": "05",
+   "slug": "fusion-memory",
+   "t": "Operator fusion and memory optimization",
+   "h2": "The same calculation requires half the memory to be read and written.",
+   "hook": "The output of each layer must be written back to memory and then read out, which is a major overhead on the end side. Operator fusion combines conv+BN+ReLU in one step, and KV cache eliminates the need to recalculate history for large models.",
+   "q": "Why can fusion be faster?",
+   "why": "Drag the <b>Fusion</b> switch to see the changes in the amount of intermediate memory access and time-consuming, as well as the significance of KV cache.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.f?1:2",
+    "xr": [
+     0,
+     1
+    ],
+    "yr": [
+     0,
+     3
+    ],
+    "params": [
+     {
+      "k": "f",
+      "l": "Fusion or not (0 no / 1 yes)",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "v": 0
+     }
+    ],
+    "probe": {
+     "x": 0.5
+    },
+    "xlab": "switch",
+    "ylab": "Relative memory access/time consumption",
+    "ro": [
+     {
+      "l": "Time-consuming multiplier",
+      "e": "p.f?1:2",
+      "d": 2,
+      "c": "am"
+     }
+    ],
+    "cap": "Not fused",
+    "tip": "After fusion, the intermediate results are not written back to the memory, and the memory access is approximately halved."
+   },
+   "idea": "<b>Operator fusion</b> (conv+BN+ReLU, QK^T→softmax→V of attention): The intermediate results are kept on the chip and are not written back to the memory - the end side is often a memory bottleneck, so the fusion benefits are huge. <b>In-place operations</b> (in-place) reuse buffers. <b>KV cache</b>: Cache historical K/V when generating large model autoregression to avoid O(n²) recalculation; the cost is that the video memory grows with the length. <b>Zero copy</b>: Avoid repeated copies of CPU↔NPU.",
+   "fml": [
+    "After fusion, the intermediate tensor does not fall into the memory: memory access ≈ input + output (instead of one read and write per layer)",
+    "KV cache size ≈ 2·L·H·d·T·bytes"
+   ],
+   "steps": [
+    "Prioritize using the fusion/graph optimization that comes with the framework (effective when enabled)",
+    "Make sure there is no unnecessary format conversion and copying",
+    "Open KV cache for large models and do quantification",
+    "Use profiler to see the ratio of memory access and computing power"
+   ],
+   "pit": [
+    "Repeated conversion of input formats (RGB↔BGR, NCHW↔NHWC): time-consuming in vain.",
+    "KV cache is not quantized/unlimited in length: the video memory is full."
+   ],
+   "quiz": [
+    "What is the cost of KV cache?",
+    "The memory usage increases linearly with the context length (K and V of each layer and header must be cached)."
+   ],
+   "app": "Performance optimization of <b>end-side deployment</b>, LLM inference of <b>NLP</b>, and end-side VLA of <b>Humanoid</b>."
+  },
+  {
+   "no": "06",
+   "slug": "hetero-scheduling",
+   "t": "Hardware and scheduling: CPU/GPU/NPU",
+   "h2": "Everyone does what they are good at",
+   "hook": "NPU runs CNN faster, GPU is suitable for parallel large operators, and CPU is suitable for control logic and irregular operations. Heterogeneous scheduling is to make them cooperate.",
+   "q": "Why copying data back and forth becomes a bottleneck",
+   "why": "Click \"Next\" to see the heterogeneous pipeline and copy overhead.",
+   "fig": {
+    "k": "blocks",
+    "hint": "One copy may be more expensive than one inference: batch processing and zero copy",
+    "nodes": [
+     {
+      "n": "Camera",
+      "d": "collection"
+     },
+     {
+      "n": "CPU preprocessing",
+      "d": "Scaling/Normalization"
+     },
+     {
+      "n": "NPU inference",
+      "d": "CNN"
+     },
+     {
+      "n": "CPU post-processing",
+      "d": "NMS"
+     },
+     {
+      "n": "control/release",
+      "d": "ROS topic"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       1
+      ],
+      "msg": "① CPU does preprocessing (format conversion, resize, normalization)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Copy data to NPU memory → NPU inference → copy back"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③CPU post-processing (NMS, coordinate restoration)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Result release or sending control; try to streamline (double buffering), do not serialize, etc."
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "⑤ Use profiler to see how long each segment takes: preprocessing + copying often takes longer than inference."
+     }
+    ]
+   },
+   "idea": "Heterogeneous pipeline: <b>Acquisition → CPU preprocessing → NPU/GPU inference → CPU postprocessing → Control</b>. Pitfalls: <b>Data copy</b> (CPU↔NPU is often the bottleneck), <b>Format conversion</b> (RGB/BGR, NCHW/NHWC), <b>Synchronization waiting</b> (this is pipelined but serialized). Optimization: batch processing, double buffering, zero-copy API, pre-processing operators supported by NPU.",
+   "steps": [
+    "Use profiler to segment timing (acquisition/preprocessing/inference/postprocessing)",
+    "Find the biggest bottleneck and then optimize",
+    "Enable double buffering and pipelining",
+    "Reduce copying and format conversion"
+   ],
+   "pit": [
+    "Only inference time is optimized: the overall frame rate remains unchanged (the bottleneck is preprocessing/copying).",
+    "Call NPU multiple times in small batches: startup overhead accumulates, and merging into batches is faster."
+   ],
+   "quiz": [
+    "Why does the frame rate not increase but the inference time is very short?",
+    "The bottleneck may be in pre-processing/copy/post-processing or synchronization waiting - time it in sections to see who is the slowest."
+   ],
+   "app": "<b>Robotic arm trolley</b> (RK3566/RK3576 running vision), <b>end-side deployment</b> actual measurement optimization."
+  },
+  {
+   "no": "07",
+   "slug": "camera-pipeline",
+   "t": "Camera-to-inference pipeline",
+   "h2": "30fps cannot drop to 5fps due to pre-processing",
+   "hook": "If acquisition, preprocessing, inference, and postprocessing are performed in series, any slow step will drag down the frame rate. The pipeline uses double buffering to make them parallel.",
+   "q": "How does double buffering allow collection and inference to overlap?",
+   "why": "Click \"Next\" to see the timing differences between serial and pipeline.",
+   "fig": {
+    "k": "steps",
+    "hint": "Pipeline: When collecting the n+1th frame, infer the nth frame",
+    "steps": [
+     {
+      "t": "① Serial: acquisition→preprocessing→inference→postprocessing→display, total time = sum of four segments",
+      "d": {
+       "Frame rate": "1/(t1+t2+t3+t4)",
+       "question": "CPU/GPU alternately idle"
+      },
+      "hi": [
+       "question"
+      ]
+     },
+     {
+      "t": "② Double buffering: two buffers are used alternately, and collection and inference overlap.",
+      "d": {
+       "Frame rate": "≈1/max(ti)",
+       "Effect": "Throughput improvement"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "③ V4L2/GStreamer: Hardware acquisition and zero copy",
+      "d": {
+       "effect": "Eliminate format conversion",
+       "Commonly used": "nvarguscamerasrc / v4l2src"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "④ Resolution and format: YUYV vs MJPEG, the higher, the slower",
+      "d": {
+       "suggestion": "Reduce resolution according to detection needs",
+       "Format": "Match model input"
+      },
+      "hi": [
+       "suggestion"
+      ]
+     },
+     {
+      "t": "⑤ Frame dropping strategy: If the frame cannot be processed, the oldest frame will be dropped to ensure real-time",
+      "d": {
+       "Strategy": "latest-frame",
+       "avoid": "backlog delay"
+      },
+      "hi": [
+       "Strategy"
+      ]
+     }
+    ]
+   },
+   "idea": "The pipeline divides \"acquisition/preprocessing/inference/post-processing\" into parallel stages and uses double buffering/queue connection: frame rate ≈ 1/max (each stage). V4L2/GStreamer does hardware acquisition and zero copy; resolution and pixel format directly determine the preprocessing cost. Real-time systems must have a <b>frame dropping policy</b> (retaining the latest frames), otherwise delays will accumulate.",
+   "steps": [
+    "Find bottlenecks in segmented timing",
+    "Double buffering/queuing allows acquisition and inference to overlap",
+    "Reduce resolution or use hardware scaling",
+    "Add frame loss strategy to ensure real-time"
+   ],
+   "pit": [
+    "Infinite queue backlog: The frame rate looks high, but the delay is getting bigger and bigger (old frames are used).",
+    "Doing color space conversion back and forth: preprocessing eats up a lot of time."
+   ],
+   "quiz": [
+    "Why do real-time vision systems usually \"drop the oldest frame\" instead of queuing it?",
+    "To keep latency low: Queued old frames are of no use to current decisions and only add latency."
+   ],
+   "app": "Real-time vision of <b>robot car</b>, multi-camera input of <b>humanoid</b>, and frame rate optimization of <b>end-side deployment</b>."
+  },
+  {
+   "no": "08",
+   "slug": "vision-deploy",
+   "t": "Visual model end-side deployment actual combat",
+   "h2": "Put YOLO on RK3566 and run 15fps",
+   "hook": "The process is fixed: export ONNX → convert to RKNN (quantization) → board end loading → preprocessing alignment → inference → post-processing decoding.",
+   "q": "Why preprocessing alignment is most critical",
+   "why": "Click \"Next\" to see the steps and verification points of end-to-end deployment.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Use the same picture to run \"training side vs board\", the output must be consistent",
+    "nodes": [
+     {
+      "n": "Export ONNX",
+      "d": "Fixed input size"
+     },
+     {
+      "n": "Transfer to RKNN",
+      "d": "int8 calibration"
+     },
+     {
+      "n": "End loading",
+      "d": "rknn runtime"
+     },
+     {
+      "n": "Pre-processing",
+      "d": "letterbox/normalization"
+     },
+     {
+      "n": "Inference + post-processing",
+      "d": "NMS/coordinate restoration"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Export (fixed 640×640) + calibration set quantification"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Load the model on the board end and check the input/output tensor name and shape"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Pre-processing and strict alignment training: letterbox, RGB/BGR, normalization 0~1"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Inference → Post-processing (confidence filtering, NMS, mapping the frame from letterbox coordinates back to the original image)"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "⑤ Verification: The results of the same picture on the PC and the board should be consistent; test the frame rate and memory again"
+     }
+    ]
+   },
+   "idea": "Five steps for end-side vision deployment: <b>Export → Convert/Quantify → Load → Pre-processing alignment → Post-processing restoration</b>. The most common mistakes are <b>pre-processing</b> (letterbox scaling and filling, color order, normalization) and <b>post-processing</b> (mapping coordinates from the model input scale back to the original image). The verification method is to take the same picture and compare the output and final results on the PC and board.",
+   "steps": [
+    "Write a shared pre-processing/post-processing code (for both PC and board)",
+    "Export and quantify",
+    "Comparison of board end running with the same picture",
+    "Measure the frame rate and reduce the input resolution if necessary"
+   ],
+   "pit": [
+    "Forgot about letterbox offset: the box is overall offset.",
+    "Confidence threshold is different from NMS threshold and PC: the results look \"worse\"."
+   ],
+   "quiz": [
+    "Why do we need to use the same pre-processing code for training and deployment?",
+    "Any differences in pre-processing scaling/color/normalization will shift the model input distribution, resulting in a sharp drop in accuracy and making it difficult to troubleshoot."
+   ],
+   "app": "<b>Visual grabbing of robotic arm trolley</b> (Lab4) and actual delivery of <b>end-to-side deployment</b>."
+  },
+  {
+   "no": "09",
+   "slug": "audio-deploy",
+   "t": "Voice/conversation model end-side deployment",
+   "h2": "You need to be able to respond even if you don’t have an internet connection.",
+   "hook": "Device-side voice: KWS wake-up word resident, ASR streaming, small model LLM dialogue; the cloud can solve more complex problems.",
+   "q": "How to choose between memory/latency in client-side dialogue",
+   "why": "Click \"Next\" to see the division of labor and delay budget between the device and the cloud.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Wake-up and VAD must be local; complex Q&A can be done on the cloud",
+    "nodes": [
+     {
+      "n": "KWS wake up",
+      "d": "Local 1~5MB"
+     },
+     {
+      "n": "VAD+recording",
+      "d": "Endpoint detection"
+     },
+     {
+      "n": "ASR",
+      "d": "Local/Cloud"
+     },
+     {
+      "n": "Little LLM",
+      "d": "Local KV cache"
+     },
+     {
+      "n": "TTS",
+      "d": "Local/Cloud"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① The wake-up word model is very small (hundreds of KB to several MB), running permanently, and has low power consumption."
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Recording + VAD to cut sentences, compression (Opus) to reduce bandwidth"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ ASR: local streaming or cloud (more accurate when network is available)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Local small LLM generates replies (limited context + KV cache quantization)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ TTS synthesis: local lightweight timbre or cloud (better sound quality)"
+     }
+    ]
+   },
+   "idea": "Division of labor for client-side voice interaction: <b>Wake-up/VAD must be local</b> (low power consumption, privacy, available without network); <b>ASR/LLM/TTS depends on resources</b>, local priority is ensured to ensure offline availability, and quality is supplemented in the cloud. Detailed calculation of delay budget: wake-up 0.2s, VAD 0.3s, ASR first word 0.5s, LLM first token 0.5~2s, TTS first packet 0.3s. Ways to reduce latency: streaming, quantization, small models, and context truncation.",
+   "steps": [
+    "First do local wake up + recording playback",
+    "Connect to ASR (local/cloud) and stream output",
+    "Connect to small LLM (limited context, quantized KV)",
+    "Connect to TTS and measure end-to-end delay"
+   ],
+   "pit": [
+    "The audio format/sampling rate is not uniform: the recognition effect is poor.",
+    "No interruptions and timeouts: poor conversation experience."
+   ],
+   "quiz": [
+    "Why must wake word detection be done locally?",
+    "It needs low power consumption, privacy, and can be used without a network; and it only requires a small model."
+   ],
+   "app": "Voice portal for <b>Desktop Robot</b> (ESP32-S3 + Xiaozhi AI) and <b>Humanoid</b>."
+  },
+  {
+   "no": "10",
+   "slug": "vla-edge",
+   "t": "VLA/large model end-side deployment and multi-modal inference",
+   "h2": "See the cup and then decide where to put it",
+   "hook": "VLA combines image + language + ontology state into a model and directly outputs actions. What the client needs to solve is \"delay budget\" and \"time-sharing reasoning\".",
+   "q": "Why can’t action frequency and perception frequency be the same?",
+   "why": "Click \"Next\" to see the algorithm of VLA's input, output and delay budget.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The action can be low frequency (2~5Hz), but the underlying control (torque/speed) must be high frequency (100~1000Hz)",
+    "nodes": [
+     {
+      "n": "visual + language",
+      "d": "VLM encoding"
+     },
+     {
+      "n": "strategy head",
+      "d": "Output action chunk"
+     },
+     {
+      "n": "action block",
+      "d": "k steps in the future"
+     },
+     {
+      "n": "Low level control",
+      "d": "Servo high frequency"
+     },
+     {
+      "n": "feedback",
+      "d": "new image"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Input: image + language command + body status; output: action (or action block)"
+     },
+     {
+      "hi": [
+       2,
+       3
+      ],
+      "msg": "② The action frequency is low (2~5Hz), and the middle is executed by interpolation + low-level servo high frequency"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "③ Delay budget: only one decision is made in 72ms → it depends on whether there is enough time to catch it"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Downclocking/caching KV/time-sharing inference (visual and language share NPU)"
+     }
+    ]
+   },
+   "idea": "VLA = visual encoder + language model (+ ontology state) + action decoder, output joint/end actions (or action chunk action chunk). Three constraints on the end side: <b>Memory</b> (visual encoding + KV cache), <b>Latency</b> (decision Hz), <b>Frequency stratification</b> (decision low frequency + control high frequency). Countermeasures: action block/block reasoning, KV cache reuse, quantization, model distillation, and re-planning only at aligned levels.",
+   "fml": [
+    "Delay budget: 1/Encoding + inference + decoding to be completed within the decision frequency (such as 5Hz → 200ms)",
+    "Layering: Strategy π low frequency → trajectory interpolation → servo 100~1000Hz"
+   ],
+   "steps": [
+    "Calculate the budget first: decision frequency, time spent in each period",
+    "Action block output + interpolation reduces decision-making rate",
+    "Quantization and cache reuse",
+    "Safety: Stop when timeout/abnormality occurs, without waiting for the next shot"
+   ],
+   "pit": [
+    "Let the strategy directly output high-frequency torque: it does not move and jitters.",
+    "Ignore the delay: the decision-making is half a beat slow and the capture is off-center."
+   ],
+   "quiz": [
+    "Why can the VLA decision frequency be much lower than the servo frequency?",
+    "Because the strategy outputs the target pose/action block, the middle is executed by interpolation and high-frequency servo; only the bottom layer requires high-frequency feedback."
+   ],
+   "app": "End-to-end VLA (Lab5) of <b>Humanoid</b>, semantic capture of <b>Robotic Arm Cart</b>."
+  },
+  {
+   "no": "11",
+   "slug": "data-loop",
+   "t": "Data closed loop of training-quantification-deployment",
+   "h2": "After going online, the model must continue to improve.",
+   "hook": "After deployment, it will be wrong if you encounter a scene you have never seen before. Collect \"difficult examples\", label them, perform incremental training, and then deploy them - this is the data closed loop.",
+   "q": "Which step is most easily overlooked in a closed loop?",
+   "why": "Click \"Next\" to see the collection → annotation → training → evaluation → online loop.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Without \"difficult case return\", the model will always stop on the day it goes online.",
+    "nodes": [
+     {
+      "n": "deploy",
+      "d": "board reasoning"
+     },
+     {
+      "n": "Difficult case collection",
+      "d": "low confidence/fail"
+     },
+     {
+      "n": "mark",
+      "d": "Human review/automatic"
+     },
+     {
+      "n": "incremental training",
+      "d": "Fine-tune + evaluate"
+     },
+     {
+      "n": "Grayscale online",
+      "d": "contrast"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Board records: low confidence, failure cases, long-tail scenarios (pay attention to privacy and storage)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Labeling and cleaning: priority is given to failed cases"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Incremental training + quantitative verification (the new model is no worse than the old one)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Grayscale/rollback: small batch trial, comparison of indicators, and then full batch"
+     }
+    ]
+   },
+   "idea": "Data closed loop = <b>Deployment → Difficult example collection → Annotation → Incremental training → Evaluation → Grayscale online</b>. Key points of the project: Logs and postbacks must be lightweight (you can collect features/small pictures without uploading the original video), annotations must be time-sensitive, and each time you go online, you must have a <b>regression test set</b> to prevent degradation and retain the <b>rollback</b> capability. The closed loop of the robot also needs to adopt the \"state and action when it fails\", which is the most critical to improving the strategy.",
+   "steps": [
+    "Define what to take (confidence threshold, failure reasons)",
+    "Build a regression set (covering key scenarios)",
+    "Incremental training and comparison of old and new indicators",
+    "Grayscale is online and can be rolled back"
+   ],
+   "pit": [
+    "Only training regardless of data source compliance/privacy: online risks.",
+    "There is no regression set: the new model improves A but breaks B, which is discovered only after going online."
+   ],
+   "quiz": [
+    "Why is there a \"regression test set\" required for launch?",
+    "Prevent the new model from silently breaking the otherwise normal B scene while fixing the A scene (catastrophic forgetting/distribution shift)."
+   ],
+   "app": "Iterative approach to <b>end-to-side deployment</b>, continuous improvement of <b>robotic arm cart</b> and <b>humanoid</b>."
+  },
+  {
+   "no": "12",
+   "slug": "edge-capstone",
+   "t": "Comprehensive: End-side run-through sensing-decision-making link",
+   "h2": "The camera sees a red light → slow down",
+   "hook": "Finally, the entire chain is strung together: collection → reasoning → decision-making → control, and the delay and security details of each section are calculated.",
+   "q": "How to ensure that the end-to-end link \"will not lose control due to model collapse\"",
+   "why": "Click \"Next\" to see the complete link and security design.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The safety net must be an independent path that is “not dependent on the model”",
+    "nodes": [
+     {
+      "n": "collection",
+      "d": "V4L2/double buffering"
+     },
+     {
+      "n": "preprocessing",
+      "d": "letterbox"
+     },
+     {
+      "n": "reasoning",
+      "d": "NPU model"
+     },
+     {
+      "n": "Post-processing",
+      "d": "Decode/NMS"
+     },
+     {
+      "n": "Decision+Control",
+      "d": "Speed ​​limit/parking"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1,
+       2
+      ],
+      "msg": "① Acquisition + preprocessing + inference: double buffering pipeline, running at full frame rate"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "② Post-processing: decoding, thresholding, coordinate restoration; low confidence → conservative strategy"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "③ Decision: see obstacle/red light → speed limit/stop (with speed/acceleration constraints)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Safety: Model exception/timeout/no input → stop immediately (hardware watchdog is also required)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "⑤ Stress test: run for a long time to see whether the delay distribution (P99) and memory leaks"
+     }
+    ]
+   },
+   "idea": "Delivery standards for end-side sensing-decision-making links: <b>functionality, stable latency (see P99, not just average), and safe shutdown when exceptions occur</b>. Safety measures must be independent of the model (hardware watchdog, timeout, speed limit/emergency stop). Stress test to see: long-running memory growth, latency distribution, and frame loss rate. Only by writing these indicators into the README can it be considered \"deliverable\".",
+   "steps": [
+    "Measure delay in segments and calculate end-to-end P99",
+    "Add timeout and low confidence conservative strategy",
+    "Long-term pressure test to see stability",
+    "Write down the metrics and known limitations"
+   ],
+   "pit": [
+    "Only report the average delay: P99 to determine whether there will be \"occasional collisions\".",
+    "There is no guarantee when the model is abnormal: if it collapses, it will crash/lose control."
+   ],
+   "quiz": [
+    "Why is it said that \"safety cannot rely on models\"?",
+    "The model may output errors or timeout; independent mechanisms (watchdog, timeout, speed limit, emergency stop) must be used to ensure that the worst case scenario is still safe."
+   ],
+   "app": "<b>End-side deployment</b> delivery; <b>Intelligent robotic arm car</b> and <b>Humanoid</b> end-side sensing part."
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章 小工程：串口数据的对象化处理 · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第10章 小工程：串口数据的对象化处理 · C++编程基础">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++编程基础 · 第 10 章 / 共 10 章</div>
+    <h1>小工程：串口数据的对象化处理</h1>
+    <p class="sub">最后一个项目：把「串口来的字节 → 解析成帧 → 交给处理」写成 C++ 模块。用类封装状态、用 STL 存缓冲、用智能指针管理生命周期。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一个 C++ 模块由哪几部分组成</h2>
+    <p>点「下一步」看模块的组成和调用关系，以及为什么这样拆比一个大文件好维护。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="小工程：串口数据的对象化处理"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把类、STL、智能指针拼成一个能跑的模块</h2>
+    <p>一个可维护的 C++ 模块有三条边界：<b>接口窄</b>（几个方法就够）、<b>状态藏在类里</b>（<code>private</code> 成员 + 不变量）、<b>依赖靠注入</b>（回调/接口由使用者传进来，方便测试）。CMake 里一个模块一个 <code>add_library</code>，头文件暴露接口、源文件藏实现。调试顺序和 C 一样：先跑通「收字节回显」，再逐层加解析。</p>
+    <ul><li>先定接口：<code>feed(byte)</code>、<code>onFrame(callback)</code>、<code>reset()</code></li><li>把缓冲、状态放 <code>private</code>，保证「任何时候都可序列化」</li><li>用 <code>std::function</code> 做回调，业务代码写在应用层</li><li>写 3 个单元测试：半帧、粘包、超长帧</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>头文件里 <code>#include</code> 一堆实现细节：编译变慢、耦合变高（能前置声明就前置）。</li><li>把业务逻辑写进解析类：以后换协议要重写整个类。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么把「解析」和「收到帧后做什么」分开？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">解析关注<b>字节到结构</b>，业务关注<b>结构到动作</b>；分开后可以单独测试解析器，也能换业务不改解析。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 的节点类写法几乎就是这个结构；<b>机器人驱动控制</b> 的 CAN 帧解析、<b>端侧部署</b> 的推理封装也是。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-move-semantics.html">← 上一讲 · 移动语义与性能：少拷贝</a><a class="btn" href="../cpp.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "接口薄、实现厚：对外只有几个方法", "nodes": [{"n": "FrameParser", "d": "feed(byte) 入口"}, {"n": "环形缓冲", "d": "std::vector 成员"}, {"n": "解析器", "d": "行→字段"}, {"n": "回调", "d": "onFrame(帧)"}, {"n": "应用层", "d": "电机/日志"}], "steps": [{"hi": [0], "msg": "① 对外接口只有 feed(uint8_t)：谁都不用知道内部怎么存的"}, {"hi": [1], "msg": "② 内部用 vector 环形缓冲（第 11 讲 + STL）：中断或主循环往里灌字节"}, {"hi": [2], "msg": "③ 解析在 feed 里做：遇到换行就切出一帧、填字段"}, {"hi": [3], "msg": "④ 解析完调用注册进来的回调 std::function<void(const Frame&)>(第 6 讲 lambda 可作回调)"}, {"hi": [4], "msg": "⑤ 应用层只管收到什么帧做什么事——换业务不用改解析器"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 10 Small project: object processing of serial port data · C++ Programming Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++ Programming Basics · Chapter 10 of 10</div>
+    <h1>Small project: object processing of serial port data</h1>
+    <p class="sub">The last project: write "bytes from the serial port → parse them into frames → hand them over for processing" as a C++ module. Use classes to encapsulate state, use STL to store buffers, and use smart pointers to manage life cycles.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What parts does a C++ module consist of?</h2>
+    <p>Click "Next" to see the composition and calling relationship of the module, and why it is easier to maintain than splitting it like a large file.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Small project: object processing of serial port data"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Combine classes, STL, and smart pointers into a module that can run</h2>
+    <p>A maintainable C++ module has three boundaries: <b>narrow interface</b> (a few methods are enough), <b>state hidden in classes</b> (<code>private</code> members + invariants), <b>dependency injection</b> (callbacks/interfaces are passed in by users to facilitate testing). There is one <code>add_library</code> for each module in CMake. The header file exposes the interface and the source file hides the implementation. The debugging sequence is the same as C: first run through "Collect Bytes Echo", and then add parsing layer by layer.</p>
+    <ul><li>Define the interface first: <code>feed(byte)</code>, <code>onFrame(callback)</code>, <code>reset()</code></li><li>Put the buffer and state in <code>private</code> to ensure "serializable at any time"</li><li>Use <code>std::function</code> as callback, and the business code is written in the application layer</li><li>Write 3 unit tests: half frame, sticky packet, and jumbo frame</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>There are a lot of implementation details in <code>#include</code> in the header file: compilation becomes slower and coupling becomes higher (if possible, pre-declare it).</li><li>Write the business logic into the parsing class: you will need to rewrite the entire class when changing protocols in the future.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why separate "parsing" and "what to do after receiving the frame"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Parsing focuses on <b>bytes to structure</b>, and business focuses on <b>structure to action</b>; after separation, the parser can be tested separately, and the business can be changed without changing the parsing.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The node class writing method of <b>ROS2</b> is almost the same as this structure; the CAN frame analysis of <b>Robot Drive Control</b> and the inference encapsulation of <b>End-side deployment</b> are also the same.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="09-move-semantics.html">← Previous · Move semantics and performance: copy less</a><a class="btn" href="../cpp.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The interface is thin and the implementation is thick: there are only a few methods to the outside world", "nodes": [{"n": "FrameParser", "d": "feed(byte) entry"}, {"n": "ring buffer", "d": "std::vector members"}, {"n": "parser", "d": "row→field"}, {"n": "callback", "d": "onFrame(frame)"}, {"n": "Application layer", "d": "Motor/Log"}], "steps": [{"hi": [0], "msg": "① The external interface is only feed(uint8_t): no one needs to know how to store it internally"}, {"hi": [1], "msg": "② Internal use of vector ring buffer (Lecture 11 + STL): interrupt or main loop to fill in bytes"}, {"hi": [2], "msg": "③ Parsing is done in the feed: when a line break is encountered, cut out a frame and fill in the fields."}, {"hi": [3], "msg": "④ After parsing, call the registered callback std::function<void(const Frame&)> (Lecture 6: lambda can be used as a callback)"}, {"hi": [4], "msg": "⑤ The application layer only cares about what frame it receives - no need to change the parser when changing services."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

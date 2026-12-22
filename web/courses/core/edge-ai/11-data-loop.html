@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 训练-量化-部署的数据闭环 · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 训练-量化-部署的数据闭环 · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 11 章 / 共 12 章</div>
+    <h1>训练-量化-部署的数据闭环</h1>
+    <p class="sub">部署后遇到没见过的场景会错。把「难例」采回来、标注、增量训练，再部署——这就是数据闭环。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>闭环里最容易被忽略的是哪一步</h2>
+    <p>点「下一步」看采集→标注→训练→评估→上线的回路。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="训练-量化-部署的数据闭环"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>上线之后，模型还得继续变好</h2>
+    <p>数据闭环 = <b>部署 → 难例采集 → 标注 → 增量训练 → 评估 → 灰度上线</b>。工程要点：日志与回传要轻量（不上传原始视频也能采：存特征/小图）、标注要有时效、每次上线都要有<b>回归测试集</b>防退化、保留<b>回滚</b>能力。机器人的闭环还要采「失败时的状态与动作」，这对策略改进最关键。</p>
+    <ul><li>定义要采什么（置信度阈值、失败原因）</li><li>建回归集（覆盖关键场景）</li><li>增量训练并对比新旧指标</li><li>灰度上线，可回滚</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只训练不管数据来源合规/隐私：上线风险。</li><li>没有回归集：新模型改好了 A 但弄坏了 B，上线才发现。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么上线要有「回归测试集」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">防止新模型在修复 A 场景时悄悄弄坏原本正常的 B 场景（灾难性遗忘/分布偏移）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧部署</b> 的迭代方法、<b>机械臂小车</b> 与 <b>人形</b> 的持续改进。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-vla-edge.html">← 上一讲 · VLA/大模型端侧部署与多模态推理</a><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="12-edge-capstone.html">下一讲 · 综合：端侧跑通感知-决策链路 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "没有「难例回传」，模型就永远停在上线那天", "nodes": [{"n": "部署", "d": "板上推理"}, {"n": "难例采集", "d": "低置信/失败"}, {"n": "标注", "d": "人审/自动"}, {"n": "增量训练", "d": "微调+评估"}, {"n": "灰度上线", "d": "对比"}], "steps": [{"hi": [0, 1], "msg": "① 板上记录：低置信度、失败案例、长尾场景（注意隐私与存储）"}, {"hi": [2], "msg": "② 标注与清洗：失败案例优先"}, {"hi": [3], "msg": "③ 增量训练 + 量化验证（新模型不比旧的差）"}, {"hi": [4], "msg": "④ 灰度/回滚：小批量试、对比指标，再全量"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 Data closed loop of training-quantification-deployment · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 11 of 12</div>
+    <h1>Data closed loop of training-quantification-deployment</h1>
+    <p class="sub">After deployment, it will be wrong if you encounter a scene you have never seen before. Collect "difficult examples", label them, perform incremental training, and then deploy them - this is the data closed loop.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Which step is most easily overlooked in a closed loop?</h2>
+    <p>Click "Next" to see the collection → annotation → training → evaluation → online loop.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Data closed loop of training-quantification-deployment"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>After going online, the model must continue to improve.</h2>
+    <p>Data closed loop = <b>Deployment → Difficult example collection → Annotation → Incremental training → Evaluation → Grayscale online</b>. Key points of the project: Logs and postbacks must be lightweight (you can collect features/small pictures without uploading the original video), annotations must be time-sensitive, and each time you go online, you must have a <b>regression test set</b> to prevent degradation and retain the <b>rollback</b> capability. The closed loop of the robot also needs to adopt the "state and action when it fails", which is the most critical to improving the strategy.</p>
+    <ul><li>Define what to take (confidence threshold, failure reasons)</li><li>Build a regression set (covering key scenarios)</li><li>Incremental training and comparison of old and new indicators</li><li>Grayscale is online and can be rolled back</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only training regardless of data source compliance/privacy: online risks.</li><li>There is no regression set: the new model improves A but breaks B, which is discovered only after going online.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is there a "regression test set" required for launch?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Prevent the new model from silently breaking the otherwise normal B scene while fixing the A scene (catastrophic forgetting/distribution shift).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Iterative approach to <b>end-to-side deployment</b>, continuous improvement of <b>robotic arm cart</b> and <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-vla-edge.html">← Previous · VLA/large model end-side deployment and multi-modal inference</a><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="12-edge-capstone.html">Next · Comprehensive: End-side run-through sensing-decision-making link →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Without \"difficult case return\", the model will always stop on the day it goes online.", "nodes": [{"n": "deploy", "d": "board reasoning"}, {"n": "Difficult case collection", "d": "low confidence/fail"}, {"n": "mark", "d": "Human review/automatic"}, {"n": "incremental training", "d": "Fine-tune + evaluate"}, {"n": "Grayscale online", "d": "contrast"}], "steps": [{"hi": [0, 1], "msg": "① Board records: low confidence, failure cases, long-tail scenarios (pay attention to privacy and storage)"}, {"hi": [2], "msg": "② Labeling and cleaning: priority is given to failed cases"}, {"hi": [3], "msg": "③ Incremental training + quantitative verification (the new model is no worse than the old one)"}, {"hi": [4], "msg": "④ Grayscale/rollback: small batch trial, comparison of indicators, and then full batch"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

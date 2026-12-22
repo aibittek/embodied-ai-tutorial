@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 动态规划与价值迭代 · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 动态规划与价值迭代 · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 4 章 / 共 12 章</div>
+    <h1>动态规划与价值迭代</h1>
+    <p class="sub">已知模型（转移概率、奖励）时，可以直接用动态规划迭代求解 MDP。价值迭代是最简单的一个。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>迭代几轮才会收敛</h2>
+    <p>点「下一步」看一个 4 格链条的价值传播：奖励从末端一格一格往回传。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="动态规划与价值迭代"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把网格世界一格一格算出来</h2>
+    <p><b>策略迭代</b>：先评估 V^π（解线性方程/迭代），再贪心改进 π；<b>价值迭代</b>：直接迭代 V←maxₐ(r+γV(s′))，把评估与改进合并。它们都需要已知模型 P（model-based）。收敛条件是 max|ΔV| < θ，折扣 γ<1 保证收敛。</p>
+    <div class="fml">策略迭代：V ← 解方程；π ← greedy(V)        价值迭代：V(s) ← maxₐ [r + γ Σ P V(s′)]<i>复杂度：状态数 × 动作数 × 迭代轮数</i></div>
+    <ul><li>建网格世界（状态、动作、转移、奖励）</li><li>迭代 Bellman 最优备份</li><li>看 V 热力图逐轮变化</li><li>收敛后取 argmax 得策略</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>同步与异步更新混淆（批量 vs 原地）：收敛速度不同，一般原地更快。</li><li>忘记 γ<1 导致不收敛：无折扣时 V 可能发散。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>4 格链条、γ=0.9、末端 +1，s1 的价值是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">γ³ = 0.9³ = <b>0.729</b>（约 0.73）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>强化学习</b> 的算法验证起点、<b>机器人</b> 的离散路径规划（把网格当 MDP）。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-value-bellman.html">← 上一讲 · 价值函数与 Bellman 方程</a><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="05-mc-td.html">下一讲 · 蒙特卡洛与时序差分 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "每轮把「下一步的价值」往当前状态传播一格", "steps": [{"t": "① 初始 V=[0,0,0,0]，只有末端 s4 有奖励 +1", "d": {"V[s1]": 0, "V[s2]": 0, "V[s3]": 0, "V[s4]": 1}, "hi": ["V[s4]"]}, {"t": "② 第 1 轮：V[s3]=0+0.9×1=0.9", "d": {"V[s1]": 0, "V[s2]": 0, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s3]"]}, {"t": "③ 第 2 轮：V[s2]=0.9×0.9=0.81", "d": {"V[s1]": 0, "V[s2]": 0.81, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s2]"]}, {"t": "④ 第 3 轮：V[s1]=0.9×0.81=0.73", "d": {"V[s1]": 0.73, "V[s2]": 0.81, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s1]"]}, {"t": "⑤ 收敛：策略就是「每一步都往 s4 走」", "d": {"策略": "向右", "收敛条件": "V 变化 < 阈值"}, "hi": ["策略"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Dynamic programming and value iteration · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 4 of 12</div>
+    <h1>Dynamic programming and value iteration</h1>
+    <p class="sub">When the model (transition probability, reward) is known, dynamic programming can be used to iteratively solve the MDP directly. Value iteration is the simplest one.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How many iterations will it take to converge?</h2>
+    <p>Click "Next" to see the value propagation of a 4-cell chain: rewards are transmitted back from the end one cell to another.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Dynamic programming and value iteration"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Calculate the grid world one by one</h2>
+    <p><b>Strategy iteration</b>: First evaluate V^π (solve linear equations/iteration), and then greedily improve π; <b>Value iteration</b>: Directly iterate V←maxₐ(r+γV(s′)), combining evaluation and improvement. They all require a known model P (model-based). The convergence condition is max|ΔV| < θ, and discount γ<1 ensures convergence.</p>
+    <div class="fml">Policy iteration: V ← Solve the equation; π ← greedy(V) Value iteration: V(s) ← maxₐ [r + γ Σ P V(s′)]<i>Complexity: number of states × number of actions × number of iteration rounds</i></div>
+    <ul><li>Build a grid world (status, action, transfer, reward)</li><li>Iterative Bellman optimal backup</li><li>Watch the V heat map change round by round</li><li>After convergence, take argmax to get the strategy</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Confusion between synchronous and asynchronous updates (batch vs. in-place): Convergence speeds are different, and in-place is generally faster.</li><li>Forgetting that γ<1 leads to non-convergence: V may diverge without discounting.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the value of s1 for a 4-grid chain, γ = 0.9, end +1?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">γ³ = 0.9³ = <b>0.729</b> (approximately 0.73).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Reinforcement learning</b> algorithm verification starting point, <b>robot</b> discrete path planning (use the grid as MDP).</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-value-bellman.html">← Previous · Value Function and Bellman Equation</a><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="05-mc-td.html">Next · Monte Carlo and timing difference →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Each round, the \"next value\" is propagated to the current state by one grid.", "steps": [{"t": "① Initial V=[0,0,0,0], only end s4 has reward +1", "d": {"V[s1]": 0, "V[s2]": 0, "V[s3]": 0, "V[s4]": 1}, "hi": ["V[s4]"]}, {"t": "② Round 1: V[s3]=0+0.9×1=0.9", "d": {"V[s1]": 0, "V[s2]": 0, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s3]"]}, {"t": "③ Round 2: V[s2]=0.9×0.9=0.81", "d": {"V[s1]": 0, "V[s2]": 0.81, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s2]"]}, {"t": "④ Round 3: V[s1]=0.9×0.81=0.73", "d": {"V[s1]": 0.73, "V[s2]": 0.81, "V[s3]": 0.9, "V[s4]": 1}, "hi": ["V[s1]"]}, {"t": "⑤ Convergence: The strategy is \"go to s4 at every step\"", "d": {"Strategy": "To the right", "Convergence conditions": "V change < threshold"}, "hi": ["Strategy"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

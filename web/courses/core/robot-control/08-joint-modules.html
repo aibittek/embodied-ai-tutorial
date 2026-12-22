@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 关节模组：减速器、背隙与刚度 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 关节模组：减速器、背隙与刚度 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 8 章 / 共 12 章</div>
+    <h1>关节模组：减速器、背隙与刚度</h1>
+    <p class="sub">电机高转速小扭矩，关节要低转速大扭矩。减速器就是那个「换挡」的角色——但它也带来背隙和摩擦。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>减速比大是不是就越好</h2>
+    <p>点「下一步」看减速比 i 对扭矩、转速、背隙、惯量的影响。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="关节模组：减速器、背隙与刚度"></svg>
+      <figcaption><span>扭矩线性涨，转速按 1/i 掉</span><b id="cap">τ=1.0 N·m · i=30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>减速比一换，扭矩、转速、精度都在动</h2>
+    <p>减速比 i 的作用：<b>扭矩 ×i、转速 ÷i</b>，同时增加惯量反射（J_reflected = i²·J_motor）。常见减速器：<b>行星</b>（扭矩密度高、背隙小到 1′ 左右）、<b>谐波</b>（零背隙/高精度，贵、怕冲击）、<b>摆线/叶片</b>。背隙决定定位精度与换向抖动；刚度决定「负载时会不会被压变形」。人形关节选型：髋/膝要大扭矩高刚度，腕/指要小巧轻量。</p>
+    <div class="fml">τ_out = τ_motor × i × η        ω_out = ω_motor / i        J_ref = i² J_motor<i>背隙（arcmin）会影响定位重复精度；η 传动效率（谐波约 0.7~0.8）</i></div>
+    <ul><li>按静态+动态算关节需求扭矩</li><li>按最大关节角速度选 i（保证电机不超转速）</li><li>核对背隙/刚度是否满足精度</li><li>算惯量比，必要时调 i 或加配重</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看扭矩：i 太大导致关节转不快（速度上不去）。</li><li>忽略背隙：闭环定位时换向有「死区」，反复抖动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>电机 1N·m、3000rpm，经 i=50 减速后，关节扭矩与转速约多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">扭矩 ≈ 50N·m（乘效率），转速 ≈ 3000/50 = <b>60rpm</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的关节模组选型、<b>机械臂小车</b> 的臂关节、<b>机器人技术基础</b> 第 12 章。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-grippers-hands.html">← 上一讲 · 夹爪与灵巧手</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="09-arm-dynamics-gravity.html">下一讲 · 机械臂动力学与重力补偿 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.t0*p.i", "xr": [1, 100], "yr": [0, 120], "params": [{"k": "t0", "l": "电机扭矩 (N·m)", "min": 0.2, "max": 2, "step": 0.1, "v": 1}, {"k": "i", "l": "减速比 i", "min": 1, "max": 100, "step": 5, "v": 30}], "probe": {"x": 50}, "xlab": "减速比 i", "ylab": "关节扭矩 ≈ τ_motor × i (N·m)", "ro": [{"l": "扭矩", "e": "p.t0*p.i", "c": "am"}, {"l": "转速 rpm", "e": "3000/p.i", "d": 1, "c": "b"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Joint Module: Reducer, Backlash and Stiffness · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 8 of 12</div>
+    <h1>Joint Module: Reducer, Backlash and Stiffness</h1>
+    <p class="sub">The motor requires high speed and low torque, while the joint requires low speed and high torque. The reducer is the one that "shifts gears" - but it also brings backlash and friction.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Is it better if the reduction ratio is larger?</h2>
+    <p>Click "Next" to see the impact of reduction ratio i on torque, speed, backlash, and inertia.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Joint Module: Reducer, Backlash and Stiffness"></svg>
+      <figcaption><span>The torque increases linearly, and the speed decreases by 1/i</span><b id="cap_en">τ=1.0 N·m · i=30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Once the reduction ratio is changed, the torque, speed, and accuracy all change.</h2>
+    <p>The function of reduction ratio i: <b>torque ×i, speed ÷i</b>, and at the same time increase inertia reflection (J_reflected = i²·J_motor). Common reducers: <b>Planetary</b> (high torque density, backlash as small as about 1′), <b>Harmonic</b> (zero backlash/high precision, expensive, afraid of impact), <b>Cycloid/Blade</b>. Backlash determines positioning accuracy and commutation jitter; stiffness determines "whether it will be compressed and deformed when loaded." Humanoid joint selection: Hips/knees should have high torque and high stiffness, and wrists/fingers should be small and lightweight.</p>
+    <div class="fml">τ_out = τ_motor × i × η        ω_out = ω_motor / i        J_ref = i² J_motor<i>Backlash (arcmin) will affect positioning repeatability; eta transmission efficiency (harmonics are about 0.7~0.8)</i></div>
+    <ul><li>Calculate joint demand torque according to static + dynamic</li><li>Select i according to the maximum joint angular speed (to ensure that the motor does not over-speed)</li><li>Check whether the backlash/stiffness meets the accuracy</li><li>Calculate the inertia ratio, adjust i or add counterweight if necessary</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Just look at the torque: if i is too large, the joint cannot rotate quickly (the speed cannot increase).</li><li>Ignore backlash: There is a "dead zone" in the commutation during closed-loop positioning, causing repeated jitter.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The motor is 1N·m, 3000rpm, after i=50 deceleration, what is the approximate torque and speed of the joint?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Torque ≈ 50N·m (multiplied by efficiency), speed ≈ 3000/50 = <b>60rpm</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Humanoid</b> joint module selection, <b>Robotic arm car</b> arm joints, <b>Basics of robot technology</b> Chapter 12.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-grippers-hands.html">← Previous · Grippers and dexterous hands</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="09-arm-dynamics-gravity.html">Next · Robotic arm dynamics and gravity compensation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.t0*p.i", "xr": [1, 100], "yr": [0, 120], "params": [{"k": "t0", "l": "Motor torque (N·m)", "min": 0.2, "max": 2, "step": 0.1, "v": 1}, {"k": "i", "l": "Reduction ratio i", "min": 1, "max": 100, "step": 5, "v": 30}], "probe": {"x": 50}, "xlab": "Reduction ratio i", "ylab": "Joint torque ≈ τ_motor × i (N·m)", "ro": [{"l": "Torque", "e": "p.t0*p.i", "c": "am"}, {"l": "Speed ​​rpm", "e": "3000/p.i", "d": 1, "c": "b"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

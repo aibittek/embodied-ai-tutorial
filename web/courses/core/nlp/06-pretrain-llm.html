@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 预训练与大语言模型 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 预训练与大语言模型 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 6 章 / 共 12 章</div>
+    <h1>预训练与大语言模型</h1>
+    <p class="sub">LLM = 大规模自监督预训练（猜下一个词）+ 指令微调/对齐。规模越大能力越强，但也有代价。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>量化和 KV cache 为什么是大模型部署的关键词</h2>
+    <p>点「下一步」看预训练→微调→对齐的三段式，以及上下文窗口与显存的账。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="预训练与大语言模型"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先读万卷书，再学做事</h2>
+    <p>LLM 训练三段：<b>预训练</b>（自监督、海量语料、预测下一个 token）→ <b>SFT</b>（指令数据）→ <b>对齐</b>（RLHF/DPO）。推理时用 <b>KV cache</b> 缓存历史键值，把每步复杂度从 O(n²) 降到 O(n)。<b>上下文窗口</b>决定能看多长历史，也决定显存（KV cache ∝ 层数×头数×长度×精度）。端侧部署必须量化并限制上下文长度。</p>
+    <div class="fml">预训练损失：−Σ log P(wₜ | w_&lt;t)        推理每步：只算新 token 的 Q，复用 K/V 缓存<i>KV cache 大小 ≈ 2 × 层数 × 头数 × d_head × 长度 × 精度字节数</i></div>
+    <ul><li>选基座模型与上下文长度</li><li>按任务做微调（LoRA/SFT）或直接用提示</li><li>算显存预算（权重 + KV cache）</li><li>端侧做量化与上下文截断</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把上下文窗口当永久记忆：超了就滚出，模型不会记住。</li><li>以为微调能补知识：新知识更适合 RAG/检索。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>KV cache 是干什么的？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">缓存历史 token 的 K/V，生成新 token 时不用重算前面部分，显著降低计算量与延迟。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>桌面机器人</b> 的对话模型、<b>端侧部署</b> 的 LLM 推理、<b>VLA</b> 的语言基座。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-transformer-arch.html">← 上一讲 · Transformer 结构详解</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="07-finetune-prompt.html">下一讲 · 微调与提示工程 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "上下文窗口越长，KV cache 越大（显存与延迟的主因）", "nodes": [{"n": "预训练", "d": "海量文本 下一个词"}, {"n": "指令微调", "d": "SFT 对话格式"}, {"n": "对齐", "d": "RLHF/偏好"}, {"n": "推理", "d": "KV cache/量化"}], "steps": [{"hi": [0], "msg": "① 预训练：自监督预测下一个 token，学到语言与世界知识"}, {"hi": [1], "msg": "② SFT：用指令-回复数据微调成「听指挥」的模型"}, {"hi": [2], "msg": "③ 对齐（RLHF/DPO）：让输出更符合人类偏好与安全"}, {"hi": [3], "msg": "④ 推理：KV cache 缓存历史 attention 的 K/V，避免重复算"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Pre-training and large language models · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 6 of 12</div>
+    <h1>Pre-training and large language models</h1>
+    <p class="sub">LLM = Large-scale self-supervised pre-training (guess next word) + instruction fine-tuning/alignment. Bigger scale brings greater power, but it also comes at a cost.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why quantization and KV cache are key words for large model deployment</h2>
+    <p>Click "Next" to see the three-stage formula of pre-training → fine-tuning → alignment, as well as the account of the context window and video memory.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Pre-training and large language models"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Read thousands of books first, then learn to do things</h2>
+    <p>There are three stages of LLM training: <b>Pre-training</b> (self-supervision, massive corpus, predicting the next token) → <b>SFT</b> (instruction data) → <b>Alignment</b> (RLHF/DPO). Use <b>KV cache</b> to cache historical key values ​​during inference, reducing the complexity of each step from O(n²) to O(n). <b>Context window</b> determines how long the history can be viewed, and also determines the video memory (KV cache ∝ number of layers × number of heads × length × precision). End-side deployment must quantify and limit context length.</p>
+    <div class="fml">Pre-training loss: −Σ log P(wₜ | w_&lt;t) Each step of inference: only calculate Q of new tokens, reuse K/V cache<i>KV cache size ≈ 2 × number of layers × number of heads × d_head × length × number of precision bytes</i></div>
+    <ul><li>Select base model and context length</li><li>Fine-tune by task (LoRA/SFT) or use prompts directly</li><li>Calculate video memory budget (weight + KV cache)</li><li>Quantization and context truncation on the client side</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat the context window as a permanent memory: get out if it exceeds the limit, and the model will not remember it.</li><li>Think that fine-tuning can supplement knowledge: new knowledge is more suitable for RAG/retrieval.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does KV cache do?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Caching the K/V of historical tokens, there is no need to recalculate the previous parts when generating new tokens, significantly reducing the amount of calculation and delay.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Desktop robot</b>'s dialogue model, <b>Device-side deployment</b>'s LLM reasoning, <b>VLA</b>'s language base.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-transformer-arch.html">← Previous · Transformer structure detailed explanation</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="07-finetune-prompt.html">Next · Fine-tuning and hinting projects →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The longer the context window, the larger the KV cache (the main cause of video memory and latency)", "nodes": [{"n": "pre-training", "d": "Massive text next word"}, {"n": "Instruction fine-tuning", "d": "SFT conversational format"}, {"n": "Alignment", "d": "RLHF/preference"}, {"n": "reasoning", "d": "KV cache/quantization"}], "steps": [{"hi": [0], "msg": "① Pre-training: self-supervised prediction of the next token, learning language and world knowledge"}, {"hi": [1], "msg": "② SFT: Use command-reply data to fine-tune it into a \"follow command\" model"}, {"hi": [2], "msg": "③ Alignment (RLHF/DPO): Make the output more consistent with human preferences and security"}, {"hi": [3], "msg": "④ Reasoning: KV cache caches the K/V of historical attention to avoid repeated calculations"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

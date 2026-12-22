@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：从零调通一台 BLDC · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：从零调通一台 BLDC · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 12 章 / 共 12 章</div>
+    <h1>综合：从零调通一台 BLDC</h1>
+    <p class="sub">拿到一块新板和新电机，最怕「直接上高压」。按固定的顺序走，每一步只验证一件事。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>第一次上电应该按什么顺序</h2>
+    <p>点「下一步」看这份调试清单的每一步与通过标准。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：从零调通一台 BLDC"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一套可复现的调试清单</h2>
+    <p>这条清单是所有电机调试的骨架：<b>静态 → 开环低电压 → 方向校验 → 内环闭环 → 外环 → 带载</b>。每一步都要有一个可观察的通过标准（波形、电流值、阶跃响应）。把关键参数（零偏、电流环 Kp/Ki、速度环 Kp）记录下来，换电机也能按同样流程走。</p>
+    <ul><li>准备可调电源（限流）、示波器、调试串口</li><li>每步记录通过标准与实测值</li><li>参数存 Flash，上电自检方向与零偏</li><li>带载后看温升与母线泵升</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>跳过方向校验直接闭环：正反馈「飞车」，容易损毁。</li><li>一上来就带载：负载与惯量一大，参数完全不对。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么开环测试要低频、低电压？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">低频便于看波形与相序，低电压/限流让任何错误都不会造成大电流损坏。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 交付物、<b>平衡车</b> 自研驱动、<b>智能机械臂小车/人形</b> 的关节驱动调试。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-protection-debug.html">← 上一讲 · 保护与调试：过流、过压、堵转、温升</a><a class="btn" href="../motor.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "每步都要「通过标准」：波形/读数符合预期再进下一步", "nodes": [{"n": "静态检查", "d": "短路/焊点"}, {"n": "开环低频", "d": "看三相波形"}, {"n": "方向/相序", "d": "反转/抖动排查"}, {"n": "有感闭环", "d": "电流环"}, {"n": "加外环", "d": "速度/位置"}], "steps": [{"hi": [0], "msg": "① 静态检查：母线不短路、运放输出偏置正常、驱动供电 12~15V"}, {"hi": [1], "msg": "② 开环低频（1~5Hz）转起来：看三相波形、测电流是否平衡"}, {"hi": [2], "msg": "③ 核对相序与编码器方向：反转就换两相或在软件里取反"}, {"hi": [3], "msg": "④ 闭合电流环（先 Id/Iq 阶跃看响应），再标定电角度零偏"}, {"hi": [4], "msg": "⑤ 加外环：速度环→位置环，限幅与保护打开，最后带载"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Synthesis: Tuning a BLDC from scratch · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 12 of 12</div>
+    <h1>Synthesis: Tuning a BLDC from scratch</h1>
+    <p class="sub">When I get a new board and a new motor, I am most afraid of "directly applying high voltage". Go in a fixed order and only verify one thing at each step.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What order should be followed when powering on for the first time?</h2>
+    <p>Click "Next" to see each step and passing criteria of this debugging checklist.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Synthesis: Tuning a BLDC from scratch"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>A reproducible debugging checklist</h2>
+    <p>This list is the skeleton of all motor debugging: <b>Static → Open loop low voltage → Direction verification → Inner loop closed loop → Outer loop → Loaded</b>. Each step must have an observable passing criterion (waveform, current value, step response). Record the key parameters (zero offset, current loop Kp/Ki, speed loop Kp), and you can follow the same process when changing the motor.</p>
+    <ul><li>Prepare adjustable power supply (current limiting), oscilloscope, and debugging serial port</li><li>Record passing standards and actual measured values ​​at each step</li><li>Parameters are stored in Flash, and power-on self-test direction and zero offset</li><li>Check the temperature rise and bus pump rise after loading</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Skip direction verification and close the loop directly: Positive feedback causes "speeding" and is easily damaged.</li><li>It is loaded as soon as it comes up: the load and inertia are large, and the parameters are completely wrong.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does open-loop testing require low frequency and low voltage?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The low frequency makes it easy to see the waveform and phase sequence, and the low voltage/current limit prevents any mistakes from causing large current damage.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Motor drive control</b> deliverables, <b>Balance car</b> self-developed drive, <b>Intelligent robotic arm car/humanoid</b> joint drive debugging.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-protection-debug.html">← Previous · Protection and debugging: overcurrent, overvoltage, stalling, temperature rise</a><a class="btn" href="../motor.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Each step must \"pass the standard\": the waveform/reading meets expectations before proceeding to the next step.", "nodes": [{"n": "Static checking", "d": "Short circuit/solder joint"}, {"n": "open loop low frequency", "d": "Look at the three-phase waveforms"}, {"n": "Direction/Phase Sequence", "d": "Inversion/jitter troubleshooting"}, {"n": "Feeling closed loop", "d": "current loop"}, {"n": "Add outer ring", "d": "speed/position"}], "steps": [{"hi": [0], "msg": "① Static inspection: the bus is not short-circuited, the op amp output bias is normal, and the driver power supply is 12~15V"}, {"hi": [1], "msg": "② Turn on the open-loop low frequency (1~5Hz): Check the three-phase waveform and measure whether the current is balanced"}, {"hi": [2], "msg": "③ Check the phase sequence and encoder direction: to reverse, switch the two phases or reverse it in the software."}, {"hi": [3], "msg": "④ Close the current loop (first Id/Iq step to see the response), and then calibrate the electrical angle zero offset"}, {"hi": [4], "msg": "⑤ Add outer loop: speed loop → position loop, limiter and protection are on, and finally load"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

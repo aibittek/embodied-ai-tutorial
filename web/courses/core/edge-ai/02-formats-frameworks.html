@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 模型格式与推理框架 · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 模型格式与推理框架 · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 2 章 / 共 12 章</div>
+    <h1>模型格式与推理框架</h1>
+    <p class="sub">PyTorch 模型不能在板子上直接跑，要导出成 ONNX，再转到目标后端（RKNN/TensorRT/TFLite）。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>导出时最常见的失败是什么</h2>
+    <p>点「下一步」看训练→ONNX→目标后端的转换链与常见坑。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="模型格式与推理框架"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>训练框架不管部署，得先「换个格式」</h2>
+    <p>转换链：<b>训练框架 → ONNX（通用）→ 目标后端（RKNN/TensorRT/TFLite）</b>。三个坑：<b>算子不支持</b>（自定义/新算子）、<b>输入 shape</b>（静态 vs 动态）、<b>数值不一致</b>（预处理/后处理或精度差异）。导出后必须「同一输入比数值」。</p>
+    <div class="fml">torch.onnx.export(model, dummy, 'm.onnx', opset_version=13, input_names=['images'])<i>校验：max|y_torch − y_onnx| &lt; 1e-3（fp32）</i></div>
+    <ul><li>导出 ONNX（固定输入尺寸更省事）</li><li>用 onnxruntime 跑一遍对比数值</li><li>转目标后端并跑校准/量化</li><li>板端加载并测速</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>训练与部署的预处理不同：模型输出没错但整体结果错。</li><li>用了自定义算子：导出可过，转 RKNN 时报错。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>导出 ONNX 后为什么要先跑 onnxruntime 对比一次？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">确认导出没改变数值（排查算子/shape/精度问题），再把问题定位在转换而不是模型。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧部署</b> 第 03~10 章与所有板端实验。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-edge-budget.html">← 上一讲 · 为什么不能直接把模型搬到板子上</a><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="03-quantization.html">下一讲 · 量化：PTQ 与 QAT →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "算子不支持时要么换算子、要么让框架回退到 CPU", "nodes": [{"n": "PyTorch", "d": ".pt 训练"}, {"n": "ONNX", "d": "通用交换格式"}, {"n": "RKNN", "d": "RK 板 NPU"}, {"n": "TensorRT", "d": "NVIDIA GPU"}, {"n": "TFLite", "d": "手机/微控"}], "steps": [{"hi": [0, 1], "msg": "① torch.onnx.export：注意 opset、动态/静态 shape、输入名"}, {"hi": [1], "msg": "② 校验数值：同一输入，PyTorch 与 ONNX 输出应几乎相等"}, {"hi": [2], "msg": "③ rknn-toolkit2 转 RKNN：量化需校准集；看是否报不支持的算子"}, {"hi": [3, 4], "msg": "④ TensorRT（Jetson）/ TFLite（手机）同理：转换 + 校验 + 测速"}, {"hi": [2], "msg": "⑤ 板端：RKNN runtime / ORT 加载，测首帧与稳态延迟"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Model format and inference framework · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 2 of 12</div>
+    <h1>Model format and inference framework</h1>
+    <p class="sub">The PyTorch model cannot be run directly on the board. It must be exported to ONNX and then transferred to the target backend (RKNN/TensorRT/TFLite).</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are the most common failures when exporting</h2>
+    <p>Click "Next" to see the conversion chain and common pitfalls of training → ONNX → target backend.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Model format and inference framework"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Regardless of the deployment of the training framework, it must first "change the format"</h2>
+    <p>Conversion chain: <b>Training framework → ONNX (general) → Target backend (RKNN/TensorRT/TFLite)</b>. Three pitfalls: <b>Operator not supported</b> (custom/new operator), <b>input shape</b> (static vs dynamic), <b>numeric inconsistency</b> (preprocessing/postprocessing or accuracy difference). After exporting, "the same input ratio value" must be used.</p>
+    <div class="fml">torch.onnx.export(model, dummy, 'm.onnx', opset_version=13, input_names=['images'])<i>Verification: max|y_torch − y_onnx| &lt; 1e-3 (fp32)</i></div>
+    <ul><li>Export ONNX (fixed input size is easier)</li><li>Run onnxruntime to compare the values</li><li>Convert the target backend and run calibration/quantification</li><li>Board end loading and speed measurement</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The preprocessing for training and deployment is different: the model output is correct but the overall result is wrong.</li><li>A custom operator is used: it can be exported, but an error is reported when transferred to RKNN.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do you need to run onnxruntime first to compare after exporting ONNX?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Confirm that the export does not change the values ​​(troubleshoot operator/shape/accuracy issues), and then locate the problem in the conversion rather than the model.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Deployment</b> Chapter 03~10 and all board-side experiments.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-edge-budget.html">← Previous · Why can't you just move the model to the board?</a><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="03-quantization.html">Next · Quantification: PTQ vs. QAT →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "If the operator is not supported, either the operator must be changed or the framework must fall back to the CPU.", "nodes": [{"n": "PyTorch", "d": ".pt training"}, {"n": "ONNX", "d": "common interchange format"}, {"n": "RKNN", "d": "RK board NPU"}, {"n": "TensorRT", "d": "NVIDIA GPU"}, {"n": "TFLite", "d": "Mobile phone/microcontrol"}], "steps": [{"hi": [0, 1], "msg": "① torch.onnx.export: Pay attention to opset, dynamic/static shape, input name"}, {"hi": [1], "msg": "② Check value: For the same input, the output of PyTorch and ONNX should be almost equal"}, {"hi": [2], "msg": "③ rknn-toolkit2 to RKNN: Quantification requires calibration set; see if unsupported operators are reported"}, {"hi": [3, 4], "msg": "④ Same as TensorRT (Jetson)/TFLite (mobile phone): conversion + verification + speed measurement"}, {"hi": [2], "msg": "⑤ Board end: RKNN runtime / ORT loading, measuring first frame and steady-state delay"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

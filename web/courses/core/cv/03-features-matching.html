@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 特征点与匹配 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 特征点与匹配 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 3 章 / 共 12 章</div>
+    <h1>特征点与匹配</h1>
+    <p class="sub">两张不同角度的照片，怎么知道拍的是同一处？靠「特征点」：角点、纹理点，配上描述子可以互相匹配。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>描述子和匹配是怎么回事</h2>
+    <p>点「下一步」看特征提取 → 描述 → 匹配 → 剔除误匹配的完整链条。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="特征点与匹配"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>白墙没特征，表情才有特征</h2>
+    <p>特征方法的链条：<b>检测</b>关键点（角点、ORB/SIFT）、<b>描述</b>成向量（ORB 是二进制描述子，匹配用汉明距离，快）、<b>匹配</b>（暴力/FLANN）、<b>剔除</b>（比值检验、RANSAC）。匹配点能用来估位姿、做拼接、做视觉里程计。低纹理场景（白墙、纯色地面）会失败，这是视觉的天然限制。</p>
+    <div class="fml">ORB 匹配：汉明距离最小者为最近邻；比值 d1/d2 &lt; 0.75 才保留<i>RANSAC：迭代随机采样 4 点估计变换，取内点最多的模型</i></div>
+    <ul><li>灰度化 → ORB.detectAndCompute</li><li>BFMatcher 匹配 + ratio test</li><li>RANSAC / findHomography 拟合</li><li>看内点数与重投影误差</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在低纹理场景硬找特征：点少且错，结果不可信。</li><li>不做 RANSAC：误匹配会把位姿拉偏。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 RANSAC 在视觉里几乎是标配？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为特征匹配不可避免地有误匹配，RANSAC 用随机采样+内点投票把外点剔掉，避免少数错匹配把位姿拉偏。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>视觉里程计</b>、<b>计算机视觉</b> 的 PnP/拼接、<b>机械臂小车</b> 的定位与对齐。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-conv-filter-edge.html">← 上一讲 · 卷积、滤波与边缘</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="04-camera-calibration.html">下一讲 · 相机模型与标定 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "比值检验：最近邻与次近邻的距离比 < 0.75 才留", "steps": [{"t": "① 检测特征点：角点/ORB 点（纹理丰富处）", "d": {"输入": "灰度图", "输出": "关键点 (x,y)", "低纹理": "点很少"}, "hi": ["输出"]}, {"t": "② 计算描述子：关键点周围的局部编码（二进制 256 位）", "d": {"ORB": "256 位", "匹配": "汉明距离"}, "hi": ["ORB"]}, {"t": "③ 匹配：暴力匹配或 FLANN，找最近邻", "d": {"输出": "点对", "内含": "误匹配"}, "hi": ["输出"]}, {"t": "④ 比值检验 + RANSAC 剔除误匹配", "d": {"保留": "内点", "剔除": "外点"}, "hi": ["保留"]}, {"t": "⑤ 匹配点用于：估计位姿（PnP/本质矩阵）、拼接、SLAM", "d": {"用途": "位姿估计", "精度": "看内点数"}, "hi": ["用途"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Feature points and matching · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 3 of 12</div>
+    <h1>Feature points and matching</h1>
+    <p class="sub">Two photos from different angles, how do you know they were taken at the same place? Relying on "feature points": corner points, texture points, and descriptors can match each other.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What's going on with descriptors and matching?</h2>
+    <p>Click "Next" to see the complete chain of feature extraction → description → matching → eliminating false matches.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Feature points and matching"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>White walls have no features, only facial expressions have features</h2>
+    <p>Chain of feature methods: <b>Detect</b> key points (corner points, ORB/SIFT), <b>Describe</b> into vectors (ORB is a binary descriptor, matching uses Hamming distance, fast), <b>Match</b> (brute force/FLANN), <b>Eliminate</b> (ratio test, RANSAC). Matching points can be used to estimate pose, perform splicing, and create visual odometry. Scenes with low textures (white walls, solid color floors) will fail, which is a natural limitation of vision.</p>
+    <div class="fml">ORB matching: The one with the smallest Hamming distance is the nearest neighbor; only the ratio d1/d2 &lt; 0.75 is retained.<i>RANSAC: iteratively random sampling 4-point estimation transformation, taking the model with the most interior points</i></div>
+    <ul><li>Grayscale → ORB.detectAndCompute</li><li>BFMatcher match + ratio test</li><li>RANSAC/findHomography fitting</li><li>Look at the number of interior points and reprojection error</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Hardly finding features in low-texture scenes: the points are few and wrong, and the results are not credible.</li><li>Not doing RANSAC: Mismatching will pull the pose off.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is RANSAC almost standard in vision?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because feature matching inevitably leads to mismatches, RANSAC uses random sampling + inlier voting to remove outliers to prevent a few mismatches from biasing the pose.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Visual odometry</b>, PnP/stitching of <b>computer vision</b>, positioning and alignment of <b>robot car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-conv-filter-edge.html">← Previous · Convolution, filtering and edges</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="04-camera-calibration.html">Next · Camera model and calibration →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Ratio test: Only the distance ratio between the nearest neighbor and the second nearest neighbor is < 0.75.", "steps": [{"t": "① Detect feature points: corner points/ORB points (rich texture points)", "d": {"enter": "Grayscale image", "output": "Key point (x,y)", "low texture": "Very few points"}, "hi": ["output"]}, {"t": "② Calculate descriptor: local encoding around key points (binary 256 bits)", "d": {"ORB": "256 bit", "match": "Hamming distance"}, "hi": ["ORB"]}, {"t": "③ Matching: brute force matching or FLANN, find nearest neighbor", "d": {"output": "Point to point", "Contains": "Mismatch"}, "hi": ["output"]}, {"t": "④ Ratio test + RANSAC to eliminate false matches", "d": {"reserve": "interior point", "Cull": "external point"}, "hi": ["reserve"]}, {"t": "⑤ Matching points are used for: estimated pose (PnP/essential matrix), splicing, SLAM", "d": {"use": "pose estimation", "Accuracy": "Look at the number of points"}, "hi": ["use"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

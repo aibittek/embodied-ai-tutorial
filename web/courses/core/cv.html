@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计算机视觉 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-AI-02</span><span>计算机视觉</span></h2>
+    <span class="sub" data-i="1">算法类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">从“图像是矩阵”走到“给出抓取位姿”：图像处理 → 特征 → 相机模型与 PnP → 检测分割 → 点云与手眼标定 → VLM 入门。</p>
+  <p class="meta-line" data-i="3">先修：机器学习与深度学习、Python 基础 ｜ 后续：端侧 AI 部署、机器人驱动与控制、Lab4 ｜ 完整大纲：docs/course-outlines/cv-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 图像与特征<em>第 1–3 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">图像是什么：像素、通道、色彩空间</h3>
+      <p data-i="6">矩阵与通道</p>
+      <div class="meta" data-i="7"><span class="tag">图像是什么</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：图像是什么：像素、通道、色彩空间</span><a href="cv/01-image-basics.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">卷积、滤波与边缘</h3>
+      <p data-i="10">卷积核与 Sobel</p>
+      <div class="meta" data-i="11"><span class="tag">卷积、滤波与边缘</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：卷积、滤波与边缘</span><a href="cv/02-conv-filter-edge.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">特征点与匹配</h3>
+      <p data-i="14">ORB 与描述子</p>
+      <div class="meta" data-i="15"><span class="tag">特征点与匹配</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：特征点与匹配</span><a href="cv/03-features-matching.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="17"><span class="dot" style="background:var(--accent-blue)"></span>② 相机几何<em>第 4–5 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="18">相机模型与标定</h3>
+      <p data-i="19">内参与畸变</p>
+      <div class="meta" data-i="20"><span class="tag">相机模型与标定</span></div>
+      <div class="foot" data-i="21"><span>前置：CH-01 · 场景：相机模型与标定</span><a href="cv/04-camera-calibration.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="22">位姿估计与 PnP</h3>
+      <p data-i="23">2D-3D 对应</p>
+      <div class="meta" data-i="24"><span class="tag">位姿估计与 PnP</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-03 · 场景：位姿估计与 PnP</span><a href="cv/05-pnp-pose.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="26">深度学习目标检测</h3>
+      <p data-i="27">锚框与 NMS</p>
+      <div class="meta" data-i="28"><span class="tag">深度学习目标检测</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-06 · 场景：深度学习目标检测</span><a href="cv/06-object-detection.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="30"><span class="dot" style="background:var(--accent-blue)"></span>③ 深度视觉<em>第 6–9 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="31">分割与实例分割概览</h3>
+      <p data-i="32">掩码输出</p>
+      <div class="meta" data-i="33"><span class="tag">分割与实例分割概览</span></div>
+      <div class="foot" data-i="34"><span>前置：CH-06 · 场景：分割与实例分割概览</span><a href="cv/07-segmentation.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="35">3D 视觉：深度图与点云</h3>
+      <p data-i="36">深度相机</p>
+      <div class="meta" data-i="37"><span class="tag">3D 视觉</span></div>
+      <div class="foot" data-i="38"><span>前置：CH-04 · 场景：3D 视觉：深度图与点云</span><a href="cv/08-3d-vision.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="39">点云处理与配准（ICP）</h3>
+      <p data-i="40">迭代最近点</p>
+      <div class="meta" data-i="41"><span class="tag">点云处理与配准（IC</span></div>
+      <div class="foot" data-i="42"><span>前置：CH-08 · 场景：点云处理与配准（ICP）</span><a href="cv/09-icp.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="43"><span class="dot" style="background:var(--accent-blue)"></span>④ 抓取与多模态<em>第 10–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="44">视觉伺服与抓取位姿</h3>
+      <p data-i="45">坐标变换链</p>
+      <div class="meta" data-i="46"><span class="tag">视觉伺服与抓取位姿</span></div>
+      <div class="foot" data-i="47"><span>前置：CH-05 · 场景：视觉伺服与抓取位姿</span><a href="cv/10-visual-servo.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="48">多模态模型（VLM）基础</h3>
+      <p data-i="49">图文对齐</p>
+      <div class="meta" data-i="50"><span class="tag">多模态模型（VLM）</span></div>
+      <div class="foot" data-i="51"><span>前置：CH-06 · 场景：多模态模型（VLM）基础</span><a href="cv/11-vlm-basics.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="52">综合：识别 → 定位 → 抓取</h3>
+      <p data-i="53">全链路</p>
+      <div class="meta" data-i="54"><span class="tag">综合</span></div>
+      <div class="foot" data-i="55"><span>前置：CH-01 · 场景：综合：识别 → 定位 → 抓取</span><a href="cv/12-cv-grasp-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="56"><span>具身智能课程 · 计算机视觉 · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"56": "<span>Embodied Intelligence Course · Computer Vision · 12 chapters in total<\/span>", "55": "<span>Prerequisite: CH-01 · Scenario: Comprehensive: Recognition → Positioning → Grasp<\/span><a href=\"cv/12-cv-grasp-capstone.html\">Start learning →<\/a>", "54": "<span class=\"tag\">Comprehensive<\/span>", "53": "Full link", "52": "Comprehensive: recognition → positioning → crawling", "51": "<span>Prerequisite: CH-06 · Scenario: Basics of Multimodal Model (VLM)<\/span><a href=\"cv/11-vlm-basics.html\">Start learning →<\/a>", "50": "<span class=\"tag\">Multimodal Model (VLM)<\/span>", "49": "Image and text alignment", "48": "Multimodal Model (VLM) Basics", "47": "<span>Premium: CH-05 · Scene: Visual servoing and grasping pose<\/span><a href=\"cv/10-visual-servo.html\">Start learning →<\/a>", "46": "<span class=\"tag\">Visual servoing and grabbing pose<\/span>", "45": "Coordinate transformation chain", "44": "Visual servoing and grasping pose", "43": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Crawl and Multimodality<em>Chapter 10–12<\/em>", "42": "<span>Prerequisite: CH-08 · Scenario: Point Cloud Processing and Registration (ICP)<\/span><a href=\"cv/09-icp.html\">Start learning →<\/a>", "41": "<span class=\"tag\">Point cloud processing and registration (IC<\/span>", "40": "Iterate to the nearest point", "39": "Point cloud processing and registration (ICP)", "38": "<span>Premium: CH-04 · Scene: 3D Vision: Depth Map and Point Cloud<\/span><a href=\"cv/08-3d-vision.html\">Start learning →<\/a>", "37": "<span class=\"tag\">3D Vision<\/span>", "36": "depth camera", "35": "3D Vision: Depth Maps and Point Clouds", "34": "<span>Prerequisite: CH-06 · Scenario: Overview of Segmentation and Instance Segmentation<\/span><a href=\"cv/07-segmentation.html\">Start learning →<\/a>", "33": "<span class=\"tag\">Overview of Splitting and Instance Splitting<\/span>", "32": "Mask output", "31": "Splitting and instance splitting overview", "30": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Depth Vision<em>Chapter 6–9<\/em>", "29": "<span>Preface: CH-06 · Scenario: Deep Learning Object Detection<\/span><a href=\"cv/06-object-detection.html\">Start learning →<\/a>", "28": "<span class=\"tag\">Deep learning target detection<\/span>", "27": "Anchor boxes and NMS", "26": "Deep learning target detection", "25": "<span>Preface: CH-03 · Scenario: Pose Estimation and PnP<\/span><a href=\"cv/05-pnp-pose.html\">Start learning →<\/a>", "24": "<span class=\"tag\">Pose estimation and PnP<\/span>", "23": "2D-3D correspondence", "22": "Pose estimation and PnP", "21": "<span>Premium: CH-01 · Scene: Camera model and calibration<\/span><a href=\"cv/04-camera-calibration.html\">Start learning →<\/a>", "20": "<span class=\"tag\">Camera model and calibration<\/span>", "19": "internal participation distortion", "18": "Camera model and calibration", "17": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② Camera Geometry<em>Chapter 4–5<\/em>", "16": "<span>Prerequisite: CH-02 · Scenario: Feature points and matching<\/span><a href=\"cv/03-features-matching.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Feature points and matching<\/span>", "14": "ORB and descriptor", "13": "Feature points and matching", "12": "<span>Preface: CH-01 · Scenario: Convolution, Filtering and Edge<\/span><a href=\"cv/02-conv-filter-edge.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Convolution, filtering and edge<\/span>", "10": "Convolution kernel and Sobel", "9": "Convolution, filtering and edges", "8": "<span>Prefix: None · Scene: What is an image: pixels, channels, color space<\/span><a href=\"cv/01-image-basics.html\">Start learning →<\/a>", "7": "<span class=\"tag\">What is an image<\/span>", "6": "Matrices and Channels", "5": "What an image is: pixels, channels, color space", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Images and Features<em>Chapter 1–3<\/em>", "3": "Prerequisites: Machine learning and deep learning, Python basics | Follow-up: client-side AI deployment, robot drive and control, Lab4 | Full outline: docs/course-outlines/cv-outline.md", "2": "From \"the image is a matrix\" to \"given the grasping pose\": Image processing → Features → Camera model and PnP → Detection and segmentation → Point cloud and hand-eye calibration → Introduction to VLM.", "1": "Algorithms · Core Courses · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-AI-02<\/span><span>Computer Vision<\/span>"};window.__ZH_TITLE = "计算机视觉 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Computer Vision · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

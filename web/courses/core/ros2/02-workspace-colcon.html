@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 安装与工作空间：colcon 与包结构 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 安装与工作空间：colcon 与包结构 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 2 章 / 共 12 章</div>
+    <h1>安装与工作空间：colcon 与包结构</h1>
+    <p class="sub">ROS2 的代码不是一个文件，而是「包（package）」。工作空间把所有包一起编译，用 colcon build，然后用 source 让终端认识它们。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>改了源码，为什么还要 build 和 source</h2>
+    <p>点「下一步」看工作空间结构，以及 build/install 目录的作用。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="安装与工作空间：colcon 与包结构"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>为什么改完代码要重新 build</h2>
+    <p>工作空间 <code>src/</code> 放源码；<code>colcon build</code> 编译到 <code>install/</code>；<code>source install/setup.bash</code> 把包路径加入环境。包的身份证是 <code>package.xml</code>（名字、依赖）+ 构建文件（<code>CMakeLists.txt</code> 给 C++，<code>setup.py</code> 给 Python）。Python 包要记得 <code>chmod +x</code> 并声明入口点（entry_points）。</p>
+    <ul><li><code>mkdir -p ws/src && cd ws</code></li><li><code>ros2 pkg create my_pkg --build-type ament_cmake --dependencies rclcpp</code></li><li>写完节点 <code>colcon build --packages-select my_pkg</code></li><li><code>source install/setup.bash</code> 后 <code>ros2 run my_pkg node</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>没 source 就运行：提示「package not found」。</li><li>包名与可执行名混了：run 的格式是「包 可执行」，不是文件名。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么每个新终端都要 source install/setup.bash？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">环境变量（AMENT_PREFIX_PATH）是按终端继承的，不 source 就找不到你工作空间里的包。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 后面每章都在这个工作空间里写节点；<b>机械臂小车</b> 的功能包也是这样组织。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-ros2-concepts.html">← 上一讲 · ROS2 是什么：节点、话题、服务、动作</a><a class="btn" href="../ros2.html">返回课程目录</a><a class="btn pri" href="03-nodes-lifecycle.html">下一讲 · 节点与生命周期 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "忘记 source 是新手最常见的「找不到包」", "nodes": [{"n": "src/", "d": "放你的包"}, {"n": "colcon build", "d": "编译到 build/"}, {"n": "install/", "d": "可执行+setup"}, {"n": "source", "d": "加入环境"}, {"n": "ros2 run", "d": "运行节点"}], "steps": [{"hi": [0], "msg": "① src/ 下每个包有自己的 package.xml 与 CMakeLists.txt（或 setup.py）"}, {"hi": [1], "msg": "② colcon build 把每个包编译，结果放进 install/"}, {"hi": [2], "msg": "③ install/setup.bash 里有环境脚本，列出所有包与可执行文件"}, {"hi": [3], "msg": "④ 新开终端要 source，或写进 ~/.bashrc 让它自动生效"}, {"hi": [4], "msg": "⑤ ros2 run 包名 可执行名 / ros2 launch 包名 xxx.launch.py"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Installation and workspace: colcon and package structure · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 2 of 12</div>
+    <h1>Installation and workspace: colcon and package structure</h1>
+    <p class="sub">The code of ROS2 is not a file, but a "package". The workspace compiles all packages together, using colcon build, and then using source to make the terminal aware of them.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>After changing the source code, why do we still need build and source?</h2>
+    <p>Click "Next" to see the workspace structure and the role of the build/install directory.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Installation and workspace: colcon and package structure"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Why do you need to build again after changing the code?</h2>
+    <p>Workspace <code>src/</code> puts the source code; <code>colcon build</code> compiles to <code>install/</code>; <code>source install/setup.bash</code> adds the package path to the environment. The ID of the package is <code>package.xml</code> (name, dependencies) + build file (<code>CMakeLists.txt</code> for C++, <code>setup.py</code> for Python). For Python packages, remember to <code>chmod +x</code> and declare entry points (entry_points).</p>
+    <ul><li><code>mkdir -p ws/src && cd ws</code></li><li><code>ros2 pkg create my_pkg --build-type ament_cmake --dependencies rclcpp</code></li><li>After writing the node <code>colcon build --packages-select my_pkg</code></li><li><code>source install/setup.bash</code> and then <code>ros2 run my_pkg node</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Running without source: prompt "package not found".</li><li>The package name and the executable name are confused: the format of run is "package executable", not the file name.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do I need to source install/setup.bash for every new terminal?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The environment variable (AMENT_PREFIX_PATH) is inherited on a per-terminal basis, and the packages in your workspace cannot be found without source.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ROS2</b> Each subsequent chapter will write nodes in this workspace; the function package of <b>Robotic Arm Car</b> is also organized in this way.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-ros2-concepts.html">← Previous · What is ROS2: nodes, topics, services, actions</a><a class="btn" href="../ros2.html">Course outline</a><a class="btn pri" href="03-nodes-lifecycle.html">Next · Nodes and life cycle →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Forgetting source is the most common \"package not found\" problem for novices", "nodes": [{"n": "src/", "d": "put your bag"}, {"n": "colcon build", "d": "Compile to build/"}, {"n": "install/", "d": "Executable+setup"}, {"n": "source", "d": "Join the environment"}, {"n": "ros2 run", "d": "Running node"}], "steps": [{"hi": [0], "msg": "① Each package under src/ has its own package.xml and CMakeLists.txt (or setup.py)"}, {"hi": [1], "msg": "② colcon build compiles each package and puts the results into install/"}, {"hi": [2], "msg": "③ There is an environment script in install/setup.bash that lists all packages and executable files"}, {"hi": [3], "msg": "④ When opening a new terminal, you need to source it, or write it into ~/.bashrc to make it take effect automatically."}, {"hi": [4], "msg": "⑤ ros2 run package name executable name / ros2 launch package name xxx.launch.py"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

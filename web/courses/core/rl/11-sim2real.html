@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第11章 sim2real 与域随机化 · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第11章 sim2real 与域随机化 · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 11 章 / 共 12 章</div>
+    <h1>sim2real 与域随机化</h1>
+    <p class="sub">仿真的物理、摩擦、延迟、噪声都跟真机不一样。把仿真参数随机化，让策略「见多识广」，才能迁移到真机。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>sim2real 的差距从哪来</h2>
+    <p>点「下一步」看典型差距来源与对策。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="sim2real 与域随机化"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>仿真里站得好，真机一上就倒</h2>
+    <p>Sim2Real 差距来自建模（质量/摩擦/关节柔性）、执行（延迟、饱和）、感知（噪声、偏置）。主流对策：<b>域随机化</b>（训练时随机物理参数）、<b>系统辨识</b>（用真机数据拟合参数）、<b>域适应</b>（把观测映射到同一分布，如用真实图像风格）、<b>鲁棒控制/安全限幅</b>。验证要逐项对比真机与仿真的行为（同命令看响应）。</p>
+    <ul><li>列出「仿真没建模的物理量」清单</li><li>把不确定参数设成随机范围</li><li>训练并加扰动</li><li>真机对照测试，找差距再随机化</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只改随机化范围不验证：仿真里鲁棒，真机一样倒。</li><li>忽略延迟：几毫秒延迟就能让平衡策略发散。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>域随机化为什么能提高真机鲁棒性？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">训练时见到各种物理参数，策略学到对这些参数不敏感的行为，而不是只适配一组理想参数。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 步态、<b>四足</b>、<b>机械臂</b> 的仿真训练落地。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-parallel-sim.html">← 上一讲 · 并行仿真与训练</a><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="12-rl-capstone.html">下一讲 · 综合：让小车/腿走起来 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "域随机化：训练时把「不确定的物理参数」当成噪声", "nodes": [{"n": "物理参数", "d": "质量/摩擦/阻尼"}, {"n": "执行延迟", "d": "几 ms"}, {"n": "传感器噪声", "d": "白噪声/偏置"}, {"n": "外部扰动", "d": "推/风/载荷"}, {"n": "策略", "d": "鲁棒"}], "steps": [{"hi": [0], "msg": "① 质量/惯量/摩擦/关节阻尼在范围内随机（每次重置采样）"}, {"hi": [1], "msg": "② 模拟执行延迟与延迟抖动（真机总有）"}, {"hi": [2], "msg": "③ 观测加噪声与偏置、动作加延迟"}, {"hi": [3], "msg": "④ 随机外力推进（push）训练抗扰"}, {"hi": [4], "msg": "⑤ 真机上先低速、加安全限幅，逐步放开"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 11 sim2real and domain randomization · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 11 of 12</div>
+    <h1>sim2real and domain randomization</h1>
+    <p class="sub">The physics, friction, delay, and noise of the simulation are all different from the real thing. Randomize the simulation parameters and make the strategy "informed" before it can be migrated to real machines.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Where does the gap between sim2real come from?</h2>
+    <p>Click "Next" to see typical sources of gaps and countermeasures.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="sim2real and domain randomization"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>I can stand well in the simulation, but fall down as soon as I put it on the real machine.</h2>
+    <p>Sim2Real gaps come from modeling (mass/friction/joint flexibility), execution (latency, saturation), perception (noise, bias). Mainstream countermeasures: <b>Domain randomization</b> (random physical parameters during training), <b>System identification</b> (fitting parameters with real machine data), <b>Domain adaptation</b> (mapping observations to the same distribution, such as using real image styles), <b>Robust control/safety limiting</b>. Verification requires comparing the behavior of the real machine and the simulation item by item (see the response for the same command).</p>
+    <ul><li>Make a list of "physical quantities that are not modeled in the simulation"</li><li>Set uncertain parameters to random ranges</li><li>train and perturb</li><li>Real machine control test, find gaps and then randomize</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Just change the randomization range without verification: it is robust in simulation, but the same in real machine.</li><li>Ignore latency: A delay of a few milliseconds can cause the balancing strategy to diverge.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why can domain randomization improve the robustness of real machines?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Various physical parameters are seen during training, and the policy learns behaviors that are insensitive to these parameters, rather than just adapting to a set of ideal parameters.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Simulation training of <b>humanoid</b> gait, <b>quadruped</b>, and <b>robot arm</b> was implemented.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="10-parallel-sim.html">← Previous · Parallel simulation and training</a><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="12-rl-capstone.html">Next · Comprehensive: Let the car/legs move →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Domain randomization: treating \"uncertain physical parameters\" as noise during training", "nodes": [{"n": "Physical parameters", "d": "Mass/friction/damping"}, {"n": "execution delay", "d": "a few ms"}, {"n": "sensor noise", "d": "white noise/bias"}, {"n": "external disturbance", "d": "push/wind/load"}, {"n": "Strategy", "d": "Robust"}], "steps": [{"hi": [0], "msg": "① Mass/inertia/friction/joint damping are randomized within the range (sampling is reset each time)"}, {"hi": [1], "msg": "② Simulation execution delay and delay jitter (always present in real machines)"}, {"hi": [2], "msg": "③ Observation plus noise and bias, action plus delay"}, {"hi": [3], "msg": "④ Random external force push (push) training to resist interference"}, {"hi": [4], "msg": "⑤ On the real machine, first use low speed and add safety limit, and then gradually relax"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

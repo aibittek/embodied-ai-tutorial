@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 滤波定位：EKF 与粒子滤波 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 滤波定位：EKF 与粒子滤波 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 6 章 / 共 12 章</div>
+    <h1>滤波定位：EKF 与粒子滤波</h1>
+    <p class="sub">给「我可能在哪」撒 500 个粒子，每来一次观测就给粒子打分、加权、重采样——离谱的粒子被淘汰，剩下的就是我的位置。这就是 AMCL。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>粒子云是怎么收敛的</h2>
+    <p>点「下一步」看粒子云从「均匀撒满」到「集中到一处」的过程。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="滤波定位：EKF 与粒子滤波"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>我可能在哪：撒一把粒子，看谁活下来</h2>
+    <p>粒子滤波（AMCL）用一组带权样本表示信念分布：<b>运动模型</b>让粒子散开，<b>观测模型</b>给每个粒子打分，<b>重采样</b>淘汰差粒子。它能处理非高斯、多峰分布（比如对称走廊一开始两边都可能）。<b>EKF</b> 则用高斯近似，计算便宜但只能单峰。实际定位常用 AMCL（2D 激光）+ EKF（融合 IMU/轮速）。</p>
+    <ul><li>撒初始粒子（未知就全图，已知就给初始位姿附近）</li><li>每帧里程计推粒子、激光算权重、重采样</li><li>粒子云散开说明定位丢失：要重定位</li><li>输出位姿并发布 map→odom 变换</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>初始位姿给错：粒子收敛到错的地方（对称走廊尤其明显）。</li><li>粒子数太少：容易收敛到错误假设；太多则算不动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>AMCL 的粒子云突然「炸开」说明什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">定位丢失（机器人被搬动/初始位姿错/里程计严重打滑），需要重定位或重设初始位姿。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>导航</b> 的 AMCL、<b>机器人技术基础</b> 的状态估计、<b>人形</b> 的 IMU 融合。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-pose-graph.html">← 上一讲 · 图优化与位姿图</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="07-costmap-global-planning.html">下一讲 · 代价地图与全局路径规划 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "粒子滤波能表示多峰（多个可能位置），EKF 只能单峰高斯", "steps": [{"t": "① 初始：粒子均匀撒在整个地图（位置完全未知）", "d": {"粒子数": 500, "分布": "全图均匀", "熵": "很高"}, "hi": ["分布"]}, {"t": "② 运动更新：粒子按里程计+噪声前移", "d": {"动作": "每个粒子独立加噪声", "分布": "变散"}, "hi": ["动作"]}, {"t": "③ 观测更新：算每个粒子「看到这帧激光」的概率并加权", "d": {"一致": "权重大", "不一致": "权重小"}, "hi": ["一致"]}, {"t": "④ 重采样：按权重复制好粒子、淘汰差粒子", "d": {"结果": "粒子向真位置聚拢", "效果": "熵下降"}, "hi": ["结果"]}, {"t": "⑤ 收敛后：粒子云集中成一个估计，仍保留少量探索", "d": {"输出": "位姿估计", "注意": "被抱走/绑架机器人问题会发散"}, "hi": ["注意"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Filter positioning: EKF and particle filtering · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 6 of 12</div>
+    <h1>Filter positioning: EKF and particle filtering</h1>
+    <p class="sub">Spread 500 particles to "Where I may be", and score, weight, and resample the particles for each observation - the outrageous particles are eliminated, and the rest is my position. This is AMCL.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How does the particle cloud converge?</h2>
+    <p>Click "Next" to watch the process of the particle cloud from "evenly spread" to "concentrated in one place".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Filter positioning: EKF and particle filtering"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Where could I be: Spread a handful of particles and see who survives</h2>
+    <p>Particle filtering (AMCL) uses a set of weighted samples to represent the belief distribution: <b>motion model</b> lets the particles disperse, <b>observation model</b> scores each particle, and <b>resampling</b> eliminates poor particles. It can handle non-Gaussian, multimodal distributions (for example, a symmetrical corridor may start with both sides). <b>EKF</b> uses Gaussian approximation, which is cheap to calculate but only has a single peak. AMCL (2D laser) + EKF (fused IMU/wheel speed) are commonly used for actual positioning.</p>
+    <ul><li>Sprinkle initial particles (if unknown, use the entire image, if known, use the vicinity of the initial pose)</li><li>Each frame odometry pushes particles, laser calculates weights, and resamples</li><li>The scattering of the particle cloud indicates that the positioning is lost: relocation is required</li><li>Output pose and publish map→odom transformation</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The initial pose is wrong: the particles converge to the wrong place (especially obvious in symmetrical corridors).</li><li>Too few particles: it is easy to converge to wrong assumptions; too many particles cannot be calculated.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does it mean that AMCL's particle cloud suddenly "exploded"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The positioning is lost (the robot is moved/the initial posture is wrong/the odometer is seriously slipping) and needs to be repositioned or reset to the initial posture.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>AMCL for <b>Navigation</b>, state estimation for <b>Robotics Fundamentals</b>, IMU fusion for <b>Humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-pose-graph.html">← Previous · Graph optimization and pose graph</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="07-costmap-global-planning.html">Next · Cost map and global path planning →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Particle filtering can represent multiple peaks (multiple possible positions), while EKF can only represent unimodal Gaussians.", "steps": [{"t": "① Initial: Particles are evenly scattered throughout the map (the location is completely unknown)", "d": {"Number of particles": 500, "distributed": "Uniform throughout the image", "entropy": "very high"}, "hi": ["distributed"]}, {"t": "② Motion update: particles move forward according to odometer + noise", "d": {"action": "Each particle adds noise independently", "distributed": "Variation"}, "hi": ["action"]}, {"t": "③ Observation update: Calculate the probability of each particle \"seeing this frame of laser\" and weight it", "d": {"consistent": "heavy weight", "inconsistent": "Small weight"}, "hi": ["consistent"]}, {"t": "④ Resampling: copy good particles according to weight and eliminate bad particles", "d": {"result": "Particles converge towards true position", "Effect": "Entropy decreases"}, "hi": ["result"]}, {"t": "⑤ After convergence: the particle cloud is concentrated into an estimate, and a small amount of exploration is still retained", "d": {"output": "pose estimation", "Notice": "The problem of being carried away/kidnapped robots will diverge"}, "hi": ["Notice"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

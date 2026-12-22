@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 条件、循环与推导式 · Python编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-03 · Python编程基础 · 第 4 章 / 共 10 章</div>
+    <h1 data-i="1">条件、循环与推导式：<br>让程序处理「一整批」数据</h1>
+    <p class="sub" data-i="2">第三章的列表只是“存起来”。真正干活要靠循环去遍历它、靠条件去筛选它，而 Python 还给你一个更顺手的写法——列表推导式。这一章你会拖一个阈值，实时看「过滤」是怎么发生的。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · <b>试一试</b> 先动手</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">if / elif / else：Python 用「缩进」表示归属</h2>
+    <p data-i="5">别的语言用大括号 <code>{ }</code> 表示一块代码，Python 用<b>缩进</b>（4 个空格）。冒号后面的下一行如果缩进了，就说明它属于这个 if / 循环 / 函数。</p>
+    <div class="code">temp = 28
+<span class="kw">if</span> temp &gt; 35:
+    print(<span class="st">"太热：开风扇"</span>)
+<span class="kw">elif</span> temp &gt; 25:
+    print(<span class="st">"有点热"</span>)
+<span class="kw">else</span>:
+    print(<span class="st">"舒适"</span>)</div>
+    <p data-i="6">读法：<code>if</code> 不成立就往下看 <code>elif</code>（else if），还不成立才走 <code>else</code>。条件同样用 <code>&gt; &lt; &gt;= &lt;= == !=</code> 与 <code>and / or / not</code>。</p>
+    <div class="why" data-i="7"><b>缩进写错是 Python 初学者第一大报错</b>（<code>IndentationError</code>）。建议编辑器设成“Tab 自动转 4 空格”，并且不要混用 Tab 和空格。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">for：把容器里的东西一个个拿出来</h2>
+    <p data-i="9">Python 的 <code>for</code> 和 C 不一样，它不是“计数器”，而是<b>“挨个取出来”</b>——列表、字符串、range 都能直接遍历：</p>
+    <div class="code">temps = [18.2, 21.5, 19.8, 24.0, 17.5, 26.3]
+
+<span class="kw">for</span> t <span class="kw">in</span> temps:        <span class="cm"># 每次取一个元素放进 t</span>
+    print(t)
+
+<span class="kw">for</span> i <span class="kw">in</span> range(3):     <span class="cm"># range(3) → 0,1,2（不含 3）</span>
+    print(i)
+
+<span class="kw">for</span> i, t <span class="kw">in</span> enumerate(temps):   <span class="cm"># 同时拿到下标和值</span>
+    print(i, t)
+
+<span class="kw">for</span> ch <span class="kw">in</span> <span class="st">"motor"</span>:       <span class="cm"># 字符串也能遍历：m o t o r</span>
+    print(ch)</div>
+    <div class="why" data-i="10">记住 <code>enumerate</code>：后面处理数据时「既要序号又要值」非常常见（比如画图、打印表格）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="11">while 与 break / continue</h2>
+    <p data-i="12"><code>for</code> 适合「把一批数据走完」；<code>while</code> 适合「不知道多少次，直到满足条件」。<code>break</code> 直接跳出循环，<code>continue</code> 跳过本轮剩下的部分、直接下一轮：</p>
+    <div class="code"><span class="cm"># 一直读到读到“结束”为止</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    line = input(<span class="st">"&gt; "</span>)
+    <span class="kw">if</span> line == <span class="st">"quit"</span>:
+        <span class="kw">break</span>              <span class="cm"># 退出循环</span>
+    <span class="kw">if</span> line == <span class="st">""</span>:
+        <span class="kw">continue</span>           <span class="cm"># 空行：跳过本轮</span>
+    print(<span class="st">"你输入了："</span>, line)</div>
+    <div class="why" data-i="13">写 <code>while</code> 时先问自己：<b>循环变量在哪一步会变化</b>？忘了让条件有机会变假，程序就会一直转——笔记本上要 Ctrl+C 强停，板子上就是“卡死”。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="14">列表推导式：把「循环 + 过滤 + 变换」写在一行</h2>
+    <p data-i="15">「筛出大于 20 的温度」用普通循环要写三行；用列表推导式一行就够，而且读起来像英语：<code>[ 每个元素做什么 for 元素 in 列表 if 条件 ]</code>。</p>
+    <div class="try" data-i="16"><b>试一试：</b>拖下面阈值滑块，看被选中的读数、普通写法与推导式写法的结果（两者必须完全一样）。</div>
+    <div class="ctrls">
+      <div class="ctrl">阈值 <input type="range" id="th" min="15" max="27" step="0.5" value="20"><span class="val" id="thv">20.0</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="17"><span>拖动阈值</span><span>图中显示：<b>达标元素（高亮）</b></span></figcaption>
+    </figure>
+    <div class="code" id="compCode"></div>
+    <div class="readout" id="r1"></div>
+    <div class="why" data-i="18">推导式还能做变换：<code>[t*9/5+32 for t in temps]</code>（全部换成华氏度）、<code>[t for t in temps if t &gt; 20]</code>（只留高温）。<b>但别塞太复杂</b>：超过两层嵌套（比如再套一个 for）就改回普通循环，可读性优先。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="19">实战：清洗一列传感器读数</h2>
+    <p data-i="20">假设串口发来一列字符串，中间夹着坏值（<code>"err"</code>）和空串。目标：变成干净的数字列表，并统计均值。</p>
+    <div class="code">raw = [<span class="st">"18.2"</span>, <span class="st">"21.5"</span>, <span class="st">""</span>, <span class="st">"err"</span>, <span class="st">"24.0"</span>, <span class="st">" 19.8 "</span>]
+
+clean = []
+<span class="kw">for</span> s <span class="kw">in</span> raw:
+    s = s.strip()                 <span class="cm"># 去空格</span>
+    <span class="kw">if</span> s == <span class="st">""</span>:
+        <span class="kw">continue</span>                <span class="cm"># 空串跳过</span>
+    <span class="kw">try</span>:
+        clean.append(float(s))    <span class="cm"># 转成小数</span>
+    <span class="kw">except</span> ValueError:
+        <span class="kw">continue</span>                <span class="cm"># "err" 转不了，跳过</span>
+
+avg = sum(clean) / len(clean)
+print(clean, round(avg, 2))</div>
+    <p data-i="21">这段 12 行的小代码，包含了<b>循环 + 条件 + 异常 + 汇总</b>——这就是第 08 章「数据清洗」在 Python 层面的缩影。以后用 Pandas 做，代码更短，但思路（先跳过坏的、再转类型、再统计）是一模一样的。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="22">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="23">缩进就是语法</span><span class="cx" data-i="24">一行缩进不对就会 <code>IndentationError</code>。保持 4 空格、别混 Tab。</span></div>
+      <div class="card warn"><span class="ct" data-i="25"><code>range(5)</code> 不含 5</span><span class="cx" data-i="26">得到 0,1,2,3,4。想要 1~5 写 <code>range(1, 6)</code>。</span></div>
+      <div class="card warn"><span class="ct" data-i="27">遍历时别改原列表</span><span class="cx" data-i="28">一边 <code>for x in items</code> 一边 <code>items.remove(x)</code> 会跳过元素。改成新建一个列表（推导式）或遍历副本。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="29">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="30"><span class="pno">1</span><span class="pt"><code>[x*2 for x in [1,2,3]]</code> 结果是什么？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="31"><span class="pno">2</span><span class="pt"><code>[x for x in range(6) if x % 2 == 0]</code> 结果？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="32"><span class="pno">3</span><span class="pt"><code>for i in range(1, 5):</code> 循环几次？i 取哪些值？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="33">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-05</div><div class="nn" data-i="34">函数、模块与文件：把分析写成可复用的脚本</div></div>
+      <a href="../python.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="35">具身智能课程 · Python编程基础 · 第 4 章 / 共 10 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var TEMPS=[18.2,21.5,19.8,24.0,17.5,26.3];
+var TH={th:20};
+var f1=E.fig('f1',{w:660,h:300,state:TH,draw:function(S){
+ var s='';
+ s+=E.txt(30,28,'temps = [ '+TEMPS.join(', ')+' ]','muted',null,12);
+ var step=96;
+ TEMPS.forEach(function(t,i){
+  var x=36+i*step, ok=t>=S.th;
+  s+=E.txt(x+42,66,'['+i+']',ok?'am':'muted','middle',11.5);
+  s+=E.box(x,76,84,54,ok?'var(--bg-tint)':'var(--bg-soft)',ok?'var(--accent-amber)':'var(--border)',9);
+  s+=E.txt(x+42,110,t.toFixed(1),ok?'pri':'muted','middle',14.5);
+  s+=E.txt(x+42,150,ok?'✔':'',ok?'am':'muted','middle',14);
+ });
+ s+=E.txt(36,196,T('阈值线：t >= ','Threshold line: t >=')+S.th.toFixed(1),'am',null,12.5);
+ s+=E.txt(36,228,T('普通写法：','Ordinary writing:'),'muted',null,11.5);
+ s+=E.txt(120,228,'for t in temps: if t >= '+S.th.toFixed(1)+': result.append(t)','muted',null,12);
+ s+=E.txt(36,262,T('推导式：','Derivation:'),'muted',null,11.5);
+ s+=E.txt(120,262,'[ t for t in temps if t >= '+S.th.toFixed(1)+' ]','a',null,12.5);
+ return s;
+}});
+function upd(){
+ TH.th=+document.getElementById('th').value;
+ document.getElementById('thv').textContent=TH.th.toFixed(1);
+ var res=TEMPS.filter(function(t){return t>=TH.th;});
+ document.getElementById('r1').innerHTML=T('<span class="chip">阈值 <b>','<span class="chip">Threshold <b>')+TH.th.toFixed(1)+'</b></span>'+
+  T('<span class="chip am">达标列表 = <b>[','<span class="chip am">Attainment list = <b>[')+res.join(', ')+']</b></span>'+
+  T('<span class="chip t">共 <b>','<span class="chip t">Total <b>')+res.length+T('</b> 个</span>','</b></span>');
+ document.getElementById('compCode').innerHTML='&gt;&gt;&gt; [t for t in temps if t &gt;= '+TH.th.toFixed(1)+']\n[' + res.join(', ') + ']';
+ f1.render();
+}
+document.getElementById('th').addEventListener('input',upd);
+upd();
+
+var ans=[T('<b>[2, 4, 6]</b>：对每个元素做 x*2。','<b>[2, 4, 6]</b>: Do x*2 for each element.'),
+ T('<b>[0, 2, 4]</b>：range(6) 是 0~5，再筛出偶数。','<b>[0, 2, 4]</b>: range(6) is 0~5, and then filter out even numbers.'),
+ T('循环 <b>4 次</b>，i 取 <b>1, 2, 3, 4</b>（range(1,5) 含 1 不含 5）。','Loop <b>4 times</b>, i takes <b>1, 2, 3, 4</b> (range(1,5) includes 1 but does not include 5).')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"35": "Embodied Intelligence Course · Python Programming Basics · Chapter 4 / 10 chapters in total", "34": "Functions, modules, and files: writing analysis into reusable scripts", "33": "Next chapter", "32": "<span class=\"pno\">3<\/span><span class=\"pt\"><code>for i in range(1, 5):<\/code> How many times does it loop? What values ​​does i take? <\/span><span class=\"pn\"><\/span>", "31": "<span class=\"pno\">2<\/span><span class=\"pt\"><code>[x for x in range(6) if x % 2 == 0]<\/code> Result? <\/span><span class=\"pn\"><\/span>", "30": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>[x*2 for x in [1,2,3]]<\/code> What is the result? <\/span><span class=\"pn\"><\/span>", "29": "Self-test (click to see answers)", "28": "<code>for x in items<\/code> while <code>items.remove(x)<\/code> will skip elements. Change to create a new list (comprehension) or traverse the copy.", "27": "Don’t change the original list when traversing", "26": "Get 0,1,2,3,4. If you want 1~5, write <code>range(1, 6)<\/code>.", "25": "<code>range(5)<\/code> does not include 5", "24": "If a line is indented incorrectly, <code>IndentationError<\/code> will occur. Keep 4 spaces and don’t mix tabs.", "23": "Indentation is syntax", "22": "The three most common mistakes", "21": "This 12-line small code contains <b>loop + condition + exception + summary<\/b> - this is the epitome of Chapter 08 \"Data Cleaning\" at the Python level. In the future, I will use Pandas to do it. The code will be shorter, but the idea (skip the bad ones first, then convert the type, and then count) is exactly the same.", "20": "Assume that a sequence of strings is sent from the serial port, with bad values ​​(<code>\"err\"<\/code>) and empty strings sandwiched in between. Goal: turn into a clean list of numbers and calculate the mean.", "19": "Practical combat: Cleaning a list of sensor readings", "18": "The derivation can also be transformed: <code>[t*9/5+32 for t in temps]<\/code> (convert all to degrees Fahrenheit), <code>[t for t in temps if t > 20]<\/code> (retain only high temperatures). <b>But don’t make it too complicated<\/b>: If it exceeds two levels of nesting (such as nesting another for), change it back to a normal loop, with readability first.", "17": "<span>Drag threshold<\/span><span>The picture shows: <b>Meeting elements (highlighted)<\/b><\/span>", "16": "<b>Try it:<\/b> Drag the threshold slider below to see the results of the selected reading, ordinary writing and derivation writing (the two must be exactly the same).", "15": "\"Sifting out temperatures greater than 20\" requires three lines to write with an ordinary loop; one line is enough with a list comprehension, and it reads like English: <code>[What does each element do for element in list if condition]<\/code>.", "14": "List comprehension: write \"loop + filter + transform\" in one line", "13": "When writing <code>while<\/code>, first ask yourself: <b>At which step will the loop variable change<\/b>? If you forget to give the conditions a chance to become false, the program will keep spinning - you have to press Ctrl+C to force a stop on the laptop, and the board will be \"stuck\".", "12": "<code>for<\/code> is suitable for \"complete a batch of data\"; <code>while<\/code> is suitable for \"I don't know how many times until the conditions are met\". <code>break<\/code> jumps out of the loop directly, <code>continue<\/code> skips the rest of this round and goes directly to the next round:", "11": "while and break / continue", "10": "Remember <code>enumerate<\/code>: It is very common to \"require both serial numbers and values\" when processing data later (such as drawing pictures and printing tables).", "9": "Python's <code>for<\/code> is different from C. It is not a \"counter\", but <b>\"take out one by one\"<\/b> - lists, strings, and ranges can be traversed directly:", "8": "for: Take out the contents of the container one by one", "7": "<b>Wrong indentation is the number one error reported by Python beginners<\/b> (<code>IndentationError<\/code>). It is recommended that the editor is set to \"Automatically convert tabs to 4 spaces\" and do not mix tabs and spaces.", "6": "Pronunciation: <code>if<\/code> If it is not established, go to <code>elif<\/code> (else if). If it is not established, go to <code>else<\/code>. Conditions also use <code>> < >= <= == !=<\/code> and <code>and / or / not<\/code>.", "5": "Other languages ​​use braces <code>{ }<\/code> to represent a block of code, and Python uses <b>indentation<\/b> (4 spaces). If the next line after the colon is indented, it means it belongs to this if / loop / function.", "4": "if / elif / else: Python uses \"indentation\" to indicate attribution", "3": "Recommended 45 minutes · <b>Give it a try<\/b> Get started", "2": "The list for Chapter 3 is just \"Save It Up.\" The real work relies on loops to traverse it and conditions to filter it, and Python also gives you a more convenient way of writing - list comprehension. In this chapter, you will drag a threshold and see how \"filtering\" occurs in real time.", "1": "Conditions, loops, and derivations:<br>Let the program process \"a whole batch\" of data", "0": "FND-03 · Basics of Python Programming · Chapter 4 / 10 chapters in total"};window.__ZH_TITLE = "第4章 条件、循环与推导式 · Python编程基础";window.__EN_TITLE = "Chapter 4 Conditions, Loops and Derivation · Python Programming Basics";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

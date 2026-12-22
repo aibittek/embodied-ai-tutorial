@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 编码器与磁编码器：测速与标定 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 编码器与磁编码器：测速与标定 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 8 章 / 共 12 章</div>
+    <h1>编码器与磁编码器：测速与标定</h1>
+    <p class="sub">增量编码器只会数相对脉冲，上电时不知道绝对位置。所以每次上电都要找零点——找限位、找霍尔、或用绝对式/磁编码器。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么电角度要单独标定</h2>
+    <p>看磁编码器装歪了会怎样：转子转一圈，读到的角度误差呈正弦波动。点「下一步」看偏心的影响与标定原理。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="编码器与磁编码器：测速与标定"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>上电那一刻，关节不知道自己几度</h2>
+    <p>测速有两条路：<b>增量编码器</b>数脉冲（便宜、精度看线数）→ 靠 <code>Δcnt/Δt</code> 算速度；<b>绝对式/磁编码器</b>直接读角度（上电即知）。FOC 里真正要用的是<b>电角度</b>，它等于机械角乘极对数再减零偏，所以必须<b>标定零偏</b>（常见做法：开环拖一圈、记录反电动势或直接拟合）。传感器偏心会产生周期性误差，造成转矩脉动。</p>
+    <div class="fml">θ_e = (θ_m − θ_offset) × P（极对数）        速度 = Δθ/Δt 或 差分滤波<i>12 位编码器：4096 步/转，约 0.088°/步</i></div>
+    <ul><li>先定机械零点（限位/霍尔）并写入参数</li><li>标定电角度零偏，检查正反转方向</li><li>用低通/一阶差分把速度算平滑</li><li>把标定值存 Flash，上电自检方向</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用机械角度当电角度：极对数大于 1 时完全不对，会抖动无力。</li><li>速度用未滤波的差分：噪声被放大（可先低通或滑动平均）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>4 对极的电机，机械角转 90° 对应电角度多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">90° × 4 = <b>360°</b>（一个完整电周期）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的 FOC 有感方案、<b>机器人驱动与控制</b> 的关节回零、<b>人形</b> 的全身关节标定。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-servo-modes.html">← 上一讲 · 伺服电机与控制模式</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="09-driver-board.html">下一讲 · 驱动板设计：半桥、栅驱与电流采样 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "电角度零偏不对，Iq 会串到 Id 里，出力变小、效率下降", "steps": [{"t": "① 机械 0° 位置：编码器读数应标为 0", "d": {"机械角": "0°", "编码器": "需标零", "方法": "找限位/霍尔"}, "hi": ["方法"]}, {"t": "② 电角度 = (机械角 − 零偏) × 极对数", "d": {"机械角": "360°", "极对数": "4", "电角度": "1440°"}, "hi": ["电角度"]}, {"t": "③ 装歪/偏心：角度误差呈 1 次/2 次谐波", "d": {"现象": "每转一圈误差波动", "原因": "传感器偏心", "影响": "转矩脉动"}, "hi": ["原因"]}, {"t": "④ 标定：缓慢转动一圈，记录实际电角度与读数，拟合零偏与增益", "d": {"做法": "开环拖一圈", "输出": "零偏角、方向", "存放": "Flash"}, "hi": ["做法"]}, {"t": "⑤ 绝对值编码器：上电就知道位置，省掉找零", "d": {"AS5600": "12 位 I2C", "优点": "免回零", "缺点": "贵一点/需电池"}, "hi": ["优点"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Encoders and magnetic encoders: speed measurement and calibration · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 8 of 12</div>
+    <h1>Encoders and magnetic encoders: speed measurement and calibration</h1>
+    <p class="sub">The incremental encoder can only count relative pulses and does not know the absolute position when powered on. Therefore, you need to find the zero point every time you power on - find the limit, find the Hall, or use an absolute/magnetic encoder.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why does the electrical angle need to be calibrated separately?</h2>
+    <p>See what happens if the magnetic encoder is installed crookedly: the rotor rotates once, and the angle error read fluctuates sinusoidally. Click "Next" to see the influence of eccentricity and calibration principles.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Encoders and magnetic encoders: speed measurement and calibration"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The moment the power is turned on, the joints don’t know how high they are</h2>
+    <p>There are two ways to measure speed: <b>incremental encoder</b> counts pulses (cheap, accuracy depends on the number of lines) → rely on <code>Δcnt/Δt</code> to calculate the speed; <b>absolute/magnetic encoder</b> directly reads the angle (it is known as soon as it is powered on). What is really used in FOC is the <b>electrical angle</b>, which is equal to the mechanical angle multiplied by the polar logarithm minus the zero offset, so the zero offset must be <b>calibrated</b> (common methods: open loop drag, record back electromotive force or direct fitting). Sensor eccentricity will produce periodic errors, causing torque ripples.</p>
+    <div class="fml">θ_e = (θ_m − θ_offset) × P (number of pole pairs) Speed ​​= Δθ/Δt or differential filtering<i>12-bit encoder: 4096 steps/revolution, approximately 0.088°/step</i></div>
+    <ul><li>First set the mechanical zero point (limit/Hall) and write the parameters</li><li>Calibrate the electrical angle zero offset and check the forward and reverse directions</li><li>Use low-pass/first-order difference to smooth the velocity</li><li>Save the calibration value in Flash, power on self-test direction</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Using the mechanical angle as the electrical angle: when the number of pole pairs is greater than 1, it is completely wrong and it will vibrate and be weak.</li><li>Use unfiltered differences for velocity: the noise is amplified (either low-pass or moving average first).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>4 For a motor with opposite poles, what is the electrical angle corresponding to a mechanical angle rotation of 90°?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">90° × 4 = <b>360°</b> (one complete electrical cycle).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>FOC sensing solution for <b>motor drive control</b>, joint zero return for <b>robot drive and control</b>, and whole body joint calibration for <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-servo-modes.html">← Previous · Servo motor and control mode</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="09-driver-board.html">Next · Driver board design: half-bridge, gate drive and current sampling →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "If the electrical angle zero bias is wrong, Iq will be connected to Id, resulting in smaller output and reduced efficiency.", "steps": [{"t": "① Mechanical 0° position: The encoder reading should be marked as 0", "d": {"mechanical angle": "0°", "encoder": "Need to mark zero", "method": "Find the limit/Hall"}, "hi": ["method"]}, {"t": "② Electrical angle = (mechanical angle − zero offset) × number of pole pairs", "d": {"mechanical angle": "360°", "polar logarithm": "4", "electrical angle": "1440°"}, "hi": ["electrical angle"]}, {"t": "③ Installation is crooked/eccentric: the angle error is the 1st/2nd harmonic", "d": {"Phenomenon": "Error fluctuation per revolution", "reason": "Sensor eccentricity", "Influence": "Torque ripple"}, "hi": ["reason"]}, {"t": "④ Calibration: slowly rotate one circle, record the actual electrical angle and reading, and fit the zero offset and gain", "d": {"practice": "Open loop drag", "output": "Zero deflection angle, direction", "store": "Flash"}, "hi": ["practice"]}, {"t": "⑤ Absolute encoder: The position is known as soon as the power is turned on, eliminating the need for change.", "d": {"AS5600": "12-bit I2C", "advantage": "No return to zero", "shortcoming": "A little more expensive/requires batteries"}, "hi": ["advantage"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

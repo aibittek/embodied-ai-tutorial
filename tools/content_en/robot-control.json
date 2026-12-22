@@ -1,0 +1,953 @@
+{
+ "course": {
+  "slug": "robot-control",
+  "code": "CORE-R-03",
+  "name": "机器人驱动与控制",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "6dof-review",
+   "t": "Review and Upgrade: From 2R to 6-Axis",
+   "h2": "Six joints allow the end to be posed in any pose",
+   "hook": "Plane 2R can only go to one point; a three-dimensional object requires 6 degrees of freedom (3 positions + 3 attitudes). That's why the robotic arm is 6-axis.",
+   "q": "What do the 6 degrees of freedom do?",
+   "why": "Click \"Next\" to count what kind of movement each of the 6 axes is responsible for, and \"what will be missing if there are less than 6 axes\".",
+   "fig": {
+    "k": "blocks",
+    "hint": "3 tube positions, 3 tube postures; 7 axes with additional \"redundancy\" to avoid obstacles",
+    "nodes": [
+     {
+      "n": "J1 base",
+      "d": "rotate around vertical axis"
+     },
+     {
+      "n": "J2 shoulder",
+      "d": "Raise your arms"
+     },
+     {
+      "n": "J3 elbow",
+      "d": "Stretch your forearms"
+     },
+     {
+      "n": "J4 wrist turn",
+      "d": "rotation"
+     },
+     {
+      "n": "J5/6 wrist",
+      "d": "pitch + roll"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1,
+       2
+      ],
+      "msg": "① J1~J3 are mainly responsible for sending the end to the location (in the accessible space)"
+     },
+     {
+      "hi": [
+       3,
+       4
+      ],
+      "msg": "② J4~J6 are responsible for the posture (orientation); only 6 axes can achieve any posture"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "③ One axis is missing (such as 5th axis): some postures cannot be reached, and additional tooling/turntable is required"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "④ 7 axes are \"redundant\": with one more degree of freedom, you can change postures at the same position to avoid obstacles."
+     }
+    ]
+   },
+   "idea": "6 degrees of freedom = position 3 + attitude 3. Forward/inverse kinematics in multi-axis use <b>Homogeneous transformation chain</b> (D-H parameters) or numerical solution (Jacobian iteration). The working space is constrained by the length of the connecting rod and the joint limit, and there are singular configurations. 7-axis (redundant) can change the joint configuration in an end position to facilitate obstacle avoidance and strange avoidance.",
+   "steps": [
+    "Number of degrees of freedom: one rotational degree of freedom per joint",
+    "Write forward kinematics (chain multiplication) using the D-H table",
+    "Find the inverse analytically (simple arm) or numerically (6-axis)",
+    "Check limits and oddities"
+   ],
+   "pit": [
+    "It is thought that the 6 degrees of freedom can be rotated in any order: the attitude and position are coupled and must be solved according to kinematics.",
+    "Only look at the position but not the posture: the gripper is facing the wrong direction and cannot be grasped."
+   ],
+   "quiz": [
+    "What capabilities does a 5-axis robotic arm lack?",
+    "One attitude degree of freedom is missing - some postures (such as rotation in a certain direction) cannot be reached."
+   ],
+   "app": "<b>Robotic arm grasping</b> (the orientation of the gripper should be adjusted), the arm configuration of <b>humanoid</b>, and the kinematics of <b>Basics of robotic technology</b>."
+  },
+  {
+   "no": "02",
+   "slug": "trajectory-spaces",
+   "t": "Trajectory planning: joint space vs Cartesian space",
+   "h2": "The cup cannot be crooked: either the ends should be straight or the joints should be smooth.",
+   "hook": "Take the cup from the table and bring it to your mouth: the cup must always be upright - then the end must go in a straight line (Cartesian space); if it is just convenient to move it, it is simpler to interpolate directly in the joint space.",
+   "q": "The respective costs of the two planning spaces",
+   "why": "Click \"Next\" to see the difference in the paths of the same task in the two spaces and the additional work to be done.",
+   "fig": {
+    "k": "steps",
+    "hint": "Cartesian space requires inverse solution at every step, and may encounter singularity/transfinite",
+    "steps": [
+     {
+      "t": "① Joint space: direct interpolation from the starting joint angle to the end joint angle",
+      "d": {
+       "advantage": "Simple and will not exceed the limit",
+       "shortcoming": "Arc at the end",
+       "attitude": "May tilt midway"
+      },
+      "hi": [
+       "shortcoming"
+      ]
+     },
+     {
+      "t": "② Cartesian space: the end walks in a straight line, and the joint angle is calculated inversely at each step",
+      "d": {
+       "advantage": "Controllable terminal trajectory",
+       "cost": "Each step requires IK",
+       "risk": "Possibly unsolvable/strange"
+      },
+      "hi": [
+       "cost"
+      ]
+     },
+     {
+      "t": "③ Mixed: Key points are interpolated between Cartesian and intra-segment joint points.",
+      "d": {
+       "practice": "Cartesian fixed waypoint → joint space connection",
+       "balance": "Controllable + stable"
+      },
+      "hi": [
+       "practice"
+      ]
+     },
+     {
+      "t": "④ Obstacle avoidance: around obstacles in the configuration space (RRT, etc.)",
+      "d": {
+       "Ideas": "Find collision-free joint paths",
+       "for later use": "smooth"
+      },
+      "hi": [
+       "Ideas"
+      ]
+     },
+     {
+      "t": "⑤ Grasping task: The approaching segment moves Cartesian (keeping the gripper orientation), and the moving segment can move between nodes",
+      "d": {
+       "suggestion": "Hybrid solution",
+       "reason": "End-to-end straight line guarantees alignment"
+      },
+      "hi": [
+       "suggestion"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Joint space</b> planning: Directly interpolate joint angles, which is simple and does not cause limit/singular problems, but the end trajectory is uncontrollable. <b>Cartesian Space</b> Planning: The end is in a straight line/arc, and each step is inversely solved. The end posture is controllable, but there may be no solution, overlimit, or strange encounters. <b>Hybrid</b> is commonly used in engineering: key poses are determined in Cartesian space, and segments are smoothly connected using joint space; when there are obstacles, an RRT algorithm is used in configuration space.",
+   "steps": [
+    "Determine whether the task requires end attitude constraints",
+    "Requires → Cartesian path + IK check per step",
+    "No → joint space interpolation required",
+    "Obstacles → configuration space planning + smoothing"
+   ],
+   "pit": [
+    "The Cartesian straight line requires the joint speed to explode near the singular point: the speed must be limited or the path must be changed.",
+    "Forgot the joint limits: the planned trajectory hits the limits midway."
+   ],
+   "quiz": [
+    "\"Lift the cup on the table steadily and bring it to your mouth\" What kind of space planning end should be used?",
+    "<b>Cartesian space</b> (the end moves in a straight line and the gripper stays vertical), and then grabs after reaching the end point."
+   ],
+   "app": "<b>Robotic arm car</b>'s grasping, <b>Humanoid</b>'s cup carrying/handling, <b>ROS2</b>'s MoveIt planning."
+  },
+  {
+   "no": "03",
+   "slug": "interpolation-timing",
+   "t": "Interpolation and time law: trapezoid, S-curve",
+   "h2": "Continuous position is not enough, acceleration must also be continuous",
+   "hook": "Let the joint go from 0° to 90°: the position is continuous but the speed changes suddenly, and the physical object will \"click\". The trapezoidal velocity and S-curve solve the problem of acceleration continuity.",
+   "q": "What is the difference between trapezoid and S-curve?",
+   "why": "Click \"Next\" to see the difference between the three curves of position, velocity and acceleration and \"jerk\".",
+   "fig": {
+    "k": "plot",
+    "fx": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))",
+    "xr": [
+     0,
+     1
+    ],
+    "yr": [
+     0,
+     1.1
+    ],
+    "params": [],
+    "probe": {
+     "x": 0.5
+    },
+    "xlab": "normalization time",
+    "ylab": "normalized position",
+    "ro": [
+     {
+      "l": "Location",
+      "e": "(x<0.25)?(8*x*x):((x<0.75)?(1-2*(x-0.5)*(x-0.5)*2):(1-8*(1-x)*(1-x)))",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "S-shaped position curve",
+    "tip": "Look at the smoothness at both ends and the linearity in the middle - this is the smoothness brought about by continuous acceleration."
+   },
+   "idea": "<b>Linear interpolation</b>: The position is continuous but the speed changes suddenly → the impact is large. <b>Trapezoidal speed</b>: The position and speed are continuous, and the acceleration jumps around the corner. <b>S curve (jerk limit)</b>: position/velocity/acceleration are all continuous, the movement is the softest and most commonly used. The implementation uses cubic/quintic polynomials or <code>s(u)=3u²−2u³</code> (cubic)/<code>10u³−15u⁴+6u⁵</code> (quintic). Key parameters of time law: total duration T, maximum speed/acceleration limit.",
+   "fml": [
+    "Cubic: s(u) = 3u² − 2u³ Quintic: s(u) = 10u³ − 15u⁴ + 6u⁵ θ(t) = θ₀ + (θ₁−θ₀)·s(t/T)",
+    "u = t/T ∈ [0,1]; the fifth degree polynomial guarantees jerk continuity"
+   ],
+   "steps": [
+    "Give the total time T and the maximum speed/acceleration",
+    "Choose time law (cubic or quintic)",
+    "Normalize by u=t/T, set s(u)",
+    "Do not exceed the limit or speed during the inspection"
+   ],
+   "pit": [
+    "Only plug in position regardless of speed: physical impact and shaking.",
+    "The time given is too short: the maximum acceleration/speed exceeds the limit and the motor is saturated and cannot keep up."
+   ],
+   "quiz": [
+    "Why do industrial robots commonly use S-curve/quintic polynomial instead of linear interpolation?",
+    "Linear interpolation speed mutation (infinite acceleration) produces impact; S-curve ensures continuous acceleration/jerk, smooth motion and longer life."
+   ],
+   "app": "<b>Robotic arm drive</b>, <b>Humanoid</b>'s joint trajectory, and <b>Balance car</b>'s speed command are smooth."
+  },
+  {
+   "no": "04",
+   "slug": "servo-tuning",
+   "t": "Servo mode and cascade control practice",
+   "h2": "The position loop has a speed loop, and the setting sequence cannot be messed up.",
+   "hook": "The most common mistake in servo tuning is to adjust the position loop first. The correct sequence is: current (torque) → speed → position.",
+   "q": "The inner ring is not adjusted properly, and the outer ring is not adjusted correctly.",
+   "why": "Click \"Next\" to see the tuning sequence and the observation indicators of each ring.",
+   "fig": {
+    "k": "steps",
+    "hint": "First inside and then outside; each layer must look at the step response (overshoot, rise time, steady state)",
+    "steps": [
+     {
+      "t": "① Current loop: Give Iq a step to see if the response keeps up within 1~2 sampling periods",
+      "d": {
+       "index": "rise time",
+       "Target": "Fast, no overshoot",
+       "cycle": "50µs"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "② Speed ​​loop: Give speed step, first Kp and then Ki",
+      "d": {
+       "look": "Overshoot <10%",
+       "integral": "Eliminate static difference"
+      },
+      "hi": [
+       "look"
+      ]
+     },
+     {
+      "t": "③ Position loop: given an angle step, the position loop generally only has P + feedforward",
+      "d": {
+       "Kp": "Not too big",
+       "Add friction/inertia feedforward": "Reduce tracking error"
+      },
+      "hi": [
+       "Kp"
+      ]
+     },
+     {
+      "t": "④ Feedforward: directly calculate the required torque using the target speed/acceleration",
+      "d": {
+       "Effect": "Tracking error greatly reduced",
+       "Applicable": "Tracking"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "⑤ Friction and dead zone: low speed crawling → add friction compensation/low speed gain",
+      "d": {
+       "Phenomenon": "Low speed shaking/crawling",
+       "Countermeasures": "Friction feedforward, low-speed gain scheduling"
+      },
+      "hi": [
+       "Countermeasures"
+      ]
+     }
+    ]
+   },
+   "idea": "The discipline of cascade tuning: <b>from inside to outside</b>, each layer is independently verified, and the bandwidth difference is 5~10 times. Position loops commonly use <code>u = Kp·e + feedforward</code>. Feedforward uses target speed/acceleration to calculate torque, which significantly reduces tracking errors. Low-speed crawling comes from friction and backlash, relying on friction feedforward or increasing low-speed gain. Parameters must be coordinated with limiting (preventing integral saturation) and speed/acceleration constraints.",
+   "steps": [
+    "Set in the order of current → speed → position",
+    "Look at the steps at each level: rise time, overshoot, steady-state error",
+    "Add feedforward to improve tracking",
+    "Record parameters and working conditions (re-adjust when load changes)"
+   ],
+   "pit": [
+    "Adjust the position ring first: the inner ring cannot keep up, and the outer ring does not converge no matter what.",
+    "Only look at the final error and not the process: although a large overshoot is steady-state and accurate, it affects the rhythm and safety."
+   ],
+   "quiz": [
+    "Why does the adjustment need to be \"from the inner ring to the outer ring\"?",
+    "The inner loop is the actuator of the outer loop; if the inner loop is slow/oscillating, the instructions of the outer loop cannot be executed in time, and parameter adjustment will cover up each other's problems."
+   ],
+   "app": "<b>Robot drive and control</b>'s joint servo, <b>Motor drive control</b>'s double loop, <b>Balancing car</b>'s cascade PID."
+  },
+  {
+   "no": "05",
+   "slug": "force-impedance",
+   "t": "Force control and resistance control intuition",
+   "h2": "The position control will \"die\" when encountering a hard object.",
+   "hook": "Wiping tables, twisting bottle caps, helping people: these tasks require \"moderate force.\" Pure position control will just push until overload. Impedance control turns the end into a spring.",
+   "q": "What does it feel like to adjust stiffness K and damping D?",
+   "why": "Click \"Next\" to see the physical meaning of the impedance model and the impact of parameters on the contact force.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.k*max(0,x-p.x0)",
+    "xr": [
+     0,
+     0.1
+    ],
+    "params": [
+     {
+      "k": "k",
+      "l": "Stiffness K (N/m)",
+      "min": 100,
+      "max": 3000,
+      "step": 100,
+      "v": 800
+     },
+     {
+      "k": "x0",
+      "l": "Target position x0 (m)",
+      "min": 0,
+      "max": 0.05,
+      "step": 0.005,
+      "v": 0.02
+     }
+    ],
+    "probe": {
+     "x": 0.05
+    },
+    "xlab": "End position x (m)",
+    "ylab": "Contact force F (N)",
+    "ro": [
+     {
+      "l": "F",
+      "e": "p.k*max(0,x-p.x0)",
+      "c": "am"
+     }
+    ],
+    "cap": "K=800 N/m · x0=0.02",
+    "tip": "Drag K larger, and the same amount of intrusion will produce greater force (harder)"
+   },
+   "idea": "Impedance control makes the end behave as \"spring + damping\":<b>F = K(x − x₀) + D·ẋ</b>. K large = hard (accurate position, afraid of collision), K small = soft (safe, supple). Admittance control is its dual (given force → calculated position). Implementation requires force/torque sensing (or current estimation): \"Current threshold\" can be used for simple contact detection when there is no force feedback. Force control is especially important in the human form: the hands need to be able to hold the egg lightly.",
+   "fml": [
+    "Impedance: F = K(x − x₀) + D·ẋ Admittance: Δx = (F − F₀)/K",
+    "K stiffness; D damping; x₀ virtual equilibrium position"
+   ],
+   "steps": [
+    "First think about \"how hard\" the task needs to be",
+    "Calibrated force sensor/current-torque relationship",
+    "Let K, D and safety force limit",
+    "Admittance/impedance for contact tasks, position for non-contact tasks"
+   ],
+   "pit": [
+    "Think of impedance as a PID: it is a \"virtual spring\" model, not error feedback.",
+    "No force limiter: Impact at the moment of contact may damage the end or workpiece."
+   ],
+   "quiz": [
+    "Is a task like wiping a table, which requires maintaining a constant contact force, more like impedance control or position control?",
+    "More like <b>Impedance/Force Control</b>: control the contact force (compliance) rather than precise position."
+   ],
+   "app": "<b>Humanoid</b>'s compliant operation with both arms, <b>Robotic arm trolley</b>'s grasping (anti-crush), <b>Basics of robotics technology</b> Chapter 11."
+  },
+  {
+   "no": "06",
+   "slug": "grasping",
+   "t": "Grasp: approach, close, lift",
+   "h2": "Catch the air, crush it, slide it off: every step must be judged",
+   "hook": "Grasping is not an action, but a series of states: approaching→pre-grabbing→closing→grasping judgment (current/position)→lifting→inspection. If any step fails, you must be able to try again.",
+   "q": "How do you know \"whether you caught it or not\"",
+   "why": "Click \"Next\" to see the crawling state machine and failure criteria.",
+   "fig": {
+    "k": "steps",
+    "hint": "It is unreliable to judge whether you have caught it or not by just looking at the position. You need to add a current/force criterion.",
+    "steps": [
+     {
+      "t": "① Approach: Go to the pre-grasp point (gripper opens)",
+      "d": {
+       "state": "APPROACH",
+       "criterion": "Position error < 2mm"
+      },
+      "hi": [
+       "criterion"
+      ]
+     },
+     {
+      "t": "② Closing: The clamping jaws close according to speed/force",
+      "d": {
+       "state": "CLOSE",
+       "criterion": "The current rises to the threshold or the position stops"
+      },
+      "hi": [
+       "criterion"
+      ]
+     },
+     {
+      "t": "③ Judgment of grasping: current > threshold and the gripper stops at a non-zero opening → there is an object",
+      "d": {
+       "empty catch": "Closed to the bottom, current reaches the top",
+       "pinch": "Stop halfway"
+      },
+      "hi": [
+       "pinch"
+      ]
+     },
+     {
+      "t": "④ Lift: Lift 5cm to see if the object follows your hand (current/vision can be seen)",
+      "d": {
+       "fail": "Slip → Try again"
+      },
+      "hi": [
+       "fail"
+      ]
+     },
+     {
+      "t": "⑤ State machine fault tolerance: each step can be retried, timeout/failure reporting",
+      "d": {
+       "Try again": 2,
+       "Report": "FAIL_REASON"
+      },
+      "hi": [
+       "Try again"
+      ]
+     }
+    ]
+   },
+   "idea": "The capture state machine breaks the task into detectable stages. The key criteria come from <b>current/force</b> (whether it is really clamped), <b>position</b> (whether it is in place), and <b>vision</b> (whether it is aligned). The three failure criteria of empty catching, crushing and slipping are different and must be dealt with separately. In order, first \"align\" and then \"close\", and confirm before lifting, the success rate can be significantly improved.",
+   "steps": [
+    "Define status and transition conditions",
+    "Design \"completion criteria\" and \"failure criteria\" for each state",
+    "Add timeout and retry",
+    "Record the reasons for failure and count the success rate"
+   ],
+   "pit": [
+    "Only the gripper position is measured: empty grabbing and crushing cannot be seen.",
+    "Not doing lifting confirmation: I thought I caught it, but when I got to the next stop I found it was gone."
+   ],
+   "quiz": [
+    "What is the most likely indication that the clamping jaw stops halfway closed and the current increases?",
+    "The object is caught (the gripper is blocked by the object), that is, <b>grabbing is successful</b>."
+   ],
+   "app": "The grasping main line of <b>intelligent robotic arm car</b> and the dexterous hand operation of <b>humanoid</b>."
+  },
+  {
+   "no": "07",
+   "slug": "grippers-hands",
+   "t": "Grippers and dexterous hands",
+   "h2": "The end effector determines \"what it can do\"",
+   "hook": "The claws can pinch and release, but only in two directions; the dexterous hand has 5 fingers and 20 joints and can pinch, hold, and turn - but it is also more difficult to control and more expensive.",
+   "q": "What are suitable for grippers, suction cups, and dexterous hands?",
+   "why": "Click \"Next\" to see the comparison and selection of the three types of terminals.",
+   "fig": {
+    "k": "steps",
+    "hint": "The grasping method should match the characteristics of the object: the suction cup is afraid of breathability, the clamping claw is afraid of flakes, and the dexterous hand is afraid of being expensive.",
+    "steps": [
+     {
+      "t": "① Steering gear/electric gripper: open and close with two fingers in parallel",
+      "d": {
+       "advantage": "Cheap and stable",
+       "shortcoming": "Only two-way",
+       "Suitable": "cubes/cups"
+      },
+      "hi": [
+       "advantage"
+      ]
+     },
+     {
+      "t": "② Negative pressure suction cup: adsorption by pressure difference",
+      "d": {
+       "advantage": "Don’t pick the shape",
+       "limit": "The surface should be flat and not breathable",
+       "Suitable": "Carton/Board"
+      },
+      "hi": [
+       "limit"
+      ]
+     },
+     {
+      "t": "③Dexterous hands: multiple fingers and multiple joints",
+      "d": {
+       "degrees of freedom": "10~20",
+       "ability": "Fine operation",
+       "cost": "Expensive, difficult to control, easy to damage"
+      },
+      "hi": [
+       "cost"
+      ]
+     },
+     {
+      "t": "④ Tendon/connecting rod drive: The motor is in the palm, and the thin rope transmits force",
+      "d": {
+       "Features": "compact",
+       "difficulty": "Friction, clearance, calibration"
+      },
+      "hi": [
+       "difficulty"
+      ]
+     },
+     {
+      "t": "⑤ Selection: Lab4 gripper / Lab5 dexterous hand",
+      "d": {
+       "stage": "Start with the gripper",
+       "reason": "Go through the process first and then get to the complicated end"
+      },
+      "hi": [
+       "reason"
+      ]
+     }
+    ]
+   },
+   "idea": "There are three major categories of end effectors: <b>Clamps</b> (two-finger opening and closing, best control, suitable for 90% of industrial grasping), <b>Suction Cups</b> (not picky about shape but require a flat and air-tight surface), <b>Dexterous Hands</b> (multiple fingers and multi-joints, capable of pinching, turning, and twisting, but requiring more complex control and sensing). The driving methods include steering gear direct drive, connecting rod, and tendon rope. The most difficult thing about dexterous hands is actually not the mechanics, but \"how to know how much force is used on each fingertip.\"",
+   "steps": [
+    "First clarify the object (size, weight, surface, whether it is fragile)",
+    "Select the end according to the object (gripper/suction cup/multi-finger)",
+    "Calibrated opening and force (current-force relationship)",
+    "Leave safety force limit"
+   ],
+   "pit": [
+    "Treat the clamping jaw opening as the clamping force: the opening is the position, and the force must be judged by current/force sensing.",
+    "Position control for dexterous hands: Easy to crush/slip, requires force control."
+   ],
+   "quiz": [
+    "To grab a flat piece of cardboard, which one is more suitable, a gripper or a suction cup?",
+    "<b>Suction cup</b> is more suitable (flat plate, flat surface); clamping claws can also be used but the stability of sheet clamping must be considered."
+   ],
+   "app": "<b>Lab4</b>'s gripper jaws, and <b>Lab5</b>'s dexterous hands and arms for dexterous operation."
+  },
+  {
+   "no": "08",
+   "slug": "joint-modules",
+   "t": "Joint Module: Reducer, Backlash and Stiffness",
+   "h2": "Once the reduction ratio is changed, the torque, speed, and accuracy all change.",
+   "hook": "The motor requires high speed and low torque, while the joint requires low speed and high torque. The reducer is the one that \"shifts gears\" - but it also brings backlash and friction.",
+   "q": "Is it better if the reduction ratio is larger?",
+   "why": "Click \"Next\" to see the impact of reduction ratio i on torque, speed, backlash, and inertia.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.t0*p.i",
+    "xr": [
+     1,
+     100
+    ],
+    "yr": [
+     0,
+     120
+    ],
+    "params": [
+     {
+      "k": "t0",
+      "l": "Motor torque (N·m)",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "v": 1
+     },
+     {
+      "k": "i",
+      "l": "Reduction ratio i",
+      "min": 1,
+      "max": 100,
+      "step": 5,
+      "v": 30
+     }
+    ],
+    "probe": {
+     "x": 50
+    },
+    "xlab": "Reduction ratio i",
+    "ylab": "Joint torque ≈ τ_motor × i (N·m)",
+    "ro": [
+     {
+      "l": "Torque",
+      "e": "p.t0*p.i",
+      "c": "am"
+     },
+     {
+      "l": "Speed ​​rpm",
+      "e": "3000/p.i",
+      "d": 1,
+      "c": "b"
+     }
+    ],
+    "cap": "τ=1.0 N·m · i=30",
+    "tip": "The torque increases linearly, and the speed decreases by 1/i"
+   },
+   "idea": "The function of reduction ratio i: <b>torque ×i, speed ÷i</b>, and at the same time increase inertia reflection (J_reflected = i²·J_motor). Common reducers: <b>Planetary</b> (high torque density, backlash as small as about 1′), <b>Harmonic</b> (zero backlash/high precision, expensive, afraid of impact), <b>Cycloid/Blade</b>. Backlash determines positioning accuracy and commutation jitter; stiffness determines \"whether it will be compressed and deformed when loaded.\" Humanoid joint selection: Hips/knees should have high torque and high stiffness, and wrists/fingers should be small and lightweight.",
+   "fml": [
+    "τ_out = τ_motor × i × η        ω_out = ω_motor / i        J_ref = i² J_motor",
+    "Backlash (arcmin) will affect positioning repeatability; eta transmission efficiency (harmonics are about 0.7~0.8)"
+   ],
+   "steps": [
+    "Calculate joint demand torque according to static + dynamic",
+    "Select i according to the maximum joint angular speed (to ensure that the motor does not over-speed)",
+    "Check whether the backlash/stiffness meets the accuracy",
+    "Calculate the inertia ratio, adjust i or add counterweight if necessary"
+   ],
+   "pit": [
+    "Just look at the torque: if i is too large, the joint cannot rotate quickly (the speed cannot increase).",
+    "Ignore backlash: There is a \"dead zone\" in the commutation during closed-loop positioning, causing repeated jitter."
+   ],
+   "quiz": [
+    "The motor is 1N·m, 3000rpm, after i=50 deceleration, what is the approximate torque and speed of the joint?",
+    "Torque ≈ 50N·m (multiplied by efficiency), speed ≈ 3000/50 = <b>60rpm</b>."
+   ],
+   "app": "<b>Humanoid</b> joint module selection, <b>Robotic arm car</b> arm joints, <b>Basics of robot technology</b> Chapter 12."
+  },
+  {
+   "no": "09",
+   "slug": "arm-dynamics-gravity",
+   "t": "Robotic arm dynamics and gravity compensation",
+   "h2": "If gravity is not compensated, the robotic arm will fall down.",
+   "hook": "Let the robotic arm stop in the air, and the motor is actually \"lifting\" it. With the addition of gravity compensation feedforward, the error is immediately reduced by a large margin.",
+   "q": "Why feedforward is more effective than adjusting PID",
+   "why": "Click \"Next\" to see the difference in tracking error with/without feedforward.",
+   "fig": {
+    "k": "steps",
+    "hint": "Feedforward = Use the model to directly calculate \"how much force is needed\", and PID only takes care of the remaining error",
+    "steps": [
+     {
+      "t": "① No compensation: PID must always have a steady-state error to withstand gravity",
+      "d": {
+       "error": "0.5° static difference",
+       "PID": "Points gradually increase",
+       "question": "Change your attitude"
+      },
+      "hi": [
+       "error"
+      ]
+     },
+     {
+      "t": "② Gravity compensation: Calculate G(θ) according to the current attitude and directly add the torque command",
+      "d": {
+       "Effect": "Static difference → 0",
+       "rely": "Model mass/centroid"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "③ Inertia feedforward: Calculate M(θ)θ̈ according to the expected acceleration",
+      "d": {
+       "Effect": "Small error during acceleration",
+       "Notice": "Need reliable trajectory"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "④ Coriolis/Friction: It is significant only at high speed/low speed, and it can be replenished as needed.",
+      "d": {
+       "order": "Gravity > Inertia > Friction"
+      },
+      "hi": [
+       "order"
+      ]
+     },
+     {
+      "t": "⑤ What to do if the model is inaccurate: Use identification/online adaptive fine-tuning",
+      "d": {
+       "practice": "Measure joint force →fit mass/center of mass"
+      },
+      "hi": [
+       "practice"
+      ]
+     }
+    ]
+   },
+   "idea": "Robotic arm dynamics:<b>τ = M(θ)θ̈ + C(θ,θ̇)θ̇ + G(θ) + F</b>. <b>Feedforward</b> is to directly calculate these four items according to the desired trajectory and add them to the command (calculating moment method). PID is only responsible for the remaining error - much better than pure PID, because gravity is a position-related deterministic moment. Model parameters (mass, center of mass, inertia) can be worked out using identification methods.",
+   "steps": [
+    "Do gravity compensation first (the most effective and stable)",
+    "Then do inertia/Coriolis feedforward",
+    "PID only compensates the residual error",
+    "Use measurement data to identify parameters and reduce model errors"
+   ],
+   "pit": [
+    "The model parameters are wrong (the center of mass is not estimated accurately): there is a deviation after compensation, which needs to be identified.",
+    "Feedforward calculation error symbol: the more you compensate, the more biased it becomes, so try with a small amplitude first."
+   ],
+   "quiz": [
+    "Why can gravity compensation significantly reduce steady-state errors?",
+    "Because the gravity torque is a known deterministic term, feedforward directly offsets it, and the PID no longer needs to rely on errors to \"save\" power."
+   ],
+   "app": "Upper limb/whole body control of <b>Humanoid</b>, arm control of <b>Robotic Arm Cart</b>, <b>Basics of Robotics</b> Chapter 7."
+  },
+  {
+   "no": "10",
+   "slug": "singularity-redundancy",
+   "t": "Avoid strangeness and redundancy",
+   "h2": "When I straighten my arm, I want to lift it up, but it gets stuck.",
+   "hook": "The Jacobian determinant is 0 in these postures: the end cannot move in a certain direction, or infinite joint speed is required. To get around it, or use redundant joint helpers.",
+   "q": "What do DLS and zero space solve respectively?",
+   "why": "Click \"Next\" to see the strange nature and two countermeasures.",
+   "fig": {
+    "k": "steps",
+    "hint": "The speed of joints near the singularity will explode: rather slow, rather round",
+    "steps": [
+     {
+      "t": "① Strange: The arm is fully extended (θ₂=0) and cannot be pushed along the arm direction.",
+      "d": {
+       "det J": 0,
+       "symptom": "No speed in a certain direction",
+       "joint speed": "towards infinity"
+      },
+      "hi": [
+       "symptom"
+      ]
+     },
+     {
+      "t": "② Direct inversion J⁻¹: Numerical explosion, joints shaking violently",
+      "d": {
+       "question": "Irreversible",
+       "Phenomenon": "Current spike/protection"
+      },
+      "hi": [
+       "Phenomenon"
+      ]
+     },
+     {
+      "t": "③ DLS (damped least squares): add a λ and sacrifice some accuracy for stability",
+      "d": {
+       "formula": "Jᵀ(JJᵀ+λ²I)⁻¹",
+       "Effect": "The speed is not explosive"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "④ Redundancy (7 axes): One more degree of freedom to avoid obstacles/singularities in zero space",
+      "d": {
+       "zero space": "New movement without affecting the ends",
+       "use": "avoid obstacles"
+      },
+      "hi": [
+       "use"
+      ]
+     },
+     {
+      "t": "⑤ Engineering approach: speed limit + detection det J + detour",
+      "d": {
+       "Countermeasures": "Limited joint speed",
+       "monitor": "|det J| threshold"
+      },
+      "hi": [
+       "monitor"
+      ]
+     }
+    ]
+   },
+   "idea": "A strange configuration occurs where Jacobi is down (arm straight, wrist aligned). Countermeasures: <b>Speed ​​limit</b> (speed reduction in advance), <b>DLS</b> (add damping to avoid numerical explosion), <b>path bypass</b>, <b>redundant degrees of freedom</b> (7-axis uses zero space projection for obstacle avoidance/strange avoidance, which does not affect the main task). The monitoring method is to look at <code>|det J|</code> or the condition number.",
+   "fml": [
+    "DLS: Δθ = Jᵀ(JJᵀ + λ²I)⁻¹ Δx Null space projection: θ̇ = J⁺ẋ + (I − J⁺J)θ̇₀",
+    "The larger λ is, the more stable it is (but the tracking error becomes larger), and the smaller λ is, the more accurate it is."
+   ],
+   "steps": [
+    "Monitor det J / condition number",
+    "When approaching a strange place, slow down or change the route.",
+    "Numerical solution uses DLS instead of direct inversion",
+    "If there are redundant degrees of freedom, use zero space for obstacle avoidance"
+   ],
+   "pit": [
+    "Hard inversion at singular points: joint velocity spikes, possible triggering of overcurrent.",
+    "Zero space projection does not project the pair: the main task is interfered with by the side task."
+   ],
+   "quiz": [
+    "Why can a 7-axis robot avoid obstacles without changing its end position?",
+    "Because it has <b>null space</b>: there is a joint motion combination (1 dimension) that does not change the end posture, in which the configuration can be adjusted to avoid obstacles."
+   ],
+   "app": "<b>Arm/Full Body Movement of <b>Humanoid</b>, <b>7-Axis Robotic Arm</b>, <b>Basics of Robotics</b> Chapter 6."
+  },
+  {
+   "no": "11",
+   "slug": "wbc-mpc",
+   "t": "WBC and MPC Overview",
+   "h2": "There are dozens of joints in the whole body, how to prioritize them?",
+   "hook": "The human figure should \"stand firm\", \"look at people\", \"wave hands\" and \"hold a cup\" at the same time. You cannot adjust PIDs one by one - you need to use hierarchical optimization: ensure balance first, and then manage tasks.",
+   "q": "What levels do WBC and MPC govern respectively?",
+   "why": "Click \"Next\" to see the hierarchical structure: MPC determines the trajectory of the center of mass, and WBC assigns the task to each joint torque.",
+   "fig": {
+    "k": "blocks",
+    "hint": "MPC is slow (tens of ms, predicts the future); WBC is fast (1ms, distributes torque)",
+    "nodes": [
+     {
+      "n": "Task",
+      "d": "stand still/walk/wave"
+     },
+     {
+      "n": "MPC",
+      "d": "Center of mass trajectory + contact force"
+     },
+     {
+      "n": "WBC",
+      "d": "Joint moment distribution"
+     },
+     {
+      "n": "motor",
+      "d": "Torque command"
+     },
+     {
+      "n": "sensor",
+      "d": "IMU/joint feedback"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① MPC uses a simplified model (inverted pendulum/center of mass dynamics) to predict the next N steps and calculate the trajectory and foothold of the center of mass."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② WBC arranges multiple tasks into QP according to priority: hard constraints (dynamics/friction/limiting) + soft tasks (tracking)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Solve the torque command of each joint and give it to the motor (1kHz level)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Sensor feedback (IMU, joint angle) closed-loop correction, MPC rolling recalculation"
+     }
+    ]
+   },
+   "idea": "<b>MPC</b>: With model prediction + rolling optimization, it can handle constraints (friction cone, upper limit of torque, contact sequence), usually a simplified model (center of mass/inverted pendulum) is used to ensure solvability, and the frequency is tens of Hz. <b>WBC</b> (Whole Body Control): Solve a quadratic planning under dynamic constraints and assign multiple tasks to each joint torque according to priority/weight, with a frequency of several hundred Hz~1kHz. The combination of the two is a legged robot and a human control skeleton.",
+   "steps": [
+    "Do \"standing\" first: WBC to maintain balance (the center of gravity is projected into the support surface)",
+    "Add \"walking\": MPC generates center of mass trajectory and footing",
+    "Plus \"upper body tasks\": as low-priority soft tasks",
+    "Check whether the hard constraints (friction, torque, limit) are met throughout the process"
+   ],
+   "pit": [
+    "Think of WBC as \"a more complex PID\": it is a constrained optimization problem (QP).",
+    "MPC does not handle contact: foot lift/foot landing is used as a constraint or to switch models."
+   ],
+   "quiz": [
+    "Why is the frequency difference between MPC and WBC so large?",
+    "MPC needs to solve the optimization of band prediction online (heavy), while WBC needs to solve one QP every millisecond for torque distribution (light) - the division of labor is different."
+   ],
+   "app": "<b>Full body control of humanoid</b> (Lab5), <b>Quadrupedal/legged</b> balance, <b>Basics of robotics technology</b> Chapter 10~11."
+  },
+  {
+   "no": "12",
+   "slug": "arm-pipeline",
+   "t": "Comprehensive: 6-axis arm grabbing assembly line",
+   "h2": "See the cup → reach out → grip → lift",
+   "hook": "Finally, the entire chain is strung together: visual positioning, IK joint calculation, trajectory planning to walk a straight line, gripper judgment, and failure retry.",
+   "q": "How to pass on the error in each link of this pipeline?",
+   "why": "Click \"Next\" to see each link in the assembly line and sources of errors.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The easiest thing to blame is hand-eye calibration error: it will turn \"accurate sight\" into \"inaccurate grasp\"",
+    "nodes": [
+     {
+      "n": "Detection",
+      "d": "target box+category"
+     },
+     {
+      "n": "Point cloud/grab point",
+      "d": "6D pose"
+     },
+     {
+      "n": "Hand-eye transformation",
+      "d": "to base coordinates"
+     },
+     {
+      "n": "IK+trajectory",
+      "d": "joint trajectory"
+     },
+     {
+      "n": "execution + judgment",
+      "d": "current/position"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Detect the 2D frame and use depth/point cloud to calculate the 6D pose (grasp point and approach direction)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Hand-eye calibration changes the camera system pose to the robotic arm base system (the most error-prone step)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ IK finds joint angles, checks for no solutions/singularities/limits, and then plans a straight line approach"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Execute grabbing: closing, current detection and lifting confirmation; retry 1~2 times if failed"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "⑤ Error budget: detection ±5mm, depth ±3mm, calibration ±5mm, control ±2mm → leave a margin"
+     }
+    ]
+   },
+   "idea": "The reliability of the grasping pipeline comes from \"verification + error budget in every link\": rough poses are detected and point clouds are refined; hand-eye calibration errors are usually the main source of errors (checkerboard/calibration boards must be used to mark them); IK needs to check feasibility and singularity; grasping requires force/current criteria and retries. Creating a reproducible pipeline (log + failure reason statistics) can improve the success rate more than adjusting parameters.",
+   "steps": [
+    "First fix the position of the object and run through it, then let go and allow visual positioning.",
+    "Separate verification of hand-eye calibration (reprojection error)",
+    "IK plus limit/single check",
+    "Statistics on success rate and failure reasons, optimizing item by item"
+   ],
+   "pit": [
+    "Inaccurate hand-eye calibration is blamed on the control: the error will be mistaken for \"a bad controller\".",
+    "Only try once: give up if you catch a shortcoming, poor stability."
+   ],
+   "quiz": [
+    "Why does hand-eye calibration error significantly affect the grasping success rate?",
+    "It converts \"the position seen by the camera\" into \"the position where the robotic arm should go\". The more the calibration is wrong, the more the grabbing will be biased (and it is a system deviation)."
+   ],
+   "app": "Delivers the grasping capabilities of the <b>intelligent robotic arm car</b>; the front-facing arms of the <b>humanoid</b>."
+  }
+ ]
+}

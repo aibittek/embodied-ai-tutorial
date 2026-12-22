@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 动态内存与常见崩溃 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 动态内存与常见崩溃 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 9 章 / 共 13 章</div>
+    <h1>动态内存与常见崩溃</h1>
+    <p class="sub">数组长度编译时就得定死。但串口一帧数据可能 10 字节也可能 200 字节——这时只能运行时再申请内存，这就是 malloc。借了要还，否则就是泄漏。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>malloc 和 free 各自的责任是什么</h2>
+    <p>看一段「申请 → 使用 → 忘记释放」的流程，再看程序退出后那些内存去了哪里。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="动态内存与常见崩溃"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>运行时才决定要多大，就要去「堆」上借</h2>
+    <p>内存分两块：<b>栈</b>上放局部变量，函数返回自动回收（快、但空间小）；<b>堆</b>由 <code>malloc</code> 申请、<code>free</code> 释放（大、但要自己管）。常见三类崩溃：<b>泄漏</b>（只借不还）、<b>悬空指针</b>（free 后还用）、<b>越界写</b>（写超了申请范围）。C 里没有自动回收，这也是后来 C++ 要引入智能指针的原因。</p>
+    <div class="fml">int *p = malloc(n * sizeof(int));   if (!p) 出错;   …   free(p); p = NULL;<i>malloc 的返回值是 void*，失败返回 NULL；free 之后要手动置 NULL</i></div>
+    <ul><li>先算需要多少字节，检查乘法溢出</li><li>申请后立刻判 NULL</li><li>用 <code>memset</code>/<code>calloc</code> 初始化</li><li>每条路径（包括提前 return）都要走到 free；或改用固定大小静态缓冲</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>free 两次同一个指针：未定义行为，常见崩溃原因。</li><li>在中断里 malloc / free：堆操作不是线程安全的，RTOS 里要用专用接口或提前分配。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 <code>free(p)</code> 之后还要写 <code>p = NULL</code>？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">让后续误用（<code>*p</code> 或再次 <code>free</code>）立刻暴露成空指针访问，而不是悄悄破坏内存。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的 RTOS 任务栈与队列缓冲、<b>ROS2</b> 消息动态长度、<b>C++</b> 智能指针（第 8 章）都在解决这里的问题。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-struct-enum.html">← 上一讲 · 结构体与枚举：把相关数据捆一起</a><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="10-debug-build.html">下一讲 · 调试与工程习惯 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "栈是函数结束自动还；堆要自己 free", "steps": [{"t": "① int *p = malloc(5 * sizeof(int));", "d": {"p 指向": "堆上 20 字节", "栈上": "p 本身 8 字节", "返回值检查": "要判 NULL"}, "hi": ["p 指向"]}, {"t": "② 用前检查：if (!p) { 处理错误 }", "d": {"p": "非 NULL", "堆上内存": "未初始化（随机值）"}, "hi": ["p"]}, {"t": "③ 读写：p[0] = 42; 用 malloc 不会自动清零", "d": {"p[0]": 42, "p[1..4]": "随机值", "清零": "用 calloc"}, "hi": ["p[0]"]}, {"t": "④ free(p); 还给系统，p 变成悬空指针", "d": {"堆": "已释放", "p": "还指着旧地址", "正确做法": "free 后 p = NULL"}, "hi": ["p", "正确做法"]}, {"t": "⑤ 忘了 free：函数返回，局部变量 p 消失，但那 20 字节没人还", "d": {"结果": "内存泄漏", "长期运行": "内存越来越少", "嵌入式": "几天后死机"}, "hi": ["结果"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Dynamic memory and common crashes · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 9 of 13</div>
+    <h1>Dynamic memory and common crashes</h1>
+    <p class="sub">The array length must be determined at compile time. But a frame of serial port data may be 10 bytes or 200 bytes - in this case, memory can only be applied for during runtime, which is malloc. If you borrow something, you have to pay it back, otherwise it will be a leak.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are the respective responsibilities of malloc and free?</h2>
+    <p>Look at the process of "application → use → forget to release", and then see where the memory goes after the program exits.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Dynamic memory and common crashes"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>It is decided at run time how big it is, and you have to borrow it from the "heap"</h2>
+    <p>The memory is divided into two parts: local variables are placed on the <b>stack</b>, and the function returns and are automatically recycled (fast, but the space is small); the <b>heap</b> is applied for by <code>malloc</code> and released by <code>free</code> (large, but needs to be managed by yourself). Three common types of crashes: <b>Leak</b> (only borrow but not return), <b>Dangling pointer</b> (reused after free), <b>Out-of-bounds write</b> (write beyond the application range). There is no automatic recycling in C, which is why C++ later introduced smart pointers.</p>
+    <div class="fml">int *p = malloc(n * sizeof(int)); if (!p) error; … free(p); p = NULL;<i>The return value of malloc is void*, and NULL is returned on failure; NULL must be set manually after free.</i></div>
+    <ul><li>First calculate how many bytes are needed and check for multiplication overflow</li><li>NULL immediately after application</li><li>Initialized with <code>memset</code>/<code>calloc</code></li><li>Each path (including early return) must go to free; or use a fixed-size static buffer instead</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Free the same pointer twice: undefined behavior, common cause of crashes.</li><li>Malloc/free in interrupts: Heap operations are not thread-safe. In RTOS, special interfaces or early allocation are required.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do I need to write <code>p = NULL</code> after <code>free(p)</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Let subsequent misuse (<code>*p</code> or <code>free</code> again) be immediately exposed as a null pointer access, rather than quietly corrupting the memory.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>In <b>embedded systems</b>, RTOS task stacks and queue buffers, variable-length <b>ROS2</b> messages, and <b>C++</b> smart pointers (Chapter 8) all deal with this same problem.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-struct-enum.html">← Previous · Structures and Enumerations: Bundling related data together</a><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="10-debug-build.html">Next · Debugging and Engineering Habits →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The stack is automatically restored after the function ends; the heap needs to be free by itself.", "steps": [{"t": "① int *p = malloc(5 * sizeof(int));", "d": {"p points to": "20 bytes on heap", "on the stack": "p itself 8 bytes", "Return value check": "To evaluate to NULL"}, "hi": ["p points to"]}, {"t": "② Check before use: if (!p) { error handling }", "d": {"p": "Not NULL", "memory on heap": "Uninitialized (random value)"}, "hi": ["p"]}, {"t": "③ Read and write: p[0] = 42; using malloc will not automatically clear it", "d": {"p[0]": 42, "p[1..4]": "random value", "Clear": "Use calloc"}, "hi": ["p[0]"]}, {"t": "④ free(p); Return to the system, p becomes a dangling pointer", "d": {"heap": "released", "p": "Still pointing to the old address", "Correct approach": "p = NULL after free"}, "hi": ["p", "Correct approach"]}, {"t": "⑤ Forgot free: the function returns and the local variable p disappears, but no one returns the 20 bytes.", "d": {"result": "memory leak", "long run": "Memory is getting less and less", "Embedded": "crashed after a few days"}, "hi": ["result"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

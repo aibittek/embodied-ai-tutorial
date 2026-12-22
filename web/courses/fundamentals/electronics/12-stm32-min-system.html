@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：一块 STM32 最小系统与传感器接口 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：一块 STM32 最小系统与传感器接口 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 12 章 / 共 12 章</div>
+    <h1>综合：一块 STM32 最小系统与传感器接口</h1>
+    <p class="sub">拿到一块开发板，原理图看着密密麻麻。其实有固定顺序：电源 → 复位 → 时钟 → 下载调试 → IO。按这五步看，每块电路都有明确职责。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一块最小系统板由哪五部分组成</h2>
+    <p>点「下一步」看这五块电路分别做什么、少了它会怎样。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：一块 STM32 最小系统与传感器接口"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>读一张开发板原理图的顺序</h2>
+    <p>最小系统 = 电源（LDO + 去耦）+ 复位（RC）+ 时钟（晶振）+ 调试口（SWD）+ 最少几个 IO。看原理图时按这个顺序找，剩下的都是外设（传感器、屏、驱动）。<b>去耦电容</b>的作用是给芯片瞬态电流就近供电，所以必须紧挨着电源引脚放；<b>复位</b>是让系统有一个确定的起点；<b>晶振</b>决定时序精度（串口波特率误差、PWM 频率都依赖它）。</p>
+    <ul><li>电源/地先看：有几路？去耦够不够？</li><li>找复位电路和启动模式脚（BOOT0）</li><li>找时钟源：外部晶振还是内部 RC</li><li>找下载口 SWD/UART，再把外设按功能块圈出来</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>以为去耦电容可有可无：没有它，数字开关瞬间的电流尖峰会让电源掉下去、系统复位。</li><li>忽略 BOOT 引脚：拉错了会进不了用户程序或无法下载。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么每个电源引脚旁边要放 0.1µF 电容？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">芯片高速切换时瞬间电流很大，去耦电容就近供电，避免电源线电压被拉低（也滤高频噪声）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的第一块板（Lab1 火柴 FOC 板就是这套最小系统加三相桥）、<b>电机驱动控制</b> 的驱动板设计。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-signals-filtering.html">← 上一讲 · 信号与滤波基础：采样、滤波与 FFT</a><a class="btn" href="../electronics.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "先看电源，再看「让它能启动」的三件事", "nodes": [{"n": "电源", "d": "5V→3.3V + 去耦"}, {"n": "复位", "d": "上电/按键复位"}, {"n": "时钟", "d": "晶振 + HSE/LSE"}, {"n": "调试", "d": "SWD 下载"}, {"n": "IO 接口", "d": "GPIO / 传感器"}], "steps": [{"hi": [0], "msg": "① 电源：LDO 把 5V 降到 3.3V，每个电源脚旁挂 0.1µF 去耦电容（第 3 章的 RC）"}, {"hi": [1], "msg": "② 复位：NRST 经电阻上拉、电容对地，上电瞬间拉低再放开，保证芯片从零开始跑"}, {"hi": [2], "msg": "③ 时钟：外部 8MHz 晶振 + 负载电容，也可先用内部 RC 振荡器；RTC 用 32.768kHz 晶振"}, {"hi": [3], "msg": "④ 调试：SWD 两根线（SWDIO/SWCLK）+ 地，能下载能断点"}, {"hi": [4], "msg": "⑤ IO：GPIO 复用成 UART/I2C/SPI/PWM，接传感器时注意上拉与电平（第 10 章）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: An STM32 minimum system and sensor interface · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 12 of 12</div>
+    <h1>Comprehensive: An STM32 minimum system and sensor interface</h1>
+    <p class="sub">I got a development board and the schematics looked densely packed. In fact, there is a fixed sequence: power → reset → clock → download debugging → IO. According to these five steps, each circuit has a clear responsibility.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What five parts does a minimum system board consist of?</h2>
+    <p>Click "Next" to see what each of these five circuits does and what happens without it.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: An STM32 minimum system and sensor interface"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The order of reading a development board schematic diagram</h2>
+    <p>Minimal system = power supply (LDO + decoupling) + reset (RC) + clock (crystal oscillator) + debug port (SWD) + at least a few IOs. When looking at the schematic diagram, search in this order. The rest are peripherals (sensors, screens, drivers). The function of <b>decoupling capacitor</b> is to supply the transient current of the chip nearby, so it must be placed close to the power pin; <b>reset</b> allows the system to have a definite starting point; <b>crystal oscillator</b> determines the timing accuracy (serial port baud rate error and PWM frequency all depend on it).</p>
+    <ul><li>Look at the power/ground first: how many channels are there? Is decoupling enough?</li><li>Find the reset circuit and boot mode pin (BOOT0)</li><li>Find the clock source: external crystal oscillator or internal RC</li><li>Find the download port SWD/UART, and then circle the peripherals according to the function block</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>I thought the decoupling capacitor was dispensable: without it, the current spike at the moment of the digital switch would cause the power supply to drop and the system to reset.</li><li>Ignore the BOOT pin: If you pull it wrongly, you will not be able to enter the user program or download it.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why are there 0.1µF capacitors next to each power pin?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">When the chip switches at high speed, the instantaneous current is very large, so the decoupling capacitor supplies power nearby to prevent the power line voltage from being pulled down (it also filters out high-frequency noise).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The first board of <b>embedded system</b> (the Lab1 match FOC board is this minimum system plus a three-phase bridge) and the driver board design of <b>motor drive control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-signals-filtering.html">← Previous · Signal and filtering basics: sampling, filtering and FFT</a><a class="btn" href="../electronics.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Look at the power supply first, then look at the three things to do to \"make it start up\"", "nodes": [{"n": "power supply", "d": "5V→3.3V + decoupling"}, {"n": "reset", "d": "Power on/key reset"}, {"n": "clock", "d": "Crystal oscillator + HSE/LSE"}, {"n": "debug", "d": "SWD download"}, {"n": "IO interface", "d": "GPIO/sensor"}], "steps": [{"hi": [0], "msg": "① Power supply: LDO reduces 5V to 3.3V, and each power supply pin is hung with a 0.1µF decoupling capacitor (RC in Chapter 3)"}, {"hi": [1], "msg": "② Reset: NRST is pulled up through the resistor and capacitor to ground. Pull it down immediately after power-on and then release it to ensure that the chip starts running from zero."}, {"hi": [2], "msg": "③ Clock: external 8MHz crystal oscillator + load capacitor, you can also use the internal RC oscillator first; RTC uses 32.768kHz crystal oscillator"}, {"hi": [3], "msg": "④ Debugging: SWD two lines (SWDIO/SWCLK) + ground, can download and breakpoints"}, {"hi": [4], "msg": "⑤ IO: GPIO is multiplexed into UART/I2C/SPI/PWM. Pay attention to the pull-up and level when connecting the sensor (Chapter 10)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

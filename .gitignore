@@ -161,3 +161,14 @@ vite.config.ts.timestamp-*
 
 # Claude directory (agent configuration)
 .claude/
+
+# --- 课程生成流水线：本地缓存与临时产物 ---
+# 机翻缓存（tools/.tr_cache.json / .tr_cache2.json / .tr_hand.json / .tr_misc.json）
+tools/.tr_*.json
+# 临时检查目录 / Python 字节码
+.tmpcheck/
+__pycache__/
+*.pyc
+# 截图与编辑器规则（本地工具产物）
+.screenshots/
+.trae/

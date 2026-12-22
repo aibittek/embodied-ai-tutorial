@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 力控与阻抗控制直觉 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 力控与阻抗控制直觉 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 5 章 / 共 12 章</div>
+    <h1>力控与阻抗控制直觉</h1>
+    <p class="sub">擦桌子、拧瓶盖、扶人：这些任务需要「适度用力」。纯位置控制只会一直推，直到过载。阻抗控制把末端变成一根弹簧。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>刚度 K 和阻尼 D 调的是什么感觉</h2>
+    <p>点「下一步」看阻抗模型的物理含义与参数对接触力的影响。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="力控与阻抗控制直觉"></svg>
+      <figcaption><span>把 K 拖大，同样的侵入量产生的力更大（更「硬」）</span><b id="cap">K=800 N/m · x0=0.02</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>位置控遇到硬物会「顶死」</h2>
+    <p>阻抗控制让末端表现为「弹簧+阻尼」：<b>F = K(x − x₀) + D·ẋ</b>。K 大 = 硬（位置准、怕撞），K 小 = 软（安全、柔顺）。导纳控制是它的对偶（给定力→算位置）。实现需要力/力矩传感（或电流估计）：没有力反馈时可用「电流阈值」做简单接触检测。力控在人形上尤其重要：手要能轻拿鸡蛋。</p>
+    <div class="fml">阻抗：F = K(x − x₀) + D·ẋ        导纳：Δx = (F − F₀)/K<i>K 刚度；D 阻尼；x₀ 虚拟平衡位置</i></div>
+    <ul><li>先想清任务需要「多硬」</li><li>标定力传感器/电流-力矩关系</li><li>设 K、D 与安全力限幅</li><li>接触任务用导纳/阻抗，非接触用位置</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把阻抗当 PID：它是「虚拟弹簧」模型，不是误差反馈。</li><li>不设力限幅：接触瞬间的冲击可能损坏末端或工件。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>擦桌子这种需要保持恒定接触力的任务，更像阻抗控制还是位置控制？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">更像<b>阻抗/力控</b>：要控制接触力（柔顺），而不是精确位置。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>人形</b> 的双臂柔顺作业、<b>机械臂小车</b> 的抓取（防捏碎）、<b>机器人技术基础</b> 第 11 章。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-servo-tuning.html">← 上一讲 · 伺服模式与串级控制实践</a><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="06-grasping.html">下一讲 · 抓取：接近、闭合、抬升 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.k*max(0,x-p.x0)", "xr": [0, 0.1], "params": [{"k": "k", "l": "刚度 K (N/m)", "min": 100, "max": 3000, "step": 100, "v": 800}, {"k": "x0", "l": "目标位置 x0 (m)", "min": 0, "max": 0.05, "step": 0.005, "v": 0.02}], "probe": {"x": 0.05}, "xlab": "末端位置 x (m)", "ylab": "接触力 F (N)", "ro": [{"l": "F", "e": "p.k*max(0,x-p.x0)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Force control and resistance control intuition · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 5 of 12</div>
+    <h1>Force control and resistance control intuition</h1>
+    <p class="sub">Wiping tables, twisting bottle caps, helping people: these tasks require "moderate force." Pure position control will just push until overload. Impedance control turns the end into a spring.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does it feel like to adjust stiffness K and damping D?</h2>
+    <p>Click "Next" to see the physical meaning of the impedance model and the impact of parameters on the contact force.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Force control and resistance control intuition"></svg>
+      <figcaption><span>Drag K larger, and the same amount of intrusion will produce greater force (harder)</span><b id="cap_en">K=800 N/m · x0=0.02</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The position control will "die" when encountering a hard object.</h2>
+    <p>Impedance control makes the end behave as "spring + damping":<b>F = K(x − x₀) + D·ẋ</b>. K large = hard (accurate position, afraid of collision), K small = soft (safe, supple). Admittance control is its dual (given force → calculated position). Implementation requires force/torque sensing (or current estimation): "Current threshold" can be used for simple contact detection when there is no force feedback. Force control is especially important in the human form: the hands need to be able to hold the egg lightly.</p>
+    <div class="fml">Impedance: F = K(x − x₀) + D·ẋ Admittance: Δx = (F − F₀)/K<i>K stiffness; D damping; x₀ virtual equilibrium position</i></div>
+    <ul><li>First think about "how hard" the task needs to be</li><li>Calibrated force sensor/current-torque relationship</li><li>Let K, D and safety force limit</li><li>Admittance/impedance for contact tasks, position for non-contact tasks</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of impedance as a PID: it is a "virtual spring" model, not error feedback.</li><li>No force limiter: Impact at the moment of contact may damage the end or workpiece.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Is a task like wiping a table, which requires maintaining a constant contact force, more like impedance control or position control?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">More like <b>Impedance/Force Control</b>: control the contact force (compliance) rather than precise position.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Humanoid</b>'s compliant operation with both arms, <b>Robotic arm trolley</b>'s grasping (anti-crush), <b>Basics of robotics technology</b> Chapter 11.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-servo-tuning.html">← Previous · Servo mode and cascade control practice</a><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="06-grasping.html">Next · Grasp: approach, close, lift →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.k*max(0,x-p.x0)", "xr": [0, 0.1], "params": [{"k": "k", "l": "Stiffness K (N/m)", "min": 100, "max": 3000, "step": 100, "v": 800}, {"k": "x0", "l": "Target position x0 (m)", "min": 0, "max": 0.05, "step": 0.005, "v": 0.02}], "probe": {"x": 0.05}, "xlab": "End position x (m)", "ylab": "Contact force F (N)", "ro": [{"l": "F", "e": "p.k*max(0,x-p.x0)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

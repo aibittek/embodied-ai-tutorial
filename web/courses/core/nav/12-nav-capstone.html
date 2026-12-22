@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：建图 → 定位 → 导航全流程 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：建图 → 定位 → 导航全流程 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 12 章 / 共 12 章</div>
+    <h1>综合：建图 → 定位 → 导航全流程</h1>
+    <p class="sub">最后把全流程跑一遍：建图、保存地图、加载地图定位、发目标点导航。每一步都能独立验证。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>每一步的输入输出与验证标准是什么</h2>
+    <p>点「下一步」看完整流程与每步的通过标准。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：建图 → 定位 → 导航全流程"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从零把一条完整链路跑通</h2>
+    <p>全流程四步：<b>建图（SLAM Toolbox）→ 存图（map_saver）→ 加载+定位（map_server + AMCL）→ 导航（Nav2）</b>。每步都有明确的验证标准（地图成形、粒子收敛、路径合理）。交付要包含：地图文件、参数文件、launch、README 与已知问题清单。</p>
+    <ul><li>建图时慢速走、避免剧烈转向</li><li>存图后核对分辨率/原点/占用阈值</li><li>定位阶段确认 AMCL 收敛再导航</li><li>导航失败先记录再改参数</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>建图与导航同时开：两套 SLAM/定位互相打架。</li><li>地图与现场不一致（搬了家具）就直接导航：先重建图。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么建图和导航要用不同的 launch？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">建图时由 SLAM 提供 map→odom；导航时由 AMCL 提供并读取已保存地图。两者不能同时存在。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>交付 <b>智能机械臂小车</b> 的导航能力；<b>人形</b> 的自主移动基础。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-nav2-troubleshooting.html">← 上一讲 · Nav2 调参与故障排查</a><a class="btn" href="../nav.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "建图与导航是两套 launch，别混在一起", "nodes": [{"n": "建图", "d": "SLAM Toolbox"}, {"n": "存图", "d": "map_saver"}, {"n": "加载地图", "d": "map_server"}, {"n": "定位", "d": "AMCL"}, {"n": "导航", "d": "Nav2"}], "steps": [{"hi": [0, 1], "msg": "① 建图：跑一圈，看 RViz 里地图逐渐成形，map_saver 保存 pgm+yaml"}, {"hi": [2], "msg": "② 加载：map_server 发布 /map，检查分辨率与原点"}, {"hi": [3], "msg": "③ 定位：RViz 给初始位姿，看粒子云收敛"}, {"hi": [4], "msg": "④ 导航：发目标点，看全局路径/局部轨迹/实际运动"}, {"hi": [4], "msg": "⑤ 记录：录 bag、保存参数与失败案例，形成可复现交付"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: mapping → positioning → navigation throughout the process · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 12 of 12</div>
+    <h1>Comprehensive: mapping → positioning → navigation throughout the process</h1>
+    <p class="sub">Finally, run the entire process: building a map, saving the map, loading the map for positioning, and sending target point navigation. Each step can be independently verified.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are the input, output and verification standards of each step?</h2>
+    <p>Click "Next" to see the complete process and the passing standards for each step.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: mapping → positioning → navigation throughout the process"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Run a complete link from scratch</h2>
+    <p>Four steps in the whole process: <b>Mapping (SLAM Toolbox) → Saving the map (map_saver) → Loading + positioning (map_server + AMCL) → Navigation (Nav2)</b>. Each step has clear verification criteria (map shaping, particle convergence, reasonable path). The delivery should include: map files, parameter files, launch, README and known issue list.</p>
+    <ul><li>When building a map, walk slowly and avoid sharp turns.</li><li>Check the resolution/origin/occupancy threshold after saving the image</li><li>Confirm AMCL convergence during positioning phase before navigating</li><li>If navigation fails, record it first and then change the parameters.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Mapping and navigation are enabled at the same time: two sets of SLAM/positioning are fighting each other.</li><li>If the map is inconsistent with the scene (furniture has been moved), just navigate directly: rebuild the map first.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do we need different launches for mapping and navigation?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">When mapping, map→odom is provided by SLAM; when navigating, it is provided by AMCL and reads the saved map. Both cannot exist at the same time.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Deliver the navigation capability of <b>intelligent robotic arm car</b>; the basis for autonomous movement of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-nav2-troubleshooting.html">← Previous · Nav2 tunes into troubleshooting</a><a class="btn" href="../nav.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Mapping and navigation are two separate launches, don’t mix them together.", "nodes": [{"n": "Mapping", "d": "SLAM Toolbox"}, {"n": "Save picture", "d": "map_saver"}, {"n": "Load map", "d": "map_server"}, {"n": "position", "d": "AMCL"}, {"n": "navigation", "d": "Nav2"}], "steps": [{"hi": [0, 1], "msg": "① Map construction: run around and watch the map gradually take shape in RViz, save it with map_saver pgm+yaml"}, {"hi": [2], "msg": "② Loading: map_server publishes /map and checks the resolution and origin"}, {"hi": [3], "msg": "③ Positioning: RViz gives the initial pose and watches the particle cloud converge"}, {"hi": [4], "msg": "④ Navigation: Send the target point and see the global path/local trajectory/actual movement"}, {"hi": [4], "msg": "⑤ Record: record bag, save parameters and failure cases to form reproducible delivery"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

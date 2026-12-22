@@ -1,0 +1,1049 @@
+{
+ "course": {
+  "slug": "motor",
+  "code": "CORE-EI-02",
+  "name": "电机驱动控制（含电机学原理与驱动板PCBA）",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "motor-basics",
+   "t": "Electrical Machinery: From Field to Torque",
+   "h2": "Electric current will be \"pushed\" in the magnetic field",
+   "hook": "The motor does not rotate by \"electricity attracting electricity\", but by the lateral force exerted on the energized coil in the magnetic field (left-hand rule). The magnitude of torque is proportional to the current and magnetic field strength.",
+   "q": "Why does torque change with angle?",
+   "why": "A single-turn coil experiences a force in a magnetic field: torque τ = B·I·A·sinθ. Drag the <b>Corner</b> slider to see how the torque changes; drag the current to see the peak value.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.B*p.I*0.05*sin(x)",
+    "xr": [
+     0,
+     3.1416
+    ],
+    "yr": [
+     -0.5,
+     10
+    ],
+    "params": [
+     {
+      "k": "I",
+      "l": "Current I (A)",
+      "min": 0.2,
+      "max": 5,
+      "step": 0.2,
+      "v": 2
+     },
+     {
+      "k": "B",
+      "l": "Magnetic field B",
+      "min": 0.2,
+      "max": 1.2,
+      "step": 0.1,
+      "v": 0.6
+     }
+    ],
+    "probe": {
+     "x": 1.5708
+    },
+    "marks": [
+     {
+      "x": 1.5708,
+      "l": "Coil parallel to magnetic field: maximum torque",
+      "c": "var(--accent-teal)"
+     }
+    ],
+    "xlab": "Coil rotation angle θ (radians)",
+    "ylab": "Torque τ (N·m)",
+    "ro": [
+     {
+      "l": "τ",
+      "e": "p.B*p.I*0.05*sin(x)",
+      "d": 2,
+      "c": "am"
+     }
+    ],
+    "cap": "I=2.0A / B=0.6",
+    "tip": "Drag the probe to π (180°) and the torque returns to 0"
+   },
+   "idea": "The energized conductor is subjected to force <b>F = B·I·L</b> in the magnetic field, and when made into a coil, a torque <b>τ = B·I·A·sinθ</b> is produced. The torque is maximum when θ=0 (the plane of the coil is parallel to the magnetic field), and it is 0 when θ=90° - so a single-turn coil will \"get stuck\" if it turns half a turn. This is why real motors must have <b>commutation</b> (with brushes, they rely on commutators, and without brushes, they rely on electronic commutation).",
+   "fml": [
+    "F = B·I·L τ = B·I·A·sinθ Back electromotive force e = B·L·v",
+    "Torque is proportional to current; when the speed increases, the back electromotive force increases and the current that can be injected becomes smaller, so the speed will limit itself."
+   ],
+   "steps": [
+    "Remember three things: current produces torque, rotation produces counter electromotive force, and the two directions are opposite.",
+    "The torque constant Kt is numerically equal to the back electromotive force constant Ke in SI units.",
+    "Judgment direction: left-hand rule (or F = I×B)"
+   ],
+   "pit": [
+    "Think of \"turning when power is on\" as unconditional: there is no commutation, and the coil will reverse after half a turn.",
+    "Use voltage to directly estimate the speed: you must look at the back electromotive force (speed ≈ voltage/Kv), and there will be a deviation during acceleration and deceleration."
+   ],
+   "quiz": [
+    "For the same motor, if the current is doubled, how many times the torque will be? (Others remain unchanged)",
+    "<b>2 times</b> - Torque is proportional to current (τ ∝ I)."
+   ],
+   "app": "All subsequent commutation and FOC are based on this τ∝I; the torque control of <b>motor drive control</b> is to control the current."
+  },
+  {
+   "no": "02",
+   "slug": "h-bridge",
+   "t": "DC Brushed Motors and H-Bridges",
+   "h2": "Four switches determine forward rotation, reverse rotation, and braking",
+   "hook": "In order for the motor to rotate forward and reverse, current must flow in both directions. The H-bridge is implemented with four switches; PWM allows it to regulate speed.",
+   "q": "Why can't the upper and lower tubes be opened at the same time?",
+   "why": "Look at the four switch combinations: diagonal conduction for forward rotation, another pair of conduction for reverse rotation, simultaneous closing of the brakes, and full-off coasting. Click \"Next\" and pay attention to the dangerous path \"Through\".",
+   "fig": {
+    "k": "steps",
+    "hint": "The upper and lower tubes on the same side cannot be connected at the same time (straight-through short circuit)",
+    "steps": [
+     {
+      "t": "① Forward rotation: Q1 and Q4 are turned on, and the current flows from left to right",
+      "d": {
+       "Q1": "ON",
+       "Q4": "ON",
+       "Q2/Q3": "OFF",
+       "result": "Forward rotation",
+       "PWM": "Q1 duty cycle speed regulation"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "② Reverse: Q2 and Q3 are turned on, and the current is reversed.",
+      "d": {
+       "Q2": "ON",
+       "Q3": "ON",
+       "result": "reverse"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "③ Brake: The upper bridge is off, the lower bridge is on, and both ends of the motor are short-circuited.",
+      "d": {
+       "Q1/Q2": "OFF",
+       "Q3/Q4": "ON",
+       "result": "Energy consumption braking"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "④ Coasting: full cut-off, current continues to flow through the body diode",
+      "d": {
+       "All off": "OFF",
+       "current": "Freewheeling diode",
+       "result": "slow stop"
+      },
+      "hi": [
+       "current"
+      ]
+     },
+     {
+      "t": "⑤ Danger: Q1 and Q2 are on at the same time = power supply is short-circuited",
+      "d": {
+       "direct": "The current is extremely large",
+       "as a result of": "Burn MOS",
+       "Countermeasures": "Dead time + interlock"
+      },
+      "hi": [
+       "as a result of"
+      ]
+     }
+    ]
+   },
+   "idea": "The four tubes of the H-bridge work diagonally in pairs. PWM for speed regulation: the higher the on-time ratio, the higher the average voltage and the higher the speed. The motor is an inductive load, and the current cannot suddenly change when it is turned off. There must be a <b>freewheeling path</b> (body diode or special freewheeling diode), otherwise a high-voltage spike will occur and kill the MOS. When driving, a <b>dead time</b> must also be set: when commutation, both the upper and lower tubes are disconnected for a short period of time (a few hundred ns to a few µs) to prevent straight-through.",
+   "fml": [
+    "Average voltage V_avg = duty cycle × V_bus speed ≈ V_avg / Kv",
+    "Dead zone: both tubes are OFF during commutation; high frequency → small current ripple"
+   ],
+   "steps": [
+    "First confirm the power supply, MOS withstand voltage and current margin",
+    "Use PWM speed regulation, duty cycle 0~100%",
+    "Add dead zone, test direction without load first",
+    "Measure the current and temperature rise, then apply the load"
+   ],
+   "pit": [
+    "No dead zone/interlock is added: the instantaneous current is tens of amps, and the tube is burned in seconds.",
+    "Forget about freewheeling: the voltage spike breaks down the MOS at turn-off (look at the overshoot of the waveform)."
+   ],
+   "quiz": [
+    "If you want to reverse a brushed motor, which pair of tubes should the H-bridge conduct?",
+    "The other opposite corner (Q2, Q3) - reverses the direction of the current."
+   ],
+   "app": "The wheel drive of <b>Balance car</b>, the three-phase half-bridge of <b>motor drive control</b> are its three-dimensional version, and the interior of <b>servo</b> is also an H-bridge."
+  },
+  {
+   "no": "03",
+   "slug": "bldc-sixstep",
+   "t": "Brushless DC (BLDC) and six-step commutation",
+   "h2": "Without brushes, you have to rely on electronic \"commutation\"",
+   "hook": "Replace the commutator of the brushed motor with three half-bridges + Hall sensors to become a brushless motor. The power combination is changed every 60°, a total of six steps, so it is called six-step commutation.",
+   "q": "Why can't brushless motors be directly connected to DC power?",
+   "why": "Look at the six-step commutation table: each step energizes two phases (the other phase is suspended), and switches in sequence according to the Hall state. Click \"Next\" to see which two phases the current goes to.",
+   "fig": {
+    "k": "steps",
+    "hint": "Hall gives the rotor sector, which determines which two phases are energized next.",
+    "steps": [
+     {
+      "t": "① Sector 1 (Hall 001): A+ B−",
+      "d": {
+       "Hall": "001",
+       "power ups": "A+ / B−",
+       "hanging in the air": "C"
+      },
+      "hi": [
+       "power ups"
+      ]
+     },
+     {
+      "t": "② Sector 2 (011): A+ C−",
+      "d": {
+       "Hall": "011",
+       "power ups": "A+ / C−",
+       "hanging in the air": "B"
+      },
+      "hi": [
+       "power ups"
+      ]
+     },
+     {
+      "t": "③ Sector 3 (010): B+ C−",
+      "d": {
+       "Hall": "010",
+       "power ups": "B+ / C−",
+       "hanging in the air": "A"
+      },
+      "hi": [
+       "power ups"
+      ]
+     },
+     {
+      "t": "④ Sector 4 (110): B+ A−",
+      "d": {
+       "Hall": "110",
+       "power ups": "B+ / A−"
+      },
+      "hi": [
+       "power ups"
+      ]
+     },
+     {
+      "t": "⑤ Complete a circle in six steps, changing every 60°",
+      "d": {
+       "cycle": "6 steps",
+       "every step": "60°",
+       "Torque": "pulsating"
+      },
+      "hi": [
+       "cycle"
+      ]
+     }
+    ]
+   },
+   "idea": "BLDC has three-phase windings. Only two phases are energized at any time (one phase in, one phase out, and one phase suspended). The combination is changed every 60° according to the rotor position to obtain a torque with unchanged direction and pulsating amplitude. The position information comes from <b>Hall sensor</b> (the simplest) or <b>non-inductive detection</b> (see the zero-crossing point of the suspended opposite electromotive force, or high-frequency injection). Six-step reversal control is simple and low-cost, suitable for fans and water pumps; if you want smoother and quieter, use FOC.",
+   "fml": [
+    "Six-step commutation: 6 sectors × 60° per sector, corresponding to 6 combinations of A+/B−, A+/C−…",
+    "Commutation moment = Hall state change or back electromotive force zero crossing point"
+   ],
+   "steps": [
+    "First check the phase sequence: whether the three phase lines correspond to the Hall (the motor shakes and does not rotate when connected incorrectly)",
+    "A commutation table is used (Hall state → conducting phase)",
+    "Use PWM to adjust duty cycle and speed (one bridge arm can be chopped)",
+    "First start the low speed open loop, then add the speed/current loop"
+   ],
+   "pit": [
+    "Wrong phase sequence connection (phase line or Hall swap): the motor shakes, reverses, or does not rotate.",
+    "Forget about the floating phase: the three phases do not have the correct current path and the torque is wrong."
+   ],
+   "quiz": [
+    "How many times does it take to change directions in six steps? How many degrees should be changed each time?",
+    "<b>6 times</b>, 60° each time."
+   ],
+   "app": "BLDC sensorless algorithm for <b>motor drive control</b>, <b>four-rotor ESC</b>, and hub motor for <b>intelligent robotic arm car</b>."
+  },
+  {
+   "no": "04",
+   "slug": "foc-intro",
+   "t": "What is FOC: Projecting current onto two axes",
+   "h2": "Let the current \"only care about the torque and not the magnetic field\"",
+   "hook": "The three-phase current is a rotating vector in space. The idea of ​​FOC is very clever: if the coordinate system rotates with the rotor, the current can be split into two axes - one axis is dedicated to generating torque, and the other axis is only responsible for excitation.",
+   "q": "What the hell is Clarke/Park doing?",
+   "why": "Drag the <b>current vector angle</b> to see its projection on the three-phase axis (Clarke) and its component projected onto the d/q axis of rotation (Park). The q-axis component determines the torque, and the d-axis component is used for field weakening.",
+   "fig": {
+    "k": "plot",
+    "fx": "p.I*cos(x-p.th)",
+    "xr": [
+     0,
+     6.283
+    ],
+    "yr": [
+     -3,
+     3
+    ],
+    "params": [
+     {
+      "k": "I",
+      "l": "Current amplitude (A)",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "v": 2
+     },
+     {
+      "k": "th",
+      "l": "Rotor electrical angle",
+      "min": 0,
+      "max": 6.28,
+      "step": 0.05,
+      "v": 0.8
+     }
+    ],
+    "probe": {
+     "x": 0.8
+    },
+    "marks": [
+     {
+      "x": 0.8,
+      "l": "q axis",
+      "c": "var(--accent-teal)"
+     }
+    ],
+    "xlab": "Current vector angle",
+    "ylab": "Projection on an axis (A)",
+    "ro": [
+     {
+      "l": "projection",
+      "e": "p.I*cos(x-p.th)",
+      "c": "am"
+     }
+    ],
+    "cap": "I=2.0A / θe=0.8rad",
+    "tip": "Drag the current angle to align with the q-axis, the maximum projection = everything becomes torque"
+   },
+   "idea": "Three transformations: <b>Clarke</b> (three-phase abc → stationary two-axis αβ, only two phases are needed because the sum of the three phases is zero), <b>Park</b> (αβ → dq rotating with the rotor), inverse transformation (dq → abc). In the dq coordinate system, the AC quantity becomes DC quantity: <b>Iq determines the torque</b> (τ ∝ Iq), and Id is usually controlled to 0 (surface-mounted permanent magnet motor), so \"how much force you want the motor to produce\" is \"how much Iq is set to\" - this makes the control a simple PI.",
+   "fml": [
+    "Clarke：Iα = Ia，Iβ = (Ia + 2Ib)/√3       Park：Id = Iα cosθ + Iβ sinθ，Iq = −Iα sinθ + Iβ cosθ",
+    "τ = 1.5·p·ψf·Iq (surface-mounted, Id=0)"
+   ],
+   "steps": [
+    "Let’s understand first: Clarke “merges” three phases into two phases, and Park “transfers” two phases to rotor coordinates.",
+    "Remember the conclusion: Iq controls the torque, Id controls the magnetic field (usually set to 0)",
+    "Inverse transformation changes the dq voltage back to three phases and gives it to the SVPWM output"
+   ],
+   "pit": [
+    "Think of d/q as physical windings: they are mathematical coordinates (equivalent to two phases), not physical coils.",
+    "Volts Ignore the difference between electrical and mechanical angles: electrical angle = mechanical angle × number of pole pairs."
+   ],
+   "quiz": [
+    "To maximize the torque of a surface-mounted permanent magnet synchronous motor, how should Id and Iq be set?",
+    "<b>Id = 0</b>, let all the current fall on the q-axis (Iq is maximum)."
+   ],
+   "app": "<b>Motor drive control</b> subsequent implementation, <b>Robot drive and control</b> torque control, <b>Humanoid</b> joint motor."
+  },
+  {
+   "no": "05",
+   "slug": "foc-implementation",
+   "t": "FOC implementation (Part 1): sampling, transformation, SVPWM",
+   "h2": "What happens in a 50µs interrupt",
+   "hook": "FOC seems to have many formulas, but it is actually a fixed sequence cycle: sampling current → Clarke → Park → PI → inverse Park → SVPWM → output.",
+   "q": "Sequence of steps in a control cycle",
+   "why": "Click \"Next\" to see the execution sequence of a cycle and why \"the sampling time must be synchronized with the PWM\" is critical.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The order cannot be messed up: sampling must be in the center of PWM (current ripple is minimum)",
+    "nodes": [
+     {
+      "n": "Sample current",
+      "d": "ADC + op amp"
+     },
+     {
+      "n": "Clarke",
+      "d": "abc→αβ"
+     },
+     {
+      "n": "Park",
+      "d": "αβ→dq"
+     },
+     {
+      "n": "PI ring",
+      "d": "Calculate Vd/Vq"
+     },
+     {
+      "n": "Anti-Park",
+      "d": "dq→αβ"
+     },
+     {
+      "n": "SVPWM",
+      "d": "Output three phases"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Trigger the ADC at the PWM midpoint to collect two-phase current (the third phase is calculated by summing to 0)"
+     },
+     {
+      "hi": [
+       1,
+       2
+      ],
+      "msg": "② Clarke → Park: Use the current electrical angle to change the current to the dq axis"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ PI loop: Calculate Vd/Vq from the error of Id/Iq (inner loop of current loop)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Inverse Park: Convert Vd/Vq back to rest coordinates to obtain Vα/Vβ"
+     },
+     {
+      "hi": [
+       5
+      ],
+      "msg": "⑤ SVPWM: Calculate the three-phase duty cycle and take effect in the next cycle"
+     }
+    ]
+   },
+   "idea": "The rhythm of FOC is \"sampling → calculation → output\". The entire cycle is placed in a timed interrupt with a period of 50~100µs (10~20kHz). Key engineering details: <b>Current sampling must be synchronized with PWM</b> (sampling at the center or valley of PWM, when the ripple is smallest); generally only two phases (Ia, Ib) are sampled, using Ic=−Ia−Ib to save an ADC; using <b>SVPWM</b> for voltage has a bus utilization rate about 15% higher than that of sinusoidal PWM.",
+   "fml": [
+    "Period = 1/f_pwm; sampling point is when PWM counts to ARR/2 or 0",
+    "The PI output of Id/Iq is limited to the allowable range of bus voltage (Vd²+Vq² ≤ Vbus²/3)"
+   ],
+   "steps": [
+    "Equipped with PWM frequency 10~20kHz, center trigger ADC",
+    "Turn on current sampling and op amp gain to calculate the real current",
+    "Run through the open loop (given angle) to confirm that the three-phase output is normal",
+    "Then close the current loop and see if Id/Iq can keep up with the given value."
+   ],
+   "pit": [
+    "Sampling and PWM are not synchronized: the current sampling point falls on the ripple, the readings jump randomly and the noise is high.",
+    "Start the closed loop first and then confirm the phase sequence: if the direction is wrong, overcurrent protection will occur immediately."
+   ],
+   "quiz": [
+    "Why do we usually only take two-phase current?",
+    "The sum of the three phase currents is 0 (star connection without neutral), the third phase can be calculated from <b>Ic = −Ia − Ib</b>."
+   ],
+   "app": "The next chapter of <b>Motor Drive Control</b> is the double loop, main loop of the <b>Match FOC Board</b> firmware (this is the set)."
+  },
+  {
+   "no": "06",
+   "slug": "foc-loops",
+   "t": "FOC implementation (Part 2): dual loops and observers",
+   "h2": "Inner loop current, outer loop speed",
+   "hook": "The current loop is fast (µs level) and the speed loop is slow (ms level). Connect two PIs together: the speed loop gives the Iq target, and the current loop is responsible for producing Iq.",
+   "q": "How to know the rotor angle without Hall",
+   "why": "Click \"Next\" to see the double-rate cascade structure, and the non-inductive observer (Romberg/sliding mode) from the perspective of voltage and current estimation.",
+   "fig": {
+    "k": "steps",
+    "hint": "Bandwidth: current loop >> speed loop (5~10 times difference), otherwise it will oscillate",
+    "steps": [
+     {
+      "t": "① Speed ​​loop: ω_target − ω_actual → PI → Iq_target",
+      "d": {
+       "enter": "ω error",
+       "output": "Iq target",
+       "cycle": "1ms"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "② Current loop: Iq_target − Iq_actual → PI → Vq",
+      "d": {
+       "cycle": "50µs",
+       "output": "Vd/Vq"
+      },
+      "hi": [
+       "cycle"
+      ]
+     },
+     {
+      "t": "③ The current loop bandwidth is much higher than the speed loop: only the inner loop is faster and the outer loop is stable.",
+      "d": {
+       "suggestion": "5~10 times",
+       "otherwise": "When the outer ring moves, the inner ring cannot keep up."
+      },
+      "hi": [
+       "otherwise"
+      ]
+     },
+     {
+      "t": "④ No sense: The observer uses V and I to estimate the back electromotive force → get the angle",
+      "d": {
+       "Romberg": "linear observer",
+       "Sliding form": "Robust but shaky",
+       "high frequency injection": "For low speed (zero speed)"
+      },
+      "hi": [
+       "Sliding form"
+      ]
+     },
+     {
+      "t": "⑤ Use absolute angle when there is an encoder: usually the zero offset needs to be calibrated",
+      "d": {
+       "AS5600": "12 bits",
+       "Zero calibration": "Align electrical angles"
+      },
+      "hi": [
+       "Zero calibration"
+      ]
+     }
+    ]
+   },
+   "idea": "The principle of cascade PI is <b>bandwidth separation</b>: the current loop period is 50µs and the bandwidth is several kHz; the speed loop is 1ms and the bandwidth is tens to hundreds of Hz; the position loop is slower. In this way, the inner loop feels that the instructions of the outer loop are \"very slow\" and will not stimulate each other to oscillate. The non-inductive FOC uses an observer to estimate the rotor position: back electromotive force (Romberg, sliding mode, EKF) is used for medium and high speeds, and high frequency injection is used for zero/low speeds; when using a magnetic encoder, remember to <b>electrical angle zero offset calibration</b>.",
+   "fml": [
+    "Iq* = PI_ω(ω* − ω)，Vq* = PI_q(Iq* − Iq)，Vd* = PI_d(−Id)",
+    "Bandwidth separation: f_bw (current loop) ≈ 5~10 × f_bw (speed loop)"
+   ],
+   "steps": [
+    "First adjust the current loop to a clean step response (stable for about 1 sampling period)",
+    "Increase the speed ring, and slowly increase the Kp from a small",
+    "The non-inductive solution is first verified at medium and high speeds, and then challenged at low speeds",
+    "Record current/speed waveforms to confirm there is no oscillation"
+   ],
+   "pit": [
+    "The inner loop bandwidth is lower than the outer loop: the outer loop oscillates as soon as it is adjusted (it looks like \"the PID cannot be adjusted well\").",
+    "The non-inductive algorithm is blind at zero speed: the back electromotive force is 0 and cannot be estimated accurately, so high-frequency injection or open-loop startup must be used."
+   ],
+   "quiz": [
+    "Why is the bandwidth of the speed loop much lower than the current loop?",
+    "Because the inner ring must be \"faster\" than the outer ring in order to follow the instructions of the outer ring in time; if the inner and outer rings are close, the two rings will be coupled to each other and will continue to oscillate."
+   ],
+   "app": "The cascade PID (position loop + speed loop) of <b>Balance Car</b> is isomorphic; the same is true for the torque/speed/position three loops of <b>Robot Drive and Control</b>."
+  },
+  {
+   "no": "07",
+   "slug": "servo-modes",
+   "t": "Servo motor and control mode",
+   "h2": "One servo, three obedient ways",
+   "hook": "The same motor can \"turn to 30°\", \"rotate at 300rpm\" and \"output 2N·m of force\". These three modes are the three rings of servo: position, speed, and torque.",
+   "q": "What is the difference between bus servo and servo motor?",
+   "why": "Click \"Next\" to see the feedback and instructions corresponding to the three modes, and what to look for when selecting.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The position loop wraps the speed loop and the current loop wraps: the farther out, the slower and more accurate it is.",
+    "nodes": [
+     {
+      "n": "position command",
+      "d": "to what degree"
+     },
+     {
+      "n": "position ring",
+      "d": "→ Speed ​​command"
+     },
+     {
+      "n": "speed ring",
+      "d": "→ Current command"
+     },
+     {
+      "n": "current loop",
+      "d": "→ Voltage"
+     },
+     {
+      "n": "Motor + encoder",
+      "d": "feedback"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Position mode: given the target angle, the position loop outputs the speed command (most commonly used for robot joints)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Speed ​​mode: Give the target speed and the speed loop outputs current (commonly used for balancing cars/conveyor belts)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Torque (current) mode: directly give Iq and output force (required for force control and compliant grasping)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Feedback: Encoder/magnetic encoder; bus servo is a low-cost version of \"built-in position loop + serial port/CAN command\""
+     }
+    ]
+   },
+   "idea": "The three servo loops are nested: <b>Position loop → Speed ​​loop → Current (torque) loop</b>. The output of the outer loop is used as a target for the inner loop. Key points for selection: <b>Rated torque and peak torque</b> (how long the peak value lasts), <b>Rated speed</b>, <b>Encoder resolution</b> (positioning accuracy), <b>Back clearance</b> (reducer), <b>Communication interface</b> (CAN/RS485/pulse). The essence of the servo is \"a small motor with position feedback + a simplified position loop\", which is cheap but has low accuracy/bandwidth. The joint module packages the motor + reducer + encoder + driver together and is a standard part of the humanoid.",
+   "fml": [
+    "Position mode: ω* = Kp·(θ*−θ) Velocity mode: Iq* = Kp·(ω*−ω) + Ki∫",
+    "Mode switching should be smooth: reduce the speed first and then switch to avoid command jumps."
+   ],
+   "steps": [
+    "First do the position mode: confirm the zero point, direction, and limit",
+    "Estimate the load inertia and select the motor based on the inertia ratio.",
+    "If you need compliance, use torque/impedance mode (requires force/current feedback)",
+    "Check whether the backlash and repeat positioning accuracy are met"
+   ],
+   "pit": [
+    "Use the servo as a servo: The servo does not have a high-bandwidth current loop and cannot perform force control.",
+    "Position loop Kp is too large: high inertia loads will oscillate (the inertia ratio is a hard constraint)."
+   ],
+   "quiz": [
+    "Which mode should be used to achieve a smooth grasping of eggs?",
+    "<b>Torque/Current Mode</b> (or Force Control/Impedance Mode) - Position mode is dead at first touch."
+   ],
+   "app": "The grasping and servo tuning of <b>robot drive and control</b>, the joints and dexterous hands of <b>humanoid</b>, and the speed loop of <b>balance car</b>."
+  },
+  {
+   "no": "08",
+   "slug": "encoders-magnetic",
+   "t": "Encoders and magnetic encoders: speed measurement and calibration",
+   "h2": "The moment the power is turned on, the joints don’t know how high they are",
+   "hook": "The incremental encoder can only count relative pulses and does not know the absolute position when powered on. Therefore, you need to find the zero point every time you power on - find the limit, find the Hall, or use an absolute/magnetic encoder.",
+   "q": "Why does the electrical angle need to be calibrated separately?",
+   "why": "See what happens if the magnetic encoder is installed crookedly: the rotor rotates once, and the angle error read fluctuates sinusoidally. Click \"Next\" to see the influence of eccentricity and calibration principles.",
+   "fig": {
+    "k": "steps",
+    "hint": "If the electrical angle zero bias is wrong, Iq will be connected to Id, resulting in smaller output and reduced efficiency.",
+    "steps": [
+     {
+      "t": "① Mechanical 0° position: The encoder reading should be marked as 0",
+      "d": {
+       "mechanical angle": "0°",
+       "encoder": "Need to mark zero",
+       "method": "Find the limit/Hall"
+      },
+      "hi": [
+       "method"
+      ]
+     },
+     {
+      "t": "② Electrical angle = (mechanical angle − zero offset) × number of pole pairs",
+      "d": {
+       "mechanical angle": "360°",
+       "polar logarithm": "4",
+       "electrical angle": "1440°"
+      },
+      "hi": [
+       "electrical angle"
+      ]
+     },
+     {
+      "t": "③ Installation is crooked/eccentric: the angle error is the 1st/2nd harmonic",
+      "d": {
+       "Phenomenon": "Error fluctuation per revolution",
+       "reason": "Sensor eccentricity",
+       "Influence": "Torque ripple"
+      },
+      "hi": [
+       "reason"
+      ]
+     },
+     {
+      "t": "④ Calibration: slowly rotate one circle, record the actual electrical angle and reading, and fit the zero offset and gain",
+      "d": {
+       "practice": "Open loop drag",
+       "output": "Zero deflection angle, direction",
+       "store": "Flash"
+      },
+      "hi": [
+       "practice"
+      ]
+     },
+     {
+      "t": "⑤ Absolute encoder: The position is known as soon as the power is turned on, eliminating the need for change.",
+      "d": {
+       "AS5600": "12-bit I2C",
+       "advantage": "No return to zero",
+       "shortcoming": "A little more expensive/requires batteries"
+      },
+      "hi": [
+       "advantage"
+      ]
+     }
+    ]
+   },
+   "idea": "There are two ways to measure speed: <b>incremental encoder</b> counts pulses (cheap, accuracy depends on the number of lines) → rely on <code>Δcnt/Δt</code> to calculate the speed; <b>absolute/magnetic encoder</b> directly reads the angle (it is known as soon as it is powered on). What is really used in FOC is the <b>electrical angle</b>, which is equal to the mechanical angle multiplied by the polar logarithm minus the zero offset, so the zero offset must be <b>calibrated</b> (common methods: open loop drag, record back electromotive force or direct fitting). Sensor eccentricity will produce periodic errors, causing torque ripples.",
+   "fml": [
+    "θ_e = (θ_m − θ_offset) × P (number of pole pairs) Speed ​​= Δθ/Δt or differential filtering",
+    "12-bit encoder: 4096 steps/revolution, approximately 0.088°/step"
+   ],
+   "steps": [
+    "First set the mechanical zero point (limit/Hall) and write the parameters",
+    "Calibrate the electrical angle zero offset and check the forward and reverse directions",
+    "Use low-pass/first-order difference to smooth the velocity",
+    "Save the calibration value in Flash, power on self-test direction"
+   ],
+   "pit": [
+    "Using the mechanical angle as the electrical angle: when the number of pole pairs is greater than 1, it is completely wrong and it will vibrate and be weak.",
+    "Use unfiltered differences for velocity: the noise is amplified (either low-pass or moving average first)."
+   ],
+   "quiz": [
+    "4 For a motor with opposite poles, what is the electrical angle corresponding to a mechanical angle rotation of 90°?",
+    "90° × 4 = <b>360°</b> (one complete electrical cycle)."
+   ],
+   "app": "FOC sensing solution for <b>motor drive control</b>, joint zero return for <b>robot drive and control</b>, and whole body joint calibration for <b>humanoid</b>."
+  },
+  {
+   "no": "09",
+   "slug": "driver-board",
+   "t": "Driver board design: half-bridge, gate drive and current sampling",
+   "h2": "Understand each component of the three-phase half-bridge schematic diagram",
+   "hook": "FOC driver board = three half-bridges + gate drive + current sampling + power supply. Each component has a clear responsibility. Only by understanding it can you understand why a capacitor is placed here and a resistor is placed there.",
+   "q": "What do the gate resistor, bootstrap capacitor, and sampling resistor do?",
+   "why": "Click \"Next\" to see the signal chain of the schematic diagram: MCU → Gate driver → Half-bridge → Motor → Sampling → Op amp → ADC.",
+   "fig": {
+    "k": "blocks",
+    "hint": "High current loops and signal loops should be separated: interference comes from here",
+    "nodes": [
+     {
+      "n": "MCU PWM",
+      "d": "6-way complementary"
+     },
+     {
+      "n": "gate drive",
+      "d": "EG2133/bootstrap"
+     },
+     {
+      "n": "three phase half bridge",
+      "d": "6 N-MOS"
+     },
+     {
+      "n": "motor",
+      "d": "U/V/W"
+     },
+     {
+      "n": "Sampling resistor",
+      "d": "current → voltage"
+     },
+     {
+      "n": "op amp",
+      "d": "Zoom →ADC"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       1
+      ],
+      "msg": "① The gate driver changes the 3.3V logic to a 10~15V driving voltage and creates a dead zone"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Bootstrap capacitor: The gate of the upper bridge N-MOS should be higher than the source (that is, the bus voltage), and it is lifted up by the bootstrap capacitor."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Half-bridge: two N-MOS on each phase, two N-MOS on the bottom, gate series resistor (suppresses oscillation, controls switching speed)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Sampling resistor (milliohm level) + Kelvin connection method: convert the current into voltage, and then amplify it to the ADC range through the operational amplifier"
+     },
+     {
+      "hi": [
+       5
+      ],
+      "msg": "⑤ Bus capacitance: absorb feedback current, stabilize bus voltage; inhibit pump rise"
+     }
+    ]
+   },
+   "idea": "Key peripherals: <b>Gate resistor</b> (a few ohms to more than ten ohms, limits di/dt and suppresses ringing. If it is too large, the switching loss will be high); <b>Bootstrap capacitor</b> (10nF~1µF, a floating power supply for the upper bridge drive. If it is too small, it will lead to insufficient conduction); <b>Sampling resistor</b> (1~10mΩ, the power is based on I²R Select, the wiring should be Kelvin connection to avoid the copper resistance of the high current path); <b>Busbar capacitance</b> (low ESR electrolytic + ceramic parallel connection, absorb motor feedback). Layout is key to performance: high-current loop areas need to be small.",
+   "fml": [
+    "Bootstrap capacitance: C_boot ≈ Qg / ΔV; gate resistance Rg and Qg determine the switching time",
+    "Sampling: V_adc = I × R_shunt × Gain; power consumption P = I²·R_shunt"
+   ],
+   "steps": [
+    "First draw the three-phase half bridge, and then label the current loop and signal loop.",
+    "Calculate the gate resistance, bootstrap capacitance and sampling resistor power",
+    "The gain of the op amp is set to 70~80% of the full scale of the ADC.",
+    "Check each item against the reference design before proofing"
+   ],
+   "pit": [
+    "The bootstrap capacitor is too small/the leakage is large: the upper bridge drive voltage drops and is powerless at high duty cycles.",
+    "The sampling resistor trace is not Kelvin: a large current of copper resistor comes in, and the current reading has a large deviation."
+   ],
+   "quiz": [
+    "Why does N-MOS need a bootstrap capacitor for the upper bridge?",
+    "N-MOS conduction requires Vgs to be higher than the source, and the upper bridge source is connected to the bus potential; the bootstrap capacitor provides a floating power supply higher than the bus."
+   ],
+   "app": "PCB design of <b>Motor drive control</b>, reference design of <b>Match FOC board</b>, and drive board of <b>Smart robotic arm car</b>."
+  },
+  {
+   "no": "10",
+   "slug": "driver-pcb",
+   "t": "Driver board PCB: layout, ground and heat dissipation",
+   "h2": "The same schematic diagram, different layout and performance are very different",
+   "hook": "The motor resets as soon as it rotates, and the ADC jumps as soon as the PWM is turned on—nine times out of ten, this is the layout. This will happen if the high-current loop traces are long and the power ground and signal ground share impedance.",
+   "q": "How to divide the strata and what to rely on for heat dissipation",
+   "why": "Click \"Next\" to see the correct partition layout and several typical errors.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Power area is separated from signal area, single point/star grounding",
+    "nodes": [
+     {
+      "n": "Power input",
+      "d": "Large capacitor nearby"
+     },
+     {
+      "n": "three phase bridge",
+      "d": "short and wide copper"
+     },
+     {
+      "n": "sampling network",
+      "d": "Kelvin trace"
+     },
+     {
+      "n": "gate drive",
+      "d": "Close to MOS"
+     },
+     {
+      "n": "MCU/ADC",
+      "d": "Far theoretical interference zone"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① The large capacitor at the power inlet is close to the half-bridge, and the copper of the three-phase bridge is short, wide and thick."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Use differential (Kelvin) wiring at both ends of the sampling resistor to the op amp, without passing through high-current copper."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ The gate driver is close to the MOS, and the gate loop is the shortest (the high-frequency di/dt loop is small)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ The power ground (PGND) and the signal ground (AGND) are separated and meet at one point (or single point)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "⑤ Heat dissipation: copper + via array + heat dissipation pad (MOS bottom)"
+     }
+    ]
+   },
+   "idea": "Three layout principles: <b>Minimize the area of ​​the large current loop</b> (bus capacitance → upper bridge → motor → sampling → ground, as short as possible), <b>separate the power ground and signal ground and then merge at a single point</b> (otherwise the ground bounce will contaminate the sampling), <b>keep sensitive signals away from the dV/dt of the switch node</b> (gate and sampling differential are away from the phase line copper). Heat dissipation depends on: MOS copper area, heat dissipation vias, and metal substrate if necessary; the temperature is monitored by NTC.",
+   "steps": [
+    "Place the power device first (tight and short) and then place the signal",
+    "Draw a thick power loop and place the capacitor at its entrance",
+    "Design ground plane division and single point convergence",
+    "After proofing, check the ringing and crosstalk on the oscilloscope, and then iterate"
+   ],
+   "pit": [
+    "The power ground and signal ground are connected in series: the switching current produces a voltage drop on the ground resistance, and the ADC reading jumps.",
+    "MOS heat dissipation is ignored: the temperature rise at full load exceeds the standard and the long-term reliability is poor."
+   ],
+   "quiz": [
+    "Why does the sampling resistor need to be routed in Kelvin?",
+    "Prevent the voltage drop of high current copper from entering the measurement loop - only take the true voltage difference across the resistor."
+   ],
+   "app": "Prototyping and debugging of <b>Motor drive control</b>, experience in revision of <b>Match FOC board</b>."
+  },
+  {
+   "no": "11",
+   "slug": "protection-debug",
+   "t": "Protection and debugging: overcurrent, overvoltage, stalling, temperature rise",
+   "h2": "Before problems arise, you must be able to \"cut off the power\" first",
+   "hook": "When debugging a motor, you are most afraid of instantaneous smoke. Hardware protection + software protection + correct debugging sequence are the guarantee for trouble-free experiments.",
+   "q": "What should be checked before powering on, and what to look for if there is a problem",
+   "why": "Click \"Next\" to see the protection trigger link and the debugging discipline of \"low voltage and current limiting first\".",
+   "fig": {
+    "k": "steps",
+    "hint": "Debugging discipline: adjustable power supply current limit + lower bus voltage first",
+    "steps": [
+     {
+      "t": "① Before powering on: Check the short circuit, sampling resistor, and drive power supply with a multimeter",
+      "d": {
+       "examine": "The busbar is not short-circuited to ground",
+       "Current limiting": "Power supply 1A",
+       "Voltage": "First 12V"
+      },
+      "hi": [
+       "Current limiting"
+      ]
+     },
+     {
+      "t": "② Overcurrent: Comparator or operational amplifier + ADC detection, if the threshold is exceeded, the wave will be blocked immediately",
+      "d": {
+       "Detection": "Sampling > Threshold",
+       "action": "Off PWM",
+       "speed": "μs level"
+      },
+      "hi": [
+       "action"
+      ]
+     },
+     {
+      "t": "③ Overvoltage/pump rise: current recirculates during braking and the bus voltage increases",
+      "d": {
+       "Phenomenon": "busbar raised",
+       "Countermeasures": "Bleeder circuit/large capacitor",
+       "Protect": "Overvoltage sealing wave"
+      },
+      "hi": [
+       "Countermeasures"
+      ]
+     },
+     {
+      "t": "④ Stalled rotor: The current is large and the speed is 0 continuously → judged to be stalled or shut down",
+      "d": {
+       "criterion": "I > Imax and ω≈0",
+       "continued": "tens of ms"
+      },
+      "hi": [
+       "criterion"
+      ]
+     },
+     {
+      "t": "⑤ Temperature rise: NTC reading temperature, power reduction when exceeding 80℃",
+      "d": {
+       "sampling": "NTC partial pressure",
+       "threshold": "80℃ derating",
+       "Record": "Serial port logging"
+      },
+      "hi": [
+       "threshold"
+      ]
+     }
+    ]
+   },
+   "idea": "Protection should be layered: <b>Hardware comparator</b> (fastest, direct wave blocking) → <b>Software tasks</b> (stuck rotor, temperature rise, overvoltage relief) → <b>Power supply current limiting</b> (last line of defense). Debugging sequence: first check the PWM waveform and dead zone without connecting the motor → connect the motor with current-limiting open-loop low speed → identify the phase sequence/encoder direction → closed current loop → acceleration loop → with load. If you encounter \"reset as soon as it turns\", first check the ground wire, bus capacitance and power supply current limit.",
+   "fml": [
+    "Stall determination: |I| > I_max and |ω| < ω_min, lasting t_d (commonly 50~100ms)",
+    "Discharge/clamp: Discharge when V_bus exceeds the threshold to prevent the pump from breakdown capacitor and MOS"
+   ],
+   "steps": [
+    "First do hardware overcurrent protection (comparator, µs level response)",
+    "Software adds stall, temperature rise, overvoltage judgment and derating",
+    "Debugging in the order of \"open loop → closed loop → load\"",
+    "Limit the current and record the waveform in every experiment"
+   ],
+   "pit": [
+    "Relying on software overcurrent alone: ​​the interrupt response takes tens of µs, and the short-circuit current is enough to damage the MOS.",
+    "Add 100% duty cycle when powered on: easy to pass through/block, instantaneous overcurrent."
+   ],
+   "quiz": [
+    "Why is \"hardware overcurrent protection\" much faster than \"software overcurrent protection\"?",
+    "The hardware comparator directly blocks the wave in nanoseconds to microseconds; the software has to wait for interrupts and task scheduling, which takes tens to hundreds of microseconds."
+   ],
+   "app": "Board-level debugging of <b>motor drive control</b>, current limiting and stall protection of <b>balance car</b>, and joint safety protection of <b>humanoid</b>."
+  },
+  {
+   "no": "12",
+   "slug": "motor-commission",
+   "t": "Synthesis: Tuning a BLDC from scratch",
+   "h2": "A reproducible debugging checklist",
+   "hook": "When I get a new board and a new motor, I am most afraid of \"directly applying high voltage\". Go in a fixed order and only verify one thing at each step.",
+   "q": "What order should be followed when powering on for the first time?",
+   "why": "Click \"Next\" to see each step and passing criteria of this debugging checklist.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Each step must \"pass the standard\": the waveform/reading meets expectations before proceeding to the next step.",
+    "nodes": [
+     {
+      "n": "Static checking",
+      "d": "Short circuit/solder joint"
+     },
+     {
+      "n": "open loop low frequency",
+      "d": "Look at the three-phase waveforms"
+     },
+     {
+      "n": "Direction/Phase Sequence",
+      "d": "Inversion/jitter troubleshooting"
+     },
+     {
+      "n": "Feeling closed loop",
+      "d": "current loop"
+     },
+     {
+      "n": "Add outer ring",
+      "d": "speed/position"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Static inspection: the bus is not short-circuited, the op amp output bias is normal, and the driver power supply is 12~15V"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Turn on the open-loop low frequency (1~5Hz): Check the three-phase waveform and measure whether the current is balanced"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Check the phase sequence and encoder direction: to reverse, switch the two phases or reverse it in the software."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Close the current loop (first Id/Iq step to see the response), and then calibrate the electrical angle zero offset"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Add outer loop: speed loop → position loop, limiter and protection are on, and finally load"
+     }
+    ]
+   },
+   "idea": "This list is the skeleton of all motor debugging: <b>Static → Open loop low voltage → Direction verification → Inner loop closed loop → Outer loop → Loaded</b>. Each step must have an observable passing criterion (waveform, current value, step response). Record the key parameters (zero offset, current loop Kp/Ki, speed loop Kp), and you can follow the same process when changing the motor.",
+   "steps": [
+    "Prepare adjustable power supply (current limiting), oscilloscope, and debugging serial port",
+    "Record passing standards and actual measured values ​​at each step",
+    "Parameters are stored in Flash, and power-on self-test direction and zero offset",
+    "Check the temperature rise and bus pump rise after loading"
+   ],
+   "pit": [
+    "Skip direction verification and close the loop directly: Positive feedback causes \"speeding\" and is easily damaged.",
+    "It is loaded as soon as it comes up: the load and inertia are large, and the parameters are completely wrong."
+   ],
+   "quiz": [
+    "Why does open-loop testing require low frequency and low voltage?",
+    "The low frequency makes it easy to see the waveform and phase sequence, and the low voltage/current limit prevents any mistakes from causing large current damage."
+   ],
+   "app": "<b>Motor drive control</b> deliverables, <b>Balance car</b> self-developed drive, <b>Intelligent robotic arm car/humanoid</b> joint drive debugging."
+  }
+ ]
+}

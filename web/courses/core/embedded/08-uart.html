@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 串口 UART：让板子会说话 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 串口 UART：让板子会说话 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 8 章 / 共 13 章</div>
+    <h1>串口 UART：让板子会说话</h1>
+    <p class="sub">调试最实用的外设：板子往电脑发一行字，你立刻知道它在想什么。UART 简单到只要两根线，但必须双方「波特率」对上。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一帧 UART 到底长什么样</h2>
+    <p>点「下一步」看一帧 8N1 的位序列：起始位、8 位数据（低位先）、停止位，以及波特率不对时会发生什么。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="串口 UART：让板子会说话"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>两根线，约定好速度就能对话</h2>
+    <p>UART 是<b>异步</b>串口：没有时钟线，靠双方约定波特率来同步。帧格式 <b>8N1</b> 最常见（8 数据位、无校验、1 停止位）。收发都推荐用<b>中断 + 环形缓冲</b>（第 11 章）：中断里只搬字节，主循环按协议解析。带协议时建议加帧头帧尾或长度字段 + 校验（如 CRC8），否则数据出一次错会一直错下去。</p>
+    <div class="fml">帧 = 起始位(0) + 8 数据位(LSB先) + [校验] + 停止位(1)        位时间 = 1/波特率<i>HAL_UART_Receive_IT(&amp;huart1, buf, 1) 每收 1 字节进中断</i></div>
+    <ul><li>双方约定波特率、数据位、校验、停止位</li><li>开接收中断，把字节放进环形缓冲</li><li>主循环解析（拼帧、校验、分发）</li><li>加错误处理：超时、校验失败重发</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只调一端波特率：另一端乱码；换 USB 转串口芯片也要对上。</li><li>用 printf 直接往串口打大量数据：阻塞住主循环（改 DMA 或缓冲）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>115200 波特率、8N1，每字节占多少时间？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">10 位 × (1/115200) ≈ <b>86.8µs</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的调试打印与上位机通信、<b>ROS2</b> 的 micro-ROS 串口桥、<b>机械臂小车</b> 的下位机协议。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-adc-dac.html">← 上一讲 · ADC 与 DAC：读模拟量</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="09-i2c-spi.html">下一讲 · I2C 与 SPI：接上传感器和屏幕 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "波特率不对是串口乱码的第一原因", "steps": [{"t": "① 线上空闲为高电平，等起始位", "d": {"空闲": 1, "起始位": "0", "波特率": "115200"}, "hi": ["起始位"]}, {"t": "② 起始位：一个低电平，接收方开始采样", "d": {"位宽": "1/115200 ≈ 8.7µs", "采样": "位中心采"}, "hi": ["位宽"]}, {"t": "③ 8 位数据，低位先发：0x41 = 0100 0001 → 发 1,0,0,0,0,0,1,0", "d": {"字节": "0x41 = 'A'", "顺序": "LSB 先", "位校验": "无（N）"}, "hi": ["顺序"]}, {"t": "④ 停止位拉高 1 位，一帧结束", "d": {"校验位": "无", "停止位": 1, "帧长": "1+8+1 = 10 位"}, "hi": ["停止位"]}, {"t": "⑤ 波特率不匹配：接收方按错的位宽采样，全乱码", "d": {"症状": "乱码 / 帧错误", "检查": "双方波特率"}, "hi": ["症状"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Serial UART: Let the board talk · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 8 of 13</div>
+    <h1>Serial UART: Let the board talk</h1>
+    <p class="sub">The most practical peripheral for debugging: the board sends a line of text to the computer, and you immediately know what it is thinking. UART is as simple as just two wires, but the baud rate of both parties must match.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does a frame of UART look like?</h2>
+    <p>Click "Next" to see the bit sequence of a frame of 8N1: start bit, 8-bit data (low end first), stop bit, and what happens when the baud rate is incorrect.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Serial UART: Let the board talk"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Two lines, you can talk at an agreed speed</h2>
+    <p>UART is an <b>asynchronous</b> serial port: there is no clock line, and synchronization relies on the baud rate agreed upon by both parties. Frame format <b>8N1</b> is the most common (8 data bits, no parity, 1 stop bit). It is recommended to use <b>interrupt + ring buffer</b> (Chapter 11) for both sending and receiving: only bytes are moved in the interrupt, and the main loop parses according to the protocol. When using a protocol, it is recommended to add frame header and tail or length field + check (such as CRC8), otherwise the data will be wrong once if it is wrong.</p>
+    <div class="fml">Frame = start bit (0) + 8 data bits (LSB first) + [parity] + stop bit (1) bit time = 1/baud rate<i>HAL_UART_Receive_IT(&amp;huart1, buf, 1) interrupts every time it receives 1 byte</i></div>
+    <ul><li>Both parties agree on the baud rate, data bits, parity, and stop bits</li><li>Turn on the receive interrupt and put the bytes into the ring buffer</li><li>Main loop analysis (framing, verification, distribution)</li><li>Add error handling: timeout, verification failure and resend</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only adjust the baud rate on one end: the other end is garbled; change the USB to serial port chip and make sure it is correct.</li><li>Use printf to directly print a large amount of data to the serial port: block the main loop (change DMA or buffering).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>115200 baud rate, 8N1, how much time does each byte take?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">10 bits × (1/115200) ≈ <b>86.8µs</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Embedded system</b>'s debugging printing and host computer communication, <b>ROS2</b>'s micro-ROS serial port bridge, <b>Robotic arm car</b>'s host computer protocol.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-adc-dac.html">← Previous · ADC and DAC: reading analog quantities</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="09-i2c-spi.html">Next · I2C and SPI: Connecting sensors and screens →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Incorrect baud rate is the first cause of serial port garbled characters", "steps": [{"t": "① The line is idle at high level, waiting for the start bit", "d": {"idle": 1, "start bit": "0", "baud rate": "115200"}, "hi": ["start bit"]}, {"t": "② Start bit: a low level, the receiver starts sampling", "d": {"bit width": "1/115200 ≈ 8.7µs", "sampling": "position center mining"}, "hi": ["bit width"]}, {"t": "③ 8-bit data, low-order bit first: 0x41 = 0100 0001 → Send 1,0,0,0,0,0,1,0", "d": {"byte": "0x41 = 'A'", "order": "LSB first", "bit check": "None (N)"}, "hi": ["order"]}, {"t": "④ The stop bit is raised by 1 bit, and one frame ends", "d": {"Check digit": "none", "Stop bit": 1, "Frame length": "1+8+1 = 10 digits"}, "hi": ["Stop bit"]}, {"t": "⑤ The baud rate does not match: the receiver samples according to the wrong bit width, all garbled characters", "d": {"symptom": "Garbled characters/frame errors", "examine": "baud rate for both sides"}, "hi": ["symptom"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

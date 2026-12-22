@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 编码器接口与测速 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 编码器接口与测速 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 6 章 / 共 13 章</div>
+    <h1>编码器接口与测速</h1>
+    <p class="sub">光看 PWM 不知道电机真的转了多少——它会堵转、会打滑。编码器每转给一串脉冲，用定时器的编码器模式数脉冲，就能知道转了多少、什么方向。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>A/B 两相相位差怎么判方向</h2>
+    <p>看 A、B 两路方波：A 领先 B 90° 是正转，B 领先 A 是反转。点「下一步」看计数怎么随边沿增减。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="编码器接口与测速"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>知道电机转多快、往哪转</h2>
+    <p>增量编码器输出 <b>A/B 两路正交方波</b>：相位差决定方向、脉冲数决定位移。STM32 定时器的「编码器模式」硬件自动计数并判方向，不用软件干预。测速两种方法：<b>M 法</b>（定时数脉冲，高速准、低速量化误差大）、<b>T 法</b>（测两个脉冲之间的时间，低速准）。绝对式/磁编码器（AS5600 等）上电就知道绝对角度，适合关节。</p>
+    <div class="fml">每转计数 = 4 × 线数        转速 = Δcnt / (4N·T)        T 法：ω = Δθ / Δt<i>四倍频利用 A、B 的上升+下降沿；方向由两相相位关系决定</i></div>
+    <ul><li>定时器配编码器模式，直接读 CNT 得位置</li><li>另开 1 个定时器做 10ms 节拍，差算 Δcnt 得速度</li><li>低速场景用 T 法测周期更准</li><li>上电先做零点/方向标定，写进标定流程</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>方向反了不检查：速度环变正反馈，一闭环就飞车。</li><li>计数溢出没处理：16 位计数器转几圈就回绕，位置要按差值累加。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>1000 线编码器四倍频后，电机转一圈产生多少计数？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">4×1000 = <b>4000</b> 个计数（对应 0.09° 分辨率）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的 FOC 有感反馈与速度环、<b>机器人驱动与控制</b> 的关节位置闭环、<b>嵌入式系统</b> 的里程计。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-timers-pwm.html">← 上一讲 · 定时器：定时、PWM、输入捕获</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="07-adc-dac.html">下一讲 · ADC 与 DAC：读模拟量 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "四倍频：A、B 的上升沿和下降沿都计数，精度提高 4 倍", "steps": [{"t": "① 正转：A 上升沿时 B 为低 → 计数 +1", "d": {"A": "↑", "B": 0, "方向": "正", "计数": 1}, "hi": ["计数"]}, {"t": "② 再走一格：B 上升沿时 A 为高 → 计数 +1 → 2", "d": {"A": 1, "B": "↑", "方向": "正", "计数": 2}, "hi": ["计数"]}, {"t": "③ 反转：A 上升沿时 B 为高 → 计数 −1", "d": {"A": "↑", "B": 1, "方向": "反", "计数": "2→1"}, "hi": ["方向"]}, {"t": "④ 四倍频后每转 4×线数 个计数（1000 线 → 4000）", "d": {"线数": 1000, "四倍频": "4×", "每转计数": 4000, "分辨率": "0.09°"}, "hi": ["每转计数"]}, {"t": "⑤ 测速（M 法）：定周期 T 内数 Δcnt，转速 = Δcnt/(4N·T)", "d": {"T": "10ms", "Δcnt": 400, "rpm": "约 600"}, "hi": ["rpm"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Encoder interface and speed measurement · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 6 of 13</div>
+    <h1>Encoder interface and speed measurement</h1>
+    <p class="sub">Just by looking at the PWM, you don't know how much the motor is really rotating - it will stall or slip. Each time the encoder rotates a series of pulses, you can use the encoder mode of the timer to count the pulses to know how much and in what direction it has rotated.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to determine the direction of the phase difference between A/B two phases</h2>
+    <p>Look at the two square waves of A and B: A leads B by 90°, which is forward rotation, and B leads A, which is reverse rotation. Click "Next" to see how the count increases and decreases with the edge.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Encoder interface and speed measurement"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Know how fast the motor turns and where it turns</h2>
+    <p>Incremental encoder outputs <b>A/B two-channel orthogonal square waves</b>: the phase difference determines the direction, and the number of pulses determines the displacement. The "encoder mode" hardware of the STM32 timer automatically counts and determines the direction without software intervention. There are two methods for measuring speed: <b>M method</b> (timing pulses, accurate at high speeds, large quantization error at low speeds), <b>T method</b> (measuring the time between two pulses, accurate at low speeds). Absolute/magnetic encoders (AS5600, etc.) know the absolute angle when powered on, suitable for joints.</p>
+    <div class="fml">Counts per revolution = 4 × number of lines Rotation speed = Δcnt / (4N·T) T method: ω = Δθ / Δt<i>The quadruple frequency uses the rising + falling edges of A and B; the direction is determined by the phase relationship of the two phases.</i></div>
+    <ul><li>The timer is equipped with an encoder mode and can directly read the CNT to obtain the position.</li><li>Open another timer to set a 10ms beat, and calculate the difference Δcnt to get the speed.</li><li>Use T method to measure cycle more accurately in low-speed scenarios</li><li>After powering on, perform zero point/direction calibration first and write it into the calibration process.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>If the direction is reversed and not checked: the speed loop becomes positive feedback, and the car will fly as soon as the loop is closed.</li><li>The counting overflow is not processed: the 16-bit counter wraps around after a few turns, and the position is accumulated according to the difference.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>After quadrupling the frequency of the 1000-line encoder, how many counts will the motor produce per revolution?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">4×1000 = <b>4000</b> counts (corresponds to 0.09° resolution).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>FOC sensory feedback and speed loop of <b>Motor drive control</b>, joint position closed loop of <b>Robot drive and control</b>, odometer of <b>embedded system</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-timers-pwm.html">← Previous · Timer: timing, PWM, input capture</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="07-adc-dac.html">Next · ADC and DAC: reading analog quantities →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Quadruple frequency: both the rising and falling edges of A and B are counted, and the accuracy is increased by 4 times.", "steps": [{"t": "① Forward rotation: B is low when A rises → count +1", "d": {"A": "↑", "B": 0, "direction": "just", "count": 1}, "hi": ["count"]}, {"t": "② Move one more grid: A is high when B rises → count +1 → 2", "d": {"A": 1, "B": "↑", "direction": "just", "count": 2}, "hi": ["count"]}, {"t": "③ Reverse: B is high when A rises → count −1", "d": {"A": "↑", "B": 1, "direction": "opposite", "count": "2→1"}, "hi": ["direction"]}, {"t": "④ After quadrupling the frequency, 4×line counts per revolution (1000 lines → 4000)", "d": {"Number of lines": 1000, "quadruple frequency": "4×", "count per revolution": 4000, "resolution": "0.09°"}, "hi": ["count per revolution"]}, {"t": "⑤ Speed ​​measurement (M method): Δcnt within fixed period T, speed = Δcnt/(4N·T)", "d": {"T": "10ms", "Δcnt": 400, "rpm": "about 600"}, "hi": ["rpm"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

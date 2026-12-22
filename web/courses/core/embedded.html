@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嵌入式系统（含C语言基础） · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-EI-01</span><span>嵌入式系统（含C语言基础）</span></h2>
+    <span class="sub" data-i="1">电子类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">让初学者能独立把一块 STM32 用起来：GPIO、中断、定时器、ADC、I2C/SPI 传感器、FreeRTOS、CAN，最终做出一个多任务小系统。</p>
+  <p class="meta-line" data-i="3">先修：C 语言基础、电子技术基础 ｜ 后续：电机驱动控制、ROS2 基础、Lab1/Lab2 ｜ 完整大纲：docs/course-outlines/embedded-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 跑起来<em>第 1–3 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">嵌入式系统是什么：从点灯到闭环</h3>
+      <p data-i="6">主循环与上电流程</p>
+      <div class="meta" data-i="7"><span class="tag">嵌入式系统是什么</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：嵌入式系统是什么：从点灯到闭环</span><a href="embedded/01-what-is-embedded.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">开发环境与工具链</h3>
+      <p data-i="10">会编译下载调试</p>
+      <div class="meta" data-i="11"><span class="tag">开发环境与工具链</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：开发环境与工具链</span><a href="embedded/02-toolchain.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">GPIO：输入输出与上下拉</h3>
+      <p data-i="14">推挽/开漏/上拉</p>
+      <div class="meta"><span class="tag">GPIO</span></div>
+      <div class="foot" data-i="15"><span>前置：CH-02 · 场景：GPIO：输入输出与上下拉</span><a href="embedded/03-gpio.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="16"><span class="dot" style="background:var(--accent-blue)"></span>② 片上外设<em>第 4–7 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="17">中断与外部中断</h3>
+      <p data-i="18">立即响应与 NVIC</p>
+      <div class="meta" data-i="19"><span class="tag">中断与外部中断</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-03 · 场景：中断与外部中断</span><a href="embedded/04-interrupts.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="21">定时器：定时、PWM、输入捕获</h3>
+      <p data-i="22">节拍与占空比</p>
+      <div class="meta" data-i="23"><span class="tag">定时器</span></div>
+      <div class="foot" data-i="24"><span>前置：CH-04 · 场景：定时器：定时、PWM、输入捕获</span><a href="embedded/05-timers-pwm.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="25">编码器接口与测速</h3>
+      <p data-i="26">正交编码与测速</p>
+      <div class="meta" data-i="27"><span class="tag">编码器接口与测速</span></div>
+      <div class="foot" data-i="28"><span>前置：CH-05 · 场景：编码器接口与测速</span><a href="embedded/06-encoder.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="29"><span class="dot" style="background:var(--accent-blue)"></span>③ 接传感器与 RTOS<em>第 8–10 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="30">ADC 与 DAC：读模拟量</h3>
+      <p data-i="31">分辨率与参考电压</p>
+      <div class="meta" data-i="32"><span class="tag">ADC 与 DAC</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-06 · 场景：ADC 与 DAC：读模拟量</span><a href="embedded/07-adc-dac.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="34">串口 UART：让板子会说话</h3>
+      <p data-i="35">帧格式与协议解析</p>
+      <div class="meta" data-i="36"><span class="tag">串口 UART</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-07 · 场景：串口 UART：让板子会说话</span><a href="embedded/08-uart.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="38">I2C 与 SPI：接上传感器和屏幕</h3>
+      <p data-i="39">读寄存器</p>
+      <div class="meta" data-i="40"><span class="tag">I2C 与 SPI</span></div>
+      <div class="foot" data-i="41"><span>前置：CH-08 · 场景：I2C 与 SPI：接上传感器和屏幕</span><a href="embedded/09-i2c-spi.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="42"><span class="dot" style="background:var(--accent-blue)"></span>④ 总线与综合<em>第 11–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="43">FreeRTOS 入门：任务与调度</h3>
+      <p data-i="44">任务/优先级/队列</p>
+      <div class="meta" data-i="45"><span class="tag">FreeRTOS 入</span></div>
+      <div class="foot" data-i="46"><span>前置：CH-09 · 场景：FreeRTOS 入门：任务与调度</span><a href="embedded/10-freertos-tasks.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="47">FreeRTOS 进阶：同步与实时性</h3>
+      <p data-i="48">信号量/互斥量</p>
+      <div class="meta" data-i="49"><span class="tag">FreeRTOS 进</span></div>
+      <div class="foot" data-i="50"><span>前置：CH-10 · 场景：FreeRTOS 进阶：同步与实时性</span><a href="embedded/11-freertos-sync.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-13</span><span class="tag violet">核心</span></div>
+      <h3 data-i="51">总线 CAN / RS485：多电机通信</h3>
+      <p data-i="52">整机小系统</p>
+      <div class="meta" data-i="53"><span class="tag">综合项目</span></div>
+      <div class="foot" data-i="54"><span>前置：CH-01 · 场景：总线 CAN / RS485：多电机通信</span><a href="embedded/13-embedded-capstone.html">开始学习 →</a></div>
+    </article>
+<article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-13</span><span class="tag violet">核心</span></div>
+      <h3 data-i="55">综合项目：多传感器采集 + 命令控制</h3>
+      <p data-i="56">整机小系统</p>
+      <div class="meta" data-i="57"><span class="tag">综合项目</span></div>
+      <div class="foot" data-i="58"><span>前置：CH-01 · 场景：综合项目：多传感器采集 + 命令控制</span><a href="embedded/13-embedded-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="59"><span>具身智能课程 · 嵌入式系统（含C语言基础） · 共 13 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"59": "<span>Embodied Intelligence Course · Embedded Systems (including C Language Basics) · 13 chapters in total<\/span>", "58": "<span>Premium: CH-01 · Scenario: Comprehensive project: multi-sensor acquisition + command control<\/span><a href=\"embedded/13-embedded-capstone.html\">Start learning →<\/a>", "57": "<span class=\"tag\">Comprehensive project<\/span>", "56": "Whole machine small system", "55": "Comprehensive project: multi-sensor acquisition + command control", "54": "<span>Preface: CH-01 · Scenario: Bus CAN/RS485: Multi-motor communication<\/span><a href=\"embedded/13-embedded-capstone.html\">Start learning →<\/a>", "53": "<span class=\"tag\">Comprehensive project<\/span>", "52": "Whole machine small system", "51": "Bus CAN/RS485: Multi-motor communication", "50": "<span>Prerequisite: CH-10 · Scenario: FreeRTOS Advanced: Synchronization and Real-time<\/span><a href=\"embedded/11-freertos-sync.html\">Start learning →<\/a>", "49": "<span class=\"tag\">FreeRTOS in<\/span>", "48": "semaphore/mutex", "47": "FreeRTOS Advanced: Synchronization and Real-time", "46": "<span>Prerequisite: CH-09 · Scenario: Getting Started with FreeRTOS: Tasks and Scheduling<\/span><a href=\"embedded/10-freertos-tasks.html\">Start learning →<\/a>", "45": "<span class=\"tag\">FreeRTOS entry<\/span>", "44": "Task/Priority/Queue", "43": "Getting Started with FreeRTOS: Tasks and Scheduling", "42": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Buses and Synthesis<em>Chapter 11–12<\/em>", "41": "<span>Front: CH-08 · Scenario: I2C and SPI: Connect the sensor and screen<\/span><a href=\"embedded/09-i2c-spi.html\">Start learning →<\/a>", "40": "<span class=\"tag\">I2C and SPI<\/span>", "39": "Read register", "38": "I2C and SPI: Connecting sensors and screens", "37": "<span>Premium: CH-07 · Scenario: Serial UART: Let the board talk<\/span><a href=\"embedded/08-uart.html\">Start learning →<\/a>", "36": "<span class=\"tag\">Serial UART<\/span>", "35": "Frame format and protocol analysis", "34": "Serial UART: Let the board talk", "33": "<span>Prerequisite: CH-06 · Scenario: ADC and DAC: reading analog quantities<\/span><a href=\"embedded/07-adc-dac.html\">Start learning →<\/a>", "32": "<span class=\"tag\">ADC and DAC<\/span>", "31": "Resolution and reference voltage", "30": "ADC and DAC: reading analog quantities", "29": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Connect the sensor and RTOS<em>Chapter 8–10<\/em>", "28": "<span>Preface: CH-05 · Scenario: Encoder interface and speed measurement<\/span><a href=\"embedded/06-encoder.html\">Start learning →<\/a>", "27": "<span class=\"tag\">Encoder interface and speed measurement<\/span>", "26": "Orthogonal coding and speed measurement", "25": "Encoder interface and speed measurement", "24": "<span>Preface: CH-04 · Scenario: Timer: timing, PWM, input capture<\/span><a href=\"embedded/05-timers-pwm.html\">Start learning →<\/a>", "23": "<span class=\"tag\">Timer<\/span>", "22": "Beat and duty cycle", "21": "Timer: timing, PWM, input capture", "20": "<span>Preface: CH-03 · Scenario: Interrupts and external interrupts<\/span><a href=\"embedded/04-interrupts.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Interrupts and external interrupts<\/span>", "18": "Respond immediately with NVIC", "17": "Interrupts and external interrupts", "16": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② On-chip peripherals <em>Chapter 4–7<\/em>", "15": "<span>Preface: CH-02 · Scenario: GPIO: input, output and pull-up<\/span><a href=\"embedded/03-gpio.html\">Start learning →<\/a>", "14": "Push-pull/open-drain/pull-up", "13": "GPIO: input and output and pull-down", "12": "<span>Prerequisite: CH-01 · Scenario: Development environment and tool chain<\/span><a href=\"embedded/02-toolchain.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Development environment and tool chain<\/span>", "10": "Will compile, download and debug", "9": "Development environment and tool chain", "8": "<span>Prerequisites: None · Scenario: What is an embedded system: from lighting to closed loop<\/span><a href=\"embedded/01-what-is-embedded.html\">Start learning →<\/a>", "7": "<span class=\"tag\">What is an embedded system<\/span>", "6": "Main loop and power-on process", "5": "What is an embedded system: from lighting to closed loop", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Run<em>Chapter 1–3<\/em>", "3": "Prerequisites: Basics of C language, basics of electronic technology | Follow-up: Motor drive control, ROS2 basics, Lab1/Lab2 | Full outline: docs/course-outlines/embedded-outline.md", "2": "Allow beginners to independently use an STM32: GPIO, interrupts, timers, ADC, I2C/SPI sensors, FreeRTOS, CAN, and finally create a small multi-tasking system.", "1": "Electronics · Core Curriculum · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-EI-01<\/span><span>Embedded system (including C language basics)<\/span>"};window.__ZH_TITLE = "嵌入式系统（含C语言基础） · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Embedded Systems (including C language basics) · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

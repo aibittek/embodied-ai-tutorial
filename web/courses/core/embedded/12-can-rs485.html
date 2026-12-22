@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 总线 CAN / RS485：多电机通信 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 总线 CAN / RS485：多电机通信 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 12 章 / 共 13 章</div>
+    <h1>总线 CAN / RS485：多电机通信</h1>
+    <p class="sub">人形有十几个关节电机，每个都拉两根线不现实。CAN 总线两根线挂一串节点，自带仲裁和校验；RS485 则是工业现场的半双工方案。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>多设备同时想发，谁先说话</h2>
+    <p>点「下一步」看 CAN 的仲裁：ID 小的报文获胜，输的一方自动变成接收，不用重发。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="总线 CAN / RS485：多电机通信"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>两根差分线串起六个关节</h2>
+    <p><b>CAN</b>：差分信号抗干扰、广播式、带 ID 仲裁与 CRC，适合多电机（每节点收全部报文，按 ID 过滤）。<b>RS485</b>：差分、半双工、无仲裁（靠主从轮询），便宜适合简单多机。机器人常用 CAN 或 CAN-FD 连关节电机，速率 1Mbps，帧里直接放目标位置/电流；发送要按周期调度，避免总线占满。</p>
+    <div class="fml">标准帧：11 位 ID + DLC(0-8) + 8 字节数据 + CRC15        仲裁：ID 最小者胜<i>波特率 1Mbps 时一帧最多 8 字节数据，周期发送别把总线占满</i></div>
+    <ul><li>总线两端各接 120Ω 终端电阻</li><li>给每个节点分配唯一 ID（低的给安全/紧急）</li><li>按周期发控制帧，收反馈帧做校验</li><li>出错看错误计数，超限会 bus-off，要能自动恢复</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘了终端电阻或拓扑拉成星形：信号反射，时通时不通。</li><li>ID 冲突或周期太密：总线占满，控制帧延迟抖动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 CAN 不需要「谁先发」的协调机制？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为它用 <b>ID 仲裁</b>：逐位比较显/隐性，ID 小的自动获胜，输的变成接收并稍后重发。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的关节电机总线、<b>人形</b> 的全身关节通信、<b>智能机械臂小车</b> 的臂/底盘通信。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-freertos-sync.html">← 上一讲 · FreeRTOS 进阶：同步与实时性</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="13-embedded-capstone.html">下一讲 · 综合项目：多传感器采集 + 命令控制 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "CAN 是「ID 越小优先级越高」，靠线与实现仲裁", "steps": [{"t": "① 三个节点同时发：ID 0x10、0x20、0x30", "d": {"节点 A": "0x10", "节点 B": "0x20", "节点 C": "0x30"}, "hi": ["节点 A"]}, {"t": "② 逐位仲裁：显性 0 赢过隐性 1，ID 小的继续", "d": {"仲裁": "A 胜出", "B、C": "退为接收"}, "hi": ["仲裁"]}, {"t": "③ A 发完数据，B 自动重发", "d": {"结果": "无碰撞丢包", "效率": "高"}, "hi": ["结果"]}, {"t": "④ 每帧带 CRC，收方校验；错就丢并上报", "d": {"帧": "ID + 长度 + 数据 + CRC", "校验": "硬件完成", "错误": "计数超限进 bus-off"}, "hi": ["校验"]}, {"t": "⑤ 终端电阻 120Ω 两端各一个，缺了会反射", "d": {"线": "CANH/CANL 差分", "电阻": "两端 120Ω", "忘了": "通信不稳/时好时坏"}, "hi": ["电阻"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Bus CAN/RS485: Multi-motor communication · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 12 of 13</div>
+    <h1>Bus CAN/RS485: Multi-motor communication</h1>
+    <p class="sub">The humanoid has more than a dozen joint motors, and it is unrealistic to pull two wires from each one. The two lines of the CAN bus connect a series of nodes, with built-in arbitration and verification; RS485 is a half-duplex solution for industrial sites.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>If multiple devices want to send messages at the same time, who can speak first?</h2>
+    <p>Click "Next" to see the CAN arbitration: the message with the smaller ID wins, and the losing party automatically becomes the receiver without retransmission.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Bus CAN/RS485: Multi-motor communication"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Two differential lines connect six joints</h2>
+    <p><b>CAN</b>: Differential signal anti-interference, broadcast type, with ID arbitration and CRC, suitable for multiple motors (each node receives all messages and filters by ID). <b>RS485</b>: Differential, half-duplex, no arbitration (relying on master-slave polling), cheap and suitable for simple multiple machines. Robots commonly use CAN or CAN-FD joint motors, with a rate of 1Mbps, and the target position/current is placed directly in the frame; the transmission must be scheduled periodically to avoid the bus being full.</p>
+    <div class="fml">Standard frame: 11-bit ID + DLC(0-8) + 8-byte data + CRC15 Arbitration: The one with the smallest ID wins<i>When the baud rate is 1Mbps, one frame can contain up to 8 bytes of data. Do not fill up the bus during periodic transmission.</i></div>
+    <ul><li>Connect 120Ω terminal resistors at both ends of the bus</li><li>Assign a unique ID to each node (lower for security/emergency)</li><li>Send control frames periodically and receive feedback frames for verification.</li><li>If an error occurs, check the error count. If the limit is exceeded, the bus-off will occur. It must be able to recover automatically.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forget about the terminating resistors or the star topology: the signal is reflected, sometimes passing and sometimes not.</li><li>ID conflicts or too dense cycles: the bus is full and the control frame delay jitters.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does CAN not need a “who goes first” coordination mechanism?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because it uses <b>ID arbitration</b>: comparing explicit/recessive bit by bit, the one with the smaller ID automatically wins, and the loser becomes the receiver and resends later.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The joint motor bus of <b>Robot Drive and Control</b>, the whole body joint communication of <b>Humanoid</b>, and the arm/chassis communication of <b>Intelligent Robotic Arm Car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-freertos-sync.html">← Previous · FreeRTOS Advanced: Synchronization and Real-time</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="13-embedded-capstone.html">Next · Comprehensive project: multi-sensor acquisition + command control →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "CAN is \"the smaller the ID, the higher the priority\", relying on the line and realizing arbitration", "steps": [{"t": "① Three nodes send at the same time: ID 0x10, 0x20, 0x30", "d": {"Node A": "0x10", "Node B": "0x20", "Node C": "0x30"}, "hi": ["Node A"]}, {"t": "② Bit-by-bit arbitration: Dominant 0 wins over recessive 1, and the smaller ID continues.", "d": {"arbitration": "A wins", "B、C": "return to receive"}, "hi": ["arbitration"]}, {"t": "③ After A finishes sending the data, B will automatically resend it.", "d": {"result": "No collision packet loss", "efficiency": "high"}, "hi": ["result"]}, {"t": "④ Each frame has a CRC, which is checked by the receiver; if it is wrong, it will be discarded and reported.", "d": {"frame": "ID + length + data + CRC", "check": "Hardware completed", "mistake": "The count exceeds the limit and enters bus-off."}, "hi": ["check"]}, {"t": "⑤ Terminal resistor 120Ω, one at each end, missing will cause reflection", "d": {"Wire": "CANH/CANL differential", "resistance": "120Ω at both ends", "Forgot": "Communication is unstable/intermittent"}, "hi": ["resistance"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

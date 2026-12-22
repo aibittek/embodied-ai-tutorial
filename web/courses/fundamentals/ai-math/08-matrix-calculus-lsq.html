@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 矩阵微积分与最小二乘 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 矩阵微积分与最小二乘 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 8 章 / 共 18 章</div>
+    <h1>矩阵微积分与最小二乘</h1>
+    <p class="sub">实验室里量了三组数据 (x, y)=(1,2)、(2,3)、(3,5)，你想找一条 y=kx 尽量贴近它们。挑哪个 k？把误差平方和画成 k 的函数，最低点就在那里。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>「最合适」的 k 怎么定</h2>
+    <p>三个点的误差平方和是 <b>SSE(k) = (k−2)² + (2k−3)² + (3k−5)²</b>。拖探针读 SSE，切线水平的地方（斜率=0）就是最优解。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="矩阵微积分与最小二乘"></svg>
+      <figcaption><span>拖到谷底，切线正好水平</span><b id="cap">k=2.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>用一堆数据「反推」最合适的参数</h2>
+    <p>把误差写成矩阵形式：<b>min ‖Xk − y‖²</b>。对 k 求导并令其为 0，得到正规方程 <b>k* = (XᵀX)⁻¹Xᵀy</b>——这就是线性回归的闭式解。本例 Σx²=1+4+9=14，Σxy=2+6+15=23，k*=23/14≈1.643。这就是「矩阵微积分」的用处：向量求导公式（∂/∂k ‖Xk−y‖² = 2Xᵀ(Xk−y)）把「逐个点求导」压缩成一行。</p>
+    <div class="fml">k* = (XᵀX)⁻¹ Xᵀ y      ∂/∂k ‖Xk − y‖² = 2Xᵀ(Xk − y)<i>X 是设计矩阵（每行一个样本），y 是标签列；XᵀX 是「每个特征自己乘自己再求和」</i></div>
+    <ul><li>写出模型 ŷ = Xk（这里是 ŷ = kx，X 只一列）</li><li>定义损失 L = ‖Xk−y‖²</li><li>对 k 求导：2Xᵀ(Xk−y)=0</li><li>解方程得 k*；特征多时用 XᵀX 求逆，或用梯度下降迭代</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>在样本多、特征多时硬求逆：XᵀX 可能是奇异或病态的，要用最小二乘求解器或正则化（岭回归）。</li><li>把「最小二乘」理解成「误差绝对值之和」：那是 L1 回归，最优解不同。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>如果只有一个数据点 (x,y)=(2,4)，模型 y=kx 的最优 k 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">SSE=(2k−4)²，最小在 2k−4=0，即 <b>k=2</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>计算机视觉</b> 的相机标定/PNP、<b>感知导航</b> 的 SLAM 位姿优化（Gauss-Newton 是它的非线性版）、<b>ML/DL</b> 的线性回归闭式解。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-gradient-descent.html">← 上一讲 · 梯度下降与优化器</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="09-bayes.html">下一讲 · 条件概率与贝叶斯公式 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)", "xr": [0.6, 2.8], "showSlope": true, "probe": {"x": 2.3}, "xlab": "斜率 k", "ylab": "误差平方和 SSE", "ro": [{"l": "SSE(k)", "e": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Matrix Calculus and Least Squares · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 8 of 18</div>
+    <h1>Matrix Calculus and Least Squares</h1>
+    <p class="sub">Three sets of data (x, y)=(1,2), (2,3), (3,5) were measured in the laboratory. You want to find a y=kx as close to them as possible. Which k to pick? Plot the sum of squared errors as a function of k, where the lowest point is.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to determine the "most suitable" k</h2>
+    <p>The sum of squared errors of the three points is <b>SSE(k) = (k−2)² + (2k−3)² + (3k−5)²</b>. Drag the probe to read SSE. The place where the tangent line is horizontal (slope = 0) is the optimal solution.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Matrix Calculus and Least Squares"></svg>
+      <figcaption><span>Drag it to the bottom and the tangent line is exactly horizontal</span><b id="cap_en">k=2.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Use a bunch of data to "reverse" the most appropriate parameters</h2>
+    <p>Write the error in matrix form: <b>min ‖Xk − y‖²</b>. Differentiating k and setting it to 0 gives us the normal equation <b>k* = (XᵀX)⁻¹Xᵀy</b> - this is the closed form solution of linear regression. In this example, Σx²=1+4+9=14, Σxy=2+6+15=23, k*=23/14≈1.643. This is where "matrix calculus" comes in: the vector derivation formula (∂/∂k ‖Xk−y‖² = 2Xᵀ(Xk−y)) compresses the "point-by-point derivation" into one line.</p>
+    <div class="fml">k* = (XᵀX)⁻¹ Xᵀ y      ∂/∂k ‖Xk − y‖² = 2Xᵀ(Xk − y)<i>X is the design matrix (one sample per row), y is the label column; XᵀX is "each feature is multiplied by itself and then summed"</i></div>
+    <ul><li>Write the model ŷ = Xk (here ŷ = kx, X has only one column)</li><li>Define loss L = ‖Xk−y‖²</li><li>Derive with k: 2Xᵀ(Xk−y)=0</li><li>Solve the equation to get k*; when there are many features, use XᵀX to find the inversion, or use gradient descent iteration</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Hard inversion when there are many samples and features: XᵀX may be singular or ill-conditioned, and a least squares solver or regularization (ridge regression) is required.</li><li>Understand "least squares" as "the sum of the absolute values ​​of errors": that is L1 regression, and the optimal solution is different.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If there is only one data point (x,y)=(2,4), what is the optimal k for the model y=kx?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">SSE=(2k−4)², the minimum is 2k−4=0, that is, <b>k=2</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Camera calibration/PNP of <b>Computer Vision</b>, SLAM pose optimization of <b>Perceptual Navigation</b> (Gauss-Newton is its nonlinear version), linear regression closed-form solution of <b>ML/DL</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-gradient-descent.html">← Previous · Gradient descent and optimizers</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="09-bayes.html">Next · Conditional Probability and Bayesian Formula →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)", "xr": [0.6, 2.8], "showSlope": true, "probe": {"x": 2.3}, "xlab": "slope k", "ylab": "Sum of squared errors SSE", "ro": [{"l": "SSE(k)", "e": "(x-2)*(x-2)+(2*x-3)*(2*x-3)+(3*x-5)*(3*x-5)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,997 @@
+{
+ "course": {
+  "slug": "ros2",
+  "code": "CORE-R-01",
+  "name": "ROS2 基础",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "ros2-concepts",
+   "t": "What is ROS2: nodes, topics, services, actions",
+   "h2": "Four communication methods, each taking care of one thing",
+   "hook": "The robot software needs to be broken down into many small programs (reading radar, calculating paths, controlling motors). ROS2 defines a set of communication methods for them: topics, services, actions, and parameters.",
+   "q": "When to use topics and when to use services",
+   "why": "Look at the comparison between the four: the topic is \"broadcast all the time\", the service is \"question and answer\", the action is \"long task with feedback\", and the parameter is \"configuration\".",
+   "fig": {
+    "k": "blocks",
+    "hint": "Judgment of type selection: Do you want continuous flow? Want to answer immediately? Want process feedback?",
+    "nodes": [
+     {
+      "n": "Topic",
+      "d": "Publish/Subscribe Continuous Streaming"
+     },
+     {
+      "n": "Service Service",
+      "d": "Request/response once"
+     },
+     {
+      "n": "Action Action",
+      "d": "Long tasks + feedback"
+     },
+     {
+      "n": "Parameters",
+      "d": "configuration value"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Topic: Radar sends 10 frames of point cloud per second, motor continuously reports speed - many-to-many, old frames can be discarded"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Service: Check the current battery level and switch to a mode - the result must be given, the caller will wait"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Action: The robot arm \"moves to the target point\" - time-consuming, progress feedback is required midway, and can be canceled"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Parameters: PID gain, release frequency - configuration changed at startup or runtime"
+     }
+    ]
+   },
+   "idea": "ROS2 uses DDS for decentralized communication (without master). <b>Topic</b> is publish/subscribe, suitable for high-frequency data flow (sensors, control instructions); <b>Service</b> is synchronous request/response, suitable for \"asking\"; <b>Action</b> = target + feedback + result, suitable for long-term tasks; <b>Parameters</b> are configuration items of nodes. Choosing the wrong one can lead to blocking (using services to do long tasks) or losing semantics (using topics to do one-time queries).",
+   "fml": [
+    "Topic: publisher → topic → subscriber Service: client ⇄ server Action: goal → feedback* → result",
+    "Naming convention: /sensor/lidar (absolute), lidar (relative to the current namespace)"
+   ],
+   "steps": [
+    "First draw the data flow: who produces what, who consumes what, and how often",
+    "Continuous high frequency → topic; one-time query → service; long task → action",
+    "Use parameters for configuration items, don’t hardcode them",
+    "Use clear namespaces for node names/topic names"
+   ],
+   "pit": [
+    "Using a service to \"move to the target point\" will block the caller for a few seconds, and no other callbacks can run.",
+    "The topic is published but no one subscribes: the data is lost (go to `ros2 topic info` to see the number of subscriptions)."
+   ],
+   "quiz": [
+    "\"Let the robot arm walk to point A in 3 seconds, and you can check the progress and cancel it during the process.\" What kind of communication should be used?",
+    "<b>Action</b> - requires feedback and cancellation."
+   ],
+   "app": "All ROS2 subsequent chapters; the node design of <b>Smart Robot Cart</b> is directly divided into these four categories."
+  },
+  {
+   "no": "02",
+   "slug": "workspace-colcon",
+   "t": "Installation and workspace: colcon and package structure",
+   "h2": "Why do you need to build again after changing the code?",
+   "hook": "The code of ROS2 is not a file, but a \"package\". The workspace compiles all packages together, using colcon build, and then using source to make the terminal aware of them.",
+   "q": "After changing the source code, why do we still need build and source?",
+   "why": "Click \"Next\" to see the workspace structure and the role of the build/install directory.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Forgetting source is the most common \"package not found\" problem for novices",
+    "nodes": [
+     {
+      "n": "src/",
+      "d": "put your bag"
+     },
+     {
+      "n": "colcon build",
+      "d": "Compile to build/"
+     },
+     {
+      "n": "install/",
+      "d": "Executable+setup"
+     },
+     {
+      "n": "source",
+      "d": "Join the environment"
+     },
+     {
+      "n": "ros2 run",
+      "d": "Running node"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Each package under src/ has its own package.xml and CMakeLists.txt (or setup.py)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② colcon build compiles each package and puts the results into install/"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ There is an environment script in install/setup.bash that lists all packages and executable files"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ When opening a new terminal, you need to source it, or write it into ~/.bashrc to make it take effect automatically."
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ ros2 run package name executable name / ros2 launch package name xxx.launch.py"
+     }
+    ]
+   },
+   "idea": "Workspace <code>src/</code> puts the source code; <code>colcon build</code> compiles to <code>install/</code>; <code>source install/setup.bash</code> adds the package path to the environment. The ID of the package is <code>package.xml</code> (name, dependencies) + build file (<code>CMakeLists.txt</code> for C++, <code>setup.py</code> for Python). For Python packages, remember to <code>chmod +x</code> and declare entry points (entry_points).",
+   "steps": [
+    "<code>mkdir -p ws/src && cd ws</code>",
+    "<code>ros2 pkg create my_pkg --build-type ament_cmake --dependencies rclcpp</code>",
+    "After writing the node <code>colcon build --packages-select my_pkg</code>",
+    "<code>source install/setup.bash</code> and then <code>ros2 run my_pkg node</code>"
+   ],
+   "pit": [
+    "Running without source: prompt \"package not found\".",
+    "The package name and the executable name are confused: the format of run is \"package executable\", not the file name."
+   ],
+   "quiz": [
+    "Why do I need to source install/setup.bash for every new terminal?",
+    "The environment variable (AMENT_PREFIX_PATH) is inherited on a per-terminal basis, and the packages in your workspace cannot be found without source."
+   ],
+   "app": "<b>ROS2</b> Each subsequent chapter will write nodes in this workspace; the function package of <b>Robotic Arm Car</b> is also organized in this way."
+  },
+  {
+   "no": "03",
+   "slug": "nodes-lifecycle",
+   "t": "Nodes and life cycle",
+   "h2": "Get ready first, then start working",
+   "hook": "Nodes start running as soon as they are started, which is sometimes unsafe: the sensors are not ready yet, and the map is not loaded yet. Lifecycle nodes allow you to explicitly manage the states of \"Not configured → Configured → Running → Stopped\".",
+   "q": "Why do you need a lifecycle state machine?",
+   "why": "Click \"Next\" to see the state transitions and what to do in each state.",
+   "fig": {
+    "k": "steps",
+    "hint": "Only the active state processes data; exceptions stop in inactive",
+    "steps": [
+     {
+      "t": "① Node creation: Unconfigured (not configured)",
+      "d": {
+       "state": "Unconfigured",
+       "Can be done": "on_configure"
+      },
+      "hi": [
+       "state"
+      ]
+     },
+     {
+      "t": "② configure: allocate resources, read parameters, and create publishers",
+      "d": {
+       "state": "Inactive",
+       "illustrate": "Ready but not processing data"
+      },
+      "hi": [
+       "state"
+      ]
+     },
+     {
+      "t": "③ activate: Start subscription/timer work",
+      "d": {
+       "state": "Active",
+       "illustrate": "Work normally"
+      },
+      "hi": [
+       "illustrate"
+      ]
+     },
+     {
+      "t": "④ deactivate: stop processing and retain resources",
+      "d": {
+       "state": "Inactive",
+       "illustrate": "Can be activated again"
+      },
+      "hi": [
+       "illustrate"
+      ]
+     },
+     {
+      "t": "⑤ cleanup/shutdown: release resources and exit",
+      "d": {
+       "state": "Unconfigured / Final",
+       "illustrate": "Can be restarted"
+      },
+      "hi": [
+       "illustrate"
+      ]
+     }
+    ]
+   },
+   "idea": "The lifecycle node (<code>rclcpp_lifecycle</code>) has four main states: <b>Unconfigured / Inactive / Active / Final</b>, driven by the <code>on_configure/on_activate/on_deactivate/on_cleanup</code> callback. The advantage is: multiple nodes can be started in the agreed order (maps such as navigation are ready, parameters such as motors are loaded); when an error occurs, it can be \"partially stopped\" without killing the process. Ordinary nodes use <code>spin()</code> to keep running callbacks.",
+   "steps": [
+    "Clarify \"what must be prepared before starting\" → put in on_configure",
+    "Only open timer/subscription in on_activate",
+    "Use <code>ros2 lifecycle set /node activate</code> to manually verify the state transfer"
+   ],
+   "pit": [
+    "Forgot spin: the node creates a callback but never executes it (it looks like it didn't receive the data).",
+    "Do time-consuming initialization in the constructor: the node startup is stuck and other nodes cannot wait for it."
+   ],
+   "quiz": [
+    "Why must spin (or spin_some) be called in ordinary nodes?",
+    "Callbacks are event-driven. Events will not be distributed without spin, and timers and subscription callbacks will never run."
+   ],
+   "app": "The startup sequence control of <b>Intelligent Robotic Arm Car</b> and the power-on self-test process of <b>Humanoid</b>."
+  },
+  {
+   "no": "04",
+   "slug": "topics-qos",
+   "t": "Topics and Messages: Publish/Subscribe",
+   "h2": "How to choose QoS for high-frequency data streams",
+   "hook": "Radar 10Hz, camera 30Hz, motor status 1kHz – different frequency data streams require different transmission guarantees. QoS is the agreement of \"reliability, historical depth, and time limit.\"",
+   "q": "Why can’t I receive data if QoS does not match?",
+   "why": "Click \"Next\" to see the common pitfalls of publisher and subscriber QoS combinations.",
+   "fig": {
+    "k": "steps",
+    "hint": "SensorDataQoS (BestEffort + Depth 5) commonly used in sensor categories",
+    "steps": [
+     {
+      "t": "① Define message: msg/Imu.msg → float32 ax, ay, az",
+      "d": {
+       "Field": "3 float32",
+       "generate": "Automatically generate C++/Python types"
+      },
+      "hi": [
+       "Field"
+      ]
+     },
+     {
+      "t": "② Publisher: create_publisher<Imu>(\"/imu\", 10)",
+      "d": {
+       "depth": 10,
+       "meaning": "queue length",
+       "QoS": "Default Reliable"
+      },
+      "hi": [
+       "depth"
+      ]
+     },
+     {
+      "t": "③ Subscriber: create_subscription<Imu>(\"/imu\", 10, cb)",
+      "d": {
+       "callback": "Enter once for every entry",
+       "queue": "10",
+       "match": "QoS needs to be compatible"
+      },
+      "hi": [
+       "match"
+      ]
+     },
+     {
+      "t": "④ Incompatible example: pub Reliable + sub BestEffort",
+      "d": {
+       "result": "Can't connect/can't receive",
+       "reason": "QoS incompatible"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ Bandwidth estimation: point cloud 300,000 points × 12B × 10Hz ≈ 36MB/s",
+      "d": {
+       "300,000 points": "About 3.6MB/frame",
+       "10Hz": "36MB/s",
+       "suggestion": "Downsampling/transmit only key fields"
+      },
+      "hi": [
+       "suggestion"
+      ]
+     }
+    ]
+   },
+   "idea": "Publish/subscribe is asynchronous many-to-many; message types are defined with <code>.msg</code> and code is generated by the system. QoS key items: <b>Reliability</b> (Reliable guaranteed arrival/BestEffort best effort), <b>Durability</b> (whether to reissue history to \"subscribers who joined later\"), <b>History/Depth</b> (how long the queue is), <b>Deadline/Liveliness</b>. BestEffort is commonly used for sensor flow (frame drops are acceptable); Reliable is used for control instructions. Bandwidth must be calculated in advance: point clouds/images are most likely to burst.",
+   "fml": [
+    "Message: float32 ax / ay / az → generate xxx::msg::Imu bandwidth ≈ single frame bytes × frequency",
+    "DDS compatibility rules: The QoS of pub and sub must be compatible, otherwise the connection will not be established"
+   ],
+   "steps": [
+    "Build msg file, colcon build generation type",
+    "Publisher/subscriber uses the same QoS configuration (sensor uses SensorDataQoS)",
+    "ros2 topic hz / echo verification frequency and content",
+    "Calculate bandwidth, downsample/increase depth if necessary"
+   ],
+   "pit": [
+    "Pub/sub QoS is inconsistent: completely unable to receive and no error reported (the most difficult to check).",
+    "Big news is not downsampled: the network and CPU are full, and the latency of other nodes increases."
+   ],
+   "quiz": [
+    "Why is the topic of radar point cloud often referred to as BestEffort?",
+    "Sensor data is \"old and useless\" and allows frame drops; BestEffort eliminates retransmissions, has smaller delays and more stable bandwidth."
+   ],
+   "app": "Point cloud/image transmission of <b>Perceptual Navigation</b>, status reporting of <b>Motor Drive Control</b>, and release of inference results of <b>Device-side Deployment</b>."
+  },
+  {
+   "no": "05",
+   "slug": "services-actions",
+   "t": "services and actions",
+   "h2": "Ask for short tasks, long tasks will bring progress",
+   "hook": "\"Check the battery level\" is a millisecond-level question and answer; \"walk over\" will take several seconds and still fail. ROS2 turns the latter into an action: with goals, feedback, results, and cancellation.",
+   "q": "Why can’t long tasks use services?",
+   "why": "Click \"Next\" to see the life cycle and feedback mechanism of the action.",
+   "fig": {
+    "k": "steps",
+    "hint": "Action = Goal + Feedback + Result; the service blocks the caller",
+    "steps": [
+     {
+      "t": "① The client sends goal: move to (2.0, 1.0)",
+      "d": {
+       "goal": "target pose",
+       "state": "Accepted",
+       "time consuming": "Estimated 3s"
+      },
+      "hi": [
+       "goal"
+      ]
+     },
+     {
+      "t": "② The server continues to send feedback: 1.2m left",
+      "d": {
+       "feedback": "progress/distance remaining",
+       "frequency": "10Hz"
+      },
+      "hi": [
+       "feedback"
+      ]
+     },
+     {
+      "t": "③ The client can cancel at any time: cancel the task",
+      "d": {
+       "action": "cancel",
+       "result": "Server safely stopped"
+      },
+      "hi": [
+       "action"
+      ]
+     },
+     {
+      "t": "④ Complete: send result = SUCCEEDED",
+      "d": {
+       "result": "success/failure code",
+       "time consuming": "3.1s"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ What will happen if a service is used to do a long task: the caller is blocked until timeout",
+      "d": {
+       "Phenomenon": "callback not executed",
+       "risk": "watchdog timeout"
+      },
+      "hi": [
+       "Phenomenon"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Service</b>: A pair of request/response, the caller <b>wait</b> for the result, suitable for short operations (query, switch mode). <b>Action</b>: goal→feedback→result three-stage, supports cancellation, the server uses callback processing, and the caller uses <code>send_goal_async</code> without blocking. Actions should be used for navigation, robot arm movement, and grabbing; once you find that \"service calls take more than a few hundred milliseconds\", you should change actions.",
+   "steps": [
+    "Short operations write services, long operations write actions",
+    "The action server implements three callbacks: handle_goal / handle_cancel / execute",
+    "The action client uses an asynchronous API to update the progress with feedback callbacks.",
+    "Design cancellation and timeout for actions"
+   ],
+   "pit": [
+    "Doing time-consuming calculations in service callbacks: the entire node is stuck (the server cannot process concurrently).",
+    "Forget to handle cancellation: the task cannot be stopped midway, which is a security risk."
+   ],
+   "quiz": [
+    "\"Take a photo\" should I use services or actions? What about \"move to the target point\"?",
+    "Use <b>Service</b> for taking photos (short), and use <b>Action</b> for moving (long, requires feedback, can be canceled)."
+   ],
+   "app": "NavigateToPose of <b>Navigation</b>, grabbing action of <b>Robot Drive and Control</b>, and task flow of <b>Robotic Arm Car</b>."
+  },
+  {
+   "no": "06",
+   "slug": "params-launch",
+   "t": "Parameters and launch: startup and configuration",
+   "h2": "Start ten nodes with one click and change parameters",
+   "hook": "During debugging, four or five nodes must be turned on for radar, sensing, planning, and control at the same time. It is too tiring to turn them on manually. The parameters are hard-coded in the code and must be reprogrammed once changed. launch and parameters solve these two things.",
+   "q": "How to write launch file and how to pass parameters",
+   "why": "Click \"Next\" to see launch start multiple nodes and pass in YAML parameters.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Parameters must be declared before they can be used; they can be overridden in launch",
+    "nodes": [
+     {
+      "n": "launch.py",
+      "d": "Declare node list"
+     },
+     {
+      "n": "Parameter YAML",
+      "d": "Each group of parameter values"
+     },
+     {
+      "n": "Node A",
+      "d": "Perception"
+     },
+     {
+      "n": "Node B",
+      "d": "planning"
+     },
+     {
+      "n": "Node C",
+      "d": "control"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       1
+      ],
+      "msg": "① Write parameters by node group in YAML: controller: {kp: 1.2, ki: 0.05}"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "② In launch: Node(package=..., executable=..., parameters=[yaml])"
+     },
+     {
+      "hi": [
+       2,
+       4
+      ],
+      "msg": "③ ros2 launch my_pkg bringup.launch.py ​​to start multiple nodes at one time"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "④ Change parameters during runtime: ros2 param set /controller kp 1.6 (hot adjustment PID)"
+     }
+    ]
+   },
+   "idea": "<b>Parameter</b> is the configuration item of the node: <code>declare_parameter</code> should be declared and given a default value in the code, and then <code>get_parameter</code> should be read; it is covered by YAML at startup and can be changed by <code>ros2 param set</code> during runtime (it is especially convenient to adjust PID gain). <b>launch</b> is a Python script that declares nodes, parameters, namespaces, and remapping relationships, and launches the entire system at once. Use <code>ros2 topic list</code>, <code>ros2 node list</code>, and <code>ros2 param dump</code> for troubleshooting.",
+   "steps": [
+    "In the node, declare_parameter first and then get_parameter",
+    "Write default values ​​into parameter YAML",
+    "Use Node(...) combination in launch and add namespace if necessary",
+    "Use ros2 param set hot modification when adjusting parameters"
+   ],
+   "pit": [
+    "Get directly without declaration: throw exception (ParameterNotDeclared).",
+    "The YAML level and namespace are written incorrectly: the parameters are not effective (check with ros2 param dump)."
+   ],
+   "quiz": [
+    "Why is it recommended to use parameters instead of modifying the code when adjusting PID?",
+    "Parameters can be used to take effect immediately at runtime using <code>ros2 param set</code>. Parameter adjustment is fast and can be read back for confirmation."
+   ],
+   "app": "The bringup of <b>robot car</b>, the Nav2 parameter file of <b>navigation</b>, and the startup arrangement of <b>humanoid</b>."
+  },
+  {
+   "no": "07",
+   "slug": "tf2",
+   "t": "tf2: coordinate system tree",
+   "h2": "How to align the world seen by radar and the world on the map?",
+   "hook": "The laser point is in the \"radar coordinate system\", the obstacle is in the map \"world coordinate system\", and the camera is in its own coordinate system. tf2 maintains a coordinate system tree and changes points from any system to any system at any time.",
+   "q": "What does a TF tree look like and how to check it?",
+   "why": "Click \"Next\" to see the TF tree of a car with radar and camera, as well as two methods of query transformation.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Each child coordinate system is connected to only one parent node; query using lookup_transform",
+    "nodes": [
+     {
+      "n": "map",
+      "d": "World Department"
+     },
+     {
+      "n": "odom",
+      "d": "Odometer system"
+     },
+     {
+      "n": "base_link",
+      "d": "car system"
+     },
+     {
+      "n": "lidar_link",
+      "d": "Radar system"
+     },
+     {
+      "n": "camera_link",
+      "d": "camera department"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① map → odom → base_link: positioning and odometry are given, changing over time"
+     },
+     {
+      "hi": [
+       2,
+       3
+      ],
+      "msg": "② base_link → lidar_link: static external parameters, unchanged after one calibration (static_transform)"
+     },
+     {
+      "hi": [
+       2,
+       4
+      ],
+      "msg": "③ base_link → camera_link: external parameters obtained by hand-eye calibration"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "④ Query: tf2.lookup_transform(target, source, time) to get the transformation"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "⑤ Timestamps must be aligned: Checking transformations that are too early/too late will time out and fail."
+     }
+    ]
+   },
+   "idea": "tf2 maintains a directed tree: one parent node for each coordinate system; <b>static transformation</b> (sensor external parameters) uses <code>static_transform_publisher</code>, and <b>dynamic transformation</b> (odom→base) is published by the positioning/odometer node. Use <code>lookup_transform</code> to query (use <code>Buffer</code> + <code>TransformListener</code> in the callback), and use <code>tf2_geometry_msgs::doTransform</code> to transform the point. Common errors: inconsistent naming, timestamp timeout (time synchronization problem), two parent nodes in the tree (not allowed).",
+   "fml": [
+    "Transformation = rotation R + translation t: p_target = R·p_source + t (homogeneous matrix form is the same as the foundation of robotics)",
+    "Time: lookup_transform(target, source, time); use tf_static for static"
+   ],
+   "steps": [
+    "Determine the coordinate system tree: who is the root and who is the child",
+    "Use static_transform_publisher to publish static external parameters in one go",
+    "Dynamically use nodes to publish by timestamp",
+    "Use <code>ros2 run tf2_tools view_frames</code> and <code>tf2_echo</code> to check"
+   ],
+   "pit": [
+    "Coordinate system naming error (lidar vs lidar_link): no transformation found.",
+    "Only send the dynamic transformation once: it will time out and expire after a while, so you must continue to publish it."
+   ],
+   "quiz": [
+    "What transformations are needed to transform radar points into map coordinate systems?",
+    "Composite transformation of <code>map → odom → base_link → lidar_link</code> (tf2 will automatically multiply)."
+   ],
+   "app": "Point cloud alignment and SLAM for <b>perceptual navigation</b>, hand-eye calibration of <b>computer vision</b>, and grasping pose conversion of <b>robot car</b>."
+  },
+  {
+   "no": "08",
+   "slug": "urdf-rviz",
+   "t": "Robot description: URDF/Xacro and RViz",
+   "h2": "Describe a robot in words",
+   "hook": "URDF uses a set of links and joints to describe shapes and joints; Xacro is a version with macros (parametric, reusable). RViz displays it and can overlay TF and point clouds.",
+   "q": "What do link and joint describe respectively?",
+   "why": "Click \"Next\" to see the structure and display effect of a two-wheeled car URDF.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Joints have types: fixed / revolute / continuous / prismatic",
+    "nodes": [
+     {
+      "n": "base_link",
+      "d": "car body"
+     },
+     {
+      "n": "left_wheel",
+      "d": "revolute"
+     },
+     {
+      "n": "right_wheel",
+      "d": "revolute"
+     },
+     {
+      "n": "lidar",
+      "d": "fixed"
+     },
+     {
+      "n": "camera",
+      "d": "fixed"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1,
+       2
+      ],
+      "msg": "① base_link is the root; the left and right wheels are hung with revolute joints (you need to write origin and axis)"
+     },
+     {
+      "hi": [
+       3,
+       4
+      ],
+      "msg": "② The sensor uses fixed joints, and the external parameters are written in origin (corresponding to tf static transformation)"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "③ For each link, write visual (appearance), collision (collision), and inertial (mass inertia)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "④ Xacro uses <xacro:property> and <xacro:macro> to parameterize: change the wheelbase in only one place"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "⑤ RViz Riga RobotModel + TF + LaserScan, check whether the model and point cloud are aligned"
+     }
+    ]
+   },
+   "idea": "URDF is a link (rigid body: visual/collision/inertial) + joint (joint: type, parent-child, origin, axis). <b>The type of joint</b> determines the degree of freedom: fixed to connect the sensor, revolute to limited rotation (robot joint), continuous to infinite rotation (wheel), prismatic to translate. Xacro provides macros and parameters to avoid copy-pasting. RViz is not a simulator, but a visualization: it displays status, TF, point clouds, and paths, and can be used with real machines or simulations.",
+   "steps": [
+    "First draw the link-joint tree and mark the dimensions and joint axes.",
+    "Write xacro and use property to parameterize dimensions",
+    "Check whether RobotModel + TF is reasonable in RViz",
+    "Add joint state publishing (joint_state_publisher) to make the wheels move"
+   ],
+   "pit": [
+    "The rpy/xyz of origin is written incorrectly: the model is misaligned, and the wheels are vertical or crooked.",
+    "Inertial parameters are filled in randomly: the physical performance is incorrect during simulation (mass/inertia must be realistically estimated)."
+   ],
+   "quiz": [
+    "Which joint type should be used for wheels? What about sensors?",
+    "The wheel uses <b>continuous</b> (can rotate infinitely); the sensor uses <b>fixed</b> (fixed external parameters)."
+   ],
+   "app": "<b>Gazebo</b> simulation, <b>Navigation</b> robot model, <b>Robotic arm car</b> complete vehicle description."
+  },
+  {
+   "no": "09",
+   "slug": "gazebo",
+   "t": "Getting Started with Gazebo Simulation",
+   "h2": "Even without a real car, you can adjust the navigation",
+   "hook": "Gazebo provides physics engine and sensor simulation. Put the URDF in, add a differential drive plug-in and a laser plug-in, and you can see the \"virtual car\" running in RViz.",
+   "q": "How does the sensor data in the simulation come from?",
+   "why": "Click \"Next\" to see Gazebo's plug-in mechanism and closed loop.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Simulate first and then drive the actual vehicle: algorithm problems are solved in simulation, and the actual vehicle only cares about the hardware",
+    "nodes": [
+     {
+      "n": "Gazebo world",
+      "d": "Physics+Sensor Plugin"
+     },
+     {
+      "n": "differential drive",
+      "d": "Subscribe cmd_vel"
+     },
+     {
+      "n": "Laser plug-in",
+      "d": "Send /scan"
+     },
+     {
+      "n": "RViz",
+      "d": "Visualization"
+     },
+     {
+      "n": "your node",
+      "d": "Mapping/Navigation"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① World file (.world) + robot (URDF/xacro) are loaded together"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Subscribe to /cmd_vel for the differential speed plug-in, calculate the wheel speed according to the wheel base/wheel diameter and integrate the posture"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ The laser plug-in generates /scan based on ray intersection (can be configured with noise)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Your mapping/navigation nodes use the same code as the real car (the topic interface is consistent)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "⑤ View the results with RViz; use ros2 bag to record data for playback and debugging"
+     }
+    ]
+   },
+   "idea": "Gazebo is a physical simulation: <code>libgazebo_ros_diff_drive</code> (differential speed), <code>ray</code>/<code>camera</code> sensor plug-in turns virtual sensors into ROS2 topics. Key habits: <b>Adjust the parameters in the simulation and then get on the real car</b>; use <code>ros2 bag record/play</code> to record data and play it back repeatedly. Note that the simulation time is different from the wall clock time (<code>use_sim_time</code> must be set to true). If the real-time factor is low, the calculation cannot be performed.",
+   "steps": [
+    "Write launch to start gazebo + spawn robot + sensor plug-in",
+    "Use teleop_twist_keyboard keyboard control validation",
+    "Point the same set of navigation code to the simulation run",
+    "Record bag, playback and adjust parameters offline"
+   ],
+   "pit": [
+    "Forgot use_sim_time: the timestamps do not match, and all TF queries time out.",
+    "No noise in the simulation is too ideal: the real car will crash when it is put on, and sensor noise and delay must be added."
+   ],
+   "quiz": [
+    "How can the same navigation code run simulation and real cars at the same time?",
+    "They provide data through the same <b>topic interface</b> (/scan, /cmd_vel, /odom, TF) - just change the data source."
+   ],
+   "app": "Mapping/navigation verification of <b>intelligent perception and navigation control</b>, parallel simulation of <b>reinforcement learning</b>, and <b>robot car</b> simulation first and then actual vehicle."
+  },
+  {
+   "no": "10",
+   "slug": "nav2-overview",
+   "t": "Navigation interface and Nav2 overview",
+   "h2": "Give a target point and leave the rest to the navigation stack",
+   "hook": "Nav2 packages \"mapping, positioning, global planning, local control, and recovery behavior\" into a set of nodes, and only exposes one action interface: NavigateToPose.",
+   "q": "What are the nodes inside Nav2 and what do they manage?",
+   "why": "Click \"Next\" to see which modules handle a navigation request.",
+   "fig": {
+    "k": "blocks",
+    "hint": "An external action: NavigateToPose",
+    "nodes": [
+     {
+      "n": "map_server",
+      "d": "map"
+     },
+     {
+      "n": "AMCL",
+      "d": "position"
+     },
+     {
+      "n": "planner",
+      "d": "global path"
+     },
+     {
+      "n": "controller",
+      "d": "local control"
+     },
+     {
+      "n": "behavior",
+      "d": "reinstate behavior"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① map_server publishes static maps (/map topic)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② AMCL uses laser + odometry to estimate pose (give initial pose in RViz)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Planner (A*/Smac) plans the global path on the cost map"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Controller (DWB/MPPI) traces the path and outputs /cmd_vel"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ If stuck/blocked, recovery behavior will be triggered: clear the cost map, rotate in place, and return."
+     }
+    ]
+   },
+   "idea": "The core of Nav2 is \"cost map + behavior tree\": the cost map is superimposed by the static layer/obstacle layer/expansion layer; the behavior tree (BT) orchestration process (planning → tracking → recovery on failure). The external interface is an action (target pose → result). Before using Nav2, you need to confirm three things: <b>map, positioning (AMCL initial pose), and complete TF tree</b>.",
+   "steps": [
+    "First run through map_server + AMCL (RViz gives initial pose)",
+    "Restart planner/controller and BT navigator",
+    "Use RViz’s Nav2 Goal to send target points",
+    "If it fails, look at the behavior tree and logs. Don’t change the parameters randomly."
+   ],
+   "pit": [
+    "Forgot to set the initial pose: AMCL particles spread out and the navigation wanders around.",
+    "The map does not match the scene (the furniture has been moved): the global path hits it and the map is reconstructed first."
+   ],
+   "quiz": [
+    "What is the form of the interface that Nav2 exposes to the outside world?",
+    "Action interface: <b>NavigateToPose</b> (goal is the target pose, with feedback and results)."
+   ],
+   "app": "Chapters of <b>Perceptual Navigation</b> (cost map, planning, parameter adjustment), navigation tasks of <b>Robotic Arm Car</b>, and target point generation of <b>VLN</b>."
+  },
+  {
+   "no": "11",
+   "slug": "write-nodes",
+   "t": "Write nodes using rclcpp / rclpy",
+   "h2": "C++ and Python each write a publisher",
+   "hook": "Algorithms are often written in Python, controls are often written in C++, and they communicate through topics. This lecture goes over the node skeletons of both languages.",
+   "q": "What are the minimum number of lines required to write a node?",
+   "why": "Click \"Next\" to see the minimal skeleton and evidence of interoperability between C++ and Python nodes.",
+   "fig": {
+    "k": "blocks",
+    "hint": "C++ and Python nodes can pub/sub each other (the message type is the same)",
+    "nodes": [
+     {
+      "n": "rclcpp node",
+      "d": "C++ publisher"
+     },
+     {
+      "n": "Topic/detect",
+      "d": "msg same"
+     },
+     {
+      "n": "rclpy node",
+      "d": "Python Subscriber"
+     },
+     {
+      "n": "deal with",
+      "d": "Calculate in callback"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① C++: Node subclass + create_publisher<Msg>(\"/detect\", 10) + timer publish"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Python: rclpy.init → inherit Node → create_subscription(\"/detect\", Msg, cb)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "③ As long as the message type is consistent with the topic name, it can be communicated across languages."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Don’t do time-consuming operations in callbacks: throw them to queues/threads/services"
+     }
+    ]
+   },
+   "idea": "Node = a class (or a script) that inherits <code>Node</code>, creates a publisher/subscriber/timer/service in it, and then <code>spin</code>. <b>rclcpp</b> uses <code>std::shared_ptr</code> to manage nodes and callbacks must be tied to <code>this</code>; <b>rclpy</b> is shorter but pay attention to GIL and <code>rclpy.spin</code>. In CMake, there are <code>find_package(rclcpp)</code> and <code>ament_target_dependencies</code>, and the Python package declares <code>console_scripts</code> in <code>setup.py</code>.",
+   "steps": [
+    "First write the minimum node of \"timer sends one message every 1 second\"",
+    "Add subscription and processing",
+    "Verify cross-language communication with ros2 topic echo",
+    "Put message types into independent msg package sharing"
+   ],
+   "pit": [
+    "CMake forgot to add dependencies or forgot to install: it was compiled but ros2 run could not find the executable.",
+    "The Python script does not add a shebang or does not have chmod +x: entry_point cannot locate the script."
+   ],
+   "quiz": [
+    "Can a C++ node and a Python node communicate directly through topics?",
+    "Yes - as long as <b>the message type is the same and the topic name is the same</b> (DDS does not care who wrote it)."
+   ],
+   "app": "Send the Python visual inspection results to the C++ controller; divide the perception and execution of the <b>robot car</b>."
+  },
+  {
+   "no": "12",
+   "slug": "ros2-bringup",
+   "t": "Comprehensive: A running car node package",
+   "h2": "String URDF, simulation, topic, and parameters into a package",
+   "hook": "Finally, put it all together: one package provides URDF, one launch for simulation and navigation, and parameter YAML unified configuration to achieve \"one command to start the entire system.\"",
+   "q": "What should a reproducible startup package contain?",
+   "why": "Click \"Next\" to see the package structure and startup sequence.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Decomposed clearly: description (URDF)/simulation/navigation/parameters/launch",
+    "nodes": [
+     {
+      "n": "robot_desc",
+      "d": "xacro model"
+     },
+     {
+      "n": "bringup",
+      "d": "launch orchestration"
+     },
+     {
+      "n": "nav2_bringup",
+      "d": "Navigation stack"
+     },
+     {
+      "n": "params",
+      "d": "yaml configuration"
+     },
+     {
+      "n": "rviz",
+      "d": "Visual configuration"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Model package: URDF/Xacro + mesh, which can be displayed correctly by RViz"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "② The RViz configuration file is bound to launch, so others can see what they need to see when they open it."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Parameter YAML centralized management: navigation, control, and sensor parameters"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "④ launch layering: the bottom layer copies nav2_bringup, and then superimposes its own nodes"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "⑤ One command ros2 launch my_bot bringup.launch.py ​​starts all"
+     }
+    ]
+   },
+   "idea": "Reproducible startup package = <b>Description + Configuration + Orchestration + Visualization</b> Four-piece set, plus a clear README. The value of \"one-click startup\" is that others can reproduce your experiments; during debugging, you can use parameters to overwrite a single test of a certain module. After this step is completed, the simulation environment will be equivalent to a real car (replacing it with a real machine only requires replacing the underlying drivers and sensors).",
+   "steps": [
+    "Unpacking: description / bringup / nav respective responsibilities",
+    "Move frequency, gain, and threshold into YAML",
+    "Explicitly declare the startup sequence and dependencies in launch",
+    "Writing a README: How to run a command and what to look for"
+   ],
+   "pit": [
+    "All nodes are packed into one launch and are hard dependent on each other: if one fails, all will fail.",
+    "Parameters are scattered in the code with multiple YAML: you have to find them everywhere to adjust the parameters."
+   ],
+   "quiz": [
+    "Why put parameters in YAML instead of in code?",
+    "You can switch scenes/models without changing the code, which also facilitates version management and comparison experiments."
+   ],
+   "app": "The software stack for delivering <b>Robotic Arm Car</b>; the system orchestration for <b>Humanoid</b> is the same."
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 微调与提示工程 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 微调与提示工程 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 7 章 / 共 12 章</div>
+    <h1>微调与提示工程</h1>
+    <p class="sub">大多数任务先试提示（写清角色/任务/示例/格式）；提示不行再微调（SFT/LoRA）。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>LoRA 为什么省显存</h2>
+    <p>点「下一步」看提示结构、微调选择与 LoRA 原理。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="微调与提示工程"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>改提示，还是改权重</h2>
+    <p>提示工程用结构化的提示（角色、任务、约束、示例、输出格式）拿到稳定输出；<b>微调</b>改变模型权重适配领域与格式；<b>LoRA</b> 冻结原权重，只训练低秩增量矩阵（参数降到 1~5%）。判断标准：要稳定输出格式/风格 → 提示或少样本；要注入新知识/事实 → RAG；要改变能力/行为 → 微调。</p>
+    <div class="fml">提示："系统:… 用户:… 输出: JSON schema …"        微调：L(θ) 在领域数据上继续最小化 CE<i>LoRA：W' = W + (α/r)·B·A，A∈R^{r×d}, B∈R^{d×r}</i></div>
+    <ul><li>先用提示 + few-shot 验证可行性</li><li>确认输出格式（JSON schema/枚举）</li><li>不行再 SFT/LoRA 微调</li><li>记录实验对比（准确率/稳定性）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>提示里要求输出 JSON 却不校验：模型偶尔会输出非法格式。</li><li>微调用太小的数据：过拟合，还不如提示。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>「让模型输出稳定的 JSON 格式」优先用什么手段？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">提示里给 JSON schema + 少样本示例（必要时加输出校验/重试）；不够再微调。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>桌面机器人</b> 的对话与工具调用、<b>NLP</b> 的服务端、<b>VLA</b> 的指令微调。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-pretrain-llm.html">← 上一讲 · 预训练与大语言模型</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="08-rag.html">下一讲 · 检索增强（RAG） →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "LoRA：冻结原权重，只训低秩矩阵 A、B", "steps": [{"t": "① 提示四要素：角色/任务/输入/输出格式", "d": {"角色": "你是…", "任务": "请判断…", "格式": "返回 JSON"}, "hi": ["格式"]}, {"t": "② 少样本：给 2~3 个例子（few-shot）", "d": {"效果": "格式稳定", "代价": "占上下文"}, "hi": ["效果"]}, {"t": "③ 微调：SFT 用领域数据继续训", "d": {"需要": "几百~几千条", "收益": "风格/格式/领域"}, "hi": ["需要"]}, {"t": "④ LoRA：冻结 W，训 A·B（低秩）", "d": {"参数": "1~5%", "显存": "大减"}, "hi": ["参数"]}, {"t": "⑤ 什么时候不用微调：知识更新/事实问答 → 用 RAG", "d": {"判断": "改说法用提示，改知识用检索"}, "hi": ["判断"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Fine-tuning and hinting projects · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 7 of 12</div>
+    <h1>Fine-tuning and hinting projects</h1>
+    <p class="sub">For most tasks, try the prompts first (write down the role/task/example/format); if the prompts don't work, then fine-tune (SFT/LoRA).</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why does LoRA save video memory?</h2>
+    <p>Click "Next" to see the prompt structure, fine-tuning options and LoRA principles.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Fine-tuning and hinting projects"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Change the prompt or the weight?</h2>
+    <p>The prompt project uses structured prompts (roles, tasks, constraints, examples, output formats) to obtain stable output; <b>fine-tuning</b> changes the model weight adaptation field and format; <b>LoRA</b> freezes the original weights and only trains low-rank incremental matrices (parameters are reduced to 1~5%). Judgment criteria: To stabilize the output format/style → hints or few samples; to inject new knowledge/facts → RAG; to change abilities/behavior → fine-tuning.</p>
+    <div class="fml">Hint: "System:... User:... Output: JSON schema..." Fine-tuning: L(θ) continues to minimize CE on domain data<i>LoRA：W' = W + (α/r)·B·A，A∈R^{r×d}, B∈R^{d×r}</i></div>
+    <ul><li>First use tips + few-shot to verify feasibility</li><li>Confirm output format (JSON schema/enumeration)</li><li>No more SFT/LoRA fine-tuning</li><li>Record experimental comparison (accuracy/stability)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The prompt requires JSON output but does not verify it: the model occasionally outputs illegal formats.</li><li>Using too small data for fine-tuning: overfitting, not as good as a prompt.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What method should be used first to "make the model output stable JSON format"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Provide JSON schema + few sample examples in the prompt (add output verification/retry if necessary); if not enough, fine-tune.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Desktop Robot</b>'s dialogue and tool invocation, <b>NLP</b>'s server, and <b>VLA</b>'s instruction fine-tuning.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-pretrain-llm.html">← Previous · Pre-training and large language models</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="08-rag.html">Next · Retrieval Enhancement (RAG) →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "LoRA: freeze the original weights and only train low-rank matrices A and B", "steps": [{"t": "① Prompt four elements: role/task/input/output format", "d": {"Role": "Who are you…", "Task": "Please judge…", "Format": "Return JSON"}, "hi": ["Format"]}, {"t": "② Few samples: Give 2~3 examples (few-shot)", "d": {"Effect": "Format stable", "cost": "Account for context"}, "hi": ["Effect"]}, {"t": "③ Fine-tuning: SFT uses domain data to continue training", "d": {"need": "Hundreds to thousands", "income": "style/format/domain"}, "hi": ["need"]}, {"t": "④ LoRA: freeze W, train A·B (low rank)", "d": {"parameter": "1~5%", "Video memory": "big reduction"}, "hi": ["parameter"]}, {"t": "⑤ When not to fine-tune: knowledge update/fact question and answer → Use RAG", "d": {"judge": "Use hints to change the sentence, and search to change the knowledge."}, "hi": ["judge"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

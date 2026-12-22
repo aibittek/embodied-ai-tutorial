@@ -1,0 +1,649 @@
+{
+ "course": {
+  "slug": "electronics",
+  "code": "FND-05",
+  "name": "电子技术基础",
+  "dir": "fundamentals",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "05",
+   "slug": "bjt-mos",
+   "t": "Transistor and MOS: Use small current to control large current",
+   "h2": "MOS has three working areas, and only two ends are used for switches.",
+   "hook": "The microcontroller IO can only output a few milliamps, and the motor needs a few amps. The \"switch\" in the middle is a MOS tube: when the gate is given a voltage, the channel is open. Let’s look at its three most critical areas first.",
+   "q": "What is the difference between \"conduction\" and \"amplification\"?",
+   "why": "The figure below shows the drain current of the MOS as a function of the drain-source voltage. Drag <b>Vgs</b> (gate voltage) to see how the curve rises as a whole; drag the probe to see the current operating point. <b>Vth</b> is the opening threshold.",
+   "fig": {
+    "k": "plot",
+    "fx": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))",
+    "xr": [
+     0,
+     10
+    ],
+    "params": [
+     {
+      "k": "vth",
+      "l": "Threshold Vth (V)",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "v": 2
+     },
+     {
+      "k": "k",
+      "l": "Transconductance coefficient k",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "v": 1
+     }
+    ],
+    "probe": {
+     "x": 6
+    },
+    "xlab": "Vds (drain-source voltage V)",
+    "ylab": "Id (drain current A)",
+    "ro": [
+     {
+      "l": "Id",
+      "e": "x<p.vth?0:p.k*((x-p.vth)*(x-p.vth))/(1+0.35*(x-p.vth))",
+      "d": 2,
+      "c": "am"
+     }
+    ],
+    "cap": "Vth=2.0V · k=1.0",
+    "tip": "Drag Vth to 3.5 and watch the starting point of the curve move to the right (more difficult to conduct)"
+   },
+   "idea": "MOS is divided into three regions: <b>cutoff</b> (Vgs is less than the threshold Vth, the channel is not formed, Id≈0, equivalent to disconnection), <b>linear/ohmic region</b> (Vds is small, Id is approximately linear with Vds, equivalent to a small resistance Rds(on)), <b>saturation region</b> (Vds continues to increase and Id changes very little). When doing <b>switching</b>, let it switch between the cut-off and ohmic regions (the on-resistance is very small and generates almost no heat); when doing <b>amplification</b>, make it work in the saturation region. This is why MOS is used for motor drives: when turned on, the Rds(on) is only a few tens of milliohms, and the current of several amps is hardly hot.",
+   "fml": [
+    "Vgs < Vth → cut off (disconnected); Vgs is large enough → turned on (Rds(on) is very small); Id ≈ k(Vgs − Vth)² (saturation zone)",
+    "Vgs gate-source voltage; Vth threshold; Rds(on) on-resistance; P = I²·Rds(on) is conduction loss"
+   ],
+   "steps": [
+    "Make a switch: just make it on (Vgs is much greater than Vth) or off (Vgs=0)",
+    "Calculate heat: P = I² × Rds(on), choose a tube with a smaller Rds(on)",
+    "The gate must be connected with a resistor and provide a charging and discharging path (the driver board will use it in the next chapter)",
+    "Pay attention to the direction of the body diode: reverse connection will always conduct"
+   ],
+   "pit": [
+    "I think the gate current is large: MOS is <b>voltage</b> controlled. The gate draws almost no current, but the gate needs to be \"charged\" so it needs driving capability.",
+    "The conduction voltage drop is calculated as 0: the loss of Rds(on) under large current cannot be ignored and it will generate heat."
+   ],
+   "quiz": [
+    "If a MOS with Rds(on)=20mΩ passes a current of 5A, what is the conduction loss?",
+    "P = I²R = 25 × 0.02 = <b>0.5W</b>。"
+   ],
+   "app": "The three-phase half-bridge of <b>motor drive control</b> and the GPIO driver buzzer/relay of <b>embedded system</b> all use MOS switches."
+  },
+  {
+   "no": "06",
+   "slug": "opamp",
+   "t": "Op Amp: Amplification and Comparison",
+   "h2": "Two resistors determine how much amplification",
+   "hook": "The sensor outputs several millivolts, and the ADC depends on 0~3.3V. Zoom in in the middle. The op amp circuit looks complicated, but using the two rules of \"virtual short and virtual break\", the gain is a ratio.",
+   "q": "Why is the amplification factor determined by only two resistors?",
+   "why": "The gain of an inverting amplifier is <b>−Rf/Rin</b>. The figure below shows the change of the output voltage with the input voltage: the middle section is linear amplification (slope = gain), and the two ends are flattened (saturated) by the power supply voltage. Drag the gain slider to see how the turning point moves.",
+   "fig": {
+    "k": "plot",
+    "fx": "max(-p.vs,min(p.vs,p.g*x))",
+    "xr": [
+     -1,
+     1
+    ],
+    "yr": [
+     -13,
+     13
+    ],
+    "params": [
+     {
+      "k": "g",
+      "l": "Gain Rf/Rin",
+      "min": 2,
+      "max": 50,
+      "step": 1,
+      "v": 10
+     },
+     {
+      "k": "vs",
+      "l": "Power rail (V)",
+      "min": 3,
+      "max": 12,
+      "step": 0.5,
+      "v": 12
+     }
+    ],
+    "probe": {
+     "x": 0.5
+    },
+    "xlab": "Enter Vin(V)",
+    "ylab": "OutputVout(V)",
+    "ro": [
+     {
+      "l": "Vout",
+      "e": "max(-p.vs,min(p.vs,p.g*x))",
+      "c": "am"
+     }
+    ],
+    "cap": "Gain 10× · Power supply ±12V",
+    "tip": "Drag the gain to 50 to see how much the linear area narrows"
+   },
+   "idea": "Two ideal rules: <b>Virtual short</b> - the voltages at the two input terminals of the op amp are almost equal (V+ ≈ V−); <b>Virtual open</b> - the input current is almost 0. For the inverting amplifier, V− is pulled to 0 (virtually short) by negative feedback, so the input current is only Vin/Rin, which all flows through Rf → Vout = −(Rf/Rin)·Vin. The output cannot exceed the power rail, so if the input is too large, it will \"clip\" the distortion. When used as a <b>comparator</b>, negative feedback is not enabled: V+ > V−, the output is high, otherwise the output is low.",
+   "fml": [
+    "Inverting amplification: Vout = −(Rf / Rin) · Vin Non-inverting amplification: 1 + Rf / Rin",
+    "Virtual short: V+≈V−; virtual open: input current ≈0. Output is limited by power rails"
+   ],
+   "steps": [
+    "If you want to amplify: connect negative feedback, the gain is determined by the resistor ratio",
+    "Want to compare: open loop or add positive feedback, see the output level",
+    "Calculate the input range: Maximum output = power rail, beyond which there will be distortion",
+    "Add current limiting/filtering before connecting the output to the ADC"
+   ],
+   "pit": [
+    "Adjust the gain to \"the bigger the better\": the larger the gain, the narrower the linear area, and the higher the input, the higher the gain.",
+    "When powered by a single power supply, it is thought that it can output negative voltage: when it is actually lower than 0V, it is cut to 0."
+   ],
+   "quiz": [
+    "For an inverting amplifier with Rf=100kΩ and Rin=10kΩ, what is Vout when Vin=0.1V?",
+    "Gain −10, Vout = −10×0.1 = <b>−1V</b>."
+   ],
+   "app": "ADC front-end for <b>embedded systems</b>, current sampling op amps for <b>motor drive control</b>, and filter circuits for <b>electronic technology</b>."
+  },
+  {
+   "no": "07",
+   "slug": "logic-gates",
+   "t": "Logic Gates and Boolean Algebra: The World of 0s and 1s",
+   "h2": "The truth table is the \"instruction manual\" for the door",
+   "hook": "Digital circuits don't care about the size of the voltage, only the level. The four gates of AND, OR, NOT, and XOR are the smallest building blocks of all chips, and their behaviors can be summarized in a table.",
+   "q": "Input two digits, four combinations, what are the outputs?",
+   "why": "Click \"Next\" to see how the four sets of inputs flow through AND, OR, NOT, and XOR in sequence, and how the output changes.",
+   "fig": {
+    "k": "steps",
+    "hint": "XOR: The two inputs must be different to be 1 - this is the \"sum\" in the adder",
+    "steps": [
+     {
+      "t": "① Input A=0, B=0",
+      "d": {
+       "A": 0,
+       "B": 0,
+       "AND": 0,
+       "OR": 0,
+       "NOT A": 1,
+       "XOR": 0
+      },
+      "hi": [
+       "AND",
+       "OR",
+       "XOR"
+      ]
+     },
+     {
+      "t": "② Input A=0, B=1",
+      "d": {
+       "A": 0,
+       "B": 1,
+       "AND": 0,
+       "OR": 1,
+       "NOT A": 1,
+       "XOR": 1
+      },
+      "hi": [
+       "OR",
+       "XOR"
+      ]
+     },
+     {
+      "t": "③ Input A=1, B=0",
+      "d": {
+       "A": 1,
+       "B": 0,
+       "AND": 0,
+       "OR": 1,
+       "NOT A": 0,
+       "XOR": 1
+      },
+      "hi": [
+       "NOT A",
+       "XOR"
+      ]
+     },
+     {
+      "t": "④ Input A=1, B=1",
+      "d": {
+       "A": 1,
+       "B": 1,
+       "AND": 1,
+       "OR": 1,
+       "NOT A": 0,
+       "XOR": 0
+      },
+      "hi": [
+       "AND",
+       "XOR"
+      ]
+     },
+     {
+      "t": "⑤ Boolean algebra: Y = A·B + A′·B′ (identical OR) can be simplified to XNOR",
+      "d": {
+       "formula": "A·B + A′·B′",
+       "meaning": "A is the same as B",
+       "Simplify": "Reduce the number of gates"
+      },
+      "hi": [
+       "meaning"
+      ]
+     }
+    ]
+   },
+   "idea": "Four types of gates: <b>AND</b> (all 1s are 1), <b>OR</b> (one 1 is 1), <b>NOT</b> (reverse), <b>XOR</b> (different is 1, which can be represented by \"A·B′ + A′·B\"). Boolean algebra uses <code>+</code> to represent OR, <code>·</code> to represent AND, and <code>′</code> to represent NOT. You can use <b>truth table</b> to exhaustively verify whether any simplification is equivalent. NAND/NOR is a \"universal gate\" - only one type can be used to build all logic, so it is the most commonly used in chips.",
+   "fml": [
+    "AND: Y=A·B    OR: Y=A+B    NOT: Y=A′    XOR: Y=A·B′+A′·B",
+    "Bitwise AND/OR/XOR in C is & | ~ ^, which is the daily means of operating registers in embedded systems."
+   ],
+   "steps": [
+    "List all input combinations (2ⁿ rows) in the true value table",
+    "Write the product terms corresponding to the \"rows with output 1\" and add them (conjunctive normal form)",
+    "Simplify using Boolean algebra or Karnaugh map",
+    "The host computer C code uses bit operations to implement: <code>reg |= (1<<3)</code> set, <code>&=~</code> clear, <code>^=</code> flip"
+   ],
+   "pit": [
+    "Mix logical negation <code>!</code> and bitwise negation <code>~</code>: the former only handles true and false, and the latter bitwise negation.",
+    "The truth table is written with missing rows: 2 inputs must have 4 rows, 3 inputs must have 8 rows."
+   ],
+   "quiz": [
+    "When A=1, B=1, what are XOR and XNOR?",
+    "XOR = <b>0</b> (identical is 0), XNOR = <b>1</b> (identical is 1)."
+   ],
+   "app": "<b>Embedded systems</b> register bit operations (<code>GPIOA->ODR |= 1<<5</code>), PWM polarity for <b>motor drive control</b>, <b>digital circuits</b> subsequent combinational logic."
+  },
+  {
+   "no": "08",
+   "slug": "combinational-logic",
+   "t": "Combinational logic: combine several gates into functions",
+   "h2": "In a circuit without memory, the input is determined and the output is determined.",
+   "hook": "By connecting AND/OR/NOT, you will get a module that can \"select one channel of data\" and \"translate binary into 8 channels\". Combinational logic has no memory: the same input always gives the same output.",
+   "q": "What do multiplexers and decoders do?",
+   "why": "Look at a 2-to-1 multiplexer (MUX): <code>sel</code> decides whether to send D0 or D1 to the output. Click \"Next\" to change sel and watch the output.",
+   "fig": {
+    "k": "steps",
+    "hint": "MUX is \"selection\" and decoder is \"roll call\"",
+    "steps": [
+     {
+      "t": "① 2 select 1 MUX: input D0=1, D1=0, sel=0",
+      "d": {
+       "D0": 1,
+       "D1": 0,
+       "sel": 0,
+       "Output Y": 1
+      },
+      "hi": [
+       "Output Y"
+      ]
+     },
+     {
+      "t": "② Change sel to 1: the output becomes D1",
+      "d": {
+       "sel": 1,
+       "Output Y": 0,
+       "logic": "Y = sel?D1:D0"
+      },
+      "hi": [
+       "sel",
+       "Output Y"
+      ]
+     },
+     {
+      "t": "③ 8 MUX put together = 8-bit data selector (such as register file read port)",
+      "d": {
+       "Data bit width": 8,
+       "control line": "3 Roots Select 8 Sources",
+       "application": "CPU select register"
+      },
+      "hi": [
+       "Data bit width"
+      ]
+     },
+     {
+      "t": "④ 3-8 decoder: input 3-bit binary, only one of the 8 output lines is 1",
+      "d": {
+       "enter": "101",
+       "output": "Root 5 = 1",
+       "effect": "Film selection/gating"
+      },
+      "hi": [
+       "output"
+      ]
+     },
+     {
+      "t": "⑤ Adder: XOR for sum, AND for carry - a 1-bit full adder is a half adder for carry",
+      "d": {
+       "and": "A⊕B",
+       "carry": "A·B",
+       "cascade": "n-bit traveling wave carry"
+      },
+      "hi": [
+       "and",
+       "carry"
+      ]
+     }
+    ]
+   },
+   "idea": "Three common building blocks of combinational logic: <b>MUX</b> (select one from many, use sel to select the data source), <b>decoder</b> (n-bit input selects 1 output, used for chip select/address decoding), <b>adder</b> (XOR gives sum, AND gives carry). Their common feature is that there is no state: it can be realized by writing out the truth table. The \"register selection\" and \"address decoding\" in the chip are all direct applications of them.",
+   "steps": [
+    "Write the function truth table first",
+    "Use MUX to do \"select data based on conditions\" and use the decoder to do \"roll calling by number\"",
+    "Multi-bit operation: string the carry bit of the 1-bit full adder to the high bit",
+    "Simplify the number of gates: using common terms/Karnaugh map"
+   ],
+   "pit": [
+    "There are glitches in the combinational logic output: when the input changes at the same time, the delays of different paths are different, and synchronization design or filtering is required.",
+    "Use combinational logic for timing: without a clock/flip-flop, it won't \"remember\" the last result."
+   ],
+   "quiz": [
+    "How many output lines can be translated from 4-bit input?",
+    "2⁴ = <b>16</b> roots."
+   ],
+   "app": "Address decoding and GPIO multiplexing of <b>embedded systems</b>, data path in <b>computer vision</b> hardware acceleration, <b>digital circuits</b> and subsequent CPU composition."
+  },
+  {
+   "no": "09",
+   "slug": "sequential-logic",
+   "t": "Sequential logic: circuits that remember states",
+   "h2": "With a clock, the circuit can \"remember the previous step\"",
+   "hook": "Combinational logic is nothing but memory. By connecting a D flip-flop to a clock, the input can be remembered on the edge of the clock - registers, counters, and state machines are all combinations of it.",
+   "q": "How does the value of the register change when the clock edge arrives?",
+   "why": "Click \"Next\" to see the D flip-flop sampling D on the rising edge of the clock, and then Q changes accordingly; and then see how the two flip-flops are cascaded to count 0→1→2→3.",
+   "fig": {
+    "k": "steps",
+    "hint": "Act only on the clock edge: this is \"synchronization\"",
+    "steps": [
+     {
+      "t": "① Initial: Q=0, D=1, clock is low",
+      "d": {
+       "CLK": 0,
+       "D": 1,
+       "Q": 0,
+       "state": "wait"
+      },
+      "hi": [
+       "Q"
+      ]
+     },
+     {
+      "t": "② The rising edge of the clock arrives: sampling D=1",
+      "d": {
+       "CLK": "↑",
+       "D": 1,
+       "Q": "0 → 1"
+      },
+      "hi": [
+       "Q"
+      ]
+     },
+     {
+      "t": "③ The clock remains high, D becomes 0: Q remains unchanged (only sampled on the edge)",
+      "d": {
+       "CLK": 1,
+       "D": 0,
+       "Q": 1,
+       "illustrate": "Do not change between edges"
+      },
+      "hi": [
+       "illustrate"
+      ]
+     },
+     {
+      "t": "④ D=0 is detected on the next rising edge, and Q becomes 0",
+      "d": {
+       "CLK": "↑",
+       "D": 0,
+       "Q": "1 → 0"
+      },
+      "hi": [
+       "Q"
+      ]
+     },
+     {
+      "t": "⑤ Two flip-flops cascaded + feedback = 2-bit counter: 0,1,2,3,0…",
+      "d": {
+       "Q1Q0": "00→01→10→11",
+       "Come back again": "00",
+       "use": "Frequency division/counting"
+      },
+      "hi": [
+       "Q1Q0"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>D flip-flop</b> samples D to Q on the rising edge of the clock and remains unchanged at other times - it cuts \"time\" into discrete beats. Connect flip-flops and combinational logic: <b>Register</b> (multiple flip-flops store one word side by side), <b>Counter</b> (increase by 1 for each beat, used for timing/frequency division), <b>State machine</b> (next state = f(current state, input)). All of this is described in the same sentence: <b>Update on clock edge</b>.",
+   "fml": [
+    "D flip-flop: Qₙ₊₁ = D (on CLK rising edge) Counter: Qₙ₊₁ = Qₙ + 1",
+    "The clock (CLK) determines when to update; the combinational logic determines what to update to"
+   ],
+   "steps": [
+    "First draw the state diagram: what states are there and what conditions go to where?",
+    "Encode state into binary (assign trigger)",
+    "Write the D input logic for each flip-flop",
+    "Board verification: use LED or serial port to print out the status"
+   ],
+   "pit": [
+    "Ignore setup/hold time: D varying near the clock edge makes the output undetermined (metastable).",
+    "The priority of asynchronous reset/set is not clear: the initial power-on value is uncontrollable, and the state machine runs into an unknown state."
+   ],
+   "quiz": [
+    "3 D flip-flops are cascaded into a counter. How many can it count from 0?",
+    "2³ = <b>8</b> states, that is, 0~7."
+   ],
+   "app": "Timer/divider for <b>embedded systems</b>, PWM count register for <b>motor drive control</b>, CPU timing for <b>digital circuits</b>."
+  },
+  {
+   "no": "10",
+   "slug": "interface-circuits",
+   "t": "Interface circuit: Let chips talk to each other",
+   "h2": "Different levels and different speeds require adding circuits in between.",
+   "hook": "A 3.3V MCU needs to be connected to a 5V sensor, the buttons need to be connected to pull-ups, and the I2C bus needs to have a pull-up resistor. The interface circuit solves \"how to connect two things safely.\"",
+   "q": "What do pull-up resistors and level conversion solve?",
+   "why": "Open-drain output + pull-up resistor is the essence of I2C. The figure below shows the change of the output voltage with the \"load resistor R\" (pull-down path): the smaller R, the lower the output is pulled. Drag the pull-up resistor Rp to see how the level changes.",
+   "fig": {
+    "k": "plot",
+    "fx": "3.3*x/(x+p.rp)",
+    "xr": [
+     0.5,
+     20
+    ],
+    "params": [
+     {
+      "k": "rp",
+      "l": "Pull-up resistor Rp (kΩ)",
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "v": 4.7
+     }
+    ],
+    "probe": {
+     "x": 10
+    },
+    "xlab": "Pull-down resistor R (kΩ)",
+    "ylab": "Output level (V)",
+    "ro": [
+     {
+      "l": "Vout",
+      "e": "3.3*x/(x+p.rp)",
+      "d": 2,
+      "c": "am"
+     }
+    ],
+    "cap": "Rp=4.7kΩ",
+    "tip": "The larger Rp is, the lower the level is under the same pull-down resistor (the rise is slower)"
+   },
+   "idea": "Three common interface problems: ① <b>Pull-up/Pull-down</b> - The pin will jump randomly when it is left in the air. Give it a resistor to set it high or low; the open-drain output can only be pulled low, and the pull-up resistor is used to pull it high (this is how I2C works, so the bus must have a pull-up). ② <b>Level conversion</b> - 3.3V and 5V interconnections must prevent current sinking (use voltage divider/level conversion chip/dedicated bidirectional conversion). ③ <b>Debounce</b> - Mechanical keys jitter for a few milliseconds, using RC filtering or software delay (done in Chapter 3). In addition, the ADC needs to map 0~3.3V into 12-bit numbers (0~4095), and the DAC/PWM needs to do the opposite.",
+   "fml": [
+    "Pull-up voltage divider: Vout = Vcc·R / (R + Rp) 12-bit ADC: voltage = code value / 4095 × Vref",
+    "Code value = V/Vref × 4095; ADC resolution is determined by the number of bits, and the quantization error is about ±1LSB"
+   ],
+   "steps": [
+    "First determine whether the levels match. If not, add or subtract conversion/current limiting.",
+    "The open drain/bus signal must be pulled up, and the resistance value is selected according to the bus capacitance and speed.",
+    "Buttons/switches plus RC debounce or software debounce",
+    "Calculate the input range before connecting to ADC. If the range exceeds the range, the top will be clipped."
+   ],
+   "pit": [
+    "I2C forgot about the pull-up resistor: the bus is always low (or floating and jumping randomly), and the device cannot be scanned.",
+    "If the pull-up resistor is too large: the rising edge is too slow, high-speed I2C will have problems (the larger Rp is in the picture, the lower the level is as evidence)."
+   ],
+   "quiz": [
+    "12-bit ADC, Vref=3.3V, how many volts does the code value 2048 correspond to?",
+    "2048/4095×3.3 ≈ <b>1.65V</b> (about half the range)."
+   ],
+   "app": "I2C/SPI wiring of <b>embedded systems</b>, current sampling and comparators of <b>motor drive control</b>, and sensor signal conditioning of <b>Basics of Robotics</b>."
+  },
+  {
+   "no": "11",
+   "slug": "signals-filtering",
+   "t": "Signal and filtering basics: sampling, filtering and FFT",
+   "h2": "Sampling too fast is a waste, sampling too slowly will be \"blind\"",
+   "hook": "Analog signals are continuous, while digital systems can only pick up points. If the acquisition is slow, high frequencies will be \"seen\" as low frequencies (aliasing); if the acquisition is fast, computing power will be wasted. The sampling theorem gives the lower bound, and the RC low pass gives the first line of defense.",
+   "q": "Why the sampling frequency must be greater than twice the highest frequency of the signal",
+   "why": "The following figure shows the amplitude-frequency characteristics of an RC low-pass filter: the low frequency is almost not attenuated (gain ≈ 1), and decreases rapidly after exceeding the cutoff frequency fc. Drag the fc slider to see how the \"passband\" moves. The horizontal axis is frequency (Hz), and the vertical axis is output/input ratio.",
+   "fig": {
+    "k": "plot",
+    "fx": "1/sqrt(1+(x/p.fc)*(x/p.fc))",
+    "xr": [
+     0,
+     2000
+    ],
+    "params": [
+     {
+      "k": "fc",
+      "l": "Cutoff frequency fc (Hz)",
+      "min": 50,
+      "max": 1000,
+      "step": 10,
+      "v": 200
+     }
+    ],
+    "probe": {
+     "x": 600
+    },
+    "xlab": "Frequency (Hz)",
+    "ylab": "Gain |H|",
+    "ro": [
+     {
+      "l": "Gain",
+      "e": "1/sqrt(1+(x/p.fc)*(x/p.fc))",
+      "d": 3,
+      "c": "am"
+     }
+    ],
+    "cap": "fc=200Hz",
+    "tip": "Drag the probe to 2fc, the gain should be about 0.45 (−3dB at fc)"
+   },
+   "idea": "<b>Sampling theorem</b>: The sampling frequency fs must be ≥ 2×the highest frequency fmax of the signal, otherwise the high frequency will be folded into low frequency (aliasing, like the wheels turning in reverse). Therefore, an <b>anti-aliasing low-pass filter</b> must be added before the ADC to suppress the components above fmax first. <b>RC low pass</b> is the simplest filter: cutoff frequency fc = 1/(2πRC), gain drops to about 0.707 (−3dB) at fc, and then attenuates by 20dB/decade. <b>FFT</b> turns a sample point into a spectrum, allowing you to see \"what frequency components are there\" - audio, vibration analysis, and motor current harmonics all rely on it.",
+   "fml": [
+    "fs > 2·fmax         fc = 1 / (2πRC)         |H(f)| = 1 / √(1 + (f/fc)²)",
+    "fs sampling rate; fmax the highest signal frequency; fc cutoff frequency; the point when the gain drops to 0.707 is the bandwidth"
+   ],
+   "steps": [
+    "Set the target frequency band, press 2× or above to select fs (usually 5~10× in engineering)",
+    "Add RC low pass before ADC for anti-aliasing",
+    "Use FFT to look at the spectrum (note windowing and resolution = fs/N)",
+    "Digital filtering: both sliding average/IIR can be run on MCU"
+   ],
+   "pit": [
+    "It is thought that \"digitals can automatically filter out high frequencies\": Once aliasing occurs, it can no longer be separated and must be filtered before sampling.",
+    "FFTs don't do windowing: the spectrum leaks and looks like there are frequency components everywhere."
+   ],
+   "quiz": [
+    "The signal is up to 1kHz, what is the minimum sampling rate? How many are commonly used?",
+    "According to the theorem, it should be at least <b>2kHz</b>; in engineering, a margin of around 10kHz is commonly used."
+   ],
+   "app": "Sampling and DMA of <b>Embedded Systems</b>, State Estimation (Sensor Noise) of <b>Basics of Robotics</b>, Current Loop Sampling Moment of <b>Motor Drive Control</b>."
+  },
+  {
+   "no": "12",
+   "slug": "stm32-min-system",
+   "t": "Comprehensive: An STM32 minimum system and sensor interface",
+   "h2": "The order of reading a development board schematic diagram",
+   "hook": "I got a development board and the schematics looked densely packed. In fact, there is a fixed sequence: power → reset → clock → download debugging → IO. According to these five steps, each circuit has a clear responsibility.",
+   "q": "What five parts does a minimum system board consist of?",
+   "why": "Click \"Next\" to see what each of these five circuits does and what happens without it.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Look at the power supply first, then look at the three things to do to \"make it start up\"",
+    "nodes": [
+     {
+      "n": "power supply",
+      "d": "5V→3.3V + decoupling"
+     },
+     {
+      "n": "reset",
+      "d": "Power on/key reset"
+     },
+     {
+      "n": "clock",
+      "d": "Crystal oscillator + HSE/LSE"
+     },
+     {
+      "n": "debug",
+      "d": "SWD download"
+     },
+     {
+      "n": "IO interface",
+      "d": "GPIO/sensor"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Power supply: LDO reduces 5V to 3.3V, and each power supply pin is hung with a 0.1µF decoupling capacitor (RC in Chapter 3)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Reset: NRST is pulled up through the resistor and capacitor to ground. Pull it down immediately after power-on and then release it to ensure that the chip starts running from zero."
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Clock: external 8MHz crystal oscillator + load capacitor, you can also use the internal RC oscillator first; RTC uses 32.768kHz crystal oscillator"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Debugging: SWD two lines (SWDIO/SWCLK) + ground, can download and breakpoints"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ IO: GPIO is multiplexed into UART/I2C/SPI/PWM. Pay attention to the pull-up and level when connecting the sensor (Chapter 10)"
+     }
+    ]
+   },
+   "idea": "Minimal system = power supply (LDO + decoupling) + reset (RC) + clock (crystal oscillator) + debug port (SWD) + at least a few IOs. When looking at the schematic diagram, search in this order. The rest are peripherals (sensors, screens, drivers). The function of <b>decoupling capacitor</b> is to supply the transient current of the chip nearby, so it must be placed close to the power pin; <b>reset</b> allows the system to have a definite starting point; <b>crystal oscillator</b> determines the timing accuracy (serial port baud rate error and PWM frequency all depend on it).",
+   "steps": [
+    "Look at the power/ground first: how many channels are there? Is decoupling enough?",
+    "Find the reset circuit and boot mode pin (BOOT0)",
+    "Find the clock source: external crystal oscillator or internal RC",
+    "Find the download port SWD/UART, and then circle the peripherals according to the function block"
+   ],
+   "pit": [
+    "I thought the decoupling capacitor was dispensable: without it, the current spike at the moment of the digital switch would cause the power supply to drop and the system to reset.",
+    "Ignore the BOOT pin: If you pull it wrongly, you will not be able to enter the user program or download it."
+   ],
+   "quiz": [
+    "Why are there 0.1µF capacitors next to each power pin?",
+    "When the chip switches at high speed, the instantaneous current is very large, so the decoupling capacitor supplies power nearby to prevent the power line voltage from being pulled down (it also filters out high-frequency noise)."
+   ],
+   "app": "The first board of <b>embedded system</b> (the Lab1 match FOC board is this minimum system plus a three-phase bridge) and the driver board design of <b>motor drive control</b>."
+  }
+ ]
+}

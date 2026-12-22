@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 RNN 与序列建模 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 RNN 与序列建模 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 3 章 / 共 12 章</div>
+    <h1>RNN 与序列建模</h1>
+    <p class="sub">RNN 用隐藏状态 h 传递历史：每步读一个 token、更新 h、输出预测。问题是长序列里梯度容易消失。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么长序列会「记不住」</h2>
+    <p>点「下一步」看时间展开与梯度消失的直觉。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="RNN 与序列建模"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把上一个时刻的「记忆」传给下一个</h2>
+    <p>RNN 通过隐藏状态传递历史，同一组权重在时间上共享。反向传播要沿时间展开（BPTT），长链上梯度容易被压缩（消失）或放大（爆炸）→ 记不住远处的信息。LSTM/GRU 用门控（遗忘门、输入门、输出门）缓解但仍有限，而且不能并行 → Transformer 用注意力直接连接任意位置。</p>
+    <div class="fml">hₜ = tanh(W xₜ + U hₜ₋₁)        yₜ = softmax(V hₜ)<i>LSTM：cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ；hₜ = oₜ⊙tanh(cₜ)</i></div>
+    <ul><li>先跑通字符级 RNN 生成</li><li>看 hidden state 是否携带上下文</li><li>换 GRU/LSTM 对比长句</li><li>再理解为何要 Attention</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 RNN 当「能记住整段」：长序列会丢。</li><li>忘记 BPTT 的截断：序列太长内存/梯度都不稳（truncated BPTT）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>RNN 不能很好处理长距离依赖的两个原因？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">① 梯度沿时间连乘<b>消失/爆炸</b>；② 结构是<b>串行</b>的，无法并行，也难长距离传递。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>NLP</b> 的历史演进（对比理解 Transformer）；<b>端侧部署</b> 的流式语音模型仍有 RNN 变体。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-n-gram-lm.html">← 上一讲 · 语言模型与 n-gram</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="04-attention.html">下一讲 · 注意力机制 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "h 每步乘权重 + 激活，长链上被反复压缩→梯度消失", "steps": [{"t": "① 时间展开：每步 hₜ = tanh(W xₜ + U hₜ₋₁)", "d": {"输入": "xₜ", "记忆": "hₜ₋₁", "输出": "hₜ"}, "hi": ["记忆"]}, {"t": "② 输出：yₜ = softmax(V hₜ) 预测下一个词", "d": {"用途": "分类/生成", "共享": "同一组权重"}, "hi": ["用途"]}, {"t": "③ 长序列：梯度沿时间反向传播，连乘 U 与激活导数", "d": {"问题": "梯度消失/爆炸", "表现": "记不住远处"}, "hi": ["问题"]}, {"t": "④ 缓解：LSTM/GRU 门控，让信息「抄近路」", "d": {"门": "遗忘/输入/输出", "效果": "能记稍久"}, "hi": ["门"]}, {"t": "⑤ 仍然难并行、难做长距离 → Transformer 取代", "d": {"缺点": "串行", "结局": "注意力并行"}, "hi": ["缺点"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 RNN and sequence modeling · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 3 of 12</div>
+    <h1>RNN and sequence modeling</h1>
+    <p class="sub">RNN uses hidden state h to pass history: each step reads a token, updates h, and outputs predictions. The problem is that gradients tend to disappear in long sequences.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t I remember long sequences?</h2>
+    <p>Click "Next" to see the intuition of time unfolding and gradient disappearance.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="RNN and sequence modeling"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Pass the "memory" of the previous moment to the next</h2>
+    <p>RNNs pass history through hidden states, and the same set of weights are shared across time. Backpropagation needs to be spread out over time (BPTT), and gradients on long chains are easily compressed (disappeared) or amplified (exploded) → distant information cannot be remembered. LSTM/GRU uses gating (forget gate, input gate, output gate) to alleviate but is still limited, and cannot be parallelized → Transformer uses attention to directly connect arbitrary positions.</p>
+    <div class="fml">hₜ = tanh(W xₜ + U hₜ₋₁)        yₜ = softmax(V hₜ)<i>LSTM：cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ；hₜ = oₜ⊙tanh(cₜ)</i></div>
+    <ul><li>First run through character-level RNN generation</li><li>See if hidden state carries context</li><li>Change GRU/LSTM to compare long sentences</li><li>Understand again why Attention is needed</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of RNN as "being able to remember the entire paragraph": long sequences will be lost.</li><li>Forget about truncation of BPTT: too long sequences make memory/gradient unstable (truncated BPTT).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Two reasons why RNN cannot handle long-distance dependencies well?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">① Gradient multiplication along time <b>disappears/explodes</b>; ② The structure is <b>serial</b>, cannot be parallelized, and is difficult to transmit over long distances.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The historical evolution of <b>NLP</b> (compare and understand Transformer); the streaming speech model of <b>end-side deployment</b> still has RNN variants.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-n-gram-lm.html">← Previous · Language models and n-grams</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="04-attention.html">Next · attention mechanism →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "h multiplies the weight + activation at each step, and the long chain is repeatedly compressed → the gradient disappears", "steps": [{"t": "① Time expansion: each step hₜ = tanh(W xₜ + U hₜ₋₁)", "d": {"enter": "xₜ", "memory": "hₜ₋₁", "output": "hₜ"}, "hi": ["memory"]}, {"t": "② Output: yₜ = softmax(V hₜ) predict the next word", "d": {"use": "Classification/Generation", "shared": "same set of weights"}, "hi": ["use"]}, {"t": "③ Long sequence: the gradient propagates backward along time, multiplying U and the activation derivative", "d": {"question": "Gradient vanishing/exploding", "Performance": "Can't remember the distance"}, "hi": ["question"]}, {"t": "④ Mitigation: LSTM/GRU gating allows information to \"cut corners\"", "d": {"Door": "forget/input/output", "Effect": "Can remember for a little longer"}, "hi": ["Door"]}, {"t": "⑤ Still difficult to parallelize and do long distance → Transformer replaces", "d": {"shortcoming": "serial", "ending": "attention parallelism"}, "hi": ["shortcoming"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

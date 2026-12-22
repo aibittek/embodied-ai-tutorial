@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 动力学基础：力矩让关节加速 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 动力学基础：力矩让关节加速 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 7 章 / 共 12 章</div>
+    <h1>动力学基础：力矩让关节加速</h1>
+    <p class="sub">控制手臂动起来，电机要克服三件事：惯量（加速）、重力（举着）、摩擦。其中重力矩随姿态变化，所以你不动它，关节也会自己往下掉。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>重力矩为什么在水平时最大</h2>
+    <p>下图是重力矩随关节角的变化（假设连杆水平时为 θ=0）。拖动负载滑块，看力矩峰值怎么变。探针读当前姿态需要的力矩。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="动力学基础：力矩让关节加速"></svg>
+      <figcaption><span>拖探针到 ±1.57（竖直），力矩应变成 0</span><b id="cap">mL=0.8 kg·m</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>重力是最容易被忽略的那个力矩</h2>
+    <p>关节动力学可以粗略写成 <b>τ = M(θ)θ̈ + C(θ,θ̇)θ̇ + G(θ) + F</b>：M 是惯量矩阵（加速要的力矩）、C 是科氏/离心项（转得快时出现）、G 是重力矩（位置相关）、F 是摩擦。单自由度时退化成 <b>τ = I·θ̈ + m g l·cosθ</b>——这就是图里那条余弦曲线：水平时重力臂最长、力矩最大；竖直时重力臂为 0、力矩为 0。控制里最省钱的一步优化就是<b>重力补偿</b>：先按姿态算出 G(θ) 前馈给电机，剩下的误差交给 PID。</p>
+    <div class="fml">τ = I·θ̈ + m·g·l·cosθ + b·θ̇        （单关节简化）<i>I 转动惯量；m g l 重力矩幅值；b 摩擦系数；θ̈ 角加速度</i></div>
+    <ul><li>先用静态公式算「举着不动要多大扭矩」</li><li>再加加速需要的 I·θ̈ 留余量</li><li>用重力补偿前馈抵消位置相关的力矩</li><li>摩擦与齿隙留给闭环控制器</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>选电机只看「转起来」不看「举着」：静力矩不够会下垂或抖动。</li><li>忽略负载变化：换了末端（夹爪/灵巧手）惯量与重力矩都变，要重新算。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>单关节 I=0.05、mgl=2、θ=90°、静止时，需要多少力矩？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">静止（θ̈=0、θ̇=0），θ=90° 时 cosθ=0，所以 τ=<b>0</b>（手臂竖直，重力不产生绕轴力矩）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的关节模组选型与重力补偿、<b>电机驱动控制</b> 的扭矩环、<b>强化学习</b> 的动力学仿真建模。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-jacobian.html">← 上一讲 · 雅可比矩阵：关节速度 → 末端速度</a><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="08-pid-control.html">下一讲 · PID 与反馈控制：让关节走到目标 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.L*9.8*cos(x)", "xr": [-1.6, 1.6], "yr": [-20, 20], "params": [{"k": "L", "l": "负载 mL（kg·m）", "min": 0.1, "max": 2, "step": 0.1, "v": 0.8}], "probe": {"x": 0.6}, "marks": [{"x": 0, "l": "水平 θ=0", "c": "var(--accent-teal)"}], "xlab": "关节角 θ（弧度）", "ylab": "重力矩 τ (N·m)", "ro": [{"l": "τ 重力", "e": "p.L*9.8*cos(x)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Basics of dynamics: Torque accelerates joints · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 7 of 12</div>
+    <h1>Basics of dynamics: Torque accelerates joints</h1>
+    <p class="sub">To control the movement of the arm, the motor must overcome three things: inertia (acceleration), gravity (lifting), and friction. The gravity moment changes with the posture, so if you don't move it, the joint will fall down on its own.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why is the gravitational moment greatest when it is horizontal?</h2>
+    <p>The figure below shows the change of gravity moment with joint angle (assuming θ=0 when the connecting rod is horizontal). Drag the load slider to see how the peak torque changes. The moment required for the probe to read the current attitude.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Basics of dynamics: Torque accelerates joints"></svg>
+      <figcaption><span>Drag the probe to ±1.57 (vertical) and the torque strain becomes 0</span><b id="cap_en">mL=0.8 kg·m</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Gravity is the most easily ignored moment</h2>
+    <p>Joint dynamics can be roughly written as <b>τ = M(θ)θ̈ + C(θ,θ̇)θ̇ + G(θ) + F</b>: M is the inertia matrix (torque required for acceleration), C is the Coriolis/centrifugal term (occurs when turning fast), G is the gravitational moment (position-dependent), and F is friction. With a single degree of freedom, it degenerates into <b>τ = I·θ̈ + m g l·cosθ</b> - This is the cosine curve in the picture: when horizontal, the gravity arm is the longest and the moment is maximum; when vertical, the gravity arm is 0 and the moment is 0. The most cost-effective optimization step in control is <b>gravity compensation</b>: first calculate G(θ) according to the attitude and feed it forward to the motor, and leave the remaining error to the PID.</p>
+    <div class="fml">τ = I·θ̈ + m·g·l·cosθ + b·θ̇ (single joint simplification)<i>I moment of inertia; m g l gravity moment amplitude; b friction coefficient; θ̈ angular acceleration</i></div>
+    <ul><li>First use the static formula to calculate "how much torque is required to hold it still"</li><li>Add the I·θ̈ required for acceleration and leave a margin</li><li>Use gravity compensation feedforward to offset position-dependent moments</li><li>Friction and backlash are left to the closed-loop controller</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>When choosing a motor, only look at "rotating" and not "lifting": insufficient static torque will cause sagging or shaking.</li><li>Ignore the change in load: If the end (gripper/dexterous hand) is changed, the inertia and gravity moment will change and must be recalculated.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>When a single joint is stationary with I=0.05, mgl=2, θ=90°, how much torque is required?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">At rest (θ̈=0, θ̇=0), when θ=90°, cosθ=0, so τ=<b>0</b> (the arm is vertical, gravity does not produce an axis moment).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Joint module selection and gravity compensation for <b>Robot drive and control</b>, torque loop for <b>motor drive control</b>, and dynamics simulation modeling for <b>reinforcement learning</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-jacobian.html">← Previous · Jacobian matrix: joint velocity → terminal velocity</a><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="08-pid-control.html">Next · PID and feedback control: let the joints go to the target →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "p.L*9.8*cos(x)", "xr": [-1.6, 1.6], "yr": [-20, 20], "params": [{"k": "L", "l": "Load mL (kg·m)", "min": 0.1, "max": 2, "step": 0.1, "v": 0.8}], "probe": {"x": 0.6}, "marks": [{"x": 0, "l": "Level θ=0", "c": "var(--accent-teal)"}], "xlab": "Joint angle θ (radians)", "ylab": "Gravitational moment τ (N·m)", "ro": [{"l": "τ gravity", "e": "p.L*9.8*cos(x)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

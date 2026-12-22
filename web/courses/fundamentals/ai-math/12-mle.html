@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 参数估计与统计推断 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 参数估计与统计推断 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 12 章 / 共 18 章</div>
+    <h1>参数估计与统计推断</h1>
+    <p class="sub">抛了 10 次硬币，7 次正面。这枚硬币「正面概率 p」该估成多少？最直觉的 0.7 其实来自一个原则：让「看到这组数据」的概率最大。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>凭什么说 0.7 是最好的估计</h2>
+    <p>把「7 正 3 反」的概率写成 p 的函数：<b>L(p)=C·p⁷(1−p)³</b>（取对数更好算）。拖动探针，找使曲线最高的 p。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="参数估计与统计推断"></svg>
+      <figcaption><span>拖到峰值≈0.70，切线水平</span><b id="cap">p=0.55</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>哪组参数「最解释」我看到的数据</h2>
+    <p><b>极大似然估计（MLE）</b>：选让数据出现概率最大的参数。对二项数据求导：7/p − 3/(1−p)=0 → p̂=7/10=0.7。加上「参数的先验」就变成 <b>MAP</b>（最大后验）；把先验也积分掉就是<b>贝叶斯估计</b>。有了参数估计，才谈得上<b>假设检验</b>（这个差异是真还是噪声）和<b>置信区间</b>（估计有多不确定）。</p>
+    <div class="fml">p̂_MLE = 头数 / 总次数（二项）；一般形式 p̂ = argmax_p Σ log P(xᵢ | p)<i>argmax 表示「取使后面这个式子最大的 p」；log 把连乘变连加，防止下溢</i></div>
+    <ul><li>写出似然 L(p)=∏ P(xᵢ|p)</li><li>取对数变求和，便于求导</li><li>对 p 求导令为 0 解出 p̂</li><li>小样本时可加先验（MAP）避免 0 或 1 的极端估计</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>样本太少就用 MLE：抛 3 次全正面会得到 p̂=1，明显不合理（要加先验或更多数据）。</li><li>把「似然最大」当成「模型最正确」：它只说明这组数据在该参数下最不意外。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>抛 20 次，14 正 6 反，MLE 估计 p 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">14/20=<b>0.7</b>，与 7/10 一样——只看比例。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 的损失函数（交叉熵就是负对数似然）、<b>计算机视觉</b> 的参数标定、<b>感知导航</b> 的传感器噪声参数估计。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-kalman.html">← 上一讲 · 多元高斯与卡尔曼滤波</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="13-entropy.html">下一讲 · 熵、交叉熵与 KL 散度 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "7*log(x)+3*log(1-x)", "xr": [0.02, 0.98], "showSlope": true, "probe": {"x": 0.55}, "xlab": "正面概率 p", "ylab": "对数似然 ln L(p)", "ro": [{"l": "ln L", "e": "7*log(x)+3*log(1-x)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Parameter estimation and statistical inference · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 12 of 18</div>
+    <h1>Parameter estimation and statistical inference</h1>
+    <p class="sub">The coin was tossed 10 times, 7 heads. What should be the estimate of the "head probability p" of this coin? The most intuitive 0.7 actually comes from a principle: to maximize the probability of "seeing this set of data".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why do you say 0.7 is the best estimate?</h2>
+    <p>Write the probability of "7 positives and 3 negatives" as a function of p: <b>L(p)=C·p⁷(1−p)³</b> (taking the logarithm is better). Drag the probe to find the p that makes the curve highest.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Parameter estimation and statistical inference"></svg>
+      <figcaption><span>Drag to peak ≈ 0.70, tangent level</span><b id="cap_en">p=0.55</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Which set of parameters “best explains” the data I’m seeing?</h2>
+    <p><b>Maximum likelihood estimation (MLE)</b>: Select the parameter that maximizes the probability of occurrence in the data. Derive the binomial data: 7/p − 3/(1−p)=0 → p̂=7/10=0.7. Adding "parameter prior" becomes <b>MAP</b> (maximum a posteriori); integrating the prior also becomes <b>Bayesian estimation</b>. With parameter estimation, we can talk about <b>hypothesis testing</b> (whether the difference is real or noise) and <b>confidence interval</b> (how uncertain the estimate is).</p>
+    <div class="fml">p̂_MLE = number of heads / total number of times (binomial); general form p̂ = argmax_p Σ log P(xᵢ | p)<i>argmax means "take the p that maximizes the following formula"; log changes continuous multiplication into continuous addition to prevent underflow.</i></div>
+    <ul><li>Write the likelihood L(p)=∏ P(xᵢ|p)</li><li>Take the sum of logarithmic variables to facilitate derivation</li><li>Taking the derivative with respect to p and setting it to 0 solves for p̂</li><li>When the sample is small, a prior (MAP) can be added to avoid extreme estimates of 0 or 1.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>If the sample is too small, use MLE: tossing all heads 3 times will result in p̂=1, which is obviously unreasonable (a priori or more data needs to be added).</li><li>Think of "maximum likelihood" as "the most correct model": it only means that this set of data is the least surprising under this parameter.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>After tossing 20 times, 14 heads and 6 tails, what is the MLE estimate of p?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">14/20=<b>0.7</b>, same as 7/10 - just look at the ratio.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The loss function of <b>ML/DL</b> (cross entropy is negative log likelihood), parameter calibration of <b>computer vision</b>, and sensor noise parameter estimation of <b>perceptual navigation</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-kalman.html">← Previous · Multivariate Gaussian and Kalman filtering</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="13-entropy.html">Next · Entropy, Cross-Entropy, and KL Divergence →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "7*log(x)+3*log(1-x)", "xr": [0.02, 0.98], "showSlope": true, "probe": {"x": 0.55}, "xlab": "Head probability p", "ylab": "Log likelihood ln L(p)", "ro": [{"l": "ln L", "e": "7*log(x)+3*log(1-x)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

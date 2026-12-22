@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 GPIO：输入输出与上下拉 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 GPIO：输入输出与上下拉 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 3 章 / 共 13 章</div>
+    <h1>GPIO：输入输出与上下拉</h1>
+    <p class="sub">LED 接在引脚上，写 1 亮、写 0 灭；按键接在引脚上，读它就知道有没有被按。最基础的外设，也是所有驱动的原型。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么按键要上拉下拉、为什么要「消抖」</h2>
+    <p>看一个按键接法：引脚配成输入上拉，未按下读到 1，按下被拉到地读到 0。点「下一步」看抖动是什么样。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="GPIO：输入输出与上下拉"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一个引脚要么说话，要么听</h2>
+    <p>GPIO 有四种常用模式：<b>推挽输出</b>（能主动输出高和低，驱动 LED）、<b>开漏输出</b>（只能拉低，靠外部上拉，适合 I2C）、<b>输入浮空</b>（引脚不接电阻，容易乱跳）、<b>输入上拉/下拉</b>（内部电阻把电平定住，按键最常用）。写寄存器用 <code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1)</code>，读用 <code>HAL_GPIO_ReadPin</code>。</p>
+    <div class="fml">写：HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1);      读：x = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);<i>推挽=主动输出高低；开漏=只拉低；上拉/下拉=给输入一个默认电平</i></div>
+    <ul><li>先在 CubeMX 里把引脚配成需要模式并开时钟</li><li>写代码前确认「高电平有效还是低电平有效」</li><li>输入类都要消抖（软件延时或 RC 硬件）</li><li>用宏封装引脚，别散落魔数</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘记使能 GPIO 时钟：寄存器写了没反应。</li><li>浮空输入当按键：手指靠近就乱跳（易受干扰）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>按键接在引脚与地之间，应该配输入上拉还是下拉？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>上拉</b>：松开时被拉高读到 1，按下接地读到 0。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 测电机方向/使能脚、<b>机器人驱动与控制</b> 限位开关与 LED 指示。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-toolchain.html">← 上一讲 · 开发环境与工具链</a><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="04-interrupts.html">下一讲 · 中断与外部中断 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "机械按键按下/松开瞬间会抖 5~20ms", "steps": [{"t": "① GPIO 配输入上拉：没按下时读到 1（被拉高）", "d": {"引脚模式": "输入+上拉", "按键松开": "读数 1", "电平": "3.3V"}, "hi": ["按键松开"]}, {"t": "② 按下：引脚被短到地，读数为 0", "d": {"读数": 0, "电平": "0V", "动作": "检测到「按下」"}, "hi": ["读数"]}, {"t": "③ 真实波形：按下瞬间抖 5ms，读数在 0/1 之间跳", "d": {"抖动": "0,1,0,1,0…", "持续": "5~20ms", "误判": "会被当成按了多次"}, "hi": ["抖动"]}, {"t": "④ 软件消抖：检测到变化后延时 20ms 再读一次", "d": {"延时": "20ms", "再读": "确认电平", "结果": "一次只认一次"}, "hi": ["再读"]}, {"t": "⑤ 输出驱动 LED：推挽输出写 0/1", "d": {"模式": "推挽输出", "写 1": "LED 亮", "写 0": "LED 灭", "串限流电阻": "220Ω~1kΩ"}, "hi": ["写 1"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 GPIO: input and output and pull-down · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 3 of 13</div>
+    <h1>GPIO: input and output and pull-down</h1>
+    <p class="sub">The LED is connected to the pin, and when you write 1, it turns on, and when you write 0, it turns off; the button is connected to the pin, and you can read it to know whether it has been pressed. The most basic peripheral and the prototype of all drivers.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why do buttons need to be pulled up and down, and why do they need to be “anti-shaked”?</h2>
+    <p>Look at the connection method of a button: the pin is configured as an input pull-up. It reads 1 when it is not pressed, and reads 0 when it is pulled to ground when pressed. Click "Next" to see what the jitter looks like.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="GPIO: input and output and pull-down"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>A pin either talks or listens</h2>
+    <p>GPIO has four commonly used modes: <b>push-pull output</b> (can actively output high and low, driving LED), <b>open-drain output</b> (can only be pulled low and relies on external pull-up, suitable for I2C), <b>input floating</b> (the pin is not connected to a resistor and is easy to jump randomly), <b>input pull-up/pull-down</b> (internal resistor stabilizes the level, most commonly used for buttons). Use <code>HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1)</code> to write the register, and <code>HAL_GPIO_ReadPin</code> to read.</p>
+    <div class="fml">Write: HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, 1); Read: x = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);<i>Push-pull = active output high and low; open drain = only pull low; pull-up/pull-down = give the input a default level</i></div>
+    <ul><li>First configure the pins in CubeMX to the required mode and turn on the clock</li><li>Before writing code, confirm whether "high level is valid or low level is valid"</li><li>All input types must be debounced (software delay or RC hardware)</li><li>Use macros to encapsulate pins and don’t scatter the magic numbers</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forgot to enable the GPIO clock: no response after writing to the register.</li><li>Floating input is used as a key press: your fingers jump randomly when approaching (susceptible to interference).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The button is connected between the pin and ground. Should it be equipped with an input pull-up or pull-down?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>Pull-up</b>: When released, it is pulled up to read 1, and when pressed to ground, it reads 0.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Motor drive control</b> Measure motor direction/enabling foot, <b>Robot drive and control</b> limit switch and LED indication.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-toolchain.html">← Previous · Development environment and tool chain</a><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="04-interrupts.html">Next · Interrupts and external interrupts →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The mechanical button will vibrate for 5~20ms when pressed/released.", "steps": [{"t": "① GPIO equipped with input pull-up: reads 1 when not pressed (pulled high)", "d": {"pin mode": "input+pull-up", "Release the button": "Reading 1", "level": "3.3V"}, "hi": ["Release the button"]}, {"t": "② Press: the pin is shorted to ground and the reading is 0", "d": {"reading": 0, "level": "0V", "action": "\"Push\" detected"}, "hi": ["reading"]}, {"t": "③ Real waveform: jitter for 5ms when pressed, and the reading jumps between 0/1", "d": {"Jitter": "0,1,0,1,0…", "continued": "5~20ms", "Misjudgment": "will be treated as if it has been pressed multiple times."}, "hi": ["Jitter"]}, {"t": "④ Software debounce: Delay 20ms after detecting changes and read again", "d": {"delay": "20ms", "Read again": "Confirm level", "result": "Only recognize it once"}, "hi": ["Read again"]}, {"t": "⑤ Output driver LED: push-pull output write 0/1", "d": {"model": "push-pull output", "write 1": "LED on", "write 0": "LED off", "Series current limiting resistor": "220Ω~1kΩ"}, "hi": ["write 1"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

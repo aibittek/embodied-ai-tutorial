@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 梯度下降与训练循环 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 梯度下降与训练循环 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 3 章 / 共 12 章</div>
+    <h1>梯度下降与训练循环</h1>
+    <p class="sub">真实模型没有闭式解，只能「一步步下山」。训练循环就是反复做这四件事。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>学习率、批次、epoch 分别是什么</h2>
+    <p>拖学习率与批大小，看收敛曲线：太小慢、太大震荡；批次决定每步用多少样本。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="梯度下降与训练循环"></svg>
+      <figcaption><span>拖到 1.0 以上，看曲线发散</span><b id="cap">lr=0.15</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一轮训练就四步：前向、损失、反向、更新</h2>
+    <p>训练循环：<code>前向 → 算损失 → 反向传播求梯度 → 优化器更新参数</code>。<b>学习率</b>决定步长；<b>batch size</b> 决定每步用多少样本（大 batch 梯度稳、显存大；小 batch 噪声大、可能更好泛化）；<b>epoch</b> 是把整个数据集过一遍。框架里就是 <code>optimizer.zero_grad(); loss.backward(); optimizer.step()</code>。</p>
+    <div class="fml">θ ← θ − η·∇L(θ)        每个 step 处理 batch 个样本；epoch = 数据集大小 / batch<i>常用：Adam + 余弦/阶梯衰减学习率</i></div>
+    <ul><li>写 dataset/loader、model、loss、optimizer</li><li>循环：zero_grad → forward → loss → backward → step</li><li>每 epoch 在验证集评估</li><li>看 loss 曲线判断学习率是否合适</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘了 optimizer.zero_grad()：梯度累积，越训越怪。</li><li>用测试集调超参：最终评估失真。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 batch 越大每一步越慢但梯度更稳？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">梯度是 batch 内样本的平均，样本多则方差小（噪声低），但计算量也成比例增加。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 所有模型的训练；<b>强化学习</b> 的策略更新也是同一个循环。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-linear-regression.html">← 上一讲 · 线性回归与最小二乘</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="04-logistic-crossentropy.html">下一讲 · 分类与逻辑回归、交叉熵 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y - p.lr*(2*y)", "init": 3, "n": 30, "maxN": 80, "params": [{"k": "lr", "l": "学习率", "min": 0.01, "max": 1.15, "step": 0.01, "v": 0.15}], "xlab": "迭代步数", "ylab": "参数 y", "target": 0, "targetLabel": "最优", "ro": [{"l": "下一步", "e": "-p.lr*2*y", "c": "b"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Gradient descent and training loops · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 3 of 12</div>
+    <h1>Gradient descent and training loops</h1>
+    <p class="sub">The real model has no closed-form solution and can only "go down the mountain step by step." A training cycle is simply doing these four things over and over again.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are learning rate, batch, and epoch?</h2>
+    <p>Drag the learning rate and batch size to see the convergence curve: too slow and too oscillating; the batch determines how many samples are used in each step.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Gradient descent and training loops"></svg>
+      <figcaption><span>Drag it above 1.0 to see the curve diverge</span><b id="cap_en">lr=0.15</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>There are four steps in a round of training: forward, loss, reverse, and update.</h2>
+    <p>Training loop: <code>Forward → Calculate loss → Backpropagation to find gradient → Optimizer updates parameters</code>. <b>Learning rate</b> determines the step size; <b>batch size</b> determines how many samples are used in each step (large batches have stable gradients and large memory; small batches have high noise and may generalize better); <b>epoch</b> is to pass the entire data set. The framework is <code>optimizer.zero_grad(); loss.backward(); optimizer.step()</code>.</p>
+    <div class="fml">θ ← θ − η·∇L(θ) Each step processes batch samples; epoch = data set size / batch<i>In practice: Adam with a cosine or step learning-rate decay</i></div>
+    <ul><li>Write the dataset/loader, model, loss, and optimizer</li><li>Loop: zero_grad → forward → loss → backward → step</li><li>Evaluate on the validation set every epoch</li><li>Read the loss curve to judge whether the learning rate is right</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forgot optimizer.zero_grad(): Gradient accumulation, the more you train, the weirder it gets.</li><li>Tuning hyperparameters on the test set: your final evaluation is no longer honest.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does the larger the batch, the slower each step but the more stable the gradient?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The gradient is the average over the samples in the batch. More samples mean lower variance (less noise), but the compute cost grows in proportion.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The training of all <b>ML/DL</b> models; the policy update of <b>Reinforcement Learning</b> is also the same cycle.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-linear-regression.html">← Previous · Linear regression and least squares</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="04-logistic-crossentropy.html">Next · Classification and logistic regression: cross-entropy →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y - p.lr*(2*y)", "init": 3, "n": 30, "maxN": 80, "params": [{"k": "lr", "l": "learning rate", "min": 0.01, "max": 1.15, "step": 0.01, "v": 0.15}], "xlab": "Number of iteration steps", "ylab": "Parameter y", "target": 0, "targetLabel": "optimal", "ro": [{"l": "Next step", "e": "-p.lr*2*y", "c": "b"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>向量、内积与范数 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<style>
+.ex{max-width:1060px;margin:0 auto;padding:30px 22px 80px}
+
+.hero{border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:30px}
+.hero .kicker{font-family:var(--font-mono);font-size:12px;color:var(--accent-blue);font-weight:600;letter-spacing:.4px}
+.hero h1{font-size:30px;line-height:1.32;color:var(--text-primary);margin:10px 0 10px;font-weight:800;letter-spacing:-.3px}
+.hero .sub{font-size:15px;line-height:1.85;color:var(--text-secondary);max-width:64ch;margin:0}
+.hero .meta{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-top:12px}
+
+section.sec{margin:0 0 46px}
+.sec .no{font-family:var(--font-mono);font-size:11.5px;color:var(--accent-blue);letter-spacing:1px}
+.sec h2{font-size:21px;line-height:1.5;color:var(--text-primary);margin:6px 0 12px;font-weight:700;max-width:40ch}
+.sec p{font-size:14.8px;line-height:2;color:var(--text-body);margin:0 0 12px;max-width:70ch}
+.sec p b{color:var(--text-primary)}
+.sec .fml{font-family:var(--font-mono);font-size:15px;color:var(--text-primary);background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:14px 0;max-width:70ch;line-height:1.9}
+.sec .fml em{font-style:normal;color:var(--accent-amber)}
+.sec .fml i{font-style:normal;color:var(--text-muted);font-size:12px;display:block;margin-top:4px;font-family:inherit;line-height:1.7}
+.sec .why{font-size:13px;line-height:1.8;color:var(--text-secondary);border-left:3px solid var(--accent-amber);padding:3px 0 3px 11px;margin:12px 0;max-width:68ch}
+.sec .try{font-size:13.5px;line-height:1.85;color:var(--text-body);background:var(--bg-tint);border:1px dashed var(--border-hover);border-radius:10px;padding:9px 12px;margin:12px 0;max-width:70ch}
+.sec .try b{color:var(--accent-blue)}
+
+.minis{display:flex;gap:16px;align-items:flex-start;margin:12px 0 14px}
+.mini{text-align:center;font-size:11px;font-family:var(--font-mono);color:var(--text-secondary)}
+
+figure.fig{margin:18px 0 22px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:10px 10px 0;box-shadow:var(--shadow-glow);max-width:860px}
+figure.fig svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+figure.fig figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 10px;font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono)}
+figure.fig figcaption b{color:var(--accent-amber);font-weight:600}
+.axlbl{fill:var(--text-muted);font-size:12px;font-family:var(--font-mono)}
+.vlbl{font-size:14px;font-weight:700;font-family:'Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif}
+.vlbl.a{fill:var(--accent-blue)}
+.vlbl.b{fill:var(--accent-teal)}
+.vlbl.amber{fill:var(--accent-amber);font-size:12.5px;font-weight:600}
+.vlbl.violet{fill:var(--accent-violet);font-size:12.5px;font-weight:600}
+.vlbl.muted{fill:var(--text-secondary);font-size:12.5px;font-weight:500}
+.dragtip{fill:var(--text-muted);font-size:11.5px}
+.readout{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;max-width:860px}
+.chip{font-family:var(--font-mono);font-size:12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:5px 10px;color:var(--text-body)}
+.chip b{color:var(--accent-blue);font-weight:700}
+.chip.t b{color:var(--accent-teal)}
+.chip.am b{color:var(--accent-amber)}
+.chip.vi b{color:var(--accent-violet)}
+
+/* 归纳出的规则 / 规格书 */
+.props{display:flex;flex-direction:column;gap:8px;margin:14px 0;max-width:70ch}
+.rl{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--accent-teal);background:var(--bg-tint);color:var(--text-body);font-size:13.5px;line-height:1.65}
+.rl .pno{width:21px;height:21px;border-radius:50%;background:var(--accent-teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-mono);flex:none}
+.rl .rn{display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.pcard{text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-body);font-size:13.5px;font-family:inherit;transition:.22s}
+.pcard:hover{border-color:var(--border-hover)}
+.pcard .pno{width:21px;height:21px;border-radius:50%;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-mono);flex:none}
+.pcard .pn{margin-left:auto;font-size:11.5px;color:var(--text-muted);text-align:right;max-width:44%}
+.pcard.on{border-color:var(--accent-teal);background:var(--bg-tint)}
+.pcard.on .pno{background:var(--accent-teal);border-color:var(--accent-teal);color:#fff}
+.pcard.on .pn{color:var(--accent-teal)}
+.done{display:none;margin:10px 0 0;font-size:14px;line-height:1.9;color:var(--text-body);border-left:3px solid var(--accent-teal);padding:4px 0 4px 11px;max-width:68ch}
+
+/* 按钮组 */
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pbtns button{cursor:pointer;font-family:inherit;font-size:13.5px;padding:8px 15px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-primary);transition:.2s}
+.pbtns button:hover{border-color:var(--accent-blue);color:var(--accent-blue)}
+.pbtns button.on{border-color:var(--accent-blue);background:var(--bg-tint);color:var(--accent-blue);font-weight:600}
+.pbtns button.ok{border-color:var(--accent-teal);background:var(--bg-tint);color:var(--accent-teal)}
+.pbtns button.no{border-color:var(--accent-rose);color:var(--accent-rose)}
+.fb{font-size:13.8px;line-height:1.9;color:var(--text-body);margin:8px 0;max-width:70ch}
+.fb.good{border-left:3px solid var(--accent-teal);padding-left:11px}
+.fb.bad{border-left:3px solid var(--accent-rose);padding-left:11px}
+.btn{cursor:pointer;font-family:inherit;font-size:13px;padding:8px 14px;border-radius:9px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text-primary);transition:.2s}
+.btn:hover{border-color:var(--accent-blue);color:var(--accent-blue)}
+
+.chal{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;max-width:70ch}
+.ci{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text-body);font-size:13.5px;line-height:1.65;transition:.25s}
+.ci::before{content:"○";font-family:var(--font-mono);color:var(--text-muted);flex:none}
+.ci.ok{border-color:var(--accent-teal);background:var(--bg-tint);color:var(--text-primary)}
+.ci.ok::before{content:"●";color:var(--accent-teal)}
+
+.after{border-top:1px solid var(--border);padding-top:34px;margin-top:56px}
+.after h3{font-size:19px;color:var(--text-primary);margin:0 0 6px;font-weight:700}
+.after .lead{font-size:14px;color:var(--text-secondary);line-height:1.85;margin:0 0 18px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:13px;padding:15px 16px;transition:.25s}
+.card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.card .ct{display:block;color:var(--text-primary);font-weight:700;font-size:14px;margin-bottom:5px}
+.card .cx{color:var(--text-secondary);font-size:12.8px;line-height:1.8}
+.card.warn{border-left:3px solid var(--accent-rose)}
+.card.use{border-left:3px solid var(--accent-teal)}
+.next{margin-top:26px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.next .nt{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.next .nn{font-size:15.5px;color:var(--text-primary);font-weight:700}
+.next a{font-size:13px;color:var(--accent-blue);text-decoration:none}
+footer{text-align:center;font-size:12px;color:var(--text-muted);padding:26px 0 36px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+    <a href="../../../../docs/course-outlines/ai-math-outline.md" data-zh="大纲" data-en="Outline">大纲</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span>
+        <span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">CH-01 · 人工智能数学基础</div>
+    <h1 data-i="1">两个箭头有多「同向」？<br>让内积自己长出来</h1>
+    <p class="sub" data-i="2">这篇不先给公式。你先看三个例子、先自己排序、先遇到一个说不通的地方——公式是最后被“逼”出来的那一步。文中的图都能拖。</p>
+    <div class="meta" data-i="3">建议 20 分钟 · 蓝 / 青圆点可拖动 · 每节的 <b style="color:var(--accent-blue)">试一试</b> 建议先做再往下读</div>
+  </div>
+
+  <!-- 01 -->
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">机器怎么知道「像不像」？</h2>
+    <p data-i="5">下面三幅 6×6 的小图，每格深浅是一个 0~9 的数。你一眼就能看出：A 和 B 很像，A 和 C 完全不像。</p>
+    <div class="minis" id="minis"></div>
+    <p data-i="6">但机器没有眼睛，它拿到的只是把每幅图拉直后的一列数字：<b>36 个数</b>。</p>
+    <p data-i="7">所以问题得先翻译成数学语言：<b>能不能只用一个数，给「两串数字有多像」打分？</b></p>
+    <div class="why" data-i="8">整篇文章都在回答这一件事：这个分数该长什么样。我们不会直接背公式，而是先把「合理的要求」一条条列出来，看它们把公式逼成什么样子。</div>
+  </section>
+
+  <!-- 02 -->
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="9">把一串数画成一支箭头，再看它有多长</h2>
+    <p data-i="10">为了看得见，先把 36 个数砍成 2 个：<b>a = (3.3, 0.8)</b>。意思是「向右走 3.3，向上走 0.8」。把走到的点和原点连起来，就是一支箭头。</p>
+    <p data-i="11">一支箭头有<b>方向</b>，也有<b>长度</b>。长度怎么算？横向走了 3.3、纵向走了 0.8，横竖正好组成一个直角三角形——用勾股定理：</p>
+    <div class="fml" data-i="12">|a| = √(3.3² + 0.8²) ≈ 3.40<i>a₁、a₂ 是横竖两个坐标；|a|（读作「a 的模」）就是箭头长度</i></div>
+    <div class="try" data-i="13"><b>试一试：</b>把青色箭头拖到和蓝色箭头垂直、再拖到反方向——记住这两个「特别位置」，下一节要用。</div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 380" role="img" aria-label="两支可拖动的箭头 a 和 b，显示夹角与长度"></svg>
+      <figcaption data-i="14"><span>拖动蓝 / 青圆点改变箭头</span><span>读数随拖动实时更新</span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+  </section>
+
+  <!-- 03 -->
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="15">三个例子：分数该怎么排？</h2>
+    <p data-i="16">先不管怎么算。看三个极端例子：b 和 a <b>同向</b>、<b>垂直</b>、<b>反向</b>。</p>
+    <div class="pbtns" id="exBtns">
+      <button data-k="same" data-i="17">① 同向（θ=0°）</button>
+      <button data-k="perp" data-i="18">② 垂直（θ=90°）</button>
+      <button data-k="opp" data-i="19">③ 反向（θ=180°）</button>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 380" role="img" aria-label="切换同向、垂直、反向三种情况"></svg>
+      <figcaption data-i="20"><span>点上面三个按钮切换 b 的方向</span><span>图中显示：<b>夹角 θ</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="try" data-i="21"><b>先想一想：</b>如果让你给这三组打分，哪组最高？哪组最低？中间那组给多少？</div>
+    <p data-i="22">不管你怎么想，只要这个分数配叫「同向分数」，它一定同意你的排序：</p>
+    <div class="props">
+      <div class="rl"><span class="pno">1</span><span>同向时最大，反向时最小（比 ② 高、比 ② 低，各在一头）<span class="rn">从 ①③ 两个例子得到</span></span></div>
+      <div class="rl"><span class="pno">2</span><span>垂直时是中间值——我们把它定为 <b>0</b><span class="rn">从例子 ② 得到：没有同向成分，就该是零</span></span></div>
+      <div class="rl"><span class="pno">3</span><span>反向是负的：方向相反，应该「扣分」<span class="rn">从例子 ③ 得到</span></span></div>
+    </div>
+    <div class="why" data-i="23">注意：这三条不是课本规定的，是你从三个例子里看出来的。接下来只要再加一条要求，分数就唯一了。</div>
+  </section>
+
+  <!-- 04 -->
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="24">再加一条：箭头变长，分数怎么办？</h2>
+    <p data-i="25">现在把 b 拉长 2 倍（方向不变）。「像不像」变了吗？没变。但两个东西「各有多大」变了。</p>
+    <div class="try" data-i="26"><b>试一试：</b>先点按钮，看内积读数和角度读数各自怎么变。</div>
+    <p><button class="btn" id="scaleBtn">把 b 拉长 2 倍</button></p>
+    <figure class="fig">
+      <svg id="f3" viewBox="0 0 660 380" role="img" aria-label="拉长 b，观察 theta 不变而影子变长"></svg>
+      <figcaption data-i="27"><span>拉长只改长度、不改方向</span><span>图中显示：<b>夹角 θ 与影子</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r3"></div>
+    <p data-i="28">方向没变、只是量变大了，所以分数应该<b>跟着变大一倍</b>——这样分数的「绝对值」才有意义，能同时携带「有多大」和「有多同向」。</p>
+    <div class="props">
+      <button class="pcard" id="p4" data-i="29"><span class="pno">4</span><span class="pt">把 b 拉长 2 倍，分数也翻 2 倍（点一下写进规格书）</span><span class="pn"></span></button>
+    </div>
+    <div class="done" id="done4">四条收齐：<b>同向最大 / 垂直为 0 / 反向为负 / 长度翻倍分数翻倍</b>。下一节开始，我们找一个满足全部四条的式子——用「影子」。</div>
+  </section>
+
+  <!-- 05 -->
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="30">影子：b 在 a 的方向上有多少？</h2>
+    <p data-i="31">「同向」这个词很抽象。能不能把它变成一段看得见的长度？能——<b>把 b 投影到 a 的方向上</b>：从 b 的尖端向 a 所在直线作垂线，垂足记作 P。线段 OP 就是 b 的<b>影子</b>。</p>
+    <div class="try" data-i="32"><b>试一试：</b>慢慢把 b 从同向拖到垂直，再拖到反向，盯着橙色影子：它什么时候最长？什么时候变成一点？什么时候翻到另一侧？</div>
+    <figure class="fig">
+      <svg id="f4" viewBox="0 0 660 380" role="img" aria-label="b 在 a 上的投影（影子）与垂直分量"></svg>
+      <figcaption data-i="33"><span>拖动青色圆点旋转 b</span><span>图中显示：<b>影子（橙）+ 垂直分量（灰）</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r4"></div>
+    <p data-i="34">看灰色那一段：它垂直于 a，不管多长都投不出影子。所以「同向的成分」只在影子这一段里。用初中三角就能写出影子的长度：</p>
+    <div class="fml" data-i="35">影子长度 = <em>|b| cosθ</em><i>θ 是两条箭头的夹角；影子落在 a 的反侧时取负</i></div>
+    <div class="why" data-i="36">对照第 03 节的三条：同向（θ=0）影子=|b| 最长 ✔；垂直（θ=90）影子=0 ✔；反向（θ=180）影子=−|b| 最小 ✔。影子已经满足前三条了。</div>
+  </section>
+
+  <!-- 06 -->
+  <section class="sec">
+    <div class="no">06</div>
+    <h2 data-i="37">影子能直接当分数吗？还差一点</h2>
+    <p data-i="38">影子满足三条，也随 b 的长度翻倍（第 4 条 ✔）。看起来「分数 = 影子」就行了？别急，做一个小检查。</p>
+    <p data-i="39">分数应该对 a、b 公平：谁在谁上面投影，答案该一样，也就是 <b>s(a,b) = s(b,a)</b>。可下面这张图同时画了两个影子：</p>
+    <figure class="fig">
+      <svg id="f6" viewBox="0 0 660 380" role="img" aria-label="同时显示 b 在 a 上的影子与 a 在 b 上的影子"></svg>
+      <figcaption data-i="40"><span>拖动任一圆点，比较两个影子</span><span>图中显示：<b>橙 = b 在 a 上；紫 = a 在 b 上</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r6"></div>
+    <p data-i="41">两个影子<b>不一样长</b>（除非 |a|=|b|）。所以「分数 = 影子」对 a、b 不公平，不能用。</p>
+    <p data-i="42">怎么修？把影子再乘上「另一条箭头的长度」——<b>|a| × 影子</b>。这时交换两条箭头：</p>
+    <div class="fml" data-i="43">|a| × (b 在 a 上的影子) = |a||b|cosθ = |b| × (a 在 b 上的影子)<i>两条路都等于同一个数 → 交换公平 ✔，且一条变长 2 倍，结果也翻倍 ✔</i></div>
+    <p data-i="44">这个被四条要求逼出来的数，就是<b>内积</b>，记作 <b>a · b</b>：</p>
+    <div class="fml" data-i="45">a · b = <em>|a|</em> × <em>|b|cosθ</em><i>一条向量的长度 × 另一条在它上面的投影（两条长度乘夹角余弦）</i></div>
+    <div class="why" data-i="46">这就是「内积」的几何含义，也是它在物理里的用法：力 · 位移 = 功——只有顺着位移方向的那部分力（影子）才做功。</div>
+  </section>
+
+  <!-- 07 -->
+  <section class="sec">
+    <div class="no">07</div>
+    <h2 data-i="47">不想量角度？换坐标算算看</h2>
+    <p data-i="48">影子公式要量夹角 θ，工程上麻烦。能不能只用坐标 a=(a₁,a₂)、b=(b₁,b₂)？先看两个「躺平」的极端：</p>
+    <p data-i="49">· 两条箭头都贴着 x 轴：影子就是 b₁，乘上 |a| = a₁，分数 = <b>a₁b₁</b>；<br>· 都贴着 y 轴：同理分数 = <b>a₂b₂</b>。</p>
+    <p data-i="50">那一般情况呢？就像把 b 拆成横竖两段那样，把分数也拆成「x 方向的贡献 + y 方向的贡献」：</p>
+    <div class="try" data-i="51"><b>试一试：</b>拖 a、b，盯住下方读数里的 <b>a₁b₁</b>、<b>a₂b₂</b> 和 <b>合计</b>——合计是不是永远等于 |a|·影子？</div>
+    <figure class="fig">
+      <svg id="f7" viewBox="0 0 660 380" role="img" aria-label="坐标轴上显示 a1 b1 与 a2 b2 的分量线段"></svg>
+      <figcaption data-i="52"><span>拖动 a、b</span><span>图中显示：<b>轴上分量 + 两项乘积读数</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r7"></div>
+    <div class="fml" data-i="53">a · b = a₁b₁ + a₂b₂ = |a||b|cosθ<i>左边算得快，右边看得懂；两者相等这件事，线性代数课会证明，这里先用拖动验证</i></div>
+    <p data-i="54">手算一次：a=(3,4)、b=(4,3) → 3×4 + 4×3 = <b>24</b>；|a|=|b|=5 → cosθ = 24/25 = <b>0.96</b>。两种算法答案一致。</p>
+  </section>
+
+  <!-- 08 -->
+  <section class="sec">
+    <div class="no">08</div>
+    <h2 data-i="55">只想比「方向」：把长度除掉</h2>
+    <p data-i="56">如果要比较两张图、两个特征「像不像」，我们其实不关心各自多长——只关心方向。内积却会把长度算进去。</p>
+    <p data-i="57">解决办法很简单：除以两条的长度，把长度的因素除掉：</p>
+    <div class="fml" data-i="58">cosθ = (a · b) / (<em>|a| |b|</em>)<i>它就是夹角的余弦，也等于「影子 ÷ |b|」；取值 −1 到 1</i></div>
+    <p data-i="59">这样得到的就是<b>余弦相似度</b>：1 表示同向，0 垂直，−1 反向。图像检索、特征匹配、注意力打分都用它。</p>
+    <div class="why" data-i="60">还有一层直觉：影子 ÷ |b| = cosθ，它衡量「b 有多少比例落在 a 的方向上」。0.8 就表示 80%。</div>
+  </section>
+
+  <!-- 09 -->
+  <section class="sec">
+    <div class="no">09</div>
+    <h2 data-i="61">轮到你：拖出三种情况</h2>
+    <p data-i="62">下面这张图归你了。做到三件事会自动打点：</p>
+    <div class="chal">
+      <div class="ci" id="ch1">让 a·b ≈ 0（正交：影子缩成一点）</div>
+      <div class="ci" id="ch2">让 cosθ ≈ 0.8（影子约是 |b| 的 80%）</div>
+      <div class="ci" id="ch3">让内积为负（b 在 a 的反方向一侧）</div>
+    </div>
+    <figure class="fig">
+      <svg id="f9" viewBox="0 0 660 380" role="img" aria-label="自由探索：拖动箭头完成三个挑战"></svg>
+      <figcaption data-i="63"><span>拖动蓝 / 青圆点</span><span>图中显示：<b>全部标注</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r9"></div>
+    <div class="why" data-i="64">能拖出这三种情况，说明你已经能预测「角度一变，分数怎么变」——这比记住公式有用。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="65">它不是什么：三个最容易搞错的地方</h3>
+    <p class="lead" data-i="66">看懂一个概念，要能说出它不是什么。这三条都对应真实会犯的错。</p>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="67">内积 = 0 ⇔ 垂直（正交）</span><span class="cx" data-i="68">不是「没关系」。正交只是说两者没有共同方向；内积为 0 的量，在别的地方依然可能强烈相关。</span></div>
+      <div class="card warn"><span class="ct" data-i="69">内积是一个数，不是向量</span><span class="cx" data-i="70">逐元素相乘得到 (a₁b₁, a₂b₂) 是另一个运算（阿达玛积），卷积和注意力掩码里才会用到，别和内积混。</span></div>
+      <div class="card warn"><span class="ct" data-i="71">反向 180° 是负的最大值</span><span class="cx" data-i="72">所以余弦相似度 −1 代表「最像但方向相反」，而不是「最不像」。这点在图像检索与特征比对里常被误读。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="73">它藏在具身智能的哪里</h3>
+    <p class="lead" data-i="74">判断法：凡是「两个东西放在一起打分」「把一个东西投影到另一个方向上」，背后基本都是内积。</p>
+    <div class="grid2">
+      <div class="card use"><span class="ct" data-i="75">注意力机制（Transformer）</span><span class="cx" data-i="76">Query 与 Key 做内积得到「该看哪里」的分数，再除以 √d 防止数值过大。</span></div>
+      <div class="card use"><span class="ct" data-i="77">图像检索 / 特征匹配</span><span class="cx" data-i="78">特征向量归一化后做内积 = 余弦相似度；Lab4 机械臂小车的视觉抓取靠它。</span></div>
+      <div class="card use"><span class="ct" data-i="79">L2 正则化</span><span class="cx" data-i="80">‖w‖² 就是 w·w；惩罚大权重，等价于把参数向量往原点拉。</span></div>
+      <div class="card use"><span class="ct" data-i="81">最小二乘 / 投影 / SLAM</span><span class="cx" data-i="82">「找离目标最近的点」本质是正交投影；位姿优化里反复出现 a·b。</span></div>
+      <div class="card use"><span class="ct" data-i="83">机械臂做功与功率</span><span class="cx" data-i="84">力矩·角速度 = 功率，力·位移 = 功；方向不一致时，只有同向那部分做功。</span></div>
+    </div>
+
+    <div class="next">
+      <div>
+        <div class="nt">下一讲 · CH-02</div>
+        <div class="nn" data-i="85">矩阵与线性变换：把「一支箭头」换成「整个平面」</div>
+      </div>
+      <a href="../ai-math.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+
+<footer data-i="86">具身智能课程 · 人工智能数学基础 · 第 1 讲 / 共 18 讲</footer>
+
+<script src="../../../assets/site.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+'use strict';
+var W=660,H=380,K=46,O={x:250,y:300};
+
+function arrow(p1,p2,color,w,dash){
+ var dx=p2.x-p1.x,dy=p2.y-p1.y,len=Math.hypot(dx,dy);
+ if(len<1)return '';
+ var ux=dx/len,uy=dy/len;
+ var hl=Math.min(12,len*0.5),hw=5;
+ var bx=p2.x-ux*hl,by=p2.y-uy*hl;
+ var lx=bx-uy*hw,ly=by+ux*hw,rx=bx+uy*hw,ry=by-ux*hw;
+ return '<line x1="'+p1.x+'" y1="'+p1.y+'" x2="'+bx+'" y2="'+by+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'+
+        '<polygon points="'+p2.x+','+p2.y+' '+lx+','+ly+' '+rx+','+ry+'" fill="'+color+'"/>';
+}
+function handle(p,color){
+ return '<circle cx="'+p.x+'" cy="'+p.y+'" r="12" fill="var(--bg-card)" stroke="'+color+'" stroke-width="2.4"/>'+
+        '<circle cx="'+p.x+'" cy="'+p.y+'" r="4.3" fill="'+color+'"/>';
+}
+function chip(cls,label,val){return '<span class="chip '+cls+'">'+label+' = <b>'+val+'</b></span>';}
+
+function Fig(id,opt){
+ var svg=document.getElementById(id);
+ var S={ax:opt.ax,ay:opt.ay,bx:opt.bx,by:opt.by,tw:null,drag:null};
+ var show=opt.show||{};
+ var ro=opt.readout?document.getElementById(opt.readout):null;
+
+ function sc(x,y){return {x:O.x+x*K,y:O.y-y*K};}
+ function geom(){
+  var a={x:S.ax,y:S.ay},b={x:S.bx,y:S.by};
+  var na=Math.hypot(a.x,a.y)||1e-6,nb=Math.hypot(b.x,b.y)||1e-6;
+  var dot=a.x*b.x+a.y*b.y;
+  var cos=Math.max(-1,Math.min(1,dot/(na*nb)));
+  var cross=a.x*b.y-a.y*b.x;
+  var th=Math.atan2(cross,dot);
+  var pl=dot/na;
+  var ua={x:a.x/na,y:a.y/na},ub={x:b.x/nb,y:b.y/nb};
+  var pp={x:ua.x*pl,y:ua.y*pl};
+  return {a:a,b:b,na:na,nb:nb,dot:dot,cos:cos,cross:cross,th:th,pl:pl,ua:ua,ub:ub,pp:pp};
+ }
+ function draw(){
+  var G=geom(),s='',i,j;
+
+  for(i=-5;i<=9;i++){var X=O.x+i*K;if(X<0||X>W)continue;s+='<line x1="'+X+'" y1="0" x2="'+X+'" y2="'+H+'" stroke="var(--border)" stroke-width="1" opacity=".5"/>';}
+  for(j=-1;j<=6;j++){var Y=O.y-j*K;if(Y<0||Y>H)continue;s+='<line x1="0" y1="'+Y+'" x2="'+W+'" y2="'+Y+'" stroke="var(--border)" stroke-width="1" opacity=".5"/>';}
+  s+='<line x1="0" y1="'+O.y+'" x2="'+W+'" y2="'+O.y+'" stroke="var(--text-muted)" stroke-width="1.2"/>';
+  s+='<line x1="'+O.x+'" y1="0" x2="'+O.x+'" y2="'+H+'" stroke="var(--text-muted)" stroke-width="1.2"/>';
+  s+='<text x="'+(W-18)+'" y="'+(O.y-8)+'" class="axlbl">x</text><text x="'+(O.x+9)+'" y="17" class="axlbl">y</text>';
+  s+='<text x="'+(O.x-15)+'" y="'+(O.y+17)+'" class="axlbl">O</text>';
+
+  var P0=sc(0,0),Ap=sc(G.a.x,G.a.y),Bp=sc(G.b.x,G.b.y),Pp=sc(G.pp.x,G.pp.y);
+
+  if(show.comps){
+   var y1=O.y+22,y2=O.y+42,x1=O.x-22,x2=O.x-42;
+   s+='<line x1="'+O.x+'" y1="'+y1+'" x2="'+(O.x+S.ax*K)+'" y2="'+y1+'" stroke="var(--accent-blue)" stroke-width="5" stroke-linecap="round"/>';
+   s+='<line x1="'+O.x+'" y1="'+y2+'" x2="'+(O.x+S.bx*K)+'" y2="'+y2+'" stroke="var(--accent-teal)" stroke-width="5" stroke-linecap="round"/>';
+   s+='<text x="'+(O.x+S.ax*K+9)+'" y="'+(y1+4)+'" class="vlbl a">a₁</text>';
+   s+='<text x="'+(O.x+S.bx*K+9)+'" y="'+(y2+4)+'" class="vlbl b">b₁</text>';
+   s+='<line x1="'+x1+'" y1="'+O.y+'" x2="'+x1+'" y2="'+(O.y-S.ay*K)+'" stroke="var(--accent-blue)" stroke-width="5" stroke-linecap="round"/>';
+   s+='<line x1="'+x2+'" y1="'+O.y+'" x2="'+x2+'" y2="'+(O.y-S.by*K)+'" stroke="var(--accent-teal)" stroke-width="5" stroke-linecap="round"/>';
+   s+='<text x="'+(x1-26)+'" y="'+(O.y-S.ay*K-2)+'" class="vlbl a">a₂</text>';
+   s+='<text x="'+(x2-26)+'" y="'+(O.y-S.by*K-2)+'" class="vlbl b">b₂</text>';
+   s+=T('<text x="14" y="22" class="vlbl amber">x 方向 a₁·b₁　+　y 方向 a₂·b₂　=　a·b</text>','<text x="14" y="22" class="vlbl amber">x direction a₁·b₁　+ y direction a₂·b₂　= a·b</text>');
+  }
+
+  if(show.shadow){
+   s+='<line x1="'+Bp.x+'" y1="'+Bp.y+'" x2="'+Pp.x+'" y2="'+Pp.y+'" stroke="var(--accent-amber)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".85"/>';
+   if(Math.abs(G.pl)>0.04)s+=arrow(P0,Pp,'var(--accent-amber)',7);
+   s+='<circle cx="'+Pp.x+'" cy="'+Pp.y+'" r="4" fill="var(--accent-amber)"/>';
+   var w={x:G.b.x-G.pp.x,y:G.b.y-G.pp.y},wl=Math.hypot(w.x,w.y);
+   if(wl>0.08){
+    var u={x:G.ua.x,y:-G.ua.y},v={x:w.x/wl,y:-w.y/wl},q=11;
+    var p1={x:Pp.x+u.x*q,y:Pp.y+u.y*q},p3={x:Pp.x+v.x*q,y:Pp.y+v.y*q},p2={x:p1.x+v.x*q,y:p1.y+v.y*q};
+    s+='<polyline points="'+p1.x+','+p1.y+' '+p2.x+','+p2.y+' '+p3.x+','+p3.y+'" fill="none" stroke="var(--accent-amber)" stroke-width="1.4"/>';
+   }
+   if(Math.abs(G.pl)>0.04){
+    var mx=(O.x+Pp.x)/2,my=(O.y+Pp.y)/2;
+    s+='<text x="'+(mx-G.ua.y*20)+'" y="'+(my-G.ua.x*20-6)+T('" class="vlbl amber">b 在 a 上的影子 = ','" class="vlbl amber">The shadow of b on a =')+G.pl.toFixed(2)+'</text>';
+   }
+  }
+
+  if(show.decomp){
+   s+='<line x1="'+Pp.x+'" y1="'+Pp.y+'" x2="'+Bp.x+'" y2="'+Bp.y+'" stroke="var(--text-muted)" stroke-width="5" stroke-linecap="round" opacity=".85"/>';
+   var wm={x:(Pp.x+Bp.x)/2,y:(Pp.y+Bp.y)/2};
+   s+='<text x="'+(wm.x+G.ua.x*12)+'" y="'+(wm.y-4)+T('" class="vlbl muted">垂直段：不产生影子</text>','" class="vlbl muted">Vertical segment: no shadow</text>');
+  }
+
+  if(opt.extra)s+=opt.extra(G,sc);
+
+  s+=arrow(P0,Ap,'var(--accent-blue)',4.5)+handle(Ap,'var(--accent-blue)');
+  s+='<text x="'+(Ap.x+G.ua.x*24)+'" y="'+(Ap.y-G.ua.y*24-4)+'" text-anchor="middle" class="vlbl a">a</text>';
+  s+=arrow(P0,Bp,'var(--accent-teal)',4.5)+handle(Bp,'var(--accent-teal)');
+  s+='<text x="'+(Bp.x+G.ub.x*24)+'" y="'+(Bp.y-G.ub.y*24-4)+'" text-anchor="middle" class="vlbl b">b</text>';
+  s+='<text x="14" y="'+(H-12)+T('" class="dragtip">蓝 / 青圆点可以拖</text>','" class="dragtip">Blue/green dots can be dragged</text>');
+
+  if(show.theta!==false){
+   var R=40;
+   var sx=O.x+R*G.ua.x,sy=O.y-R*G.ua.y,ex=O.x+R*G.ub.x,ey=O.y-R*G.ub.y;
+   var sweep=G.cross>0?0:1;
+   s+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' A'+R+' '+R+' 0 0 '+sweep+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="var(--accent-amber)" stroke-width="1.8"/>';
+   var aA=Math.atan2(G.a.y,G.a.x),mid=aA+G.th/2;
+   s+='<text x="'+(O.x+(R+18)*Math.cos(mid)).toFixed(1)+'" y="'+(O.y-(R+18)*Math.sin(mid)+4).toFixed(1)+'" text-anchor="middle" class="vlbl amber">θ='+(Math.abs(G.th)*180/Math.PI).toFixed(0)+'°</text>';
+  }
+
+  svg.innerHTML=s;
+
+  if(ro){
+   var h=chip('','|a|',G.na.toFixed(2))+chip('t','|b|',G.nb.toFixed(2))+chip('am','θ',(Math.abs(G.th)*180/Math.PI).toFixed(0)+'°');
+   if(show.nodot!==true)h+=chip('','a·b',G.dot.toFixed(2));
+   if(show.nocos!==true)h+=chip('t','cosθ',G.cos.toFixed(2));
+   if(show.shadow)h+=chip('am',T('影子 |b|cosθ','shadow |b|cosθ'),G.pl.toFixed(2));
+   if(show.comps){
+    h+='<span class="chip am">a₁b₁ = <b>'+(S.ax*S.bx).toFixed(2)+'</b></span>';
+    h+='<span class="chip am">a₂b₂ = <b>'+(S.ay*S.by).toFixed(2)+'</b></span>';
+    h+=T('<span class="chip">合计 = <b>','<span class="chip">Total = <b>')+(S.ax*S.bx+S.ay*S.by).toFixed(2)+T('</b>　|a|·影子 = <b>','</b>|a|·Shadow = <b>')+(G.na*G.pl).toFixed(2)+'</b></span>';
+   }
+   if(opt.readoutFn)h=opt.readoutFn(G,h);
+   ro.innerHTML=h;
+  }
+  if(opt.onDraw)opt.onDraw(G);
+ }
+
+ function tween(cfg,dur){
+  if(S.tw){cancelAnimationFrame(S.tw);S.tw=null;}
+  var f={ax:S.ax,ay:S.ay,bx:S.bx,by:S.by},t0=performance.now();
+  function tick(t){
+   var k=Math.min(1,(t-t0)/(dur||700));
+   k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+   S.ax=f.ax+(cfg[0]-f.ax)*k;S.ay=f.ay+(cfg[1]-f.ay)*k;
+   S.bx=f.bx+(cfg[2]-f.bx)*k;S.by=f.by+(cfg[3]-f.by)*k;
+   draw();
+   if(k<1)S.tw=requestAnimationFrame(tick);else{S.tw=null;draw();}
+  }
+  S.tw=requestAnimationFrame(tick);
+ }
+
+ function pt(e){
+  var r=svg.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+ }
+ svg.addEventListener('pointerdown',function(e){
+  var p=pt(e),A=sc(S.ax,S.ay),B=sc(S.bx,S.by);
+  if(Math.hypot(p.x-A.x,p.y-A.y)<32)S.drag='a';
+  else if(Math.hypot(p.x-B.x,p.y-B.y)<32)S.drag='b';
+  if(S.drag){
+   if(S.tw){cancelAnimationFrame(S.tw);S.tw=null;}
+   try{svg.setPointerCapture(e.pointerId);}catch(err){}
+   e.preventDefault();
+  }
+ });
+ svg.addEventListener('pointermove',function(e){
+  var p=pt(e);
+  if(!S.drag){
+   var A0=sc(S.ax,S.ay),B0=sc(S.bx,S.by);
+   svg.style.cursor=(Math.hypot(p.x-A0.x,p.y-A0.y)<32||Math.hypot(p.x-B0.x,p.y-B0.y)<32)?'grab':'default';
+   return;
+  }
+  var ux=(p.x-O.x)/K,uy=(O.y-p.y)/K;
+  ux=Math.max(-5.4,Math.min(8.2,ux));uy=Math.max(-1.2,Math.min(5.8,uy));
+  if(S.drag==='a'){if(Math.hypot(ux,uy)<0.5)return;S.ax=ux;S.ay=uy;}
+  else{if(Math.hypot(ux,uy)<0.5)return;S.bx=ux;S.by=uy;}
+  draw();
+ });
+ function end(){S.drag=null;}
+ svg.addEventListener('pointerup',end);
+ svg.addEventListener('pointercancel',end);
+
+ draw();
+ return {S:S,draw:draw,tween:tween,geom:geom};
+}
+
+/* 文首三幅小图 */
+var IMGS=[
+ [[1,2,1,0,0,0],[2,5,3,1,0,0],[1,4,7,4,1,0],[0,1,3,4,1,0],[0,0,1,1,0,0],[0,0,0,0,0,0]],
+ [[1,1,0,0,0,0],[2,5,3,1,0,0],[1,4,7,5,1,0],[0,1,4,4,1,0],[0,0,1,1,1,0],[0,0,0,0,0,0]],
+ [[0,0,1,2,1,0],[0,1,2,5,2,0],[1,5,2,1,0,0],[1,2,1,0,0,0],[1,0,0,0,0,0],[0,0,0,0,0,0]]
+];
+(function(){
+ var names=['A','B','C'],acc=['var(--accent-blue)','var(--accent-blue)','var(--accent-teal)'],out='';
+ for(var k=0;k<3;k++){
+  var m=IMGS[k],cell=13,pad=2,size=6*(cell+pad)-pad,s='';
+  for(var i=0;i<6;i++)for(var j=0;j<6;j++){
+   s+='<rect x="'+(j*(cell+pad))+'" y="'+(i*(cell+pad))+'" width="'+cell+'" height="'+cell+'" rx="2" fill="'+acc[k]+'" opacity="'+(0.08+(m[i][j]/7)*0.92).toFixed(2)+'"/>';
+  }
+  out+='<div class="mini"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+s+'</svg><div>'+names[k]+'</div></div>';
+ }
+ document.getElementById('minis').innerHTML=out;
+})();
+
+/* 各节互动图 */
+var f1=Fig('f1',{ax:3.3,ay:0.8,bx:2.2,by:2.6,readout:'r1',show:{}});
+
+var f2=Fig('f2',{ax:3.4,ay:0.0,bx:2.8,by:0.45,readout:'r2',show:{nodot:true,nocos:true}});
+
+var f4=Fig('f4',{ax:3.6,ay:0.0,bx:1.7,by:2.6,readout:'r4',show:{shadow:true,decomp:true}});
+
+/* 第 06 节：两个影子 */
+var f6=Fig('f6',{ax:3.2,ay:1.2,bx:1.5,by:2.6,readout:'r6',show:{shadow:true},readoutFn:function(G,h){
+ var aOnb=G.dot/G.nb;   // a 在 b 上的影子（带符号）
+ h+=T('<span class="chip vi">a 在 b 上的影子 = <b>','<span class="chip vi">Shadow of a on b = <b>')+aOnb.toFixed(2)+'</b></span>';
+ h+=T('<span class="chip am">|a|·影子(b→a) = <b>','<span class="chip am">|a|·Shadow(b→a) = <b>')+(G.na*G.pl).toFixed(2)+'</b></span>';
+ h+=T('<span class="chip vi">|b|·影子(a→b) = <b>','<span class="chip vi">|b|·Shadow(a→b) = <b>')+(G.nb*aOnb).toFixed(2)+'</b></span>';
+ return h;
+},extra:function(G,sc){
+ var pl2=G.dot/G.nb;
+ var pa=sc(G.ub.x*pl2,G.ub.y*pl2),A=sc(G.a.x,G.a.y),P0=sc(0,0);
+ var s='';
+ s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+pa.x+'" y2="'+pa.y+'" stroke="var(--accent-violet)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".85"/>';
+ if(Math.abs(pl2)>0.04)s+=arrow(P0,pa,'var(--accent-violet)',6);
+ s+='<circle cx="'+pa.x+'" cy="'+pa.y+'" r="3.6" fill="var(--accent-violet)"/>';
+ if(Math.abs(pl2)>0.04)s+='<text x="'+(pa.x+10)+'" y="'+(pa.y+18)+T('" class="vlbl violet">a 在 b 上的影子 = ','" class="vlbl violet">The shadow of a on b =')+pl2.toFixed(2)+'</text>';
+ return s;
+}});
+
+var f7=Fig('f7',{ax:3.2,ay:1.4,bx:1.6,by:2.8,readout:'r7',show:{comps:true}});
+
+var f9=Fig('f9',{ax:3.4,ay:0.6,bx:2.0,by:2.4,readout:'r9',show:{shadow:true,decomp:true},onDraw:function(G){
+ var c1=document.getElementById('ch1'),c2=document.getElementById('ch2'),c3=document.getElementById('ch3');
+ if(c1)c1.classList.toggle('ok',Math.abs(G.dot)<0.3);
+ if(c2)c2.classList.toggle('ok',Math.abs(G.cos-0.8)<0.05);
+ if(c3)c3.classList.toggle('ok',G.dot<-0.6);
+}});
+
+/* 第 03 节：三个例子切换 */
+(function(){
+ var btns=[].slice.call(document.querySelectorAll('#exBtns button'));
+ var cfg={same:[3.4,0,2.9,0],perp:[3.4,0,0,2.9],opp:[3.4,0,-2.9,0]};
+ btns.forEach(function(b){
+  b.addEventListener('click',function(){
+   btns.forEach(function(x){x.classList.remove('on');});
+   b.classList.add('on');
+   f2.tween(cfg[b.dataset.k],750);
+  });
+ });
+})();
+
+/* 第 04 节：拉长 b 2 倍 */
+var f3=Fig('f3',{ax:3.4,ay:0.6,bx:2.0,by:2.0,readout:'r3',show:{shadow:true}});
+(function(){
+ var sb=document.getElementById('scaleBtn'),scaled=false,saved=null;
+ sb.addEventListener('click',function(){
+  if(!scaled){
+   saved=[f3.S.bx,f3.S.by];scaled=true;
+   f3.S.bx=saved[0]*2;f3.S.by=saved[1]*2;
+   sb.textContent=T('复位 b','Reset b');
+   f3.tween([f3.S.ax,f3.S.ay,f3.S.bx,f3.S.by],650);
+  }else{
+   f3.S.bx=saved[0];f3.S.by=saved[1];scaled=false;
+   sb.textContent=T('把 b 拉长 2 倍','Stretch b 2 times');
+   f3.tween([f3.S.ax,f3.S.ay,f3.S.bx,f3.S.by],650);
+  }
+ });
+})();
+
+/* 第 04 节：第四条规则卡片 */
+(function(){
+ var c=document.getElementById('p4');
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').textContent=c.classList.contains('on')?T('长度是量，同向是方向','Length is quantity, same direction is direction'):'';
+  document.getElementById('done4').style.display=c.classList.contains('on')?'block':'none';
+ });
+})();
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"86": "Embodied Intelligence Course · Mathematical Foundation of Artificial Intelligence · Lecture 1 / 18 lectures in total", "85": "Matrix and linear transformation: replace \"an arrow\" with \"the entire plane\"", "84": "Torque·angular velocity = power, force·displacement = work; when the directions are inconsistent, only the part in the same direction does work.", "83": "Robotic arm work and power", "82": "\"Finding the point closest to the target\" is essentially orthogonal projection; a·b appears repeatedly in pose optimization.", "81": "Least Squares / Projection / SLAM", "80": "‖w‖² is w·w; penalizing large weights is equivalent to pulling the parameter vector toward the origin.", "79": "L2 regularization", "78": "After the feature vector is normalized, the inner product = cosine similarity is used; the visual grabbing of the Lab4 robotic arm car relies on this.", "77": "Image retrieval/feature matching", "76": "Do the inner product of Query and Key to get the score of \"where to look\", and then divide it by √d to prevent the value from being too large.", "75": "Attention mechanism (Transformer)", "74": "Judgment method: Any \"putting two things together to score\" or \"projecting one thing into another direction\" are basically inner products.", "73": "Where is it hidden in embodied intelligence?", "72": "Therefore, cosine similarity −1 represents “most similar but in opposite direction” rather than “least similar”. This is often misunderstood in image retrieval and feature comparison.", "71": "180° in reverse is the maximum negative value", "70": "Element-wise multiplication to obtain (a₁b₁, a₂b₂) is another operation (Hadama product), which is only used in convolution and attention mask. Do not confuse it with the inner product.", "69": "The inner product is a number, not a vector", "68": "Not \"it doesn't matter.\" Orthogonality only means that the two have no common direction; a quantity with an inner product of 0 may still be strongly correlated elsewhere.", "67": "Inner product = 0 ⇔ vertical (orthogonal)", "66": "To understand a concept, you need to be able to tell what it is not. These three items all correspond to mistakes that will actually be made.", "65": "What it’s not: Three of the most common things you can get wrong", "64": "Being able to drag out these three situations shows that you can predict \"how the score will change when the angle changes\" - this is more useful than memorizing the formula.", "63": "<span>Drag the blue/cyan dot<\/span><span>The picture shows: <b>All marked<\/b><\/span>", "62": "The picture below is yours. If you do three things, it will be automatically managed:", "61": "Your turn: drag out three situations", "60": "There is another layer of intuition: shadow ÷ |b| = cosθ, which measures \"how much of b falls in the direction of a.\" 0.8 means 80%.", "59": "The result is <b>cosine similarity<\/b>: 1 means the same direction, 0 means perpendicular, and -1 means the opposite direction. It is used in image retrieval, feature matching, and attention scoring.", "58": "cosθ = (a · b) / (<em>|a| |b|<\/em>)<i>It is the cosine of the angle, which is also equal to \"shadow ÷ |b|\"; the value is −1 to 1<\/i>", "57": "The solution is simple: divide by the length of the two lines and remove the length factor:", "56": "If we want to compare two pictures and two features, we don't actually care about their length - we only care about their direction. The inner product takes the length into account.", "55": "Just want to compare \"direction\": remove the length", "54": "Calculate by hand once: a=(3,4), b=(4,3) → 3×4 + 4×3 = <b>24<\/b>; |a|=|b|=5 → cosθ = 24/25 = <b>0.96<\/b>. The two algorithms have the same answer.", "53": "a · b = a₁b₁ + a₂b₂ = |a||b|cosθ<i>The left side is faster, and the right side is easier to understand; the linear algebra class will prove that the two are equal, here we use drag to verify<\/i>", "52": "<span>Drag a, b<\/span><span>The picture shows: <b>On-axis component + two product readings<\/b><\/span>", "51": "<b>Try this:<\/b> Drag a and b, and focus on <b>a₁b₁<\/b>, <b>a₂b₂<\/b> and <b>Total<\/b> in the reading below - is the total always equal to |a|·Shadow?", "50": "What about the general situation? Just like splitting b into horizontal and vertical segments, split the fraction into \"contribution in the x direction + contribution in the y direction\":", "49": "· Both arrows are attached to the x-axis: the shadow is b₁, multiplied by |a| = a₁, fraction = <b>a₁b₁<\/b>;<br>· Both arrows are attached to the y-axis: similarly, fraction = <b>a₂b₂<\/b>.", "48": "The shadow formula requires measuring the angle θ, which is troublesome in engineering. Can we just use coordinates a=(a₁,a₂), b=(b₁,b₂)? Let’s first look at the two extremes of “lying flat”:", "47": "Don't want to measure the angle? Change the coordinates and do the math.", "46": "This is the geometric meaning of \"inner product\" and how it is used in physics: force · displacement = work - only the part of the force (shadow) along the direction of displacement does work.", "45": "a · b = <em>|a|<\/em> × <em>|b|cosθ<\/em><i>The length of one vector × the projection of the other on it (the two lengths times the cosine of the angle between them)<\/i>", "44": "This number forced out by the four requirements is the <b>inner product<\/b>, denoted as <b>a · b<\/b>:", "43": "|a| × (the shadow of b on a) = |a||b|cosθ = |b|", "42": "How to fix it? Multiply the shadow by \"the length of the other arrow\" - <b>|a| × shadow<\/b>. Now swap the two arrows:", "41": "The two shadows are <b>not the same length<\/b> (unless |a|=|b|). Therefore, \"score = shadow\" is unfair to a and b and cannot be used.", "40": "<span>Drag any dot to compare the two shadows<\/span><span>The picture shows: <b>Orange = b is on a; Purple = a is on b<\/b><\/span>", "39": "The scores should be fair to a and b: who projects on whom, the answer should be the same, that is, <b>s(a,b) = s(b,a)<\/b>. But the picture below draws two shadows at the same time:", "38": "The shadow satisfies three conditions and also doubles with the length of b (Item 4 ✔). It seems that \"score = shadow\" is enough? Don't worry, do a small check.", "37": "Can the shadow be directly used as a fraction? Not even close", "36": "Compare the three items in Section 03: Same direction (θ=0) shadow=|b| is the longest ✔; vertical (θ=90) shadow=0 ✔; reverse (θ=180) shadow=−|b| is the smallest ✔. Shadow already meets the first three criteria.", "35": "Shadow length = <em>|b| cosθ<\/em><i>θ is the angle between the two arrows; it is negative when the shadow falls on the opposite side of a<\/i>", "34": "Look at the gray section: it's perpendicular to a, and it doesn't cast a shadow no matter how long it is. Therefore, the \"component in the same direction\" is only in the shadow section. You can use junior high school trigonometry to write the length of the shadow:", "33": "<span>Drag the cyan dot to rotate b<\/span><span>The picture shows: <b>Shadow (orange) + vertical component (gray)<\/b><\/span>", "32": "<b>Try this:<\/b> Slowly drag b from the same direction to vertical, and then to the opposite direction, and stare at the orange shadow: When is it the longest? When does it become a little bit? When do you flip to the other side?", "31": "The word \"same direction\" is very abstract. Can you make it a visible length? Can - <b>Project b into the direction of a<\/b>: Draw a perpendicular line from the tip of b to the straight line of a, and record the perpendicular foot as P. The line segment OP is the <b>shadow<\/b> of b.", "30": "Shadow: How much is b in the direction of a?", "29": "<span class=\"pno\">4<\/span><span class=\"pt\">Stretch b by 2 times, and the score will be doubled (click to write in the specification)<\/span><span class=\"pn\"><\/span>", "28": "The direction has not changed, but the quantity has increased, so the fraction should <b>double in size<\/b> - in this way the \"absolute value\" of the fraction is meaningful and can carry both \"how big\" and \"how much in the same direction\".", "27": "<span>Stretching only changes the length but not the direction<\/span><span>The picture shows: <b>The angle θ and the shadow<\/b><\/span>", "26": "<b>Try it:<\/b> Click the button first and see how the inner product reading and angle reading change.", "25": "Now stretch b by 2 times (no change in direction). Has the \"similarity\" changed? Nothing has changed. But the \"how big each thing is\" has changed.", "24": "One more thing: if the arrow becomes longer, what happens to the fraction?", "23": "Note: These three items are not stipulated in the textbook, they are what you can see from the three examples. Next, just add one more requirement and the score will be unique.", "22": "No matter what you think, as long as this score deserves to be called a \"same-direction score\", it must agree with your ranking:", "21": "<b>Think about it first:<\/b> If you were asked to rate these three groups, which group would be the highest? Which group is the lowest? How much is given to the middle group?", "20": "<span>Click the three buttons above to switch the direction of b<\/span><span>The picture shows: <b>Angle θ<\/b><\/span>", "19": "③ Reverse (θ=180°)", "18": "② Vertical (θ=90°)", "17": "① Same direction (θ=0°)", "16": "No matter how you calculate it. Look at three extreme examples: b and a are <b>same direction<\/b>, <b>perpendicular<\/b>, and <b>opposite<\/b>.", "15": "Three examples: How should the scores be arranged?", "14": "<span>Drag the blue/green dot to change the arrow<\/span><span>The readings are updated in real time as you drag<\/span>", "13": "<b>Try it:<\/b> Drag the cyan arrow to be perpendicular to the blue arrow, and then drag it to the opposite direction - remember these two \"special positions\" for the next section.", "12": "|a| = √(3.3² + 0.8²) ≈ 3.40<i>a₁ and a₂ are the two horizontal and vertical coordinates; |a| (pronounced \"the module of a\") is the length of the arrow<\/i>", "11": "An arrow has a <b>direction<\/b> and a <b>length<\/b>. How to calculate length? The horizontal distance is 3.3 and the vertical distance is 0.8. The horizontal and vertical directions exactly form a right triangle - use the Pythagorean theorem:", "10": "To see it clearly, first chop the 36 numbers into 2: <b>a = (3.3, 0.8)<\/b>. It means \"go 3.3 to the right and 0.8 up\". Connecting the point you have reached to the origin is an arrow.", "9": "Draw a string of numbers as an arrow and see how long it is", "8": "This entire article is devoted to answering one thing: what should this score look like. We will not memorize the formula directly, but first list the \"reasonable requirements\" one by one to see how they force the formula to look like.", "7": "So the question must be translated into mathematical language first: <b>Can you use only one number to rate \"how similar are two strings of numbers?\" <\/b>", "6": "But the machine has no eyes, and all it gets is a column of numbers after straightening each picture: <b>36 numbers<\/b>.", "5": "The following three small pictures are 6×6, and the depth of each grid is a number from 0 to 9. You can tell at a glance: A and B are very similar, and A and C are completely different.", "4": "How does the machine know whether it “looks like it”?", "3": "Recommended 20 minutes · Blue/green dots can be dragged · <b style=\"color:var(--accent-blue)\">Try it in each section<\/b> It is recommended to do it first before reading further", "2": "This article does not give the formula first. You first look at three examples, sort them yourself first, and first encounter a place that doesn't make sense - the formula is the final step where you are \"forced\" out. All pictures in the article can be dragged.", "1": "How \"in the same direction\" are the two arrows? <br>Let the inner accumulation grow on its own", "0": "CH-01 · Mathematical Foundation of Artificial Intelligence"};window.__ZH_TITLE = "向量、内积与范数 · 人工智能数学基础";window.__EN_TITLE = "Vectors, inner products and norms · Mathematical foundation of artificial intelligence";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

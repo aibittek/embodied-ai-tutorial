@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 PID 与反馈控制：让关节走到目标 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 PID 与反馈控制：让关节走到目标 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 8 章 / 共 12 章</div>
+    <h1>PID 与反馈控制：让关节走到目标</h1>
+    <p class="sub">给关节下指令「到 30°」，它一开始到不了。PID 用三个渠道纠正：当前位置误差（P）、累计误差（I）、误差变化速度（D）。看曲线认识每个参数的作用。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么阻尼太小会一直晃</h2>
+    <p>下图是阶跃响应的示意（纵轴是到达目标的百分比，横轴时间）。拖动<b>阻尼</b>滑块：小阻尼来回振荡很久，接近 1 就平滑收敛。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="PID 与反馈控制：让关节走到目标"></svg>
+      <figcaption><span>把阻尼拖到 1.0 左右，看振荡基本消失</span><b id="cap">阻尼 0.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>三个动作：现在差多少、欠多少、变化多快</h2>
+    <p>P 项按<b>当前误差</b>出力（越大越快，但太大会振荡）；D 项按<b>误差变化率</b>出力（相当于刹车，抑制超调）；I 项累积<b>历史误差</b>（消除稳态误差，但会引入滞后和饱和）。三项组合：<b>u = Kp·e + Ki∫e + Kd·de/dt</b>。调参的通用顺序：先把 I、D 归零，调 Kp 到刚出现轻微振荡；再加 D 压振荡；最后加一点点 I 消静差。实际机器人还常加<b>前馈</b>（重力补偿）和<b>限幅</b>（防止积分饱和）。</p>
+    <div class="fml">u(t) = Kp·e + Ki·∫e dt + Kd·(de/dt)        e = 目标 − 实际<i>Kp 快、Kd 稳、Ki 准；三者都有副作用：Kp↑ 振荡，Ki↑ 超调，Kd 放大噪声</i></div>
+    <ul><li>确认反馈量（编码器/电位器）准确、符号正确</li><li>先 P 后 D 再 I，每次只改一个参数</li><li>看阶跃响应曲线：上升时间、超调量、稳态误差</li><li>加积分限幅与前馈，避免饱和与「拖很久才到位」</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>一上来就加 I：积分饱和导致大幅超调、迟迟回不来。</li><li>编码器方向接反：PID 会变成「正反馈」，电机会直接冲到底。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>只有 P 控制时，为什么总有稳态误差？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">误差小到 Kp·e 不足以抵消负载/重力/摩擦时输出不够，必须靠 I 累积把残余误差消掉。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的关节伺服、<b>电机驱动控制</b> 的电流环/速度环、<b>智能感知与导航</b> 的速度跟踪都是 PID 或其变体。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-dynamics-basics.html">← 上一讲 · 动力学基础：力矩让关节加速</a><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="09-state-space-lqr.html">下一讲 · 状态空间与 LQR：多变量一起控 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1-exp(-p.z*5*x)*cos(6*x)", "xr": [0, 3], "yr": [0, 2.2], "params": [{"k": "z", "l": "阻尼（等效 D 的作用）", "min": 0.1, "max": 1.5, "step": 0.05, "v": 0.3}], "probe": {"x": 1.0}, "marks": [{"x": 0, "l": "", "c": "var(--accent-teal)"}], "xlab": "时间 (s)", "ylab": "位置 / 目标", "ro": [{"l": "当前比例", "e": "1-exp(-p.z*5*x)*cos(6*x)", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 PID and feedback control: let the joints go to the target · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 8 of 12</div>
+    <h1>PID and feedback control: let the joints go to the target</h1>
+    <p class="sub">If you give the command "to 30°" to the joint, it will not reach it at first. PID uses three channels for correction: current position error (P), accumulated error (I), and error change speed (D). Look at the curve to understand the role of each parameter.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why does the damping keep shaking if it is too small?</h2>
+    <p>The figure below is a diagram of the step response (the vertical axis is the percentage of reaching the target, and the horizontal axis is time). Drag the <b>Damp</b> slider: small damping oscillates back and forth for a long time, and converges smoothly when it is close to 1.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="PID and feedback control: let the joints go to the target"></svg>
+      <figcaption><span>Drag the damping to about 1.0 and see that the oscillation basically disappears.</span><b id="cap_en">Damping 0.30</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Three actions: how much is the difference now, how much is owed, and how fast the change is</h2>
+    <p>The P term outputs power based on the <b>current error</b> (the larger, the faster, but if it is too large, it will oscillate); the D term produces power based on the <b>error change rate</b> (equivalent to braking, suppressing overshoot); the I term accumulates <b>historical errors</b> (eliminating steady-state errors, but will introduce hysteresis and saturation). Three-term combination:<b>u = Kp·e + Ki∫e + Kd·de/dt</b>. The general sequence of parameter adjustment: first return I and D to zero, adjust Kp until slight oscillation appears; add D to suppress oscillation; finally add a little I to eliminate the static difference. In actual robots, <b>feedforward</b> (gravity compensation) and <b>limiter</b> (to prevent integral saturation) are often added.</p>
+    <div class="fml">u(t) = Kp·e + Ki·∫e dt + Kd·(de/dt) e = target − actual<i>Kp is fast, Kd is stable, and Ki is accurate; all three have side effects: Kp↑ oscillation, Ki↑ overshoot, and Kd amplifies noise</i></div>
+    <ul><li>Confirm that the feedback amount (encoder/potentiometer) is accurate and the sign is correct</li><li>First P, then D, then I, only changing one parameter at a time</li><li>Look at the step response curve: rise time, overshoot, steady-state error</li><li>Add integral limiting and feed-forward to avoid saturation and "it takes a long time to arrive"</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Add I as soon as possible: integral saturation leads to significant overshoot and a delay in recovery.</li><li>If the encoder direction is reversed: the PID will become "positive feedback" and the motor will directly rush to the bottom.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is there always a steady-state error when there is only P control?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">When the error is so small that Kp·e is not enough to offset the load/gravity/friction, the output is insufficient, and the residual error must be eliminated by I accumulation.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The joint servo of <b>Robot Drive and Control</b>, the current loop/speed loop of <b>Motor Drive Control</b>, and the speed tracking of <b>Intelligent Perception and Navigation</b> are all PID or its variants.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-dynamics-basics.html">← Previous · Basics of dynamics: Torque accelerates joints</a><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="09-state-space-lqr.html">Next · State space and LQR: controlling multiple variables together →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1-exp(-p.z*5*x)*cos(6*x)", "xr": [0, 3], "yr": [0, 2.2], "params": [{"k": "z", "l": "Damping (effect of equivalent D)", "min": 0.1, "max": 1.5, "step": 0.05, "v": 0.3}], "probe": {"x": 1.0}, "marks": [{"x": 0, "l": "", "c": "var(--accent-teal)"}], "xlab": "time(s)", "ylab": "Location/Target", "ro": [{"l": "current scale", "e": "1-exp(-p.z*5*x)*cos(6*x)", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

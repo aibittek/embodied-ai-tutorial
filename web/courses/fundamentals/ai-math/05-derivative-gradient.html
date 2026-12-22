@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 导数、偏导与梯度 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 导数、偏导与梯度 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 5 章 / 共 18 章</div>
+    <h1>导数、偏导与梯度</h1>
+    <p class="sub">前面我们把数据画成箭头、把矩阵看成变形。现在给这条曲线上加一个问题：站在某一点，往哪边走上升最快？导数就是回答这个的。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>函数的「陡不陡」怎么量出来</h2>
+    <p>把 <b>f(x)=x³/3−2x</b> 画出来：它有下坡、有谷底、有上坡。拖动探针停在任意位置，那条<b>青色切线</b>就是这一点「瞬间的坡度」。看它什么时候朝上（上升）、什么时候水平（谷底）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="导数、偏导与梯度"></svg>
+      <figcaption><span>拖探针，注意切线在 x=±1.41 处变水平</span><b id="cap">探针 x = 1.70</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>斜率是「这一步往哪走、走多陡」</h2>
+    <p>导数就是「x 变一点点，y 跟着变多少」的比例：<b>f′(x)=limₕ→₀ (f(x+h)−f(x))/h</b>。对 x³/3−2x 直接求导得 f′(x)=x²−2，它在 x≈±1.41 处为 0——正好是谷底和山顶。到了多维，<b>偏导</b>就是「只动一个变量」的导数，把所有偏导排成一列就是<b>梯度 ∇f</b>，它指向上升最快的方向。</p>
+    <div class="fml">f′(x) = lim(h→0) [f(x+h) − f(x)] / h      ∇f = (∂f/∂x₁, ∂f/∂x₂, …)<i>导数=斜率；偏导=只对一个变量求斜率；梯度=偏导组成的向量，指向「上升最快」</i></div>
+    <ul><li>龙勃格：梯度指向<b>上升</b>最快，所以想让损失变小要走 <b>−∇f</b></li><li>每走一步的长度叫学习率 η，写成 x ← x − η·∇f</li><li>梯度为 0 的点叫驻点：可能是谷底、也可能是山顶或鞍点，要二阶信息或看两侧</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>以为导数是「整条曲线的斜率」——导数总是<b>某一点</b>的斜率，不同点不一样。</li><li>把梯度方向当成下降方向：梯度指<b>上升</b>最快，优化时要取负号。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>f(x)=x²，在 x=3 处的导数值是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">f′(x)=2x，所以是 <b>6</b>——意思是 x 从 3 增加到 3.01，y 大约增加 6×0.01=0.06。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>下一讲的链式法则直接从导数出发；<b>ML/DL</b> 的梯度下降、<b>机器人技术基础</b> 的雅可比矩阵（多位姿的「斜率」）都以它为前提。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="06-chain-rule-backprop.html">下一讲 · 链式法则与反向传播 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x*x*x/3-2*x", "xr": [-2.4, 2.8], "showSlope": true, "probe": {"x": 1.7}, "xlab": "x", "ylab": "f(x)", "ro": [{"l": "f(x)", "e": "x*x*x/3-2*x", "c": "am"}, {"l": "斜率 f′(x)", "e": "x*x-2", "c": "b"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Derivatives, partial derivatives and gradients · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 5 of 18</div>
+    <h1>Derivatives, partial derivatives and gradients</h1>
+    <p class="sub">Earlier we drew data as arrows and viewed matrices as deformations. Now add a question to this curve: Standing at a certain point, which way will it rise fastest? The derivative answers this.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to measure the "steepness" of a function?</h2>
+    <p>Draw <b>f(x)=x³/3−2x</b>: it has a downhill slope, a valley bottom, and an uphill slope. Drag the probe to stop at any position, and the <b>cyan tangent line</b> is the "instant slope" at this point. See when it is pointing upwards (rising) and when it is horizontal (troughing).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Derivatives, partial derivatives and gradients"></svg>
+      <figcaption><span>Drag the probe and notice that the tangent line becomes horizontal at x=±1.41</span><b id="cap_en">Probe x = 1.70</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The slope is "where this step goes and how steep it is."</h2>
+    <p>The derivative is the ratio of "x changes a little, how much y changes accordingly": <b>f′(x)=limₕ→₀ (f(x+h)−f(x))/h</b>. Direct differentiation of x³/3−2x gives f′(x)=x²−2, which is 0 at x≈±1.41 – exactly the valley bottom and the top of the mountain. When it comes to multi-dimensionality, <b>partial derivatives</b> are derivatives that "move only one variable". Arranging all partial derivatives in a row is <b>gradient ∇f</b>, which points to the fastest rising direction.</p>
+    <div class="fml">f′(x) = lim(h→0) [f(x+h) − f(x)] / h      ∇f = (∂f/∂x₁, ∂f/∂x₂, …)<i>Derivative = slope; partial derivative = finding the slope of only one variable; gradient = vector composed of partial derivatives, pointing to the "fastest rise"</i></div>
+    <ul><li>Lomborg: The gradient points to <b>rising</b> the fastest, so if you want to minimize the loss, go <b>−∇f</b></li><li>The length of each step is called the learning rate η, written as x ← x − η·∇f</li><li>The point with a gradient of 0 is called a stationary point: it may be a valley bottom, a mountain top or a saddle point. Second-order information or looking at both sides is required.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>I think the derivative is "the slope of the entire curve" - ​​the derivative is always the slope of a <b>certain point</b>, and it is different at different points.</li><li>Treat the gradient direction as the descending direction: the gradient refers to the fastest <b>rising</b>, and the negative sign should be taken when optimizing.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>f(x)=x², what is the value of the derivative at x=3?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">f′(x)=2x, so <b>6</b>—meaning that as x increases from 3 to 3.01, y increases by approximately 6×0.01=0.06.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The chain rule in the next lecture starts directly from the derivative; the gradient descent of <b>ML/DL</b> and the Jacobian matrix (the "slope" of multi-pose) of <b>Basics of Robotics</b> are all based on it.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="06-chain-rule-backprop.html">Next · Chain Rule and Backpropagation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x*x*x/3-2*x", "xr": [-2.4, 2.8], "showSlope": true, "probe": {"x": 1.7}, "xlab": "x", "ylab": "f(x)", "ro": [{"l": "f(x)", "e": "x*x*x/3-2*x", "c": "am"}, {"l": "slope f′(x)", "e": "x*x-2", "c": "b"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

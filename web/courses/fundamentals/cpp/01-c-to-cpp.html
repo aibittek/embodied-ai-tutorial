@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章 从 C 到 C++ · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-04 · C++编程基础 · 第 1 章 / 共 10 章</div>
+    <h1 data-i="1">从 C 到 C++：<br>同一个盒子的两个名字</h1>
+    <p class="sub" data-i="2">你已经会 C 了，这一章只回答三个“新写法”的疑问：为什么函数里改了变量却不生效？<code>&amp;</code> 在 C++ 里为什么有两个意思？为什么两个函数可以同名？——全是同一个核心：<b>引用</b>。</p>
+    <div class="meta" data-i="3">建议 35 分钟 · 蓝=原变量，紫=引用/副本</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先承认一件事：C 的传参是“复印”</h2>
+    <p data-i="5">C 语言里，把变量传给函数，函数拿到的是一份<b>复印件</b>。你在函数里改复印件，原件不会动。想改原件，C 只能传指针（指针那一章的东西）。</p>
+    <p data-i="6">这很安全，但也别扭：写一个 <code>swap(a, b)</code> 或者 <code>inc(x)</code> 想把外面的数加 1，C 里要绕来绕去。</p>
+    <div class="try" data-i="7"><b>试一试：</b>点下面按钮调用 <code>inc(x)</code>，盯着左边 <b>a</b> 和右边 <b>x</b> 两个格子——到底谁变了？</div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="8"><span>值传递：x 是 a 的复印件</span><span>图中显示：<b>a（原件）不变 · x（副本）+1</b></span></figcaption>
+    </figure>
+    <div class="pbtns">
+      <button id="callVal" class="pri" data-i="9">调用 inc(x)　值传递</button>
+      <button id="resetVal" data-i="10">重置</button>
+    </div>
+    <div class="fb" id="valMsg">函数还没调用：a = 5。</div>
+    <div class="code"><span class="kw">void</span> inc(<span class="kw">int</span> x) { x = x + 1; }   <span class="cm">// 形参 x 拿到的只是复印件</span>
+<span class="kw">int</span> main() { <span class="kw">int</span> a = 5; inc(a); }</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="11">引用是什么：给同一个盒子再写一块门牌</h2>
+    <p data-i="12">C++ 说：别复印了，直接允许函数使用原件。做法是引入<b>引用</b>——它<b>不是一个新盒子</b>，而是原来那块盒子<b>多出来的另一个名字</b>。就像一个人有大名和小名，喊哪个都是他。</p>
+    <div class="code"><span class="kw">int</span> a = 5;        <span class="cm">// 一个盒子 a，放 5</span>
+<span class="kw">int</span> &amp;r = a;      <span class="cm">// r 是 a 的另一个名字，不是新盒子</span>
+r = 10;            <span class="cm">// 通过 r 改盒子 → a 也变成 10</span></div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 240"></svg>
+      <figcaption data-i="13"><span>一个盒子，两块门牌</span><span>图中显示：<b>a 与 r 指向同一个格子</b></span></figcaption>
+    </figure>
+    <div class="pbtns">
+      <button id="viaA" class="pri" data-i="14">通过 a 改成 10</button>
+      <button id="viaR" class="pri" data-i="15">通过 r 改成 20</button>
+      <button id="resetR" data-i="16">重置为 5</button>
+    </div>
+    <div class="fb" id="refMsg"></div>
+    <div class="why" data-i="17">为什么用 <code>&amp;</code>？因为 C 里 <code>&amp;</code> 是“取地址”，C++ 干脆复用：<code>int &amp;r = a</code> 读作「r 是 a 的引用」——它不是取地址，而是<b>绑定</b>。看到 <code>&amp;</code> 时先看它在声明里还是表达式里：声明里（紧挨类型）是引用，表达式里（<code>&amp;a</code>）还是取地址。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="18">引用传参：让函数改到“原件”</h2>
+    <p data-i="19">把函数的参数写成 <code>int &amp;x</code>，形参就是实参的别名——没有复印件，直接对原件操作。现在再来一次刚才的 <code>inc</code>：</p>
+    <div class="try" data-i="20"><b>试一试：</b>点按钮调用 <code>inc(a)</code>，看左边盒子的数字会不会变。</div>
+    <figure class="fig">
+      <svg id="f3" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="21"><span>引用传递：x 就是 a 的别名</span><span>图中显示：<b>a（原件）真的变了</b></span></figcaption>
+    </figure>
+    <div class="pbtns">
+      <button id="callRef" class="pri" data-i="22">调用 inc(a)　引用传递</button>
+      <button id="resetRef" data-i="23">重置</button>
+    </div>
+    <div class="fb" id="refCallMsg">函数还没调用：a = 5。</div>
+    <div class="code"><span class="kw">void</span> inc(<span class="kw">int</span> &amp;x) { x = x + 1; }   <span class="cm">// x 是调用者的那个盒子</span>
+<span class="kw">int</span> main() { <span class="kw">int</span> a = 5; inc(a); }   <span class="cm">// 调用后 a 变成 6</span></div>
+    <div class="why" data-i="24">规则一句话：<b>小东西（int、double）传值或 const 引用都行；需要在函数里改调用者的变量，就传非 const 引用；大对象（vector、结构体）传 const 引用，避免拷贝。</b> ROS2 代码里满屏的 <code>const std::string &amp;name</code> 就是这个原因。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="25">函数重载：同一个名字，不同参数</h2>
+    <p data-i="26">C 里函数不能同名，加两个数叫 <code>add_int</code>、两个小数叫 <code>add_double</code>，很难看。C++ 允许同名，只要<b>参数的类型或个数不同</b>，编译器会按你传的东西自动挑一个——这叫<b>函数重载</b>。</p>
+    <div class="try" data-i="27"><b>试一试：</b>点两个按钮，看编译器挑了哪个版本。</div>
+    <figure class="fig">
+      <svg id="f4" viewBox="0 0 660 280"></svg>
+      <figcaption data-i="28"><span>点按钮切换到对应调用</span><span>图中显示：<b>被选中的重载版本</b></span></figcaption>
+    </figure>
+    <div class="pbtns">
+      <button id="ovInt" class="pri">add(2, 3)</button>
+      <button id="ovDouble" class="pri">add(2.5, 3.5)</button>
+    </div>
+    <div class="fb" id="ovMsg">还没调用。</div>
+    <div class="code"><span class="kw">int</span> add(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }          <span class="cm">// 版本 1</span>
+<span class="kw">double</span> add(<span class="kw">double</span> a, <span class="kw">double</span> b) { <span class="kw">return</span> a + b; }  <span class="cm">// 版本 2</span>
+add(2, 3);        <span class="cm">// 两个 int → 挑版本 1，结果 5</span>
+add(2.5, 3.5);    <span class="cm">// 两个 double → 挑版本 2，结果 6.0</span></div>
+    <div class="why" data-i="29">重载靠的是“编译时看参数类型选函数”，和运行速度无关，也没有额外开销。注意：只看参数，不看返回值——只有返回值不同不算重载。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="30">输入输出：cout / cin 比 printf 安全</h2>
+    <p data-i="31">C 的 <code>printf</code> 要手写格式符 <code>%d</code>、<code>%f</code>，写错类型就可能输出乱码；C++ 的 <code>cout</code> 会自动按类型输出，<code>cin</code> 自动读入：</p>
+    <div class="code"><span class="cm">// C 写法</span>
+<span class="kw">int</span> n; scanf(<span class="st">"%d"</span>, &amp;n); printf(<span class="st">"n = %d\n"</span>, n);
+
+<span class="cm">// C++ 写法</span>
+<span class="kw">int</span> n; std::cin &gt;&gt; n;  std::cout &lt;&lt; <span class="st">"n = "</span> &lt;&lt; n &lt;&lt; std::endl;</div>
+    <p data-i="32">方向记法：<code>&lt;&lt;</code> 是「往屏幕（cout）里塞东西」，<code>&gt;&gt;</code> 是「从键盘（cin）里掏东西」。</p>
+    <div class="why" data-i="33">两种都能用。旧驱动代码几乎都是 printf，新代码（ROS2、现代 C++ 项目）基本都是 cout / 日志库。能读懂两种就够。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">06</div>
+    <h2 data-i="34">把这一章的四个新词放进一个小程序</h2>
+    <div class="code"><span class="kw">#include</span> &lt;iostream&gt;
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kw">void</span> inc(<span class="kw">int</span> &amp;x) { x = x + 1; }          <span class="cm">// 引用传参：改原件</span>
+<span class="kw">int</span> add(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }
+<span class="kw">double</span> add(<span class="kw">double</span> a, <span class="kw">double</span> b) { <span class="kw">return</span> a + b; }  <span class="cm">// 重载</span>
+
+<span class="kw">int</span> main() {
+    <span class="kw">int</span> a = 5;
+    inc(a);                          <span class="cm">// a 变 6</span>
+    cout &lt;&lt; <span class="st">"a = "</span> &lt;&lt; a &lt;&lt; endl;       <span class="cm">// 输出 a = 6</span>
+    cout &lt;&lt; add(2, 3) &lt;&lt; endl;       <span class="cm">// 5（int 版本）</span>
+    cout &lt;&lt; add(2.5, 3.5) &lt;&lt; endl;   <span class="cm">// 6（double 版本）</span>
+    <span class="kw">return</span> 0;
+}</div>
+    <p data-i="35">编译运行：<code>g++ main.cpp -o main</code>，Linux 下 <code>./main</code>，Windows 下 <code>main.exe</code>。这一步以后在 ROS2 里会由 CMake 帮你做，但现在先手动跑一次，心里有底。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="36">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="37"><code>&amp;</code> 有两种含义</span><span class="cx" data-i="38"><code>int &amp;r = a;</code> 里是<b>引用声明</b>（r 是 a 的别名）；<code>&amp;a</code> 里是<b>取地址</b>（得到 a 的地址）。看它在“类型后面”还是“表达式里”。</span></div>
+      <div class="card warn"><span class="ct" data-i="39">引用必须初始化</span><span class="cx" data-i="40"><code>int &amp;r;</code> 编译不过：别名必须绑定到某个盒子，不能空着。想“先声明再绑定”只能用指针。</span></div>
+      <div class="card warn"><span class="ct" data-i="41">重载不看返回值</span><span class="cx" data-i="42"><code>int f(int); double f(int);</code> 会报错——参数相同就是重复定义，返回值不参与选择。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="43">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="44"><span class="pno">1</span><span class="pt"><code>void f(int x){x=9;} int a=1; f(a);</code> 之后 a 是？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="45"><span class="pno">2</span><span class="pt"><code>void f(int &amp;x){x=9;} int a=1; f(a);</code> 之后 a 是？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="46"><span class="pno">3</span><span class="pt"><code>add(1, 2.0)</code> 会调用哪个版本？为什么？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="47">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-02</div><div class="nn" data-i="48">类与对象：把数据和操作放一起（class、成员函数、构造）</div></div>
+      <a href="../cpp.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="49">具身智能课程 · C++编程基础 · 第 1 章 / 共 10 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- f1 值传递 ---------- */
+var V1={a:5,x:null,called:false};
+var f1=E.fig('f1',{w:660,h:300,state:V1,draw:function(S){
+ var s='';
+ s+=E.txt(40,34,T('main() 里','in main()'),'muted',null,12);
+ s+=E.box(40,50,230,90,'var(--bg-soft)','var(--accent-blue)',14);
+ s+=E.txt(64,108,'a','a',null,22);
+ s+=E.txt(240,108,String(S.a),'a','end',32);
+ s+=E.txt(330,34,T('inc(int x) 里','in inc(int x)'),'muted',null,12);
+ if(S.called){
+  s+=E.box(330,50,290,90,'var(--bg-tint)','var(--accent-violet)',14);
+  s+=E.txt(354,108,T('x（a 的副本）','x (copy of a)'),'vi',null,15);
+  s+=E.txt(600,108,String(S.x),'vi','end',32);
+  s+=E.arrow(272,95,326,95,'var(--text-muted)',1.8,'5 5');
+  s+=E.txt(278,82,T('复印一份','Make a copy'),'muted',null,11);
+ }else{
+  s+=E.box(330,50,290,90,'var(--bg-soft)','var(--border)',14);
+  s+=E.txt(475,104,T('（还没调用，不存在）','(Not called yet, does not exist)'),'muted','middle',13);
+ }
+ s+=E.txt(330,206,S.called?T('x 加了 1，但 a 完全没变 → 这是“复印件”','x has been increased by 1, but a has not changed at all → this is a "copy"'):T('点上面按钮调用 inc(x)','Click the button above to call inc(x)'),'muted','middle',13);
+ return s;
+}});
+document.getElementById('callVal').addEventListener('click',function(){
+ V1.called=true; V1.x=V1.a; f1.render();
+ V1.x=V1.x+1; f1.render();
+ document.getElementById('valMsg').innerHTML=T('调用 inc(a)：编译器把 a 的值 <b>5</b> 复制给形参 x；函数里 x 变 6，但回到 main，<b>a 还是 5</b>。','Call inc(a): The compiler copies the value of a <b>5</b> to the formal parameter x; x changes to 6 in the function, but when returning to main, <b>a is still 5</b>.');
+});
+document.getElementById('resetVal').addEventListener('click',function(){ V1.a=5;V1.x=null;V1.called=false;f1.render();document.getElementById('valMsg').textContent=T('已重置：a = 5。','Reset: a = 5.'); });
+
+/* ---------- f2 引用别名 ---------- */
+var V2={v:5,name:''};
+var f2=E.fig('f2',{w:660,h:240,state:V2,draw:function(S){
+ var s='';
+ s+=E.box(190,70,280,100,'var(--bg-soft)','var(--accent-blue)',14);
+ s+=E.txt(330,134,String(S.v),'pri','middle',36);
+ s+=E.txt(150,132,'a','a','end',22)+E.txt(510,132,'r','vi',null,22);
+ s+=E.arrow(166,122,186,122,'var(--accent-blue)',1.8)+E.arrow(494,122,474,122,'var(--accent-violet)',1.8);
+ s+=E.txt(330,206,S.name?(T('通过 ','pass')+S.name+T(' 修改了盒子 → a 和 r 同时变','Modified the box → a and r change at the same time')):T('a 和 r 是同一个盒子的两块门牌：改任何一个，另一个跟着变','a and r are two door numbers of the same box: change any one, and the other one will change accordingly.'),'muted','middle',13);
+ return s;
+}});
+function refSet(v,n,msg){
+ E.anim(V2,{v:v},350,function(){ V2.name=n; f2.render(); });
+ document.getElementById('refMsg').innerHTML=msg;
+}
+document.getElementById('viaA').addEventListener('click',function(){ refSet(10,'a',T('<code>a = 10</code>：直接改盒子，所以通过 r 读到的也是 10。','<code>a = 10</code>: Change the box directly, so the value read through r is also 10.')); });
+document.getElementById('viaR').addEventListener('click',function(){ refSet(20,'r',T('<code>r = 20</code>：r 不是新盒子，所以 a 也变成了 20。','<code>r = 20</code>: r is not a new box, so a also becomes 20.')); });
+document.getElementById('resetR').addEventListener('click',function(){ V2.v=5;V2.name='';f2.render();document.getElementById('refMsg').textContent=T('已重置：a = r = 5。','Reset: a = r = 5.'); });
+
+/* ---------- f3 引用传参 ---------- */
+var V3={a:5,called:false};
+var f3=E.fig('f3',{w:660,h:300,state:V3,draw:function(S){
+ var s='';
+ s+=E.txt(40,34,T('main() 里','in main()'),'muted',null,12);
+ s+=E.box(40,50,230,90,S.called?'var(--bg-tint)':'var(--bg-soft)',S.called?'var(--accent-teal)':'var(--accent-blue)',14);
+ s+=E.txt(64,108,'a','a',null,22);
+ s+=E.txt(240,108,String(S.a),S.called?'b':'a','end',32);
+ s+=E.txt(330,34,T('inc(int &x) 里','in inc(int &x)'),'muted',null,12);
+ s+=E.box(330,50,290,90,S.called?'var(--bg-tint)':'var(--bg-soft)','var(--accent-violet)',14);
+ s+=E.txt(354,108,S.called?T('x（就是 a 的别名）','x (which is an alias for a)'):T('x（还没绑定）','x (not yet bound)'),'vi',null,14);
+ if(S.called) s+=E.txt(600,108,'= a','vi','end',16);
+ if(S.called) s+=E.txt(278,82,T('不是复印：同一盒子','Not a copy: same box'),'vi',null,11);
+ s+=E.txt(330,206,S.called?(T('x 就是 a：x 加了 1，a 也跟着变成 ','x is a: x is added to 1, and a becomes')+S.a):T('点上面按钮调用 inc(a)','Click the button above to call inc(a)'),'muted','middle',13);
+ return s;
+}});
+document.getElementById('callRef').addEventListener('click',function(){
+ V3.called=true; f3.render();
+ E.anim(V3,{a:V3.a+1},400,function(){ f3.render(); });
+ document.getElementById('refCallMsg').innerHTML=T('调用 inc(a)：形参 <code>int &amp;x</code> 绑定到 <b>a 本身</b>（不是副本）。x 加 1，<b>a 变成 6</b>。','Calling inc(a): The formal parameter <code>int x</code> is bound to <b>a itself</b> (not a copy). Add 1 to x, and <b>a becomes 6</b>.');
+});
+document.getElementById('resetRef').addEventListener('click',function(){ V3.a=5;V3.called=false;f3.render();document.getElementById('refCallMsg').textContent=T('已重置：a = 5。','Reset: a = 5.'); });
+
+/* ---------- f4 重载 ---------- */
+var V4={which:0};
+var f4=E.fig('f4',{w:660,h:280,state:V4,draw:function(S){
+ var s='';
+ s+=E.box(30,30,290,70,S.which===1?'var(--bg-tint)':'var(--bg-soft)',S.which===1?'var(--accent-teal)':'var(--border)',12);
+ s+=E.txt(50,72,'int add(int a, int b)','pri',null,14);
+ s+=E.box(340,30,290,70,S.which===2?'var(--bg-tint)':'var(--bg-soft)',S.which===2?'var(--accent-teal)':'var(--border)',12);
+ s+=E.txt(360,72,'double add(double, double)','pri',null,14);
+ if(S.which){
+  var inY=140, resY=210;
+  s+=E.txt(60,160,S.which===1?T('调用：add(2, 3)　两个 int','Call: add(2, 3) Two ints'):T('调用：add(2.5, 3.5)　两个 double','Call: add(2.5, 3.5) two doubles'),'a',null,14);
+  s+=E.arrow(60,176,60,198,'var(--accent-blue)',1.8);
+  s+=E.txt(60,resY+8,S.which===1?T('→ 结果 5（版本 1）','→ Result 5 (version 1)'):T('→ 结果 6（版本 2）','→ Result 6 (version 2)'),'b',null,16);
+  s+=E.txt(330,252,S.which===1?T('编译器按参数类型挑了第 1 个','The compiler picks the first one by parameter type'):T('编译器按参数类型挑了第 2 个','The compiler picked the second one by parameter type'),'muted','middle',12);
+ }else{
+  s+=E.txt(330,160,T('点下面按钮看编译器挑哪个','Click the button below to see which one the compiler picks'),'muted','middle',13);
+ }
+ return s;
+}});
+document.getElementById('ovInt').addEventListener('click',function(){ V4.which=1;f4.render();document.getElementById('ovMsg').innerHTML=T('<code>add(2, 3)</code>：两个实参都是 <code>int</code> → 精确匹配版本 1 → 返回 <b>5</b>。','<code>add(2, 3)</code>: Both arguments are <code>int</code> → exactly match version 1 → return <b>5</b>.'); });
+document.getElementById('ovDouble').addEventListener('click',function(){ V4.which=2;f4.render();document.getElementById('ovMsg').innerHTML=T('<code>add(2.5, 3.5)</code>：两个实参都是 <code>double</code> → 精确匹配版本 2 → 返回 <b>6.0</b>。','<code>add(2.5, 3.5)</code>: Both arguments are <code>double</code> → exactly match version 2 → return <b>6.0</b>.'); });
+
+/* ---------- 自测 ---------- */
+var ans=[T('a 还是 <b>1</b>：值传递，函数改的是副本。','a or <b>1</b>: value transfer, the function changes the copy.'),T('a 变成 <b>9</b>：引用传递，函数直接改原件。','a becomes <b>9</b>: passed by reference, the function directly changes the original.'),T('会调用 <b>double 版本</b>：1 会自动提升成 1.0 匹配 double 参数（int 版本需要把 2.0 转成 int，反而更“贵”）；这类隐式转换有歧义时可显式写 add(1, 2)。','The <b>double version</b> will be called: 1 will be automatically promoted to 1.0 to match the double parameter (the int version requires converting 2.0 to int, which is more "expensive"); when this type of implicit conversion is ambiguous, you can explicitly write add(1, 2).')];
+var cards=[].slice.call(document.querySelectorAll('[data-q]'));
+cards.forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"49": "Embodied Intelligence Course · C++ Programming Basics · Chapter 1 / 10 chapters in total", "48": "Classes and objects: Putting data and operations together (class, member functions, constructors)", "47": "Next chapter", "46": "<span class=\"pno\">3<\/span><span class=\"pt\"><code>add(1, 2.0)<\/code> Which version will be called? Why? <\/span><span class=\"pn\"><\/span>", "45": "<span class=\"pno\">2<\/span><span class=\"pt\"><code>void f(int &x){x=9;} int a=1; f(a);<\/code> What is a after? <\/span><span class=\"pn\"><\/span>", "44": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>void f(int x){x=9;} int a=1; f(a);<\/code> What is a after? <\/span><span class=\"pn\"><\/span>", "43": "Self-test (click to see answers)", "42": "<code>int f(int); double f(int);<\/code> will report an error - the same parameters are repeated definitions, and the return value does not participate in the selection.", "41": "Overloading does not look at the return value", "40": "<code>int &r;<\/code> does not compile: the alias must be bound to a box and cannot be left empty. If you want to \"declare first and then bind\", you can only use pointers.", "39": "Reference must be initialized", "38": "In <code>int &r = a;<\/code> is <b>reference statement<\/b> (r is an alias of a); in <code>&a<\/code> is <b>get address<\/b> (get the address of a). See if it is \"after the type\" or \"in the expression\".", "37": "<code>&<\/code> has two meanings", "36": "The three most common mistakes", "35": "Compile and run: <code>g++ main.cpp -o main<\/code>, <code>./main<\/code> under Linux, <code>main.exe<\/code> under Windows. This step will be done for you by CMake in ROS2 in the future, but for now, run it manually to make sure you are confident.", "34": "Put the four new words in this chapter into a small program", "33": "Both can be used. The old driver code is almost all printf, and the new code (ROS2, modern C++ projects) is basically cout / logging library. It is enough to be able to read both.", "32": "Direction notation: <code><<<\/code> means \"putting something into the screen (cout)\", <code>>><\/code> means \"taking something out of the keyboard (cin)\".", "31": "C's <code>printf<\/code> needs to hand-write the format characters <code>%d<\/code> and <code>%f<\/code>, and if you write the wrong type, it may output garbled characters; C++'s <code>cout<\/code> will automatically output according to the type, and <code>cin<\/code> will automatically read in:", "30": "Input and output: cout / cin is safer than printf", "29": "Overloading relies on \"selecting functions based on parameter types during compilation\", which has nothing to do with running speed and has no additional overhead. Note: Only look at the parameters, not the return value - only different return values ​​are not considered overloading.", "28": "<span>Click the button to switch to the corresponding call<\/span><span>The picture shows: <b>The selected overloaded version<\/b><\/span>", "27": "<b>Try it:<\/b> Click both buttons to see which version the compiler picks.", "26": "Functions in C cannot have the same name. Adding two numbers is called <code>add_int<\/code>, and two decimals is called <code>add_double<\/code>, which is ugly. C++ allows the same name. As long as the <b>type or number of parameters are different<\/b>, the compiler will automatically pick one based on what you pass - this is called <b>function overloading<\/b>.", "25": "Function overloading: same name, different parameters", "24": "One rule: <b>Small things (int, double) can be passed by value or const reference; if you need to change the caller's variables in the function, pass non-const references; for large objects (vector, structure), pass const references to avoid copying. <\/b> This is the reason why the screen is full of <code>const std::string &name<\/code> in ROS2 code.", "23": "reset", "22": "Call inc(a) Pass by reference", "21": "<span>Pass by reference: x is an alias of a<\/span><span>The picture shows: <b>a (original) has really changed<\/b><\/span>", "20": "<b>Try it:<\/b> Click the button to call <code>inc(a)<\/code> and see if the number in the left box changes.", "19": "Write the parameters of the function as <code>int &x<\/code>, and the formal parameters are aliases of the actual parameters - there are no copies, just operate on the originals. Now let’s do the same <code>inc<\/code> again:", "18": "Passing parameters by reference: Let the function change to \"original\"", "17": "Why use <code>&<\/code>? Because <code>&<\/code> in C is \"getting the address\", C++ simply reuses: <code>int &r = a<\/code> is read as \"r is a reference to a\" - it is not getting the address, but <b>binding<\/b>. When you see <code>&<\/code>, first check whether it is in a declaration or an expression: in the declaration (next to the type) it is a reference, in the expression (<code>&a<\/code>) it is still an address.", "16": "reset to 5", "15": "Change r to 20", "14": "Change a to 10", "13": "<span>A box, two house numbers<\/span><span>The picture shows: <b>a and r point to the same grid<\/b><\/span>", "12": "C++ says: Don’t make copies, just allow functions to use the originals. The method is to introduce a <b>reference<\/b> - it is <b>not a new box<\/b>, but an <b>another name<\/b> of the original box. Just like a person has a big name and a nickname, whichever one is called is him.", "11": "What is the quote: Write another door number for the same box", "10": "reset", "9": "Call inc(x) Value passing", "8": "<span>Value transfer: x is a copy of a<\/span><span>The figure shows: <b>a (original) remains unchanged · x (copy) + 1<\/b><\/span>", "7": "<b>Try it:<\/b> Click the button below to call <code>inc(x)<\/code>, and stare at the two grids on the left <b>a<\/b> and the right <b>x<\/b> - who has changed?", "6": "This is safe, but also awkward: writing a <code>swap(a, b)<\/code> or <code>inc(x)<\/code> wants to add 1 to the outside number, and the C code has to go around.", "5": "In C language, when you pass a variable to a function, the function gets a <b>copy<\/b>. If you modify the copy in the function, the original will not be changed. If you want to change the original, C can only pass pointers (the stuff in the chapter on pointers).", "4": "Let’s admit one thing first: C’s parameter is “copy”", "3": "Recommended 35 minutes · Blue = original variable, purple = reference/copy", "2": "You already know C. This chapter only answers three \"new writing\" questions: Why does the variable in the function not take effect when changed? Why do <code>&<\/code> have two meanings in C++? Why can two functions have the same name? ——All with the same core: <b>Quote<\/b>.", "1": "From C to C++:<br>Two names for the same box", "0": "FND-04 · Basics of C++ Programming · Chapter 1 / 10 chapters in total"};window.__ZH_TITLE = "第1章 从 C 到 C++ · C++编程基础";window.__EN_TITLE = "Chapter 1 From C to C++ · C++ Programming Basics";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 训练技巧：归一化、学习率、Adam · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 训练技巧：归一化、学习率、Adam · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 9 章 / 共 12 章</div>
+    <h1>训练技巧：归一化、学习率、Adam</h1>
+    <p class="sub">训练不收敛几乎总有固定原因：数据没归一化、学习率太大、损失爆炸、标签错位。按清单查比瞎试快。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>第一层该做的检查和最后一层该做的检查</h2>
+    <p>点「下一步」看排查清单的顺序。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="训练技巧：归一化、学习率、Adam"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>训练不收敛时，按什么顺序排查</h2>
+    <p>排查顺序：<b>数据（归一化/标签）→ 小批量过拟合测试 → 学习率 → 初始化/BN/梯度裁剪 → 学习率调度</b>。最有效的自检是「能否把 8 个样本训到 100%」——连这都做不到说明代码或数据有 bug，不用查超参。Adam 对学习率不敏感但有坑（配合 weight decay 用 AdamW）。</p>
+    <ul><li>先跑通 8 个样本的过拟合测试</li><li>确认输入归一化、标签对齐</li><li>学习率用 1e-3 起步，配合 warmup</li><li>监控梯度范数，必要时裁剪</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>没归一化就直接训：输入尺度差 1000 倍，梯度方向歪。</li><li>只看最终 loss 不看中间：NaN 通常早出现，早停能省时间。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>「8 个样本训到 100% 还做不到」说明什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">代码或数据有 <b>bug</b>（如标签错、维度错、梯度没回传），不是超参数问题。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL/RL</b> 全部训练；<b>端侧部署</b> 的训练-量化流程也依赖稳定训练。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-cnn.html">← 上一讲 · CNN：卷积、池化、感受野</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="10-transformer-attention.html">下一讲 · Transformer 与注意力入门 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "先让模型能「过拟合一小批」——这是最强的自检", "steps": [{"t": "① 检查输入与标签：归一化了吗？标签对齐吗？", "d": {"输入": "[0,1] 或标准化", "标签": "形状/顺序"}, "hi": ["输入"]}, {"t": "② 过拟合一小批：能不能把 8 个样本训到 100% 正确", "d": {"能": "代码没问题", "不能": "有 bug"}, "hi": ["能"]}, {"t": "③ 学习率：从 1e-3 试起，看 loss 是否下降；太大就 NaN", "d": {"症状": "loss 变 NaN/震荡"}, "hi": ["症状"]}, {"t": "④ 归一化/BN、权重初始化、梯度裁剪", "d": {"作用": "稳定训练", "梯度": "裁剪到 1.0"}, "hi": ["作用"]}, {"t": "⑤ 加调度：余弦退火/step decay 收尾更稳", "d": {"效果": "后期 loss 再降一点"}, "hi": ["效果"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Training techniques: normalization, learning rate, Adam · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 9 of 12</div>
+    <h1>Training techniques: normalization, learning rate, Adam</h1>
+    <p class="sub">There are almost always fixed reasons why training does not converge: the data is not normalized, the learning rate is too large, the loss explodes, and the labels are misplaced. Checking from a list is faster than trying blindly.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Checks that should be done at the first level and checks that should be done at the last level</h2>
+    <p>Click "Next" to see the order of the checklist.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Training techniques: normalization, learning rate, Adam"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>When training does not converge, in what order should we check?</h2>
+    <p>Checking order: <b>Data (normalization/label) → Mini-batch overfitting test → Learning rate → Initialization/BN/Gradient clipping → Learning rate scheduling</b>. The most effective self-test is "can you train 8 samples to 100%" - even if you can't do this, it means there is a bug in the code or data, and there is no need to check the super parameters. Adam is not sensitive to learning rate but has pitfalls (use AdamW with weight decay).</p>
+    <ul><li>First run through the overfitting test of 8 samples</li><li>Confirm input normalization and label alignment</li><li>The learning rate starts with 1e-3, combined with warmup</li><li>Monitor gradient norm and clip if necessary</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Direct training without normalization: the input scale is 1000 times different and the gradient direction is skewed.</li><li>Only look at the final loss and not the middle: NaN usually appears early, and stopping early can save time.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does it mean that "8 samples can't be trained to 100%"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">If there are <b>bugs</b> in the code or data (such as wrong labels, wrong dimensions, and no gradient returned), it is not a hyperparameter problem.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ML/DL/RL</b> are all trained; the training-quantification process of <b>device-side deployment</b> also relies on stable training.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-cnn.html">← Previous · CNN: convolution, pooling, receptive field</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="10-transformer-attention.html">Next · Getting Started with Transformer and Attention →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "First let the model \"overfit a small batch\" - this is the strongest self-test", "steps": [{"t": "① Check input and labels: Are they normalized? Are the labels aligned?", "d": {"enter": "[0,1] or normalized", "Label": "Shape/Order"}, "hi": ["enter"]}, {"t": "② Overfitting a small batch: Can 8 samples be trained to be 100% correct?", "d": {"able": "There is no problem with the code", "cannot": "There is a bug"}, "hi": ["able"]}, {"t": "③ Learning rate: Try starting from 1e-3 to see if the loss decreases; if it is too high, it will be NaN", "d": {"symptom": "loss becomes NaN/shocks"}, "hi": ["symptom"]}, {"t": "④ Normalization/BN, weight initialization, gradient clipping", "d": {"effect": "stable training", "gradient": "Crop to 1.0"}, "hi": ["effect"]}, {"t": "⑤ Add scheduling: cosine annealing/step decay for a more stable ending", "d": {"Effect": "In the later period, the loss will be reduced a little further."}, "hi": ["Effect"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

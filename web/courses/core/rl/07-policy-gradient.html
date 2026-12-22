@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 策略梯度与 REINFORCE · 强化学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../rl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 策略梯度与 REINFORCE · 强化学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · 强化学习 · 第 7 章 / 共 12 章</div>
+    <h1>策略梯度与 REINFORCE</h1>
+    <p class="sub">Q 表处理不了连续动作（机械臂每个关节都是连续值）。策略梯度直接参数化策略 π_θ，按「哪次表现好就提高那次的概率」更新。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么不能直接把回报当梯度</h2>
+    <p>点「下一步」看 REINFORCE 的似然比技巧与基线的作用。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="策略梯度与 REINFORCE"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>直接调「选动作的概率」</h2>
+    <p>策略梯度定理：<b>∇J ≈ E[∇log π_θ(a|s)·(R−b)]</b>。它只用到「概率的对数梯度 × 优势」，所以能处理连续动作（输出高斯均值/方差）与随机策略。问题：方差大（R 的随机性），所以用基线 b、用 Critic 估计优势（A2C/PPO）。</p>
+    <div class="fml">∇J(θ) = E[ ∇log π_θ(a|s) · (R − b) ]        高斯策略：输出 μ(s), σ，采样 a ~ N(μ,σ²)<i>baseline b 常取 V(s)：A = R − V(s) 是优势</i></div>
+    <ul><li>参数化策略（离散：softmax；连续：高斯）</li><li>采样轨迹、算回报</li><li>算 ∇logπ·(R−b) 更新</li><li>加基线/优势降方差</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘了减基线：方差大、训练很慢。</li><li>用了离策略数据：REINFORCE 是 on-policy，数据必须由当前策略采。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>REINFORCE 里减基线 b 会改变梯度的期望吗？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">不改变期望（梯度无偏），只降低方差——这就是它好用的原因。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>强化学习</b> 的 PPO/SAC；<b>机器人</b> 的连续控制策略。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-q-learning.html">← 上一讲 · Q-learning 与探索策略</a><a class="btn" href="../rl.html">返回课程目录</a><a class="btn pri" href="08-actor-critic-ppo.html">下一讲 · Actor-Critic 与 PPO →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "似然比：∇E[R] = E[∇log π(a|s)·R]，用采样估计", "steps": [{"t": "① 用一个策略采样若干条轨迹，记录 (s,a,R)", "d": {"轨迹": "T 步", "回报": "每条的总 R"}, "hi": ["轨迹"]}, {"t": "② 目标：最大化 E[R]；梯度 = E[∇logπ(a|s)·R]", "d": {"技巧": "似然比", "直觉": "R 大 → 加大该动作概率"}, "hi": ["技巧"]}, {"t": "③ 减去基线 b（如平均回报）：降低方差，不改变期望", "d": {"作用": "减方差", "无偏": "期望不变"}, "hi": ["作用"]}, {"t": "④ 更新 θ ← θ + α·∇logπ·(R−b)", "d": {"结果": "好动作概率↑", "坏动作": "概率↓"}, "hi": ["结果"]}, {"t": "⑤ 缺点：方差大、样本效率低；在线策略", "d": {"对策": "Actor-Critic", "GAE": "降方差"}, "hi": ["对策"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Policy Gradient and REINFORCE · Reinforcement Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-03 · Reinforcement Learning · Chapter 7 of 12</div>
+    <h1>Policy Gradient and REINFORCE</h1>
+    <p class="sub">The Q table cannot handle continuous actions (each joint of the robotic arm has continuous values). The policy gradient directly parameterizes the policy π_θ, and updates it according to "whichever performance is good, increase the probability of that time".</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t we just use the reward as a gradient?</h2>
+    <p>Click "Next" to see the role of REINFORCE's likelihood ratio technique and baseline.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Policy Gradient and REINFORCE"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Directly adjust the "probability of action selection"</h2>
+    <p>Policy gradient theorem: <b>∇J ≈ E[∇log π_θ(a|s)·(R−b)]</b>. It only uses "log gradient of probability × advantage", so it can handle continuous actions (output Gaussian mean/variance) and random strategies. Problem: The variance is large (randomness of R), so use baseline b and Critic to estimate the advantage (A2C/PPO).</p>
+    <div class="fml">∇J(θ) = E[ ∇log π_θ(a|s) · (R − b) ] Gaussian strategy: output μ(s), σ, sample a ~ N(μ,σ²)<i>baseline b often takes V(s): A = R − V(s) is the advantage</i></div>
+    <ul><li>Parametric strategies (discrete: softmax; continuous: Gaussian)</li><li>Sampling trajectories and calculating returns</li><li>Calculate ∇logπ·(R−b) Update</li><li>Add baseline/advantage to reduce variance</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forgot to reduce the baseline: large variance and slow training.</li><li>Off-policy data is used: REINFORCE is on-policy, and the data must be collected by the current policy.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Will subtracting the baseline b in REINFORCE change the expectation of the gradient?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">It doesn't change the expectation (the gradient is unbiased), it just reduces the variance - that's why it's useful.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>PPO/SAC for <b>reinforcement learning</b>; continuous control strategies for <b>robots</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-q-learning.html">← Previous · Q-learning and exploration strategies</a><a class="btn" href="../rl.html">Course outline</a><a class="btn pri" href="08-actor-critic-ppo.html">Next · Actor-Critic and PPO →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Likelihood ratio: ∇E[R] = E[∇log π(a|s)·R], estimated by sampling", "steps": [{"t": "① Use a strategy to sample several trajectories and record (s, a, R)", "d": {"trajectory": "T step", "return": "Total R per bar"}, "hi": ["trajectory"]}, {"t": "② Goal: Maximize E[R]; gradient = E[∇logπ(a|s)·R]", "d": {"Skill": "likelihood ratio", "intuition": "R is large → increases the probability of the action"}, "hi": ["Skill"]}, {"t": "③ Subtract baseline b (such as average return): reduce variance without changing expectations", "d": {"effect": "Variance reduction", "Unbiased": "Expectations remain unchanged"}, "hi": ["effect"]}, {"t": "④ Update θ ← θ + α·∇logπ·(R−b)", "d": {"result": "Good action probability↑", "bad move": "Probability ↓"}, "hi": ["result"]}, {"t": "⑤ Disadvantages: large variance, low sample efficiency; online strategy", "d": {"Countermeasures": "Actor-Critic", "GAE": "Variance reduction"}, "hi": ["Countermeasures"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

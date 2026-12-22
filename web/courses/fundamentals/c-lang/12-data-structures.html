@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 常见数据结构：栈、队列、链表 · C语言基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../c-lang.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 常见数据结构：栈、队列、链表 · C语言基础">
+  <div class="hero">
+    <div class="kicker">FND-02 · C语言基础 · 第 12 章 / 共 13 章</div>
+    <h1>常见数据结构：栈、队列、链表</h1>
+    <p class="sub">同样一堆数，用数组、栈、队列、链表存，取出的顺序和代价完全不同。嵌入式里最常用的就是栈、环形队列和链表。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>栈、队列、链表各自适合什么场景</h2>
+    <p>点「下一步」看三种结构的操作规则与典型用途。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="常见数据结构：栈、队列、链表"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>数据怎么摆，决定了怎么取</h2>
+    <p><b>栈</b>：push/pop 都在同一端（函数调用栈、括号匹配、撤销）。<b>队列</b>：进一端出另一端（串口数据、RTOS 消息），嵌入式常用<b>环形缓冲</b>实现。 <b>链表</b>：节点含 next 指针，插删只改指针（O(1)），但访问要遍历（O(n)）。<b>二分查找</b>要求有序，每次砍一半（O(log n)）；排序先用 <code>qsort</code> 再谈查找。选型的核心问题：你更常「按位置访问」还是「插删」。</p>
+    <div class="fml">栈：push(x) 到顶、pop() 从顶取；队列：enqueue 到尾、dequeue 从头取<i>数组访问 O(1) / 链表插入 O(1)；二分查找 O(log n) 但要求有序</i></div>
+    <ul><li>先判断：要「后进先出」→ 栈；「先进先出」→ 队列</li><li>元素数量固定且要快访问 → 数组；频繁插删 → 链表</li><li>需要查找 → 先排序再用二分，或建索引</li><li>嵌入式里所有缓冲都优先考虑环形缓冲（定长、无 malloc）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用链表做频繁随机访问：每次都要从头遍历，比数组慢得多。</li><li>栈溢出：递归太深或局部大数组，把栈空间用穿。</li><li>二分查找忘了数组必须有序：结果随机。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>「函数调用、括号匹配、浏览器后退」用哪种结构？「串口收到的字节排队处理」用哪种？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">前者用<b>栈</b>（后进先出），后者用<b>队列</b>（先进先出，嵌入式用环形缓冲）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的环形缓冲与 RTOS 队列、<b>电机驱动控制</b> 的采样缓冲、<b>ROS2</b> 的消息队列、<b>机器人驱动与控制</b> 的轨迹缓存。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-ring-buffer.html">← 上一讲 · 队列与环形缓冲区</a><a class="btn" href="../c-lang.html">返回课程目录</a><a class="btn pri" href="13-uart-command-project.html">下一讲 · 小项目：串口命令行控制 LED →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "栈：后进先出；队列：先进先出；链表：改指针不用搬数据", "steps": [{"t": "① 栈（后进先出）：push 3、push 5，栈顶是 5", "d": {"栈底→顶": "[3,5]", "top": "5", "pop 出": "5"}, "hi": ["top"]}, {"t": "② 队列（先进先出）：入队 3、5，出队先取 3", "d": {"队头→尾": "[3,5]", "出队": "3", "嵌入式实现": "环形缓冲"}, "hi": ["出队"]}, {"t": "③ 链表：每节点 = 数据 + next 指针，插入只改指针", "d": {"节点": "〔值|next〕", "插入": "O(1)", "查找": "O(n)"}, "hi": ["插入"]}, {"t": "④ 数组 vs 链表：数组随机访问 O(1)、插入要搬；链表插入 O(1)、访问要遍历", "d": {"数组访问": "O(1)", "链表插入": "O(1)", "取舍": "看访问/插入哪个多"}, "hi": ["取舍"]}, {"t": "⑤ 查找与排序：顺序查找 O(n)、二分查找 O(log n)（需有序）", "d": {"二分": "每次砍一半", "排序": "qsort / 冒泡入门"}, "hi": ["二分"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Common data structures: stack, queue, linked list · C Language Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-02 · C Language Basics · Chapter 12 of 13</div>
+    <h1>Common data structures: stack, queue, linked list</h1>
+    <p class="sub">The same bunch of numbers are stored in arrays, stacks, queues, and linked lists, but the order and cost of taking them out are completely different. The most commonly used in embedded systems are stacks, ring queues and linked lists.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What scenarios are suitable for stacks, queues, and linked lists?</h2>
+    <p>Click "Next" to see the operating rules and typical uses of the three structures.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Common data structures: stack, queue, linked list"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>How the data is presented determines how it is retrieved</h2>
+    <p><b>Stack</b>: push/pop are all on the same end (function call stack, bracket matching, undo). <b>Queue</b>: Input from one end and output from the other end (serial port data, RTOS messages), commonly used in embedded <b>Ring Buffer</b> implementation. <b>Linked list</b>: The node contains a next pointer. Insertion and deletion only change the pointer (O(1)), but access requires traversal (O(n)). <b>Binary search</b> requires ordering, and it is cut in half each time (O(log n)); use <code>qsort</code> first for sorting, and then talk about search. The core question in selection: Do you more often "access by location" or "insert and delete".</p>
+    <div class="fml">Stack: push(x) to the top, pop() from the top; Queue: enqueue to the end, dequeue from the beginning<i>Array access O(1) / linked list insertion O(1); binary search O(log n) but requires ordering</i></div>
+    <ul><li>Judge first: "last in first out" → stack; "first in first out" → queue</li><li>The number of elements is fixed and must be accessed quickly → array; frequent insertion and deletion → linked list</li><li>Need to search → Sort first and then use binary division, or build an index</li><li>All buffers in the embedded system give priority to ring buffers (fixed length, no malloc)</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use a linked list for frequent random access: it must be traversed from the beginning every time, which is much slower than an array.</li><li>Stack overflow: The recursion is too deep or the local array is large, using up the stack space.</li><li>Binary search forgets that the array must be ordered: the result is random.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Which structure should be used for "function call, bracket matching, browser back"? Which one should be used for "queuing the bytes received by the serial port"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The former uses <b>stack</b> (last in, first out), and the latter uses <b>queue</b> (first in, first out, embedded with ring buffer).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The ring buffer and RTOS queue of <b>embedded system</b>, the sampling buffer of <b>motor drive control</b>, the message queue of <b>ROS2</b>, and the trajectory cache of <b>robot drive and control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-ring-buffer.html">← Previous · Queues and Ring Buffers</a><a class="btn" href="../c-lang.html">Course outline</a><a class="btn pri" href="13-uart-command-project.html">Next · Small project: Serial port command line control LED →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Stack: last in, first out; queue: first in, first out; linked list: no need to move data when changing pointer", "steps": [{"t": "① Stack (last in, first out): push 3, push 5, the top of the stack is 5", "d": {"bottom of stack→top": "[3,5]", "top": "5", "pop out": "5"}, "hi": ["top"]}, {"t": "② Queue (first in, first out): 3 and 5 enter the queue, and take 3 first when leaving the queue.", "d": {"head → tail": "[3,5]", "Dequeue": "3", "Embedded implementation": "ring buffer"}, "hi": ["Dequeue"]}, {"t": "③ Linked list: each node = data + next pointer, insertion only changes the pointer", "d": {"node": "[value|next]", "insert": "O(1)", "Find": "O(n)"}, "hi": ["insert"]}, {"t": "④ Array vs linked list: Array random access is O(1), insertion requires moving; linked list insertion is O(1), access requires traversal", "d": {"Array access": "O(1)", "Linked list insertion": "O(1)", "trade-off": "Which one has more access/insertion?"}, "hi": ["trade-off"]}, {"t": "⑤ Search and sort: sequential search O(n), binary search O(log n) (need to be in order)", "d": {"Two points": "Cut in half each time", "sort": "qsort / bubbling introduction"}, "hi": ["Two points"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

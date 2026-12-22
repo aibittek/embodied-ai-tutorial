@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 卷积、滤波与边缘 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 卷积、滤波与边缘 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 2 章 / 共 12 章</div>
+    <h1>卷积、滤波与边缘</h1>
+    <p class="sub">把图上的每个点用周围邻居的加权平均替换，就是卷积（滤波）。不同的权重核做不同的事：模糊、锐化、找边缘。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Sobel 为什么能找边</h2>
+    <p>看一个 1D 信号加 Sobel 核后变成什么：平台区变 0、跳变处出现尖峰。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="卷积、滤波与边缘"></svg>
+      <figcaption><span>对比度越高，边缘响应越强</span><b id="cap">k=2.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>边缘就是「亮度变化陡」的地方</h2>
+    <p>卷积 = 用核（K×K 矩阵）在图上滑动，对应位置相乘再求和。核的类型决定效果：<b>均值/高斯</b>（模糊去噪）、<b>Sobel/Prewitt</b>（一阶差分找边缘）、<b>拉普拉斯</b>（二阶）、<b>锐化</b>（原图 + 减去模糊）。边缘就是梯度大的地方，<b>Canny</b> 在梯度基础上加了非极大值抑制与双阈值。</p>
+    <div class="fml">out[y,x] = Σ Σ kernel[i,j]·img[y+i, x+j]<i>Sobel_x = [[-1,0,1],[-2,0,2],[-1,0,1]]；梯度幅值 = √(Gx²+Gy²)</i></div>
+    <ul><li>先试均值/高斯核（模糊）</li><li>再试 Sobel（找边）</li><li>用 Canny 得到细化边缘</li><li>调阈值看效果</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>核没有归一化（和为 1）：输出整体变亮/变暗。</li><li>核尺寸增大反而丢细节：先小后大试。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>均值滤波和锐化核（中心 5、四周 -1）的效果差别是什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">均值核让图变<b>模糊</b>（平滑）；锐化核增强中心、削弱邻居，让边缘更突出（但会放大噪声）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>CV</b> 的特征提取与图像增强、<b>机器人</b> 的视觉前端、<b>端侧部署</b> 的预处理。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-image-basics.html">← 上一讲 · 图像是什么：像素、通道、色彩空间</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="03-features-matching.html">下一讲 · 特征点与匹配 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "abs(sin(x*3))*p.k", "xr": [0, 3], "yr": [0, 8], "params": [{"k": "k", "l": "对比度增益 k", "min": 1, "max": 5, "step": 0.5, "v": 2}], "probe": {"x": 1.2}, "xlab": "水平位置", "ylab": "梯度幅值（边缘响应）", "ro": [{"l": "响应", "e": "abs(sin(x*3))*p.k", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Convolution, filtering and edges · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 2 of 12</div>
+    <h1>Convolution, filtering and edges</h1>
+    <p class="sub">Replacing each point on the graph with the weighted average of its surrounding neighbors is convolution (filtering). Different weight kernels do different things: blur, sharpen, find edges.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can Sobel find the edge?</h2>
+    <p>Take a look at what a 1D signal becomes after adding a Sobel kernel: the plateau area becomes 0, and a spike appears at the transition.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Convolution, filtering and edges"></svg>
+      <figcaption><span>The higher the contrast, the stronger the edge response</span><b id="cap_en">k=2.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The edge is where the "brightness changes steeply"</h2>
+    <p>Convolution = slide the kernel (K×K matrix) on the graph, multiply the corresponding positions and then sum. The type of kernel determines the effect: <b>Mean/Gaussian</b> (blur denoising), <b>Sobel/Prewitt</b> (first-order difference to find edges), <b>Laplacian</b> (second-order), <b>Sharpen</b> (the original plus the difference original − blurred). The edge is where the gradient is large. <b>Canny</b> adds non-maximum suppression and double thresholding to the gradient.</p>
+    <div class="fml">out[y,x] = Σ Σ kernel[i,j]·img[y+i, x+j]<i>Sobel_x = [[-1,0,1],[-2,0,2],[-1,0,1]]; gradient amplitude = √(Gx²+Gy²)</i></div>
+    <ul><li>Try mean/Gaussian kernel (blur) first</li><li>Try Sobel again (find edge)</li><li>Get thin edges with Canny</li><li>Adjust the threshold to see the effect</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The kernel is not normalized (sums to 1): the output is overall brighter/darker.</li><li>Increasing the kernel size will lose details: try small first and then large.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What is the difference between the effects of mean filtering and sharpening kernel (center 5, -1 around)?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The mean kernel makes the image <b>blur</b> (smooth); the sharpening kernel enhances the center, weakens neighbors, and makes edges more prominent (but amplifies noise).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Feature extraction and image enhancement of <b>CV</b>, visual front-end of <b>robot</b>, and preprocessing of <b>end-side deployment</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-image-basics.html">← Previous · What an image is: pixels, channels, color space</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="03-features-matching.html">Next · Feature points and matching →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "abs(sin(x*3))*p.k", "xr": [0, 3], "yr": [0, 8], "params": [{"k": "k", "l": "Contrast gain k", "min": 1, "max": 5, "step": 0.5, "v": 2}], "probe": {"x": 1.2}, "xlab": "horizontal position", "ylab": "Gradient magnitude (edge ​​response)", "ro": [{"l": "response", "e": "abs(sin(x*3))*p.k", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

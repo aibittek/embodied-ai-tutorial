@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 激光雷达与点云基础 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 激光雷达与点云基础 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 2 章 / 共 12 章</div>
+    <h1>激光雷达与点云基础</h1>
+    <p class="sub">二维激光雷达每秒转 10 圈，每圈扫几百个点：每个点给一个角度和距离。把这些点画出来，就是房间的轮廓。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>角度分辨率怎么决定「能不能看清」</h2>
+    <p>点云俯视图里，角度分辨率越低点越稀疏。拖动<b>角分辨率</b>滑块看同一面墙变成多少点。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="激光雷达与点云基础"></svg>
+      <figcaption><span>角度越偏，同样的墙看起来越远（斜射）</span><b id="cap">正对墙时距离 1</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一圈射线扫出来的世界</h2>
+    <p>2D 激光雷达输出极坐标 (r, θ)，转到笛卡尔就是 <code>x=r·cosθ, y=r·sinθ</code>。<b>角分辨率</b>（如 0.5°）决定点间距，<b>测距误差</b>（±2cm）决定精度。斜射时同一面墙点会变稀、距离变大（图里 1/cosθ）。3D 雷达（如 16 线）多一个俯仰角。<b>点云栅格化</b>就是把点按格子统计成「占用/空闲」，这是后续 SLAM 与代价地图的基础。</p>
+    <ul><li>先把点转到车体坐标，再转到世界坐标（用 TF）</li><li>降采样（体素滤波）减少点数</li><li>栅格化：每格记「被击中/被穿过」</li><li>用点云看障碍、做匹配</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只用平面点忽略高度：可能把悬空物（桌腿之间）当墙。</li><li>忽略雷达安装外参与时间戳：点云与地图错位。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>0.5° 角分辨率、距 10m 处，相邻两点间距约多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">10 × 0.5°(≈0.0087rad) ≈ <b>0.087m ≈ 8.7cm</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>SLAM</b> 前端扫描匹配、<b>导航</b> 的代价地图、<b>机械臂小车</b> 避障。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-perception-estimation.html">← 上一讲 · 机器人怎么知道自己在哪：感知与估计</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="03-visual-odometry.html">下一讲 · 视觉里程计与特征 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1/cos(x)", "xr": [-0.9, 0.9], "params": [], "probe": {"x": 0.5}, "xlab": "偏离正面的角度（弧度）", "ylab": "测到的距离（归一化）", "ro": [{"l": "距离", "e": "1/cos(x)", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Lidar and point cloud basics · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 2 of 12</div>
+    <h1>Lidar and point cloud basics</h1>
+    <p class="sub">The two-dimensional lidar rotates 10 times per second, scanning hundreds of points each time: each point is given an angle and distance. Draw these points to form the outline of the room.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How does angular resolution determine "whether it can be seen clearly"</h2>
+    <p>In the point cloud overhead view, the lower the angular resolution, the sparser the points. Drag the <b>Angular Resolution</b> slider to see how many points the same wall becomes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Lidar and point cloud basics"></svg>
+      <figcaption><span>The farther the angle, the farther away the same wall appears (oblique shot)</span><b id="cap_en">Distance 1 when facing the wall</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The world swept out by a circle of rays</h2>
+    <p>2D lidar outputs polar coordinates (r, θ), which when converted to Cartesian are <code>x=r·cosθ, y=r·sinθ</code>. <b>Angular resolution</b> (such as 0.5°) determines the point spacing, and <b>Ranging error</b> (±2cm) determines accuracy. When shooting obliquely, the points on the same wall will become thinner and the distance will become larger (1/cosθ in the picture). 3D radars (such as 16-line) have one more pitch angle. <b>Point cloud rasterization</b> is to count clicked grids as "occupied/idle", which is the basis for subsequent SLAM and cost maps.</p>
+    <ul><li>First transfer the point to the vehicle body coordinates, then to the world coordinates (use TF)</li><li>Downsampling (voxel filtering) reduces the number of points</li><li>Rasterization: Each grid records "hit/passed"</li><li>Use point clouds to see obstacles and match them</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Just use plane points and ignore height: maybe think of the overhang (between the table legs) as a wall.</li><li>Ignore the timestamp involved outside the radar installation: the point cloud is misaligned with the map.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>With an angular resolution of 0.5° and a distance of 10m, what is the approximate distance between two adjacent points?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">10 × 0.5°(≈0.0087rad) ≈ <b>0.087m ≈ 8.7cm</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>SLAM</b> front-end scan matching, <b>navigation</b> cost map, <b>robot car</b> obstacle avoidance.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="01-perception-estimation.html">← Previous · How does a robot know where it is: perception and estimation</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="03-visual-odometry.html">Next · Visual odometry and features →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "1/cos(x)", "xr": [-0.9, 0.9], "params": [], "probe": {"x": 0.5}, "xlab": "Angle from front (radians)", "ylab": "Measured distance (normalized)", "ro": [{"l": "distance", "e": "1/cos(x)", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

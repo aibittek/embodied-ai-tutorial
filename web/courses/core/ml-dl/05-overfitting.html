@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 过拟合、正则化与数据划分 · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 过拟合、正则化与数据划分 · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 5 章 / 共 12 章</div>
+    <h1>过拟合、正则化与数据划分</h1>
+    <p class="sub">模型把训练数据「背下来」了，遇到新数据就露馅。判断方法是留出验证集；对策是正则、早停、数据增强。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>怎么知道模型过拟合了</h2>
+    <p>拖训练轮数看训练/验证曲线：训练 loss 一直降，验证 loss 先降后升——那个拐点就是该停的地方。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="过拟合、正则化与数据划分"></svg>
+      <figcaption><span>看 loss 开始上升就该早停</span><b id="cap">epoch=3.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>训练集 99%，测试集 60% 是典型过拟合</h2>
+    <p>过拟合=模型太能记、数据太少或噪声太多。对策：<b>更多数据/增强</b>、<b>正则（L2/Dropout）</b>、<b>早停</b>、<b>简化模型</b>。数据必须分三份：训练（学）、验证（选超参/早停）、测试（最终评估，只看一次）。<b>数据泄漏</b>（预处理用了全量统计、时间序列用了未来信息）是最常被忽略的大坑。</p>
+    <div class="fml">L2：L + λ‖w‖²        Dropout：训练时随机置零 p 比例的激活<i>划分：train / val / test；时间序列要按时间切，不能随机打乱</i></div>
+    <ul><li>先切分数据，再谈模型</li><li>看训练/验证曲线是否分叉</li><li>加正则/增强/早停</li><li>最终只在测试集评一次</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用测试集反复调参：测试集被「用脏」，报出的指标偏乐观。</li><li>预处理（标准化）在切分前做：统计量泄漏到验证集。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>验证损失先降后升说明什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">模型开始<b>过拟合</b>：在训练集上继续变好，但泛化到新数据变差，应在最低点早停。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 全部训练流程、<b>计算机视觉</b> 的数据增强、<b>机器人</b> 的实际场景泛化。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-logistic-crossentropy.html">← 上一讲 · 分类与逻辑回归、交叉熵</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="06-nn-backprop.html">下一讲 · 神经网络：层、激活、反向传播 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "exp(-0.9*x)+0.35+0.12*x*x", "xr": [0, 6], "yr": [0, 2.5], "params": [], "probe": {"x": 3}, "marks": [{"x": 3.2, "l": "验证损失最低点", "c": "var(--accent-teal)"}], "xlab": "训练轮数（epoch）", "ylab": "损失", "ro": [{"l": "验证损失", "e": "exp(-0.9*x)+0.35+0.12*x*x", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Overfitting, regularization and data partitioning · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 5 of 12</div>
+    <h1>Overfitting, regularization and data partitioning</h1>
+    <p class="sub">The model "memorizes" the training data and reveals its secrets when encountering new data. The judgment method is to set aside the verification set; the countermeasures are regularization, early stopping, and data enhancement.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How do you know the model is overfitting?</h2>
+    <p>Drag the number of training rounds to see the training/verification curve: the training loss keeps decreasing, and the verification loss first decreases and then increases - that inflection point is where it should stop.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Overfitting, regularization and data partitioning"></svg>
+      <figcaption><span>If the loss starts to rise, you should stop early.</span><b id="cap_en">epoch=3.0</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>99% of the training set and 60% of the test set are typical overfitting</h2>
+    <p>Overfitting = the model is too memorable, has too little data, or has too much noise. Countermeasures: <b>More data/enhancement</b>, <b>Regular (L2/Dropout)</b>, <b>Early stopping</b>, <b>Simplified model</b>. The data must be divided into three parts: training (learning), verification (selecting super parameters/early stopping), and testing (final evaluation, only viewed once). <b>Data leakage</b> (preprocessing uses full statistics, time series uses future information) is the most commonly ignored pitfall.</p>
+    <div class="fml">L2: L + λ‖w‖² Dropout: Activation of p proportion randomly set to zero during training<i>Division: train / val / test; the time series must be cut according to time and cannot be randomly disrupted</i></div>
+    <ul><li>Segment the data first, then talk about the model</li><li>See if the training/validation curve bifurcates</li><li>Add regularization/enhancement/early stop</li><li>In the end, it was only evaluated once in the test set</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use the test set to repeatedly adjust parameters: the test set is "dirty" and the reported indicators are optimistic.</li><li>Preprocessing (normalization) is done before splitting: statistics leak into the validation set.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does it mean that the verification loss first drops and then rises?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The model begins to <b>overfit</b>: it continues to get better on the training set, but generalizes to new data and becomes worse, and it should stop early at the lowest point.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The entire training process of <b>ML/DL</b>, data enhancement of <b>computer vision</b>, and generalization of <b>robots</b> to actual scenarios.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-logistic-crossentropy.html">← Previous · Classification and logistic regression: cross-entropy</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="06-nn-backprop.html">Next · Neural Networks: Layers, Activations, Backpropagation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "exp(-0.9*x)+0.35+0.12*x*x", "xr": [0, 6], "yr": [0, 2.5], "params": [], "probe": {"x": 3}, "marks": [{"x": 3.2, "l": "Verify the lowest point of loss", "c": "var(--accent-teal)"}], "xlab": "Number of training rounds (epoch)", "ylab": "loss", "ro": [{"l": "Validation loss", "e": "exp(-0.9*x)+0.35+0.12*x*x", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

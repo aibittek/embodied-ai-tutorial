@@ -1,0 +1,1024 @@
+{
+ "course": {
+  "slug": "rl",
+  "code": "CORE-AI-03",
+  "name": "强化学习",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "rl-intro",
+   "t": "What is reinforcement learning: trial and error and reward",
+   "h2": "There is no standard answer, only \"good or bad\"",
+   "hook": "Supervised learning gives you a label of \"how to do this step\"; reinforcement learning only tells you \"how good was the step just now\". It relies on trial and error to find good strategies.",
+   "q": "Key Differences between Reinforcement Learning and Supervised Learning",
+   "why": "Click \"Next\" to see the cycle between the agent and the environment: observation → action → reward → new state.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Labels become \"rewards\": sparse, delayed, not telling you the correct answer",
+    "nodes": [
+     {
+      "n": "agent",
+      "d": "Strategy π"
+     },
+     {
+      "n": "Action a",
+      "d": "choose one"
+     },
+     {
+      "n": "environment",
+      "d": "Physics/Simulation"
+     },
+     {
+      "n": "state s′",
+      "d": "new observations"
+     },
+     {
+      "n": "reward r",
+      "d": "Score"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① The agent looks at the state s and selects action a according to the strategy"
+     },
+     {
+      "hi": [
+       2,
+       4
+      ],
+      "msg": "② The environment gives a new state s′ and reward r (may be delayed for a long time)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ The cycle continues: the agent’s goal is to maximize the long-term cumulative return"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "④ What you learn is the strategy π(a|s), not the \"standard answer\""
+     }
+    ]
+   },
+   "idea": "Five elements of RL: <b>Agent, environment, state, action, reward</b>. Compared with supervised learning: there are no labels but rewards, the data is self-generated (non-independently identically distributed), and rewards may be sparse and delayed. So the key issues in RL are <b>credit allocation</b> (which step leads to subsequent rewards) and <b>exploration-exploitation</b> (try new ones or use known ones).",
+   "steps": [
+    "Clear definitions of status, actions, and rewards",
+    "Run through the simplest environment first (multi-armed bandit machine)",
+    "See if the reward curve rises",
+    "Let’s talk about MDP and algorithms"
+   ],
+   "pit": [
+    "Treat rewards as losses: rewards should be maximized and losses should be minimized (don’t reverse the signs).",
+    "Ignore exploration: just follow the known path and cannot find a better strategy."
+   ],
+   "quiz": [
+    "Why is it said that RL data is \"non-independently identically distributed\"?",
+    "The data is sampled by the current strategy. When the strategy changes, the data distribution changes, and the previous and later samples are related."
+   ],
+   "app": "<b>Reinforcement Learning</b> full course; <b>Robot</b> gait and operation control, <b>Humanoid</b> whole-body strategy."
+  },
+  {
+   "no": "02",
+   "slug": "mdp",
+   "t": "Markov Decision Process (MDP)",
+   "h2": "Write the problem as a five-tuple",
+   "hook": "The standard problem form of RL is MDP: (S, A, P, R, γ). Only after writing these five items clearly can you choose the algorithm.",
+   "q": "What does the discount factor γ mean?",
+   "why": "Click \"Next\" to see the status, actions, transitions and returns of a grid world MDP.",
+   "fig": {
+    "k": "steps",
+    "hint": "The closer γ is to 1, the more important it is to the long term; =0, it is only to the present.",
+    "steps": [
+     {
+      "t": "① State S: Which grid is the robot in (3×3, 9 in total)",
+      "d": {
+       "Number of states": 9,
+       "Target": "to the upper right corner"
+      },
+      "hi": [
+       "Number of states"
+      ]
+     },
+     {
+      "t": "② Action A: up/down/left/right (4 pieces)",
+      "d": {
+       "Number of actions": 4,
+       "boundary": "Hit the wall and stay put"
+      },
+      "hi": [
+       "Number of actions"
+      ]
+     },
+     {
+      "t": "③ Transition P: the distribution of which state it reaches after executing the action (the real robot slips)",
+      "d": {
+       "certainty": "100% to adjacent cells",
+       "random": "80% success, 20% failure"
+      },
+      "hi": [
+       "certainty"
+      ]
+     },
+     {
+      "t": "④ Reward R: +1 to the target, -0.04 for each step taken, -0.1 for hitting the wall",
+      "d": {
+       "Target": "+1",
+       "number of steps": "-0.04",
+       "hit the wall": "-0.1"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "⑤ Discount γ=0.9: Discount on distant rewards to encourage arriving as soon as possible",
+      "d": {
+       "γ": 0.9,
+       "meaning": "The further away, the less valuable it is"
+      },
+      "hi": [
+       "γ"
+      ]
+     }
+    ]
+   },
+   "idea": "MDP = (S, A, P, R, γ). <b>Markov property</b>: The next state only depends on the current state and action. γ∈[0,1) is a discount factor, which not only allows infinite returns to converge, but also reflects \"future uncertainty\". <b>Return</b> G = Σ γᵗ r_{t+1}. The policy π(a|s) gives the probability of choosing an action in each state. The goal of solving MDP is to find the optimal policy π*.",
+   "fml": [
+    "MDP = (S, A, P, R, γ)        G_t = Σ_{k≥0} γᵏ r_{t+k+1}        π*(a|s)",
+    "γ=0 only looks at immediate rewards; γ→1 pays more attention to long-term rewards"
+   ],
+   "steps": [
+    "Column status and actions",
+    "Write Transfers and Rewards",
+    "Determine γ",
+    "Selection algorithm (table method/function approximation)"
+   ],
+   "pit": [
+    "The meaning of γ is unclear: confusing γ with learning rate or discount rate.",
+    "Incomplete state information (not satisfying Markov properties): The strategy will not be learned well, and the state needs to be expanded or memory added."
+   ],
+   "quiz": [
+    "How will the agent with γ=0 act?",
+    "Only look at immediate rewards (choose the action with the largest current reward at each step), without considering the future at all."
+   ],
+   "app": "<b>Reinforcement Learning</b> All Algorithms; <b>AI Mathematics</b> Chapter 15 The Bellman Equation comes into play here."
+  },
+  {
+   "no": "03",
+   "slug": "value-bellman",
+   "t": "Value Function and Bellman Equation",
+   "h2": "\"How much is this step worth?\" can be deduced recursively",
+   "hook": "Define V(s) as the expected return starting from state s, which satisfies a self-consistent recursive formula - this is the Bellman equation.",
+   "q": "What is the difference between V and Q?",
+   "why": "Click \"Next\" to see the relationship between V(s) and Q(s,a), and how to update the Bellman backup.",
+   "fig": {
+    "k": "iters",
+    "step": "p.r + p.g*y",
+    "init": 0,
+    "n": 25,
+    "maxN": 80,
+    "params": [
+     {
+      "k": "r",
+      "l": "reward r",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.25,
+      "v": 1
+     },
+     {
+      "k": "g",
+      "l": "Discount |",
+      "min": 0.5,
+      "max": 0.95,
+      "step": 0.01,
+      "v": 0.9
+     }
+    ],
+    "xlab": "Number of iterations",
+    "ylab": "V(s)",
+    "ro": [
+     {
+      "l": "V",
+      "e": "y",
+      "c": "am"
+     },
+     {
+      "l": "Theory r/(1−γ)",
+      "e": "p.r/(1-p.g)",
+      "c": "b"
+     }
+    ],
+    "cap": "r=1.0 / γ=0.90",
+    "tip": "See V converges to r/(1−γ)=10"
+   },
+   "idea": "<b>V(s)</b>: The expected return starting from s; <b>Q(s,a)</b>: The expected return of executing a first and then continuing. Relationship: V(s)=Σₐ π(a|s)Q(s,a), Q(s,a)=r + γΣₛ′P(s′|s,a)V(s′). <b>Bellman's expectation equation</b> holds for π; <b>optimal equation</b> replaces Σₐ with maxₐ. Iteratively updating V←r+γV can converge to the fixed point.",
+   "fml": [
+    "V(s) = Σₐ π(a|s) [ r + γ Σₛ′ P(s′|s,a) V(s′) ]      Q(s,a) = r + γ E[V(s′)]",
+    "V*(s) = maxₐ Q*(s,a); V is the expectation of Q under the policy"
+   ],
+   "steps": [
+    "Initialize V=0",
+    "Repeated Bellman backups",
+    "After convergence, select the strategy according to argmax",
+    "Q tables for model-free algorithms"
+   ],
+   "pit": [
+    "The optimal equation is not an ordinary equation: because of max, it needs to be solved iteratively (or linearly programmed).",
+    "Think of V(s) as \"this step reward\": it is long-term expectation, not immediate r."
+   ],
+   "quiz": [
+    "What is the relationship between Q(s,a) and V(s)?",
+    "V(s) = Σₐ π(a|s)·Q(s,a): V is the weighted average of each action Q under the strategy; optimally V*=maxₐQ*."
+   ],
+   "app": "DP/Q-learning/PPO of <b>Reinforcement Learning</b>; \"Cost to go\" functional isomorphism of <b>Basics of Robotics</b> optimal control."
+  },
+  {
+   "no": "04",
+   "slug": "dp-value-iteration",
+   "t": "Dynamic programming and value iteration",
+   "h2": "Calculate the grid world one by one",
+   "hook": "When the model (transition probability, reward) is known, dynamic programming can be used to iteratively solve the MDP directly. Value iteration is the simplest one.",
+   "q": "How many iterations will it take to converge?",
+   "why": "Click \"Next\" to see the value propagation of a 4-cell chain: rewards are transmitted back from the end one cell to another.",
+   "fig": {
+    "k": "steps",
+    "hint": "Each round, the \"next value\" is propagated to the current state by one grid.",
+    "steps": [
+     {
+      "t": "① Initial V=[0,0,0,0], only end s4 has reward +1",
+      "d": {
+       "V[s1]": 0,
+       "V[s2]": 0,
+       "V[s3]": 0,
+       "V[s4]": 1
+      },
+      "hi": [
+       "V[s4]"
+      ]
+     },
+     {
+      "t": "② Round 1: V[s3]=0+0.9×1=0.9",
+      "d": {
+       "V[s1]": 0,
+       "V[s2]": 0,
+       "V[s3]": 0.9,
+       "V[s4]": 1
+      },
+      "hi": [
+       "V[s3]"
+      ]
+     },
+     {
+      "t": "③ Round 2: V[s2]=0.9×0.9=0.81",
+      "d": {
+       "V[s1]": 0,
+       "V[s2]": 0.81,
+       "V[s3]": 0.9,
+       "V[s4]": 1
+      },
+      "hi": [
+       "V[s2]"
+      ]
+     },
+     {
+      "t": "④ Round 3: V[s1]=0.9×0.81=0.73",
+      "d": {
+       "V[s1]": 0.73,
+       "V[s2]": 0.81,
+       "V[s3]": 0.9,
+       "V[s4]": 1
+      },
+      "hi": [
+       "V[s1]"
+      ]
+     },
+     {
+      "t": "⑤ Convergence: The strategy is \"go to s4 at every step\"",
+      "d": {
+       "Strategy": "To the right",
+       "Convergence conditions": "V change < threshold"
+      },
+      "hi": [
+       "Strategy"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>Strategy iteration</b>: First evaluate V^π (solve linear equations/iteration), and then greedily improve π; <b>Value iteration</b>: Directly iterate V←maxₐ(r+γV(s′)), combining evaluation and improvement. They all require a known model P (model-based). The convergence condition is max|ΔV| < θ, and discount γ<1 ensures convergence.",
+   "fml": [
+    "Policy iteration: V ← Solve the equation; π ← greedy(V) Value iteration: V(s) ← maxₐ [r + γ Σ P V(s′)]",
+    "Complexity: number of states × number of actions × number of iteration rounds"
+   ],
+   "steps": [
+    "Build a grid world (status, action, transfer, reward)",
+    "Iterative Bellman optimal backup",
+    "Watch the V heat map change round by round",
+    "After convergence, take argmax to get the strategy"
+   ],
+   "pit": [
+    "Confusion between synchronous and asynchronous updates (batch vs. in-place): Convergence speeds are different, and in-place is generally faster.",
+    "Forgetting that γ<1 leads to non-convergence: V may diverge without discounting."
+   ],
+   "quiz": [
+    "What is the value of s1 for a 4-grid chain, γ = 0.9, end +1?",
+    "γ³ = 0.9³ = <b>0.729</b> (approximately 0.73)."
+   ],
+   "app": "<b>Reinforcement learning</b> algorithm verification starting point, <b>robot</b> discrete path planning (use the grid as MDP)."
+  },
+  {
+   "no": "05",
+   "slug": "mc-td",
+   "t": "Monte Carlo and timing difference",
+   "h2": "Wait until the round is over to learn, or just take one step to learn",
+   "hook": "The MC will not be updated until the end of the round (using the real reward), and the TD will be updated with the \"estimate of the next step\" when it takes a step. The former is unbiased but slow, the latter is fast but biased.",
+   "q": "What exactly is TD(0) updating?",
+   "why": "Click \"Next\" to see the difference in update timing of the same status under the two methods.",
+   "fig": {
+    "k": "steps",
+    "hint": "TD uses \"estimate\" instead of \"real\", so it's called bootstrap.",
+    "steps": [
+     {
+      "t": "① MC: You must wait for the end of the round and get the real G before you can update V(s)",
+      "d": {
+       "Update time": "end of round",
+       "Target": "Real return G",
+       "deviation": "Unbiased"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "② TD(0): Update V(s) in one step ← V(s)+α[r+γV(s′)−V(s)]",
+      "d": {
+       "Update time": "every step",
+       "Target": "r+γV(s′)",
+       "deviation": "Biased"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "③ In the TD target, r+γV(s′) is the “estimate”, which is the bootstrap",
+      "d": {
+       "meaning": "update estimate with estimate",
+       "advantage": "Available online"
+      },
+      "hi": [
+       "advantage"
+      ]
+     },
+     {
+      "t": "④ Bias-variance trade-off: MC has large variance (G is random), TD has large bias (estimates will be wrong)",
+      "d": {
+       "MC": "High variance",
+       "TD": "Biased but low variance"
+      },
+      "hi": [
+       "TD"
+      ]
+     },
+     {
+      "t": "⑤ n-step: compromise, n-step real + 1 estimate",
+      "d": {
+       "n=1": "TD(0)",
+       "n=∞": "MC",
+       "Commonly used": "GAE(λ)"
+      },
+      "hi": [
+       "Commonly used"
+      ]
+     }
+    ]
+   },
+   "idea": "<b>MC</b>: Updated with the real return G of the entire trajectory, unbiased but with large variance and only turn-based. <b>TD(0)</b>: <code>V(s) ← V(s) + α[r + γV(s′) − V(s)]</code>, online, small variance but biased (bootstrap). <b>n-step / TD(λ) (GAE)</b> is a compromise between the two, and PPO uses GAE.",
+   "fml": [
+    "MC：V(s) ← V(s) + α[G − V(s)]        TD(0)：V(s) ← V(s) + α[r + γV(s′) − V(s)]",
+    "α learning rate; TD error δ = r + γV(s′) − V(s)"
+   ],
+   "steps": [
+    "First use MC to estimate V in the grid world",
+    "Then use TD(0) to compare the convergence speed",
+    "Look at the effect of α size",
+    "Learn n-step and GAE again"
+   ],
+   "pit": [
+    "Use MC for ongoing missions (no end of turn): Cannot be used without G.",
+    "V(s′) in the TD target is used synchronously without updating: use the old value (synchronously) or allow asynchrony."
+   ],
+   "quiz": [
+    "What is the target value of TD(0)?",
+    "<b>r + γV(s′)</b>——The immediate reward plus an estimate of the value of the next state."
+   ],
+   "app": "Q-learning (TD) and PPO (GAE) of <b>Reinforcement Learning</b>; sampling and expectation estimation of <b>AI Mathematics</b>."
+  },
+  {
+   "no": "06",
+   "slug": "q-learning",
+   "t": "Q-learning and exploration strategies",
+   "h2": "Use the Q table to remember \"how much each action is worth in each state\"",
+   "hook": "Q-learning saves Q(s,a) into the table, updates it with TD, and selects actions with ε-greedy: most of them choose the current best, and occasionally explore randomly.",
+   "q": "How ε size affects learning",
+   "why": "Click \"Next\" to see the Q table update and the selection probability of ε-greedy.",
+   "fig": {
+    "k": "steps",
+    "hint": "Large ε: explore more; small ε: use known ones more; constant annealing is reduced from 1 to 0.05",
+    "steps": [
+     {
+      "t": "① In state s, look at the values ​​of the four actions in the Q table",
+      "d": {
+       "superior": 0.2,
+       "right": 0.5,
+       "Down": 0.1,
+       "Left": 0.0
+      },
+      "hi": [
+       "right"
+      ]
+     },
+     {
+      "t": "② ε-greedy: select max randomly with ε probability and 1−ε probability",
+      "d": {
+       "ε": 0.2,
+       "Choose right": "Probability 0.8+0.2/4",
+       "other": "0.05 each"
+      },
+      "hi": [
+       "ε"
+      ]
+     },
+     {
+      "t": "③ Execute the action and observe r, s′",
+      "d": {
+       "action": "right",
+       "award": "-0.04",
+       "new status": "s′"
+      },
+      "hi": [
+       "new status"
+      ]
+     },
+     {
+      "t": "④ Update: Q(s,a) ← Q + α[r + γ maxₐ′Q(s′,a′) − Q]",
+      "d": {
+       "α": 0.1,
+       "γ": 0.9,
+       "Target": "r + γ max Q(s′)",
+       "Notice": "max is the next best step"
+      },
+      "hi": [
+       "Target"
+      ]
+     },
+     {
+      "t": "⑤ Q converges after iteration; the strategy takes argmax",
+      "d": {
+       "convergence": "Q means stable",
+       "Strategy": "Choose the maximum for each state"
+      },
+      "hi": [
+       "Strategy"
+      ]
+     }
+    ]
+   },
+   "idea": "Q-learning is <b>off-policy</b>: updates are explored with <code>maxₐ′ Q(s′,a′)</code> (optimal estimate), while behavior is explored with ε-greedy. This allows it to learn optimal strategies while maintaining exploration. The tabular version can only handle discrete small states; when the state is continuous/high-dimensional, neural network approximation (DQN) must be used. <b>Exploration decay</b>: In the early stage of training, ε=1 is used for more exploration, and in the later stage, it is reduced to 0.05 to converge.",
+   "fml": [
+    "Q(s,a) ← Q(s,a) + α [ r + γ·maxₐ′ Q(s′,a′) − Q(s,a) ]",
+    "ε-greedy: ε probability is random, 1−ε probability selects argmax Q"
+   ],
+   "steps": [
+    "Build Q table (state × action)",
+    "Loop: Select action (ε-greedy) → Update Q → Decay ε",
+    "Check whether the Q heat map is stable",
+    "Evaluate strategy performance after convergence"
+   ],
+   "pit": [
+    "Write max as min: Reward maximization is written as minimization.",
+    "ε is always large and does not decay: the learned strategy is always shaking and unstable."
+   ],
+   "quiz": [
+    "What are the updated goals of Q-learning?",
+    "<b>r + γ·maxₐ′ Q(s′,a′)</b> (immediate reward + optimal action value of next state)."
+   ],
+   "app": "DQN of <b>reinforcement learning</b>, discrete decision-making of <b>robot</b> (such as mode selection/grasping strategy)."
+  },
+  {
+   "no": "07",
+   "slug": "policy-gradient",
+   "t": "Policy Gradient and REINFORCE",
+   "h2": "Directly adjust the \"probability of action selection\"",
+   "hook": "The Q table cannot handle continuous actions (each joint of the robotic arm has continuous values). The policy gradient directly parameterizes the policy π_θ, and updates it according to \"whichever performance is good, increase the probability of that time\".",
+   "q": "Why can’t we just use the reward as a gradient?",
+   "why": "Click \"Next\" to see the role of REINFORCE's likelihood ratio technique and baseline.",
+   "fig": {
+    "k": "steps",
+    "hint": "Likelihood ratio: ∇E[R] = E[∇log π(a|s)·R], estimated by sampling",
+    "steps": [
+     {
+      "t": "① Use a strategy to sample several trajectories and record (s, a, R)",
+      "d": {
+       "trajectory": "T step",
+       "return": "Total R per bar"
+      },
+      "hi": [
+       "trajectory"
+      ]
+     },
+     {
+      "t": "② Goal: Maximize E[R]; gradient = E[∇logπ(a|s)·R]",
+      "d": {
+       "Skill": "likelihood ratio",
+       "intuition": "R is large → increases the probability of the action"
+      },
+      "hi": [
+       "Skill"
+      ]
+     },
+     {
+      "t": "③ Subtract baseline b (such as average return): reduce variance without changing expectations",
+      "d": {
+       "effect": "Variance reduction",
+       "Unbiased": "Expectations remain unchanged"
+      },
+      "hi": [
+       "effect"
+      ]
+     },
+     {
+      "t": "④ Update θ ← θ + α·∇logπ·(R−b)",
+      "d": {
+       "result": "Good action probability↑",
+       "bad move": "Probability ↓"
+      },
+      "hi": [
+       "result"
+      ]
+     },
+     {
+      "t": "⑤ Disadvantages: large variance, low sample efficiency; online strategy",
+      "d": {
+       "Countermeasures": "Actor-Critic",
+       "GAE": "Variance reduction"
+      },
+      "hi": [
+       "Countermeasures"
+      ]
+     }
+    ]
+   },
+   "idea": "Policy gradient theorem: <b>∇J ≈ E[∇log π_θ(a|s)·(R−b)]</b>. It only uses \"log gradient of probability × advantage\", so it can handle continuous actions (output Gaussian mean/variance) and random strategies. Problem: The variance is large (randomness of R), so use baseline b and Critic to estimate the advantage (A2C/PPO).",
+   "fml": [
+    "∇J(θ) = E[ ∇log π_θ(a|s) · (R − b) ] Gaussian strategy: output μ(s), σ, sample a ~ N(μ,σ²)",
+    "baseline b often takes V(s): A = R − V(s) is the advantage"
+   ],
+   "steps": [
+    "Parametric strategies (discrete: softmax; continuous: Gaussian)",
+    "Sampling trajectories and calculating returns",
+    "Calculate ∇logπ·(R−b) Update",
+    "Add baseline/advantage to reduce variance"
+   ],
+   "pit": [
+    "Forgot to reduce the baseline: large variance and slow training.",
+    "Off-policy data is used: REINFORCE is on-policy, and the data must be collected by the current policy."
+   ],
+   "quiz": [
+    "Will subtracting the baseline b in REINFORCE change the expectation of the gradient?",
+    "It doesn't change the expectation (the gradient is unbiased), it just reduces the variance - that's why it's useful."
+   ],
+   "app": "PPO/SAC for <b>reinforcement learning</b>; continuous control strategies for <b>robots</b>."
+  },
+  {
+   "no": "08",
+   "slug": "actor-critic-ppo",
+   "t": "Actor-Critic and PPO",
+   "h2": "One learns the movements, the other scores",
+   "hook": "REINFORCE uses real returns to score, which is too shaky. Add a Critic to score with V(s) (advantage), and the Actor is updated according to the advantage; PPO adds a \"crop\" to prevent too many changes in one step.",
+   "q": "What does the PPO clip prevent?",
+   "why": "Click \"Next\" to see the Actor-Critic structure, GAE and clip mechanism.",
+   "fig": {
+    "k": "blocks",
+    "hint": "PPO is a \"conservative\" strategy update: if the ratio deviates too much, it will be cut off.",
+    "nodes": [
+     {
+      "n": "Actor",
+      "d": "πθ(a|s) Select action"
+     },
+     {
+      "n": "Critic",
+      "d": "V(s) score"
+     },
+     {
+      "n": "Advantage A",
+      "d": "R − V(s)"
+     },
+     {
+      "n": "Clip",
+      "d": "ratio limit"
+     },
+     {
+      "n": "Update θ",
+      "d": "gradient ascent"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Actor sampling action, Critic estimates V(s)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Calculate advantage A = return − V(s) (or use GAE multi-step)"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Probability ratio of old and new strategies r(θ)=π_new/π_old, target r·A"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Clip: r is limited to [1−ε, 1+ε] to prevent an update from pulling away the strategy."
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Multi-epoch update (the same batch of data can be reused for several rounds)"
+     }
+    ]
+   },
+   "idea": "Actor-Critic: <b>Actor</b> learns strategy (output action distribution), <b>Critic</b> learns value (score). Advantages <b>A = Q − V ≈ Return − V</b>, using <b>GAE(λ)</b> to balance bias and variance. <b>PPO</b>'s clip: Limit the probability ratio of old and new strategies to [1−ε,1+ε], and no gradient will be given if it exceeds - ensuring \"small steps\" for each update and stable training. It is one of the most widely used RL algorithms in robot control.",
+   "fml": [
+    "L_clip = E[min(r·A, clip(r,1−ε,1+ε)·A)]        r = π_θ(a|s)/π_θold(a|s)",
+    "GAE：A_t = Σ (γλ)^k δ_{t+k}，δ = r + γV(s′) − V(s)"
+   ],
+   "steps": [
+    "Implement two networks of Actor and Critic",
+    "Sample a batch of data and calculate the advantages of GAE",
+    "Make clip updates for several epochs",
+    "Monitor KL, entropy, reward curve"
+   ],
+   "pit": [
+    "Setting the clip too large → is equivalent to not doing it and the training is unstable.",
+    "Entropy coefficient 0 → converges prematurely to suboptimal; too large → remains random."
+   ],
+   "quiz": [
+    "What does the PPO clip do?",
+    "Limit the range of the probability ratio between old and new strategies to avoid changing the strategy too much in one update, causing performance collapse."
+   ],
+   "app": "<b>Humanoid</b> gait and whole body control training, <b>Balance car</b> RL parameter adjustment, <b>Quadrudder</b> locomotion."
+  },
+  {
+   "no": "09",
+   "slug": "sac",
+   "t": "SAC and continuous control",
+   "h2": "Learn and explore at the same time: The entropy rule keeps the strategy from being too dead",
+   "hook": "SAC is off-policy + maximum entropy: it must have high returns while maintaining randomness for continued exploration. Sample efficiency is higher than PPO.",
+   "q": "What is the difference between off-policy and on-policy?",
+   "why": "Click \"Next\" to see the key mechanisms and usage scenarios of SAC.",
+   "fig": {
+    "k": "blocks",
+    "hint": "SAC requires replay buffer; PPO does not",
+    "nodes": [
+     {
+      "n": "Replay buffer",
+      "d": "Save history transfer"
+     },
+     {
+      "n": "Double Q Network",
+      "d": "Taking min is more stable"
+     },
+     {
+      "n": "Actor",
+      "d": "Maximize Q + entropy"
+     },
+     {
+      "n": "θ update",
+      "d": "decline"
+     },
+     {
+      "n": "target network",
+      "d": "soft update"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Data storage and playback pool, can be used repeatedly (off-policy, high sample efficiency)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Take min for the two Q networks to alleviate overestimation (similar to Double DQN)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Actor goal: Maximize Q(s,a) + α·H(π) - entropy encourages exploration"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Target network soft update τ, stable training"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "⑤ Suitable for continuous control and simulation training: robotic arms, quadrupeds, humanoids"
+     }
+    ]
+   },
+   "idea": "SAC three-piece set: <b>Off strategy</b> (replay pool, high sample efficiency), <b>Double Q</b> (take min to prevent overestimation), <b>Maximum entropy</b> (target E[Q]+αH(π), automatically adjust the entropy coefficient α). Compared with PPO: SAC has high sample efficiency and low hyperparameter sensitivity, but is more picky about implementation details (heavy parameterization, temperature parameters). On robots: PPO is mostly used for simulation training (parallelism is simple), and SAC is used when samples are limited.",
+   "fml": [
+    "Goal: J(π) = Σ E[ Q(s,a) + α H(π(·|s)) ] α automatic adjustment (target entropy)",
+    "Continuous action: Actor output μ, logσ; sampling a = tanh(μ+σ·ε)"
+   ],
+   "steps": [
+    "First PPO to open up the environment and then connect to SAC for comparison",
+    "Equipped with replay buffer and double Q",
+    "Adjust α (automatic/fixed) to see the training stability",
+    "Use deterministic mean actions when evaluating"
+   ],
+   "pit": [
+    "Misusing off-policy Q (data correlation, target network not updated): training diverges.",
+    "The entropy coefficient is incorrectly adjusted: α is too small, insufficient exploration, and too large, no convergence."
+   ],
+   "quiz": [
+    "Key differences in data usage between SAC and PPO?",
+    "SAC is <b>off-policy</b> (historical data/replay pool available), PPO is <b>on-policy</b> (data can only be collected using the current policy)."
+   ],
+   "app": "Continuous control of <b>robots</b> (robotic arm grasping, quadrupeds); fine manipulation strategies of <b>humanoids</b>."
+  },
+  {
+   "no": "10",
+   "slug": "parallel-sim",
+   "t": "Parallel simulation and training",
+   "h2": "It is better to practice in one environment for ten years than to practice in a thousand people together.",
+   "hook": "RL requires millions of interactions, which is impossible on a real machine. The method is to open many environments in parallel in the simulation and sample them at the same time.",
+   "q": "Why parallelism and why use GPU simulation",
+   "why": "Click \"Next\" to see the relationship between parallel vectorization environment and throughput.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Vectorized environment: Get observations of N environments in one forward",
+    "nodes": [
+     {
+      "n": "N environments",
+      "d": "Simulation parallelism"
+     },
+     {
+      "n": "Observation batch",
+      "d": "N×obs"
+     },
+     {
+      "n": "policy network",
+      "d": "GPU forward"
+     },
+     {
+      "n": "action batch",
+      "d": "N×act"
+     },
+     {
+      "n": "step by step",
+      "d": "synchronous/asynchronous"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Create N environments (N=8~4096), and combine observations into a batch"
+     },
+     {
+      "hi": [
+       2,
+       3
+      ],
+      "msg": "② The network calculates N actions forward at a time (high GPU utilization)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "③ Each environment steps and the network moves; PPO is naturally suitable for parallelism"
+     },
+     {
+      "hi": [
+       0
+      ],
+      "msg": "④ Throughput ≈ N × single environment steps/second, training time is greatly shortened"
+     }
+    ]
+   },
+   "idea": "Parallel training turns \"sampling\" into batch matrix operations: <b>Vectorized environment</b> (N environments are isomorphic, observations are combined into batches), <b>PPO</b> is naturally suitable (on-policy, can be batch processed). The physics simulator (MuJoCo/Isaac Gym) supports GPU parallelism, with throughput reaching hundreds of thousands of steps/second. Parallelism also has costs: video memory, environment synchronization overhead, and data dependencies between multiple environments (which need to be broken up).",
+   "steps": [
+    "Vectorize the environment with gym or Isaac Gym",
+    "Determine N (Video Memory vs. CPU Cores)",
+    "Adjust batch and learning rate",
+    "Monitor steps per second and rewards"
+   ],
+   "pit": [
+    "If N is too large, the video memory will be insufficient or slow down (synchronization overhead).",
+    "Inconsistent step sizes/time scales in different environments: data are mixed together with different calibers."
+   ],
+   "quiz": [
+    "Why can parallel environments speed up training?",
+    "Sampling is the main bottleneck of RL; N environments are run at the same time, sampling and network forward are batched, and GPU utilization is improved (throughput ≈ N times)."
+   ],
+   "app": "Training-simulation consistency for <b>humanoid</b> gait (Isaac Gym/MuJoCo parallel), <b>quadruped</b>, <b>end-to-side deployment</b>."
+  },
+  {
+   "no": "11",
+   "slug": "sim2real",
+   "t": "sim2real and domain randomization",
+   "h2": "I can stand well in the simulation, but fall down as soon as I put it on the real machine.",
+   "hook": "The physics, friction, delay, and noise of the simulation are all different from the real thing. Randomize the simulation parameters and make the strategy \"informed\" before it can be migrated to real machines.",
+   "q": "Where does the gap between sim2real come from?",
+   "why": "Click \"Next\" to see typical sources of gaps and countermeasures.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Domain randomization: treating \"uncertain physical parameters\" as noise during training",
+    "nodes": [
+     {
+      "n": "Physical parameters",
+      "d": "Mass/friction/damping"
+     },
+     {
+      "n": "execution delay",
+      "d": "a few ms"
+     },
+     {
+      "n": "sensor noise",
+      "d": "white noise/bias"
+     },
+     {
+      "n": "external disturbance",
+      "d": "push/wind/load"
+     },
+     {
+      "n": "Strategy",
+      "d": "Robust"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Mass/inertia/friction/joint damping are randomized within the range (sampling is reset each time)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Simulation execution delay and delay jitter (always present in real machines)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Observation plus noise and bias, action plus delay"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Random external force push (push) training to resist interference"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ On the real machine, first use low speed and add safety limit, and then gradually relax"
+     }
+    ]
+   },
+   "idea": "Sim2Real gaps come from modeling (mass/friction/joint flexibility), execution (latency, saturation), perception (noise, bias). Mainstream countermeasures: <b>Domain randomization</b> (random physical parameters during training), <b>System identification</b> (fitting parameters with real machine data), <b>Domain adaptation</b> (mapping observations to the same distribution, such as using real image styles), <b>Robust control/safety limiting</b>. Verification requires comparing the behavior of the real machine and the simulation item by item (see the response for the same command).",
+   "steps": [
+    "Make a list of \"physical quantities that are not modeled in the simulation\"",
+    "Set uncertain parameters to random ranges",
+    "train and perturb",
+    "Real machine control test, find gaps and then randomize"
+   ],
+   "pit": [
+    "Just change the randomization range without verification: it is robust in simulation, but the same in real machine.",
+    "Ignore latency: A delay of a few milliseconds can cause the balancing strategy to diverge."
+   ],
+   "quiz": [
+    "Why can domain randomization improve the robustness of real machines?",
+    "Various physical parameters are seen during training, and the policy learns behaviors that are insensitive to these parameters, rather than just adapting to a set of ideal parameters."
+   ],
+   "app": "Simulation training of <b>humanoid</b> gait, <b>quadruped</b>, and <b>robot arm</b> was implemented."
+  },
+  {
+   "no": "12",
+   "slug": "rl-capstone",
+   "t": "Comprehensive: Let the car/legs move",
+   "h2": "Advancing from a grid world to continuous control",
+   "hook": "Finally, run a small project: two-dimensional point chasing or inverted pendulum, design rewards, training, and evaluate failure cases.",
+   "q": "How to \"cheat\" the reward design easily",
+   "why": "Click \"Next\" to see the reward design and common reward loopholes.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The reward is \"what you want it to do\", not \"what you want it to do\"",
+    "nodes": [
+     {
+      "n": "state",
+      "d": "position/speed/angle"
+     },
+     {
+      "n": "Strategy",
+      "d": "Output force/torque"
+     },
+     {
+      "n": "award",
+      "d": "distance+attitude+speed"
+     },
+     {
+      "n": "train",
+      "d": "PPO/SAC"
+     },
+     {
+      "n": "Evaluate",
+      "d": "Success rate/stability"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       2
+      ],
+      "msg": "① Reward = Close to target − Distance + Attitude penalty + Speed ​​penalty + Success reward"
+     },
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "② The state must include \"speed and angle\": if only the position is given, it will become partially observable."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Training: parallel environment + PPO, monitoring reward and ep_len"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ The evaluation looks at the success rate, anti-disturbance, and smooth action after restart, not just the returns."
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Failure cases: standing still/turning in circles/shaking - go back and change the reward and termination conditions"
+     }
+    ]
+   },
+   "idea": "RL project process: <b>Environment definition (state/action/reward/termination) → training (parallel + PPO) → evaluation (success rate, robustness, smoothness) → iteration reward</b>. Pitfalls in reward design: only rewarding \"close to the target\" will lead to learning to \"move slowly\"; adding \"small movements\" into the reward can suppress jitter but may not allow learning. The evaluation must use multiple random seeds and perturbation conditions instead of just reporting the best one.",
+   "steps": [
+    "Define the environment: state, action, reward, termination",
+    "First adjust in a single environment, and then accelerate in parallel",
+    "Evaluate multiple random seeds + perturbation resistance",
+    "Analyze failure modes and modify rewards/status"
+   ],
+   "pit": [
+    "Only look at the reward but not the behavior: the reward has increased but the behavior is ugly (shaking/circling).",
+    "The termination condition is written incorrectly (the success condition is too wide): the model learns to \"trigger success in place\"."
+   ],
+   "quiz": [
+    "Why does RL evaluation need to run multiple random seeds and add perturbations?",
+    "A single result may be lucky; the evaluation must measure <b>stability and robustness</b>, otherwise it will mislead the iteration direction."
+   ],
+   "app": "Gait training of <b>humanoid</b> and <b>quadruped</b>; advanced RL experiment of <b>balance car</b> (see practical lesson)."
+  }
+ ]
+}

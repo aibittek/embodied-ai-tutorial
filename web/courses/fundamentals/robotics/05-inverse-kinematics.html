@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 逆运动学：末端位置 → 关节角 · 机器人技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robotics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 逆运动学：末端位置 → 关节角 · 机器人技术基础">
+  <div class="hero">
+    <div class="kicker">FND-06 · 机器人技术基础 · 第 5 章 / 共 12 章</div>
+    <h1>逆运动学：末端位置 → 关节角</h1>
+    <p class="sub">正运动学是「转多少 → 到哪」，工程里更常问的是反过来：我要手到 (2.2, 1.2)，两个关节各该转多少？这一讲就解这个 2R 平面臂。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么逆解可能无解、也可能有解不止一个</h2>
+    <p>两节连杆长 2 和 1.5。拖动<b>目标点</b>（玫瑰色圆圈），看蓝/青两段臂怎样伸过去；把目标拖出可达范围外试试。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="逆运动学：末端位置 → 关节角"></svg>
+      <figcaption><span>把目标拖到最远的圆环外，看会发生什么</span><b id="cap">目标 (2.2, 1.2)</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>给我一个坐标，反推关节该转多少</h2>
+    <p>对 2R 臂，先用余弦定理求<b>肘角</b> θ₂：cos θ₂ = (d² − L1² − L2²)/(2·L1·L2)，其中 d 是目标到原点的距离；再用几何关系求 θ₁ = atan2(y,x) − atan2(L2 sinθ₂, L1 + L2 cosθ₂)。因为 cos 是偶函数，θ₂ 有正负两个解——这就是<b>肘部向上/向下</b>两种姿态。三种情况：<b>d &gt; L1+L2</b> 太远无解；<b>d &lt; |L1−L2|</b> 太近无解；<b>d = 0 或边界</b>是<b>奇异</b>位置。</p>
+    <div class="fml">cos θ₂ = (x²+y² − L1² − L2²) / (2 L1 L2)        θ₁ = atan2(y, x) − atan2(L2 sinθ₂, L1 + L2 cosθ₂)<i>解出来的 θ₂ 取 ± 得到两个「肘向」，工程上按避障/关节限位选一个</i></div>
+    <ul><li>算 d = √(x²+y²)，判断在不在可达区间 [|L1−L2|, L1+L2]</li><li>用余弦定理求 θ₂，保留 ± 两个分支</li><li>代入求 θ₁</li><li>在多个解里按关节限位、避障、离奇异远等准则选</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 atan(y/x) 当完整角度：x 为负时会差 180°，要用 <code>atan2(y, x)</code>。</li><li>以为「解出来就一定能到」：关节限位、碰撞都会让几何解不可执行。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>目标点正好在 (L1+L2, 0) 上，有几个逆解？θ₂ 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">此时 d=L1+L2，cos θ₂=1 → θ₂=<b>0</b>，θ₁=<b>0</b>：只有「完全伸直」这一种（且是奇异位形）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机器人驱动与控制</b> 的抓取位姿求解、<b>ROS2</b> 的 MoveIt 逆解插件、<b>电机驱动控制</b> 的关节位置指令生成。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../robotics.html">返回课程目录</a><a class="btn pri" href="06-jacobian.html">下一讲 · 雅可比矩阵：关节速度 → 末端速度 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "ik", "L1": 2, "L2": 1.5, "tx": 2.2, "ty": 1.2};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Inverse kinematics: end position → joint angle · Fundamentals of Robotics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-06 · Fundamentals of Robotics · Chapter 5 of 12</div>
+    <h1>Inverse kinematics: end position → joint angle</h1>
+    <p class="sub">Forward kinematics is "how much to turn → where". A more common question in engineering is the reverse: If I want my hand to reach (2.2, 1.2), how much should each of the two joints turn? This lecture will explain the 2R plane arm.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why the inverse solution may have no solution or may have more than one solution</h2>
+    <p>The two connecting rods are 2 and 1.5 long. Drag the <b>target point</b> (rose circle) and see how the blue/green arms extend; try dragging the target out of the reachable range.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Inverse kinematics: end position → joint angle"></svg>
+      <figcaption><span>Drag the target outside the furthest ring and see what happens</span><b id="cap_en">Target (2.2, 1.2)</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Give me a coordinate and infer how much the joint should rotate.</h2>
+    <p>For the 2R arm, first use the cosine theorem to find <b>elbow angle</b> θ₂: cos θ₂ = (d² − L1² − L2²)/(2·L1·L2), where d is the distance from the target to the origin; then use geometric relations to find θ₁ = atan2(y,x) − atan2(L2 sinθ₂, L1 + L2 cosθ₂). Because cos is an even function, θ₂ has two positive and negative solutions - these are the two postures of <b>elbow up/down</b>. Three situations: <b>d > L1+L2</b> is too far and has no solution; <b>d < |L1−L2|</b> is too close and has no solution; <b>d = 0 or the boundary</b> is a <b>singular</b> position.</p>
+    <div class="fml">cos θ₂ = (x²+y² − L1² − L2²) / (2 L1 L2)        θ₁ = atan2(y, x) − atan2(L2 sinθ₂, L1 + L2 cosθ₂)<i>The solved θ₂ is taken as ± to get two "elbow directions". In engineering, choose one according to obstacle avoidance/joint limit.</i></div>
+    <ul><li>Calculate d = √(x²+y²) and determine whether it is within the reachable interval [|L1−L2|, L1+L2]</li><li>Use the cosine theorem to find θ₂, keeping two branches ±</li><li>Substitute to find θ₁</li><li>Choose from multiple solutions based on criteria such as joint limits, obstacle avoidance, and distance from the singularity.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat atan(y/x) as a complete angle: when x is negative, there will be a difference of 180°, so use <code>atan2(y, x)</code>.</li><li>Thinking that "you will be able to get there once you solve it": joint limitations and collisions will make the geometric solution unexecutable.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The target point is exactly at (L1+L2, 0). How many inverse solutions are there? What is θ₂?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">At this time, d=L1+L2, cos θ₂=1 → θ₂=<b>0</b>, θ₁=<b>0</b>: There is only "fully straightened" (and it is a singular configuration).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robot drive and control</b>’s grasping pose solution, <b>ROS2</b>’s MoveIt inverse solution plug-in, and <b>motor drive control</b>’s joint position command generation.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../robotics.html">Course outline</a><a class="btn pri" href="06-jacobian.html">Next · Jacobian matrix: joint velocity → terminal velocity →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "arm", "mode": "ik", "L1": 2, "L2": 1.5, "tx": 2.2, "ty": 1.2, "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

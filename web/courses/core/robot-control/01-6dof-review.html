@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 回顾与升级：从 2R 到 6 轴 · 机器人驱动与控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../robot-control.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 回顾与升级：从 2R 到 6 轴 · 机器人驱动与控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · 机器人驱动与控制 · 第 1 章 / 共 12 章</div>
+    <h1>回顾与升级：从 2R 到 6 轴</h1>
+    <p class="sub">平面 2R 只能到一个点；三维物体要 6 个自由度（3 个位置 + 3 个姿态）。这就是为什么机械臂是 6 轴。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>6 个自由度分别管什么</h2>
+    <p>点「下一步」数一数 6 轴各自负责哪种运动，以及「少于 6 轴会缺什么」。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="回顾与升级：从 2R 到 6 轴"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>六个关节，末端才能摆出任意姿态</h2>
+    <p>6 自由度 = 位置 3 + 姿态 3。正/逆运动学在多轴时用<b>齐次变换链</b>（D-H 参数）或数值解法（雅可比迭代）。工作空间受连杆长度和关节限位约束，且存在奇异位形。7 轴（冗余）能在一个末端位姿下改变关节配置，便于避障与避奇异。</p>
+    <ul><li>数自由度：每个关节一个转动自由度</li><li>用 D-H 表写正向运动学（链式相乘）</li><li>求逆用解析（简单臂）或数值（6 轴）</li><li>检查限位与奇异</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>以为 6 自由度可任意顺序转：姿态与位置耦合，要按运动学解。</li><li>只看位置不看姿态：夹爪朝向不对，抓不到。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>一个 5 轴机械臂缺什么能力？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">缺 1 个姿态自由度——某些姿态（如某个朝向的自转）到不了。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂抓取</b>（要摆正夹爪朝向）、<b>人形</b> 的臂部构型、<b>机器人技术基础</b> 的运动学。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../robot-control.html">返回课程目录</a><a class="btn pri" href="02-trajectory-spaces.html">下一讲 · 轨迹规划：关节空间 vs 笛卡尔空间 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "3 个管位置、3 个管姿态；7 轴多了「冗余」可以避障", "nodes": [{"n": "J1 底座", "d": "绕竖轴转"}, {"n": "J2 肩", "d": "抬大臂"}, {"n": "J3 肘", "d": "伸小臂"}, {"n": "J4 腕转", "d": "自转"}, {"n": "J5/6 腕", "d": "俯仰+翻滚"}], "steps": [{"hi": [0, 1, 2], "msg": "① J1~J3 主要负责把末端送到位置（在可达空间里）"}, {"hi": [3, 4], "msg": "② J4~J6 负责摆出姿态（朝向）；6 轴才能任意姿态"}, {"hi": [4], "msg": "③ 缺一轴（如 5 轴）：某些姿态到不了，要额外工装/转台"}, {"hi": [0], "msg": "④ 7 轴是「冗余」：多了个自由度，可以在同一位置换姿态去避障"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 Review and Upgrade: From 2R to 6-Axis · Robot Driving and Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-03 · Robot Driving and Control · Chapter 1 of 12</div>
+    <h1>Review and Upgrade: From 2R to 6-Axis</h1>
+    <p class="sub">Plane 2R can only go to one point; a three-dimensional object requires 6 degrees of freedom (3 positions + 3 attitudes). That's why the robotic arm is 6-axis.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do the 6 degrees of freedom do?</h2>
+    <p>Click "Next" to count what kind of movement each of the 6 axes is responsible for, and "what will be missing if there are less than 6 axes".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Review and Upgrade: From 2R to 6-Axis"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Six joints allow the end to be posed in any pose</h2>
+    <p>6 degrees of freedom = position 3 + attitude 3. Forward/inverse kinematics in multi-axis use <b>Homogeneous transformation chain</b> (D-H parameters) or numerical solution (Jacobian iteration). The working space is constrained by the length of the connecting rod and the joint limit, and there are singular configurations. 7-axis (redundant) can change the joint configuration in an end position to facilitate obstacle avoidance and strange avoidance.</p>
+    <ul><li>Number of degrees of freedom: one rotational degree of freedom per joint</li><li>Write forward kinematics (chain multiplication) using the D-H table</li><li>Find the inverse analytically (simple arm) or numerically (6-axis)</li><li>Check limits and oddities</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>It is thought that the 6 degrees of freedom can be rotated in any order: the attitude and position are coupled and must be solved according to kinematics.</li><li>Only look at the position but not the posture: the gripper is facing the wrong direction and cannot be grasped.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What capabilities does a 5-axis robotic arm lack?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">One attitude degree of freedom is missing - some postures (such as rotation in a certain direction) cannot be reached.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robotic arm grasping</b> (the orientation of the gripper should be adjusted), the arm configuration of <b>humanoid</b>, and the kinematics of <b>Basics of robotic technology</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../robot-control.html">Course outline</a><a class="btn pri" href="02-trajectory-spaces.html">Next · Trajectory planning: joint space vs Cartesian space →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "3 tube positions, 3 tube postures; 7 axes with additional \"redundancy\" to avoid obstacles", "nodes": [{"n": "J1 base", "d": "rotate around vertical axis"}, {"n": "J2 shoulder", "d": "Raise your arms"}, {"n": "J3 elbow", "d": "Stretch your forearms"}, {"n": "J4 wrist turn", "d": "rotation"}, {"n": "J5/6 wrist", "d": "pitch + roll"}], "steps": [{"hi": [0, 1, 2], "msg": "① J1~J3 are mainly responsible for sending the end to the location (in the accessible space)"}, {"hi": [3, 4], "msg": "② J4~J6 are responsible for the posture (orientation); only 6 axes can achieve any posture"}, {"hi": [4], "msg": "③ One axis is missing (such as 5th axis): some postures cannot be reached, and additional tooling/turntable is required"}, {"hi": [0], "msg": "④ 7 axes are \"redundant\": with one more degree of freedom, you can change postures at the same position to avoid obstacles."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 为什么不能直接把模型搬到板子上 · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 为什么不能直接把模型搬到板子上 · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 1 章 / 共 12 章</div>
+    <h1>为什么不能直接把模型搬到板子上</h1>
+    <p class="sub">笔记本上 5ms 的模型，STM32 上能跑几分钟。上板前先算账：要多少内存、多少算力、多少带宽。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么带宽常是真正的瓶颈</h2>
+    <p>拖模型大小与带宽，看推理时间怎么变。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="为什么不能直接把模型搬到板子上"></svg>
+      <figcaption><span>带宽越小，同样模型越慢；这就是「内存墙」</span><b id="cap">带宽 8 GB/s</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>先算三笔账：内存、算力、带宽</h2>
+    <p>三笔账：<b>内存</b>（权重 + 激活 + 缓冲）、<b>算力</b>（FLOPs / 峰值）、<b>带宽</b>（每层要读多少权重）。推理时间 ≈ (权重 + 激活读写) / 带宽，常比算力更卡——这叫<b>内存墙</b>。所以量化（int8）既减内存又提速度，效果往往好于换硬件。</p>
+    <div class="fml">内存 ≈ 参数量 × 每参数字节 + 激活缓冲       时间 ≈ 总访存 / 带宽<i>FLOPs 决定算力需求，但实际受带宽限制</i></div>
+    <ul><li>估权重与激活内存</li><li>算带宽受限时的最短时间</li><li>对照板子规格（内存、带宽、NPU 算力）</li><li>不够就量化/剪枝/降分辨率</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只算参数量不管激活：大分辨率输入时激活内存也很大。</li><li>忽略 CPU↔NPU 拷贝：数据来回搬会吃掉时间。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>20MB 模型、带宽 4GB/s，算一下理论最短推理时间。</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">20MB/4GB/s = <b>5ms</b>（还不算激活与拷贝开销）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧部署</b> 后续所有章节；<b>机械臂小车</b> 选板子（RK3566/RK3576）时先算这笔账。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="02-formats-frameworks.html">下一讲 · 模型格式与推理框架 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x/p.bw", "xr": [0.5, 20], "params": [{"k": "bw", "l": "内存带宽 (GB/s)", "min": 1, "max": 50, "step": 1, "v": 8}], "probe": {"x": 8}, "xlab": "模型大小（MB）", "ylab": "理论最短推理时间（ms）", "ro": [{"l": "时间", "e": "x/p.bw", "d": 2, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 Why can't you just move the model to the board? · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 1 of 12</div>
+    <h1>Why can't you just move the model to the board?</h1>
+    <p class="sub">A 5ms model on a laptop can run for several minutes on STM32. Before putting it on the board, calculate the balance first: how much memory, computing power, and bandwidth are needed.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why bandwidth is often the real bottleneck</h2>
+    <p>Drag the model size and bandwidth to see how the inference time changes.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Why can't you just move the model to the board?"></svg>
+      <figcaption><span>The smaller the bandwidth, the slower the same model; this is the "memory wall"</span><b id="cap_en">Bandwidth 8 GB/s</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Calculate three accounts first: memory, computing power, and bandwidth</h2>
+    <p>Three accounts: <b>Memory</b> (weight + activation + buffer), <b>Computing power</b> (FLOPs / peak), <b>Bandwidth</b> (how many weights are read in each layer). Inference time ≈ (weight + activated reading and writing) / bandwidth, often more stuck than computing power - this is called <b>memory wall</b>. Therefore, quantization (int8) not only reduces memory but also increases speed, and the effect is often better than changing hardware.</p>
+    <div class="fml">Memory ≈ parameter amount × bytes per parameter + activation buffer time ≈ total memory access/bandwidth<i>FLOPs determine computing power requirements, but are actually limited by bandwidth</i></div>
+    <ul><li>Estimating weights and activating memory</li><li>Calculate the minimum time when bandwidth is limited</li><li>Compare board specifications (memory, bandwidth, NPU computing power)</li><li>If it’s not enough, then quantify/prun/reduce the resolution.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only the number of parameters is counted, regardless of activation: the activation memory is also very large when inputting at a large resolution.</li><li>Ignore CPU↔NPU copy: moving data back and forth will eat up time.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>20MB model, bandwidth 4GB/s, calculate the theoretical minimum inference time.</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">20MB/4GB/s = <b>5ms</b> (not counting activation and copy overhead).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>End-side deployment</b> All subsequent chapters; <b>Robotic arm trolley</b> Calculate this account first when selecting the board (RK3566/RK3576).</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="02-formats-frameworks.html">Next · Model format and inference framework →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "x/p.bw", "xr": [0.5, 20], "params": [{"k": "bw", "l": "Memory bandwidth (GB/s)", "min": 1, "max": 50, "step": 1, "v": 8}], "probe": {"x": 8}, "xlab": "Model size (MB)", "ylab": "Theoretical minimum inference time (ms)", "ro": [{"l": "time", "e": "x/p.bw", "d": 2, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

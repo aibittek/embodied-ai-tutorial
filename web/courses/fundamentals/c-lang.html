@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C语言基础 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+.chapter-card .foot .prog{color:var(--accent-amber);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit" title="返回课程首页"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span>
+  </a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#fundamentals" data-zh="基础课程" data-en="Fundamentals">基础课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light">
+        <span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English">
+        <span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span>
+      </div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">FND-02</span><span>C语言基础</span></h2>
+    <span class="sub" data-i="1">电子类 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">从“电脑只会一条条执行指令”开始，建立变量 / 内存 / 指针的心智模型，最后能写出「读传感器 → 判断 → 驱动电机」的 C 程序，直接衔接 STM32。</p>
+  <p class="meta-line" data-i="3">先修：无 ｜ 后续：嵌入式系统、电机驱动控制（STM32） ｜ 完整大纲：docs/course-outlines/c-lang-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>阶段① 让程序跑起来<em>第 1–4 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">概念</span></div>
+      <h3 data-i="5">程序是什么：从让灯闪到第一行 C</h3>
+      <p data-i="6">建立“一条条执行”的心智模型，读懂 main 与语句。</p>
+      <div class="meta" data-i="7"><span class="tag">指令</span><span class="tag teal">顺序执行</span><span class="tag amber">main</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：程序是什么：从让灯闪到第一行 C</span><a href="c-lang/01-what-is-program.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">概念</span></div>
+      <h3 data-i="9">变量与类型：给数字一个盒子</h3>
+      <p data-i="10">会用 int / float / char 存数并打印，理解溢出。</p>
+      <div class="meta" data-i="11"><span class="tag">变量</span><span class="tag teal">类型</span><span class="tag amber">溢出</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：变量与类型：给数字一个盒子</span><a href="c-lang/02-variables-and-types.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">概念</span></div>
+      <h3 data-i="13">判断与循环：让程序会选、会重复</h3>
+      <p data-i="14">会用 if / for / while。</p>
+      <div class="meta" data-i="15"><span class="tag">条件</span><span class="tag teal">循环</span><span class="tag amber">break</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：判断与循环：让程序会选、会重复</span><a href="c-lang/03-branch-and-loop.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">概念</span></div>
+      <h3 data-i="17">函数：把一段工作打包</h3>
+      <p data-i="18">会定义 / 调用函数，理解参数与返回值。</p>
+      <div class="meta" data-i="19"><span class="tag">函数</span><span class="tag teal">参数</span><span class="tag amber">作用域</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-03 · 场景：函数：把一段工作打包</span><a href="c-lang/04-functions.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="21"><span class="dot" style="background:var(--accent-blue)"></span>阶段② 存一堆数据<em>第 5–6 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">概念</span></div>
+      <h3 data-i="22">数组与字符串：一排格子</h3>
+      <p data-i="23">会用数组存多个数，会处理字符串。</p>
+      <div class="meta" data-i="24"><span class="tag">数组</span><span class="tag teal">下标</span><span class="tag amber">字符串</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-02 · 场景：数组与字符串：一排格子</span><a href="c-lang/05-arrays-strings.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">概念</span></div>
+      <h3 data-i="26">指针（上）：地址是什么</h3>
+      <p data-i="27">理解“变量有地址，指针存地址”。</p>
+      <div class="meta" data-i="28"><span class="tag">地址</span><span class="tag teal">&amp;</span><span class="tag amber">*</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-02 · 场景：指针（上）：地址是什么</span><a href="c-lang/06-pointers-address.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="30"><span class="dot" style="background:var(--accent-blue)"></span>阶段③ 组织与内存<em>第 7–10 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">概念</span></div>
+      <h3 data-i="31">指针（下）：数组、传参与字符串</h3>
+      <p data-i="32">理解数组名退化为首地址，会用指针改调用者的变量。</p>
+      <div class="meta" data-i="33"><span class="tag">指针算术</span><span class="tag teal">指针传参</span><span class="tag amber">const</span></div>
+      <div class="foot" data-i="34"><span>前置：CH-05 · 场景：指针（下）：数组、传参与字符串</span><a href="c-lang/07-pointers-arrays-args.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">概念</span></div>
+      <h3 data-i="35">结构体与枚举：把相关数据捆一起</h3>
+      <p data-i="36">会用 struct 描述一个设备 / 传感器。</p>
+      <div class="meta"><span class="tag">struct</span><span class="tag teal">typedef</span><span class="tag amber">enum</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-05 · 场景：结构体与枚举：把相关数据捆一起</span><a href="c-lang/08-struct-enum.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">概念</span></div>
+      <h3 data-i="38">动态内存与常见崩溃</h3>
+      <p data-i="39">知道栈 / 堆区别，会 malloc / free 并避免泄漏。</p>
+      <div class="meta" data-i="40"><span class="tag">栈</span><span class="tag teal">堆</span><span class="tag amber">malloc</span></div>
+      <div class="foot" data-i="41"><span>前置：CH-07 · 场景：动态内存与常见崩溃</span><a href="c-lang/09-heap-malloc.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">概念</span></div>
+      <h3 data-i="42">调试与工程习惯</h3>
+      <p data-i="43">会看编译报错、会断点、会分文件。</p>
+      <div class="meta" data-i="44"><span class="tag">编译</span><span class="tag teal">warning</span><span class="tag amber">断点</span></div>
+      <div class="foot" data-i="45"><span>前置：CH-04 · 场景：调试与工程习惯</span><a href="c-lang/10-debug-build.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="46"><span class="dot" style="background:var(--accent-blue)"></span>阶段④ 嵌入式常用套路<em>第 11–13 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">概念</span></div>
+      <h3 data-i="47">队列与环形缓冲区</h3>
+      <p data-i="48">会写嵌入式最常用的数据缓冲。</p>
+      <div class="meta" data-i="49"><span class="tag">环形缓冲</span><span class="tag teal">head/tail</span><span class="tag amber">volatile</span></div>
+      <div class="foot" data-i="50"><span>前置：CH-05 · 场景：队列与环形缓冲区</span><a href="c-lang/11-ring-buffer.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">概念</span></div>
+      <h3 data-i="51">常见数据结构：栈、队列、链表</h3>
+      <p data-i="52">理解三种结构的操作规则与典型用途。</p>
+      <div class="meta" data-i="53"><span class="tag">栈/队列</span><span class="tag teal">链表</span><span class="tag amber">二分查找</span></div>
+      <div class="foot" data-i="54"><span>前置：CH-11 · 场景：常见数据结构：栈、队列、链表</span><a href="c-lang/12-data-structures.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-13</span><span class="tag violet">概念</span></div>
+      <h3 data-i="55">小项目：串口命令行控制 LED</h3>
+      <p data-i="56">把前面内容组装成能运行的小系统。</p>
+      <div class="meta" data-i="57"><span class="tag">命令解析</span><span class="tag teal">状态机</span><span class="tag amber">模块化</span></div>
+      <div class="foot" data-i="58"><span>前置：CH-03 · 场景：小项目：串口命令行控制 LED</span><a href="c-lang/13-uart-command-project.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+
+<footer data-i="59">
+  <span>具身智能课程 · C语言基础 · 共 13 章</span>
+</footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"59": "<span>Embodied Intelligence Course · Basics of C Language · 13 chapters in total<\/span>", "58": "<span>Premium: CH-03 · Scenario: Small project: Serial port command line control LED<\/span><a href=\"c-lang/13-uart-command-project.html\">Start learning →<\/a>", "57": "<span class=\"tag\">Command parsing<\/span><span class=\"tag teal\">State machine<\/span><span class=\"tag amber\">Modularization<\/span>", "56": "Assemble the previous content into a small system that can run.", "55": "Small project: Serial port command line control LED", "54": "<span>Prerequisite: CH-11 · Scenario: Common data structures: stack, queue, linked list<\/span><a href=\"c-lang/12-data-structures.html\">Start learning →<\/a>", "53": "<span class=\"tag\">Stack/Queue<\/span><span class=\"tag teal\">Linked List<\/span><span class=\"tag amber\">Binary Search<\/span>", "52": "Understand the operating rules and typical uses of the three structures.", "51": "Common data structures: stack, queue, linked list", "50": "<span>Preface: CH-05 · Scenario: Queue and Ring Buffer<\/span><a href=\"c-lang/11-ring-buffer.html\">Start learning →<\/a>", "49": "<span class=\"tag\">ring buffer<\/span><span class=\"tag teal\">head/tail<\/span><span class=\"tag amber\">volatile<\/span>", "48": "Will write the most commonly used embedded data buffer.", "47": "Queues and Ring Buffers", "46": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span> Stage ④ Embedded common routines <em>Chapter 11–13<\/em>", "45": "<span>Prerequisite: CH-04 · Scenario: Debugging and Engineering Habits<\/span><a href=\"c-lang/10-debug-build.html\">Start learning →<\/a>", "44": "<span class=\"tag\">Compile<\/span><span class=\"tag teal\">warning<\/span><span class=\"tag amber\">Breakpoint<\/span>", "43": "Can read compilation errors, breakpoints, and divide files.", "42": "Debugging and Engineering Habits", "41": "<span>Preface: CH-07 · Scenario: Dynamic memory and common crashes<\/span><a href=\"c-lang/09-heap-malloc.html\">Start learning →<\/a>", "40": "<span class=\"tag\">stack<\/span><span class=\"tag teal\">heap<\/span><span class=\"tag amber\">malloc<\/span>", "39": "Know stack/heap differences, malloc/free and avoid leaks.", "38": "Dynamic memory and common crashes", "37": "<span>Prerequisite: CH-05 · Scenario: Structure and Enumeration: Bundling related data<\/span><a href=\"c-lang/08-struct-enum.html\">Start learning →<\/a>", "36": "A struct will be used to describe a device/sensor.", "35": "Structures and Enumerations: Bundling related data together", "34": "<span>Prefix: CH-05 · Scenario: Pointers (Part 2): Arrays, passing strings<\/span><a href=\"c-lang/07-pointers-arrays-args.html\">Start learning →<\/a>", "33": "<span class=\"tag\">Pointer arithmetic<\/span><span class=\"tag teal\">Pointer parameter passing<\/span><span class=\"tag amber\">const<\/span>", "32": "Understand that the array name degenerates into the first address, and the caller's variable will be changed with a pointer.", "31": "Pointer (bottom): array, passing string", "30": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ③ Organization and Memory<em>Chapter 7–10<\/em>", "29": "<span>Preface: CH-02 · Scene: Pointers (Part 1): What is the address<\/span><a href=\"c-lang/06-pointers-address.html\">Start learning →<\/a>", "28": "<span class=\"tag\">Address<\/span><span class=\"tag teal\">&<\/span><span class=\"tag amber\">*<\/span>", "27": "Understand \"variables have addresses, and pointers store addresses.\"", "26": "Pointer (top): what is the address", "25": "<span>Preface: CH-02 · Scenario: Arrays and Strings: A row of grids<\/span><a href=\"c-lang/05-arrays-strings.html\">Start learning →<\/a>", "24": "<span class=\"tag\">Array<\/span><span class=\"tag teal\">Subscript<\/span><span class=\"tag amber\">String<\/span>", "23": "Can use arrays to store multiple numbers and process strings.", "22": "Arrays and strings: a row of grids", "21": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Stage ② Save a bunch of data<em>Chapter 5–6<\/em>", "20": "<span>Prerequisite: CH-03 · Scenario: Function: Package a piece of work<\/span><a href=\"c-lang/04-functions.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Function<\/span><span class=\"tag teal\">Parameters<\/span><span class=\"tag amber\">Scope<\/span>", "18": "Can define/call functions and understand parameters and return values.", "17": "Function: package a piece of work", "16": "<span>Prerequisite: CH-02 · Scenario: Judgment and Loop: Let the program know how to select and repeat<\/span><a href=\"c-lang/03-branch-and-loop.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Condition<\/span><span class=\"tag teal\">Loop<\/span><span class=\"tag amber\">break<\/span>", "14": "Will use if / for / while.", "13": "Judgment and looping: Let the program be able to select and repeat", "12": "<span>Prerequisite: CH-01 · Scenario: Variables and Types: Give numbers a box<\/span><a href=\"c-lang/02-variables-and-types.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Variable<\/span><span class=\"tag teal\">Type<\/span><span class=\"tag amber\">Overflow<\/span>", "10": "Can use int / float / char to store and print numbers, and understand overflow.", "9": "Variables and Types: Give Numbers a Box", "8": "<span>Prefix: None · Scenario: What is the program: From letting the light flash to the first line C<\/span><a href=\"c-lang/01-what-is-program.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Instructions<\/span><span class=\"tag teal\">Sequential execution<\/span><span class=\"tag amber\">main<\/span>", "6": "Establish a mental model of \"execution one by one\" and understand main and statements.", "5": "What is the program: from flashing the light to the first line C", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>Phase ① Let the program run<em>Chapter 1–4<\/em>", "3": "Prerequisites: None ｜ Follow-up: Embedded systems, motor drive control (STM32) ｜ Complete outline: docs/course-outlines/c-lang-outline.md", "2": "Starting from \"the computer can only execute instructions one by one\", establish a mental model of variables/memory/pointers, and finally write a C program that \"reads the sensor → judges → drives the motor\" and directly connects to STM32.", "1": "Electronics · Explorable graphics and text", "0": "<span class=\"idx\">FND-02<\/span><span>C Language Basics<\/span>"};window.__ZH_TITLE = "C语言基础 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "C Language Basics · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

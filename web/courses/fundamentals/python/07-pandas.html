@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 Pandas：把表格当对象 · Python编程基础（含数据分析）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../python.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 Pandas：把表格当对象 · Python编程基础（含数据分析）">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python编程基础（含数据分析） · 第 7 章 / 共 10 章</div>
+    <h1>Pandas：把表格当对象</h1>
+    <p class="sub">CSV 读进来只是列表，要算「每个车间的平均温度」还得自己写循环。Pandas 把表格变成一张有列名的表，筛选和分组都是描述性的语句。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>选列、筛选、新增列、分组各怎么写</h2>
+    <p>看一张 4 行的表被一步步操作：选列、按条件筛行、加一列计算值、按类别分组求平均。点「下一步」。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="Pandas：把表格当对象"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一行代码就是一次「筛选/新增列/分组」</h2>
+    <p>Pandas 两个核心对象：<b>DataFrame</b>（整张表）和 <b>Series</b>（一列）。最常用的四件事：<code>df['列']</code> 选列、<code>df[条件]</code> 筛行、<code>df['新列'] = 表达式</code> 新增列、<code>df.groupby('键')['值'].agg(...)</code> 分组汇总。条件筛选用 <code>&amp;</code>（且）、<code>|</code>（或）连接多个条件，每个条件要加括号。</p>
+    <div class="fml">df[df['temp'] &gt; 24]        df['f'] = df['temp'] * 9 / 5 + 32        df.groupby('line')['temp'].mean()<i>行筛选用布尔 Series；多条件写成 (c1) &amp;amp; (c2)，不能写 and</i></div>
+    <ul><li><code>read_csv</code> 后先 <code>df.head()</code>、<code>df.info()</code> 看结构</li><li>选列用 <code>df['列']</code>，避免用点号（列名有空格会出错）</li><li>筛行把条件写成 <code>df[cond]</code>，多条件用括号加 <code>&amp;</code></li><li>汇总用 <code>groupby</code> + <code>mean/sum/count</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用 <code>and</code> 连接两个条件：会报「truth value of a Series is ambiguous」。</li><li>对切片赋值时忽略 <code>.copy()</code>：Pandas 会抛 SettingWithCopyWarning，改的可能只是副本。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>要筛出 <code>line</code> 是 A 且 <code>temp &gt; 24</code> 的行，条件怎么写？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><code>df[(df['line'] == 'A') &amp; (df['temp'] &gt; 24)]</code>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 的数据探索与特征工程、<b>机器人技术基础</b> 的传感器日志分析都用这套操作。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-numpy.html">← 上一讲 · NumPy：整批数字一起算</a><a class="btn" href="../python.html">返回课程目录</a><a class="btn pri" href="08-data-cleaning.html">下一讲 · 数据清洗：脏数据怎么修 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "df[条件] 是筛行，df['列'] 是选列", "steps": [{"t": "① df = pd.read_csv('data.csv')：一张 4 行 3 列的表", "d": {"列": "['id','line','temp']", "行数": "4", "索引": "0..3"}, "hi": ["列"]}, {"t": "② 选列：df['temp'] 得到一列（Series）", "d": {"结果": "0:23.5 1:24.0 2:22.8 3:26.1", "类型": "Series"}, "hi": ["结果"]}, {"t": "③ 筛行：df[df['temp'] > 24] 只留高温行", "d": {"保留行": "id 2? 3?", "结果": "2 行", "写法": "布尔条件放方括号里"}, "hi": ["写法"]}, {"t": "④ 新增列：df['f'] = df['temp']*9/5+32", "d": {"新列 f": "华氏温度", "向量化": "整列一起算"}, "hi": ["新列 f"]}, {"t": "⑤ 分组：df.groupby('line')['temp'].mean()", "d": {"line A": "平均 23.75", "line B": "平均 24.45", "作用": "一行代码完成分组统计"}, "hi": ["line A", "line B"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Pandas: treating tables as objects · Python Programming Basics (incl. Data Analysis)" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-03 · Python Programming Basics (incl. Data Analysis) · Chapter 7 of 10</div>
+    <h1>Pandas: treating tables as objects</h1>
+    <p class="sub">Reading CSV is just a list. To calculate the "average temperature of each workshop", you have to write a loop yourself. Pandas turns the table into a table with column names, and filtering and grouping are descriptive statements.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to write column selection, filtering, adding columns, and grouping</h2>
+    <p>Look at a table with 4 rows being manipulated step by step: selecting columns, filtering rows according to conditions, adding a column to calculate values, grouping by category and averaging. Click "Next".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Pandas: treating tables as objects"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>One line of code is a "filtering/adding column/grouping"</h2>
+    <p>Pandas has two core objects: <b>DataFrame</b> (entire table) and <b>Series</b> (a column). The four most commonly used things: <code>df['column']</code> select columns, <code>df[condition]</code> filter rows, <code>df['new column'] = expression</code> add columns, <code>df.groupby('key')['value'].agg(...)</code> group summary. Conditional filtering uses <code>&</code> (and), <code>|</code> (or) to connect multiple conditions, and each condition must be bracketed.</p>
+    <div class="fml">df[df['temp'] &gt; 24]        df['f'] = df['temp'] * 9 / 5 + 32        df.groupby('line')['temp'].mean()<i>Row filtering uses Boolean Series; multiple conditions are written as (c1) &amp; (c2), and cannot be written</i></div>
+    <ul><li><code>read_csv</code> then <code>df.head()</code>, <code>df.info()</code> to see the structure</li><li>Use <code>df['column']</code> to select columns, avoid using dots (there will be an error if the column name contains spaces)</li><li>In the filter line, write the condition as <code>df[cond]</code>, and add multiple conditions in brackets <code>&</code></li><li>Summarize using <code>groupby</code> + <code>mean/sum/count</code></li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Use <code>and</code> to connect two conditions: "truth value of a Series is ambiguous" will be reported.</li><li>Ignore <code>.copy()</code> when assigning values ​​to slices: Pandas will throw SettingWithCopyWarning, and the change may only be a copy.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>To filter out the lines where <code>line</code> is A and <code>temp > 24</code>, how to write the condition?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><code>df[(df['line'] == 'A') &amp; (df['temp'] &gt; 24)]</code>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>This set of operations are used for data exploration and feature engineering of <b>ML/DL</b> and sensor log analysis of <b>Basics of Robotics</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-numpy.html">← Previous · NumPy: Count whole batches of numbers together</a><a class="btn" href="../python.html">Course outline</a><a class="btn pri" href="08-data-cleaning.html">Next · Data Cleaning: How to Repair Dirty Data →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "df[condition] is to filter rows, df['column'] is to select columns", "steps": [{"t": "① df = pd.read_csv('data.csv'): a table with 4 rows and 3 columns", "d": {"List": "['id','line','temp']", "Number of lines": "4", "index": "0..3"}, "hi": ["List"]}, {"t": "② Select columns: df['temp'] to get a column (Series)", "d": {"result": "0:23.5 1:24.0 2:22.8 3:26.1", "type": "Series"}, "hi": ["result"]}, {"t": "③ Screen rows: df[df['temp'] > 24] Only keep high temperature rows", "d": {"keep row": "id 2? 3?", "result": "2 lines", "Writing method": "Boolean conditions are placed in square brackets"}, "hi": ["Writing method"]}, {"t": "④ New column: df['f'] = df['temp']*9/5+32", "d": {"new column f": "Fahrenheit", "vectorization": "Count the whole column together"}, "hi": ["new column f"]}, {"t": "⑤ Grouping: df.groupby('line')['temp'].mean()", "d": {"line A": "average 23.75", "line B": "average 24.45", "effect": "One line of code to complete group statistics"}, "hi": ["line A", "line B"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

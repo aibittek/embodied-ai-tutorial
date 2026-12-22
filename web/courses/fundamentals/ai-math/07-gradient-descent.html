@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 梯度下降与优化器 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 梯度下降与优化器 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 7 章 / 共 18 章</div>
+    <h1>梯度下降与优化器</h1>
+    <p class="sub">有了梯度，最简单的训练就是「顺着下坡走一小步，再走一步」。但走多快很讲究——拖动学习率看看，同一个山谷，0.05 稳稳到达，0.95 却左右横跳，1.1 直接飞出去。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>学习率到底在影响什么</h2>
+    <p>我们优化最简单的一元函数 <b>L(y)=y²</b>：梯度是 2y，更新规则是 y ← y − η·2y。图的横轴是迭代次数，纵轴是当前 y 值。先拖学习率，再拖迭代步数，看它能不能收敛到 0。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="梯度下降与优化器"></svg>
+      <figcaption><span>把 η 拖过 1.0，看曲线怎么发散</span><b id="cap">η=0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>下山：步子太大就跨过谷底</h2>
+    <p>梯度下降的更新式是 <b>y ← y − η·∇L(y)</b>。η 太小：每步只挪一点点，收敛慢；η 太大：一步跨过谷底，来回震荡甚至越来越大（发散）。对 L=y²，稳定条件是 η<1（因为梯度 2y 在每个点的「陡度」是 2）。真实神经网络的损失不是二次函数，所以还要加<b>动量</b>（记住上一步方向，减少来回摆动）和 <b>Adam</b>（给每个参数自适应步长），但内核都是这一句。</p>
+    <div class="fml">y ← y − η · ∇L(y)        例：L=y²，∇L=2y，所以 y ← y(1−2η)<i>η&lt;1 收敛；η=1 在原地来回；η&gt;1 每次放大，远离谷底</i></div>
+    <ul><li>算当前点的梯度 ∇L</li><li>乘学习率得到步长 η∇L</li><li>沿负梯度更新参数</li><li>重复直到梯度接近 0 或达到步数上限</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把学习率当「越大学得越快」：过大就会震荡或发散，且损失可能变 NaN。</li><li>只看损失下降就以为收敛了：学习率太小时损失也「在降」，但慢到看不出进展。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>L(y)=y²，η=0.4，y 从 2 出发走一步变成多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">y ← 2 − 0.4×2×2 = <b>0.4</b>；再走一步 0.4−0.4×0.8=0.08。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 每次训练都是它（SGD 是批版的梯度下降）；<b>机器人技术基础</b> 的参数整定、<b>端侧部署</b> 校准量化参数也用它。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-chain-rule-backprop.html">← 上一讲 · 链式法则与反向传播</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="08-matrix-calculus-lsq.html">下一讲 · 矩阵微积分与最小二乘 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y - p.lr*2*y", "init": 3, "n": 30, "maxN": 60, "params": [{"k": "lr", "l": "学习率 η", "min": 0.01, "max": 1.15, "step": 0.01, "v": 0.2}], "xlab": "迭代步数", "ylab": "y", "target": 0, "targetLabel": "谷底", "ro": [{"l": "下一步 Δy", "e": "-p.lr*2*y", "c": "b"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Gradient descent and optimizers · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 7 of 18</div>
+    <h1>Gradient descent and optimizers</h1>
+    <p class="sub">With gradients, the simplest training is to "take a small step downhill, and then take another step." But it matters how fast you go - drag the learning rate to see if you reach the same valley steadily at 0.05, but jump left and right at 0.95, and fly out directly at 1.1.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What exactly does the learning rate affect?</h2>
+    <p>We optimize the simplest unary function <b>L(y)=y²</b>: the gradient is 2y and the update rule is y ← y − η·2y. The horizontal axis of the graph is the number of iterations, and the vertical axis is the current y value. Drag the learning rate first, then drag the iteration steps to see if it can converge to 0.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Gradient descent and optimizers"></svg>
+      <figcaption><span>Drag η past 1.0 and see how the curve diverges</span><b id="cap_en">η=0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Going down the mountain: if the step is too big, cross the bottom of the valley</h2>
+    <p>The update formula of gradient descent is <b>y ← y − η·∇L(y)</b>. η is too small: each step only moves a little, and convergence is slow; η is too large: one step crosses the bottom of the valley, and the back and forth oscillations even get bigger and bigger (divergence). For L=y², the stability condition is η<1 (because the "steepness" of the gradient 2y at each point is 2). The loss of a real neural network is not a quadratic function, so we also need to add <b>momentum</b> (remember the direction of the previous step and reduce the back and forth swing) and <b>Adam</b> (adaptive step size for each parameter), but the core is the same sentence.</p>
+    <div class="fml">y ← y − η · ∇L(y) Example: L=y², ∇L=2y, so y ← y(1−2η)<i>eta&lt;1 convergence; eta=1 go back and forth in place; eta&gt;1 zoom in every time and stay away from the bottom</i></div>
+    <ul><li>Calculate the gradient of the current point ∇L</li><li>Multiply the learning rate to get the step size η∇L</li><li>Update parameters along negative gradient</li><li>Repeat until the gradient is close to 0 or the upper limit of steps is reached</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Think of the learning rate as "the more you learn, the faster you learn": if it is too large, it will fluctuate or diverge, and the loss may become NaN.</li><li>Just looking at the decrease in loss is considered to be convergence: if the learning rate is too small, the loss is "decreasing", but it is so slow that no progress can be seen.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>L(y)=y², η=0.4, what does y become when you take one step from 2?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">y ← 2 − 0.4×2×2 = <b>0.4</b>; take another step 0.4−0.4×0.8=0.08.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>It is used for every training of <b>ML/DL</b> (SGD is the batch version of gradient descent); it is also used for parameter tuning of <b>Basics of Robotics</b> and <b>end-side deployment</b> for calibrating quantitative parameters.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-chain-rule-backprop.html">← Previous · Chain Rule and Backpropagation</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="08-matrix-calculus-lsq.html">Next · Matrix Calculus and Least Squares →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y - p.lr*2*y", "init": 3, "n": 30, "maxN": 60, "params": [{"k": "lr", "l": "Learning rate η", "min": 0.01, "max": 1.15, "step": 0.01, "v": 0.2}], "xlab": "Number of iteration steps", "ylab": "y", "target": 0, "targetLabel": "rock bottom", "ro": [{"l": "Next step Δy", "e": "-p.lr*2*y", "c": "b"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

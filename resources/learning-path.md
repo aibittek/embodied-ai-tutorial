@@ -10,10 +10,14 @@
 **前置条件**：高中数学基础
 
 **学习资源**：
-- `docs/fundamentals.md` - 通用基础课程说明
-- `docs/electronic-info-fundamentals.md` - 电子信息方向基础课程（1门必修：电子技术基础）
-- `docs/robotics-fundamentals.md` - 机器人方向基础课程（1门必修：机器人技术基础）
-- `docs/ai-fundamentals.md` - 人工智能基础课程（1门必修：人工智能数学基础，含Python与数据分析）
+- `docs/fundamentals.md` - 通用基础课程说明（6门，按依赖顺序）
+- `docs/programming-fundamentals.md` - 编程语言基础（3门：C语言基础 / C++编程基础 / Python编程基础）
+- `docs/electronic-info-fundamentals.md` - 电子技术基础（电子类，1门）
+- `docs/robotics-fundamentals.md` - 机器人技术基础（运动控制类，1门）
+- `docs/ai-fundamentals.md` - 人工智能数学基础（算法类，1门）
+
+**基础课程依赖顺序（卡片标注类别：电子类 / 运动控制类 / 算法类）**：
+1. ★ 人工智能数学基础（算法类）→ 2. Python编程基础（含数据分析）（算法类，前置：数学）→ 3. ★ 机器人技术基础（运动控制类，前置：线代；建议同步修电子技术基础）→ 4. ★ 电子技术基础（电子类）→ 5. C语言基础（电子类，含栈/队列/链表等数据结构）→ 6. C++编程基础（运动控制类，前置：C 语言）
 
 **里程碑**：完成嵌入式基础实验（STM32/Arduino GPIO、I2C、SPI）
 
@@ -30,7 +34,7 @@
 - 机器人方向核心课程（3门）：ROS2基础→智能感知与导航控制→机器人驱动与控制
 - 人工智能核心课程（5门）：机器学习与深度学习→计算机视觉→强化学习→自然语言处理（含Transformer/LLM）→端侧AI部署与优化
 
-**推荐修读顺序**：基础 3 门（电子技术基础 / 人工智能数学基础 / 机器人技术基础）→ 电子信息链（嵌入式系统→电机驱动控制）→ 机器人链（ROS2基础→智能感知与导航控制→机器人驱动与控制）→ AI 链（机器学习与深度学习→计算机视觉→强化学习→自然语言处理→端侧AI部署与优化）；实践穿插：电机驱动开发板（嵌入式+电机驱动控制后）→ 平衡车（机器人技术基础+电机驱动控制后）→ 桌面机器人（嵌入式+ML/DL+NLP+端侧后）→ 机械臂小车（ROS2+感知+CV+机器人驱动与控制后）→ 人形（全部，尤其RL+VLA）
+**推荐修读顺序**：基础 6 门（数学 → Python → 机器人技术基础 → 电子技术基础 → C → C++）→ 核心 10 门按依赖顺序（嵌入式系统〔电子类〕→ 电机驱动控制〔电子类〕→ 机器学习与深度学习〔算法类〕→ 计算机视觉〔算法类〕→ 强化学习〔算法类〕→ 自然语言处理〔算法类〕→ 端侧AI部署与优化〔算法类〕→ ROS2基础〔运动控制类〕→ 智能感知与导航控制〔运动控制类〕→ 机器人驱动与控制〔运动控制类〕）；实践穿插：电机驱动开发板（嵌入式+电机驱动控制后）→ 平衡车（机器人技术基础+电机驱动控制后）→ 桌面机器人（嵌入式+ML/DL+NLP+端侧后）→ 机械臂小车（ROS2+感知+CV+机器人驱动与控制后）→ 人形（全部，尤其RL+VLA）
 
 **里程碑**：完成FOC电机实验、桌面机器人实验、智能机械臂小车实验、人形陪伴机器人实验
 
@@ -84,10 +88,14 @@
 **Prerequisites**: High school math foundation
 
 **Learning Resources**:
-- `docs/fundamentals.md` - General fundamentals course description
-- `docs/electronic-info-fundamentals.md` - Electronic information direction fundamentals (1 required course: Electronic Technology Basics)
-- `docs/robotics-fundamentals.md` - Robotics direction fundamentals (1 required course: Fundamentals of Robotics)
-- `docs/ai-fundamentals.md` - AI fundamentals (1 required course: AI Mathematics Foundation, incl. Python & Data Analysis)
+- `docs/fundamentals.md` - General fundamentals description (6 courses in dependency order)
+- `docs/programming-fundamentals.md` - Programming language basics (3 courses: C / C++ / Python)
+- `docs/electronic-info-fundamentals.md` - Electronic Technology Basics (Electronics, 1 course)
+- `docs/robotics-fundamentals.md` - Fundamentals of Robotics (Motion Control, 1 course)
+- `docs/ai-fundamentals.md` - AI Mathematics Foundation (Algorithm, 1 course)
+
+**Foundation dependency order (cards tagged Electronics / Motion Control / Algorithm)**:
+1. ★ AI Mathematics Foundation (Algorithm) → 2. C Language Basics (Electronics) → 3. Python Programming Basics (Algorithm) → 4. C++ Programming Basics (Motion Control, C recommended) → 5. ★ Electronic Technology Basics (Electronics) → 6. ★ Fundamentals of Robotics (Motion Control; prereq: linear algebra + Electronic Technology Basics)
 
 **Milestone**: Complete embedded basics lab (STM32/Arduino GPIO, I2C, SPI)
 
@@ -104,7 +112,7 @@
 - Robotics core courses (3 courses): ROS2 Basics → Intelligent Perception and Navigation Control → Robot Driving and Control (incl. 6-DOF arm joint dynamics)
 - AI core courses (5 courses): Machine Learning & Deep Learning → Computer Vision → Reinforcement Learning → Natural Language Processing (incl. Transformer/LLM) → Edge AI Deployment & Optimization
 
-**Recommended order**: 3 foundations (Electronic Technology Basics / AI Mathematics Foundation / Fundamentals of Robotics) → EI chain (Embedded Systems → Motor Driving Control) → Robotics chain (ROS2 Basics → Intelligent Perception & Navigation → Robot Driving & Control) → AI chain (ML/DL → CV → RL → NLP → Edge AI Deployment); labs interleaved: Motor Driver Dev Board (after Embedded + Motor Driving Control) → Balance Car (after Fundamentals of Robotics + Motor Driving Control) → Desktop Robot (after Embedded + ML/DL + NLP + Edge AI) → Robot Arm Car (after ROS2 + Perception + CV + Robot Driving & Control) → Humanoid (all, esp. RL + VLA)
+**Recommended order**: 6 foundations (Math → C → Python → C++ → Electronic Technology Basics → Fundamentals of Robotics) → 10 core courses in dependency order (Embedded Systems [Electronics] → Motor Driving Control [Electronics] → ML & Deep Learning [Algorithm] → Computer Vision [Algorithm] → Reinforcement Learning [Algorithm] → NLP [Algorithm] → Edge AI Deployment [Algorithm] → ROS2 Basics [Motion Control] → Intelligent Perception & Navigation [Motion Control] → Robot Driving & Control [Motion Control]); labs interleaved: Motor Driver Dev Board (after Embedded + Motor Driving Control) → Balance Car (after Fundamentals of Robotics + Motor Driving Control) → Desktop Robot (after Embedded + ML/DL + NLP + Edge AI) → Robot Arm Car (after ROS2 + Perception + CV + Robot Driving & Control) → Humanoid (all, esp. RL + VLA)
 
 **Milestone**: Complete FOC motor lab, desktop robot lab, intelligent robot arm car lab, humanoid companion robot lab
 

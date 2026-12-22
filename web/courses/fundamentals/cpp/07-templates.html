@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 模板：一份代码适合多种类型 · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 模板：一份代码适合多种类型 · C++编程基础">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++编程基础 · 第 7 章 / 共 10 章</div>
+    <h1>模板：一份代码适合多种类型</h1>
+    <p class="sub"><code>max(3,5)</code> 和 <code>max(2.5,1.5)</code> 逻辑一样，只是类型不同。C 要写两次或靠宏；C++ 用模板写一次，编译器在调用处用具体类型生成代码。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>vector&lt;int&gt; 的 &lt;int&gt; 是什么意思</h2>
+    <p>点「下一步」看一个 <code>max</code> 模板怎么被实例化成 int 版和 double 版，以及为什么模板错误报得很长。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="模板：一份代码适合多种类型"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把「类型」也当成参数</h2>
+    <p>模板把类型参数化：<code>template &lt;typename T&gt;</code> 后面跟着使用 T 的函数或类。编译器在<b>每次调用</b>时根据实参推导或显式指定 T，生成对应版本（这叫<b>实例化</b>）。好处是<b>零运行时开销</b>（编译期就定好类型）、支持自定义类型；代价是编译慢、出错报错很长（先看最后一行「with T = …」）。STL 全部是模板：<code>vector&lt;int&gt;</code>、<code>map&lt;string,int&gt;</code>。</p>
+    <div class="fml">template &lt;typename T&gt; T my_max(T a, T b){ return a &gt; b ? a : b; }      vector&lt;int&gt; = vector 蓝图 + T=int<i>T 是类型占位符；调用时自动推导或用 &lt;T&gt; 显式指定</i></div>
+    <ul><li>发现「同样逻辑、不同参数类型」时，就抽成模板</li><li>函数模板先用一个简单的（如 <code>T my_max(T,T)</code>）</li><li>类模板记得构造/成员函数也在类内（或写成 <code>ClassName<T>::</code>）</li><li>报错很长时先找「with T = …」，知道是哪种类型出的问题</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>模板实现写在 .cpp 里、声明在 .h：链接时找不到实例化体（要写在头文件或显式实例化）。</li><li>两个不同类型一起用：<code>my_max(1, 2.5)</code> 推导冲突，要显式 <code>my_max&lt;double&gt;(1, 2.5)</code>。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b><code>template<typename T> T add(T a,T b){return a+b;}</code>，<code>add(1,2.5)</code> 会怎样？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">模板推导冲突（T 既要是 int 又要是 double）；改成 <code>add&lt;double&gt;(1, 2.5)</code> 或两个参数都用 double。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ROS2</b> 的 <code>rclcpp::Publisher&lt;MsgT&gt;</code>、<b>端侧部署</b> 的张量模板、<b><b>STL</b></b> 全部容器都是模板。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-stl-algorithms-lambda.html">← 上一讲 · STL 算法与 lambda</a><a class="btn" href="../cpp.html">返回课程目录</a><a class="btn pri" href="08-smart-pointers.html">下一讲 · 内存与智能指针 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "模板是「先写蓝图，调用时才定型」", "nodes": [{"n": "模板蓝图", "d": "template<T> max"}, {"n": "调用 max(3,5)", "d": "推导 T=int"}, {"n": "实例化 int 版", "d": "生成机器码"}, {"n": "调用 max(2.5,1.5)", "d": "推导 T=double"}, {"n": "实例化 double 版", "d": "另一份代码"}], "steps": [{"hi": [0], "msg": "① 先写蓝图：template<typename T> T my_max(T a, T b){ return a>b?a:b; }——T 暂时是个占位符"}, {"hi": [1, 2], "msg": "② 调用 my_max(3,5)：编译器从实参推出 T=int，生成一份 int 版代码"}, {"hi": [3, 4], "msg": "③ 调用 my_max(2.5,1.5)：又推出 T=double，再生成一份 double 版"}, {"hi": [0], "msg": "④ vector<int> 同理：vector 是蓝图，<int> 是「用 int 把蓝图填满」"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Template: One code fits multiple types · C++ Programming Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-04 · C++ Programming Basics · Chapter 7 of 10</div>
+    <h1>Template: One code fits multiple types</h1>
+    <p class="sub"><code>max(3,5)</code> and <code>max(2.5,1.5)</code> have the same logic, but different types. C is written twice or relies on macros; C++ is written once using templates, and the compiler generates code using concrete types at the call site.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What does &lt;int&gt; of vector&lt;int&gt; mean?</h2>
+    <p>Click "Next" to see how a <code>max</code> template is instantiated into an int version and a double version, and why the template error message is very long.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Template: One code fits multiple types"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Treat "type" as a parameter</h2>
+    <p>A template parameterizes a type: <code>template <typename T></code> followed by a function or class that uses T. The compiler deduces or explicitly specifies T based on the actual parameters in <b>each call</b> and generates the corresponding version (this is called <b>instantiation</b>). The advantage is <b>zero runtime overhead</b> (the type is determined at compile time) and support for custom types; the cost is slow compilation and long error reporting (see the last line "with T = ..." first). STL is all templates: <code>vector<int></code>, <code>map<string,int></code>.</p>
+    <div class="fml">template &lt;typename T&gt; T my_max(T a, T b){ return a &gt; b ? a : b; } vector&lt;int&gt; = vector blueprint + T=int<i>T is a type placeholder; automatically deduced when called or specified explicitly with &lt;T&gt;</i></div>
+    <ul><li>When you find "same logic, different parameter types", draw a template</li><li>First use a simple function template (such as <code>T my_max(T,T)</code>)</li><li>For class templates, remember that the constructor/member functions are also within the class (or written as <code>ClassName<T>::</code>)</li><li>When the error is very long, first look for "with T = ..." to know what type of problem it is.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The template implementation is written in .cpp and declared in .h: the instantiation body cannot be found during linking (it must be written in the header file or explicitly instantiated).</li><li>Two different types are used together: <code>my_max(1, 2.5)</code> If the derivation conflicts, explicit <code>my_max<double>(1, 2.5)</code> is required.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What happens if <code>template<typename T> T add(T a,T b){return a+b;}</code>, <code>add(1,2.5)</code>?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Template deduction conflict (T must be both int and double); change to <code>add<double>(1, 2.5)</code> or use double for both arguments.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>All containers of <b>ROS2</b>'s <code>rclcpp::Publisher<MsgT></code>, <b>end-side deployment</b>'s tensor template, and <b><b>STL</b></b> are templates.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-stl-algorithms-lambda.html">← Previous · STL algorithm and lambda</a><a class="btn" href="../cpp.html">Course outline</a><a class="btn pri" href="08-smart-pointers.html">Next · Memory and smart pointers →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "The template is \"write the blueprint first, and then finalize it when you call it\"", "nodes": [{"n": "template blueprint", "d": "template<T> max"}, {"n": "call max(3,5)", "d": "Derivation T=int"}, {"n": "Instantiate the int version", "d": "Generate machine code"}, {"n": "call max(2.5,1.5)", "d": "Derivation T=double"}, {"n": "Instantiate the double version", "d": "another code"}], "steps": [{"hi": [0], "msg": "① Write the blueprint first: template<typename T> T my_max(T a, T b){ return a>b?a:b; }——T is a placeholder temporarily"}, {"hi": [1, 2], "msg": "② Call my_max(3,5): The compiler deduces T=int from the actual parameters and generates an int version of the code"}, {"hi": [3, 4], "msg": "③ Call my_max(2.5,1.5): T=double is introduced again, and a double version is generated."}, {"hi": [0], "msg": "④ vector<int> Similarly: vector is a blueprint, and <int> is \"filling the blueprint with int\""}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

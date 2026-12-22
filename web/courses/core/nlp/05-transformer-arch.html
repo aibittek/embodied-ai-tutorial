@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 Transformer 结构详解 · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 Transformer 结构详解 · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 5 章 / 共 12 章</div>
+    <h1>Transformer 结构详解</h1>
+    <p class="sub">把注意力和 MLP 拼起来，加残差和 LayerNorm，再叠 N 层，就是 Transformer。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>残差、LayerNorm、位置编码各解决什么</h2>
+    <p>点「下一步」看一个 Block 的数据流与各部分的作用。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="Transformer 结构详解"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一个 Block：注意力 + 前馈 + 残差</h2>
+    <p>Transformer Block = <b>多头注意力 + 残差 + LayerNorm + FFN + 残差 + LayerNorm</b>。Encoder 双向注意力，Decoder 因果注意力（掩码）。<b>位置编码</b>因为注意力本身不感知顺序。缩放点积、Pre-LN（先归一化再进子层）是现代稳定训练的关键。复杂度 O(n²) 是长上下文的主要瓶颈（所以有各种稀疏/KV cache 优化）。</p>
+    <div class="fml">out = LN(x + Attn(x));  y = LN(out + FFN(out))<i>位置编码 PE(pos,2i)=sin(pos/10000^(2i/d))，PE(pos,2i+1)=cos(...)</i></div>
+    <ul><li>先实现 Encoder-only（分类）</li><li>加因果掩码变 Decoder（生成）</li><li>加位置编码与 dropout</li><li>对照开源实现检查维度</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>掩码写反：训练时看到未来，loss 很低但生成胡说。</li><li>忘了残差/Pre-LN：层数一多就训不动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么必须有位置编码？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">自注意力对输入顺序是<b>置换不变</b>的（打乱词序结果一样），必须显式注入位置信息。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>NLP</b> 的 LLM、<b>CV</b> 的 ViT、<b>机器人</b> 的 VLA 策略网络。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-attention.html">← 上一讲 · 注意力机制</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="06-pretrain-llm.html">下一讲 · 预训练与大语言模型 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "残差让深层能训；LayerNorm 让数值稳定", "nodes": [{"n": "输入+位置", "d": "embedding"}, {"n": "Multi-Head Attn", "d": "交互"}, {"n": "Add&Norm", "d": "残差+归一化"}, {"n": "FFN", "d": "逐位置 MLP"}, {"n": "Add&Norm", "d": "→ 下一层"}], "steps": [{"hi": [0], "msg": "① 输入 = token embedding + 位置编码（正弦/可学习）"}, {"hi": [1], "msg": "② 多头自注意力：每个位置聚合全局上下文（Decoder 要因果掩码）"}, {"hi": [2], "msg": "③ 残差连接 + LayerNorm：深层可训练、数值稳定"}, {"hi": [3], "msg": "④ FFN（两层 MLP，中间宽）逐位置做非线性变换"}, {"hi": [4], "msg": "⑤ 叠 N 层（如 12/24/96），最后输出头（分类/下一个 token）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Transformer structure detailed explanation · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 5 of 12</div>
+    <h1>Transformer structure detailed explanation</h1>
+    <p class="sub">Put together attention and MLP, add residuals and LayerNorm, and stack N layers to get Transformer.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do residuals, LayerNorm, and position coding solve?</h2>
+    <p>Click "Next" to see the data flow of a Block and the functions of each part.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Transformer structure detailed explanation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>A Block: Attention + Feedforward + Residual</h2>
+    <p>Transformer Block = <b>Multi-Head Attention + Residual + LayerNorm + FFN + Residual + LayerNorm</b>. Encoder bidirectional attention, Decoder causal attention (mask). <b>Position coding</b> Because attention itself does not perceive order. Scaling dot products, Pre-LN (normalize before sub-layers) are the keys to modern stable training. Complexity O(n²) is the main bottleneck for long contexts (so there are various sparse/KV cache optimizations).</p>
+    <div class="fml">out = LN(x + Attn(x));  y = LN(out + FFN(out))<i>Position encoding PE(pos,2i)=sin(pos/10000^(2i/d)), PE(pos,2i+1)=cos(...)</i></div>
+    <ul><li>Implement Encoder-only (classification) first</li><li>Add causal mask to become Decoder (generated)</li><li>Add position encoding and dropout</li><li>Check dimensions against open source implementation</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The mask is written in reverse: the future is seen during training, the loss is very low but nonsense is generated.</li><li>Forget residual/Pre-LN: it cannot be trained once there are too many layers.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is positional encoding necessary?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Self-attention is <b>replacement</b> invariant to the input order (the result is the same if the word order is disrupted), and position information must be explicitly injected.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>NLP</b>’s LLM, <b>CV</b>’s ViT, <b>Robot</b>’s VLA policy network.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-attention.html">← Previous · attention mechanism</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="06-pretrain-llm.html">Next · Pre-training and large language models →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Residual allows deep layers to be trained; LayerNorm makes numerical values ​​stable.", "nodes": [{"n": "input+location", "d": "embedding"}, {"n": "Multi-Head Attn", "d": "interaction"}, {"n": "Add&Norm", "d": "Residual + normalization"}, {"n": "FFN", "d": "Position-wise MLP"}, {"n": "Add&Norm", "d": "→ next level"}], "steps": [{"hi": [0], "msg": "① Input = token embedding + position encoding (sine/learnable)"}, {"hi": [1], "msg": "② Multi-head self-attention: Aggregate global context at each position (Decoder requires causal mask)"}, {"hi": [2], "msg": "③ Residual connection + LayerNorm: Deeply trainable, numerically stable"}, {"hi": [3], "msg": "④ FFN (two-layer MLP, wide in the middle) performs nonlinear transformation position by position"}, {"hi": [4], "msg": "⑤ Stack N layers (such as 12/24/96), and finally output the header (category/next token)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

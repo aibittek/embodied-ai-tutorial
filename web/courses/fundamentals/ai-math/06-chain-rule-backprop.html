@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 链式法则与反向传播 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 链式法则与反向传播 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 6 章 / 共 18 章</div>
+    <h1>链式法则与反向传播</h1>
+    <p class="sub">网络里 x 先乘 w 再加 b 才得到 ŷ，损失又依赖 ŷ。想知道「改 w 一点，损失变多少」，就得穿过好几层——链式法则就是这条链。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>隔着好几层，梯度怎么传回去</h2>
+    <p>拿最小的一层算一遍：<b>z=w·x，y=z+b，L=(y−t)²</b>，取 x=2、w=3、b=1、目标 t=9。点「下一步」，先看数据往前流（前向），再看误差信号往回流（反向）。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="链式法则与反向传播"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把「一层一层的依赖」拆成一次乘法链</h2>
+    <p>链式法则只有一句：<b>dy/dx = dy/dz · dz/dx</b>——「总变化率 = 每一段变化率的乘积」。反向传播就是把它系统化：前向时把中间值存下来，反向时从 L 开始，每退一层乘一次该层的局部导数。每个节点的局部导数都很简单（加法的导数是 1，乘法的导数是另一个乘数，平方的导数是 2x），复杂网络就是这些小块接起来。</p>
+    <div class="fml">∂L/∂w = (∂L/∂y) · (∂y/∂z) · (∂z/∂w) = 2(y−t) · 1 · x<i>∂L/∂y=2(y−t) 是「损失对输出的敏感度」；dy/dz=1（加 b）；dz/dw=x（乘 x）</i></div>
+    <ul><li>前向记下每个中间值（x, z, y）</li><li>从 L 出发，按反向顺序对每个节点求「上游梯度 × 本节点局部导数」</li><li>同一变量被多条路用到时，梯度要<b>相加</b></li><li>得到 ∂L/∂w、∂L/∂b 后按 w ← w − η·∂L/∂w 更新</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>前向值不存下来就反传，会算不出局部导数——所以框架要占显存存激活值。</li><li>把链式法则当成「复合函数求导公式」死记：它其实只是「每经过一层就乘一次换算比例」。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>y=3x，L=y²。x=1 时 dL/dx 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">dL/dy=2y=6，dy/dx=3，相乘得 <b>18</b>（也可先合成为 L=9x²，导数为 18x=18）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>ML/DL</b> 每一轮训练都在跑这套反向传播；<b>强化学习</b> 的策略梯度、<b>端侧部署</b> 的量化误差反传（QAT）同样依赖它。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-derivative-gradient.html">← 上一讲 · 导数、偏导与梯度</a><a class="btn" href="../ai-math.html">返回课程目录</a><a class="btn pri" href="07-gradient-descent.html">下一讲 · 梯度下降与优化器 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "顺着箭头：先算前向，再从 L 往回推", "steps": [{"t": "① 前向：输入 x=2 乘权重 w=3", "d": {"x": 2, "w": 3, "z": "待算", "y": "-", "L": "-", "dL/dw": "-"}, "hi": ["x", "w"]}, {"t": "② 加偏置 b=1 得到预测 y=7", "d": {"x": 2, "w": 3, "z": 6, "y": 7, "L": "-", "dL/dw": "-"}, "hi": ["z", "y"]}, {"t": "③ 和真值 t=9 比，损失 L=(7−9)²=4", "d": {"x": 2, "w": 3, "z": 6, "y": 7, "L": 4, "dL/dw": "-"}, "hi": ["L"]}, {"t": "④ 反传第一站：dL/dy = 2(y−t) = −4", "d": {"x": 2, "w": 3, "y": 7, "L": 4, "dL/dy": "-4", "dL/dw": "-"}, "hi": ["dL/dy"]}, {"t": "⑤ 再往回到 w：dL/dw = dL/dy · dy/dw = −4×2 = −8", "d": {"x": 2, "w": 3, "y": 7, "dL/dy": "-4", "dL/dw": -8, "结论": "w 该变大"}, "hi": ["dL/dw"]}, {"t": "⑥ 更新：w ← 3 − 0.1×(−8) = 3.8，损失会变小", "d": {"w": "3 → 3.8", "dL/dw": "-8", "方向": "w 增大", "下一步": "再算一次前向"}, "hi": ["w", "下一步"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Chain Rule and Backpropagation · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 6 of 18</div>
+    <h1>Chain Rule and Backpropagation</h1>
+    <p class="sub">In the network, x is first multiplied by w and then b is added to obtain ŷ, and the loss depends on ŷ. If you want to know "how much will the loss change if you change w a little bit", you have to go through several layers - the chain rule is this chain.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to transfer the gradient back across several layers?</h2>
+    <p>Calculate the smallest layer: <b>z=w·x, y=z+b, L=(y−t)²</b>, take x=2, w=3, b=1, and the target t=9. Click "Next", first watch the data flow forward (forward), and then watch the error signal flow back (reverse).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Chain Rule and Backpropagation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Split the "layer-by-layer dependencies" into a multiplication chain</h2>
+    <p>There is only one sentence of the chain rule: <b>dy/dx = dy/dz · dz/dx</b> - "Total rate of change = product of the rate of change of each period." Backpropagation is to systematize it: in the forward direction, the intermediate value is saved, in the reverse direction, starting from L, and multiplying the local derivative of the layer each time it goes back. The local derivatives of each node are simple (the derivative of addition is 1, the derivative of multiplication is another multiplier, and the derivative of square is 2x), complex networks are just these small pieces connected together.</p>
+    <div class="fml">∂L/∂w = (∂L/∂y) · (∂y/∂z) · (∂z/∂w) = 2(y−t) · 1 · x<i>∂L/∂y=2(y−t) is the "sensitivity of loss to output"; dy/dz=1 (add b); dz/dw=x (multiply x)</i></div>
+    <ul><li>Forward note each intermediate value (x, z, y)</li><li>Starting from L, calculate "upstream gradient × local derivative of this node" for each node in reverse order.</li><li>When the same variable is used by multiple paths, the gradients must be <b>added</b></li><li>After obtaining ∂L/∂w, ∂L/∂b, update according to w ← w − η·∂L/∂w</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>If the forward value is not saved and then passed back, the local derivative cannot be calculated - so the framework needs to occupy the video memory to store the activation value.</li><li>Think of the chain rule as a "composite function derivation formula" rote memorization: it is actually just "multiply the conversion ratio every time you pass through a level."</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>y=3x, L=y². What is dL/dx when x=1?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">dL/dy=2y=6, dy/dx=3, multiplied to get <b>18</b> (it can also be synthesized into L=9x² first, and the derivative is 18x=18).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>ML/DL</b> runs this set of backpropagation in every round of training; the policy gradient of <b>reinforcement learning</b> and the quantified error backpropagation (QAT) of <b>end-side deployment</b> also rely on it.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-derivative-gradient.html">← Previous · Derivatives, partial derivatives and gradients</a><a class="btn" href="../ai-math.html">Course outline</a><a class="btn pri" href="07-gradient-descent.html">Next · Gradient descent and optimizers →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Follow the arrow: calculate forward first, then push backward from L", "steps": [{"t": "① Forward: input x=2 multiplied by weight w=3", "d": {"x": 2, "w": 3, "z": "To be calculated", "y": "-", "L": "-", "dL/dw": "-"}, "hi": ["x", "w"]}, {"t": "② Add bias b=1 to get prediction y=7", "d": {"x": 2, "w": 3, "z": 6, "y": 7, "L": "-", "dL/dw": "-"}, "hi": ["z", "y"]}, {"t": "③ Compared with the true value t=9, the loss L=(7−9)²=4", "d": {"x": 2, "w": 3, "z": 6, "y": 7, "L": 4, "dL/dw": "-"}, "hi": ["L"]}, {"t": "④ The first stop of back-transmission: dL/dy = 2(y−t) = −4", "d": {"x": 2, "w": 3, "y": 7, "L": 4, "dL/dy": "-4", "dL/dw": "-"}, "hi": ["dL/dy"]}, {"t": "⑤ Go back to w: dL/dw = dL/dy · dy/dw = −4×2 = −8", "d": {"x": 2, "w": 3, "y": 7, "dL/dy": "-4", "dL/dw": -8, "in conclusion": "w should become larger"}, "hi": ["dL/dw"]}, {"t": "⑥ Update: w ← 3 − 0.1×(−8) = 3.8, the loss will become smaller", "d": {"w": "3 → 3.8", "dL/dw": "-8", "direction": "w increases", "Next step": "Calculate forward again"}, "hi": ["w", "Next step"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端侧AI部署与优化 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-AI-05</span><span>端侧AI部署与优化</span></h2>
+    <span class="sub" data-i="1">算法类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">把“模型能上去且跑得动”讲清：格式转换 → 量化/剪枝/融合 → 硬件调度 → 摄像头到推理流水线 → 视觉/语音/VLA 部署 → 数据闭环。</p>
+  <p class="meta-line" data-i="3">先修：机器学习与深度学习、嵌入式系统、ROS2 基础 ｜ 后续：Lab3/Lab4/Lab5 端侧部分 ｜ 完整大纲：docs/course-outlines/edge-ai-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 预算与格式<em>第 1–2 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">为什么不能直接把模型搬到板子上</h3>
+      <p data-i="6">算力/内存/带宽预算</p>
+      <div class="meta" data-i="7"><span class="tag">为什么不能直接把模型</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：为什么不能直接把模型搬到板子上</span><a href="edge-ai/01-edge-budget.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">模型格式与推理框架</h3>
+      <p>ONNX/RKNN/TensorRT</p>
+      <div class="meta" data-i="10"><span class="tag">模型格式与推理框架</span></div>
+      <div class="foot" data-i="11"><span>前置：CH-01 · 场景：模型格式与推理框架</span><a href="edge-ai/02-formats-frameworks.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="12">量化：PTQ 与 QAT</h3>
+      <p data-i="13">刻度与校准集</p>
+      <div class="meta" data-i="14"><span class="tag">量化</span></div>
+      <div class="foot" data-i="15"><span>前置：CH-01 · 场景：量化：PTQ 与 QAT</span><a href="edge-ai/03-quantization.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="16"><span class="dot" style="background:var(--accent-blue)"></span>② 压缩与优化<em>第 3–5 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="17">剪枝与蒸馏</h3>
+      <p data-i="18">压缩两条路线</p>
+      <div class="meta" data-i="19"><span class="tag">剪枝与蒸馏</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-03 · 场景：剪枝与蒸馏</span><a href="edge-ai/04-pruning-distill.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="21">算子融合与内存优化</h3>
+      <p data-i="22">融合与 KV cache</p>
+      <div class="meta" data-i="23"><span class="tag">算子融合与内存优化</span></div>
+      <div class="foot" data-i="24"><span>前置：CH-02 · 场景：算子融合与内存优化</span><a href="edge-ai/05-fusion-memory.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="25">硬件与调度：CPU/GPU/NPU</h3>
+      <p data-i="26">异构流水线</p>
+      <div class="meta" data-i="27"><span class="tag">硬件与调度</span></div>
+      <div class="foot" data-i="28"><span>前置：CH-05 · 场景：硬件与调度：CPU/GPU/NPU</span><a href="edge-ai/06-hetero-scheduling.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="29"><span class="dot" style="background:var(--accent-blue)"></span>③ 硬件与流水线<em>第 6–7 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="30">摄像头到推理的流水线</h3>
+      <p data-i="31">V4L2 与双缓冲</p>
+      <div class="meta" data-i="32"><span class="tag">摄像头到推理的流水线</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-06 · 场景：摄像头到推理的流水线</span><a href="edge-ai/07-camera-pipeline.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="34">视觉模型端侧部署实战</h3>
+      <p data-i="35">导出与转换</p>
+      <div class="meta" data-i="36"><span class="tag">视觉模型端侧部署实战</span></div>
+      <div class="foot" data-i="37"><span>前置：CH-02 · 场景：视觉模型端侧部署实战</span><a href="edge-ai/08-vision-deploy.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="38">语音/对话模型端侧部署</h3>
+      <p data-i="39">唤醒与端侧 LLM</p>
+      <div class="meta" data-i="40"><span class="tag">语音/对话模型端侧部</span></div>
+      <div class="foot" data-i="41"><span>前置：CH-07 · 场景：语音/对话模型端侧部署</span><a href="edge-ai/09-audio-deploy.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="42"><span class="dot" style="background:var(--accent-blue)"></span>④ 三类实战与闭环<em>第 8–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="43">VLA/大模型端侧部署与多模态推理</h3>
+      <p data-i="44">延迟预算</p>
+      <div class="meta" data-i="45"><span class="tag">VLA/大模型端侧部</span></div>
+      <div class="foot" data-i="46"><span>前置：CH-08 · 场景：VLA/大模型端侧部署与多模态推理</span><a href="edge-ai/10-vla-edge.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="47">训练-量化-部署的数据闭环</h3>
+      <p data-i="48">数据回路</p>
+      <div class="meta" data-i="49"><span class="tag">训练-量化-部署的数</span></div>
+      <div class="foot" data-i="50"><span>前置：CH-03 · 场景：训练-量化-部署的数据闭环</span><a href="edge-ai/11-data-loop.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="51">综合：端侧跑通感知-决策链路</h3>
+      <p data-i="52">链路时序</p>
+      <div class="meta" data-i="53"><span class="tag">综合</span></div>
+      <div class="foot" data-i="54"><span>前置：CH-01 · 场景：综合：端侧跑通感知-决策链路</span><a href="edge-ai/12-edge-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="55"><span>具身智能课程 · 端侧AI部署与优化 · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"55": "<span>Embodied Intelligence Course · Device-side AI Deployment and Optimization · 12 chapters in total<\/span>", "54": "<span>Prerequisite: CH-01 · Scenario: Comprehensive: End-side run-through sensing-decision link<\/span><a href=\"edge-ai/12-edge-capstone.html\">Start learning →<\/a>", "53": "<span class=\"tag\">Comprehensive<\/span>", "52": "Link timing", "51": "Comprehensive: End-side run-through sensing-decision-making link", "50": "<span>Prerequisite: CH-03 · Scenario: Training-quantification-deployment data closed loop<\/span><a href=\"edge-ai/11-data-loop.html\">Start learning →<\/a>", "49": "<span class=\"tag\">Training-quantification-number of deployments<\/span>", "48": "data loop", "47": "Data closed loop of training-quantification-deployment", "46": "<span>Prerequisite: CH-08 · Scenario: VLA/large model end-side deployment and multi-modal inference<\/span><a href=\"edge-ai/10-vla-edge.html\">Start learning →<\/a>", "45": "<span class=\"tag\">VLA/Large Model End and Side<\/span>", "44": "delay budget", "43": "VLA/large model end-side deployment and multi-modal inference", "42": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>④ Three types of actual combat and closed loop<em>Chapter 8–12<\/em>", "41": "<span>Prerequisite: CH-07 · Scenario: Voice/dialogue model end-side deployment<\/span><a href=\"edge-ai/09-audio-deploy.html\">Start learning →<\/a>", "40": "<span class=\"tag\">Speech/conversation model end side<\/span>", "39": "Wake-up and end-side LLM", "38": "Voice/conversation model end-side deployment", "37": "<span>Premium: CH-02 · Scenario: Visual model end-side deployment practice<\/span><a href=\"edge-ai/08-vision-deploy.html\">Start learning →<\/a>", "36": "<span class=\"tag\">Visual model end-side deployment actual combat<\/span>", "35": "Export and convert", "34": "Visual model end-side deployment actual combat", "33": "<span>Preface: CH-06 · Scene: Camera to inference pipeline<\/span><a href=\"edge-ai/07-camera-pipeline.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Camera to inference pipeline<\/span>", "31": "V4L2 and double buffering", "30": "Camera-to-inference pipeline", "29": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Hardware and Pipeline<em>Chapter 6–7<\/em>", "28": "<span>Prerequisite: CH-05 · Scenario: Hardware and Scheduling: CPU/GPU/NPU<\/span><a href=\"edge-ai/06-hetero-scheduling.html\">Start learning →<\/a>", "27": "<span class=\"tag\">Hardware and Scheduling<\/span>", "26": "Heterogeneous pipeline", "25": "Hardware and scheduling: CPU/GPU/NPU", "24": "<span>Prerequisite: CH-02 · Scenario: Operator fusion and memory optimization<\/span><a href=\"edge-ai/05-fusion-memory.html\">Start learning →<\/a>", "23": "<span class=\"tag\">Operator fusion and memory optimization<\/span>", "22": "Fusion and KV cache", "21": "Operator fusion and memory optimization", "20": "<span>Prerequisite: CH-03 · Scene: Pruning and Distillation<\/span><a href=\"edge-ai/04-pruning-distill.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Pruning and Distillation<\/span>", "18": "Compress two routes", "17": "Pruning and Distillation", "16": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② Compression and Optimization<em>Chapter 3–5<\/em>", "15": "<span>Prerequisite: CH-01 · Scenario: Quantification: PTQ and QAT<\/span><a href=\"edge-ai/03-quantization.html\">Start learning →<\/a>", "14": "<span class=\"tag\">Quantification<\/span>", "13": "Scales and Calibration Sets", "12": "Quantification: PTQ vs. QAT", "11": "<span>Prerequisite: CH-01 · Scenario: Model format and inference framework<\/span><a href=\"edge-ai/02-formats-frameworks.html\">Start learning →<\/a>", "10": "<span class=\"tag\">Model format and inference framework<\/span>", "9": "Model format and inference framework", "8": "<span>Preface: None · Scenario: Why can’t the model be moved directly to the board<\/span><a href=\"edge-ai/01-edge-budget.html\">Start learning →<\/a>", "7": "<span class=\"tag\">Why can't we directly put the model<\/span>", "6": "Computing power/memory/bandwidth budget", "5": "Why can't you just move the model to the board?", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Budget and Format<em>Chapter 1–2<\/em>", "3": "Prerequisites: Machine learning and deep learning, embedded systems, ROS2 basics ｜ Follow-up: Lab3/Lab4/Lab5 end-side part ｜ Complete outline: docs/course-outlines/edge-ai-outline.md", "2": "Let’s make it clear that “the model can be installed and run”: format conversion → quantization/pruning/fusion → hardware scheduling → camera to inference pipeline → vision/voice/VLA deployment → data closed loop.", "1": "Algorithms · Core Courses · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-AI-05<\/span><span>Device-side AI deployment and optimization<\/span>"};window.__ZH_TITLE = "端侧AI部署与优化 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Device-side AI deployment and optimization · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

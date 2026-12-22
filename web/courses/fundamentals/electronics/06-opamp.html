@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 运算放大器：放大与比较 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 运算放大器：放大与比较 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 6 章 / 共 12 章</div>
+    <h1>运算放大器：放大与比较</h1>
+    <p class="sub">传感器输出几毫伏，ADC 要看 0~3.3V。中间就要放大。运放电路看起来复杂，但用「虚短虚断」两条规则，增益就是一个比值。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么放大倍数只由两个电阻决定</h2>
+    <p>反相放大器的增益是 <b>−Rf/Rin</b>。下图是输出电压随输入电压变化：中间那段是线性放大（斜率=增益），两头被电源电压削平（饱和）。拖动增益滑块看转折点怎么移动。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="运算放大器：放大与比较"></svg>
+      <figcaption><span>把增益拖到 50，看线性区缩窄到多少</span><b id="cap">增益 10× · 电源 ±12V</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>两个电阻决定放大多少倍</h2>
+    <p>两条理想规则：<b>虚短</b>——运放两输入端电压几乎相等（V+ ≈ V−）；<b>虚断</b>——输入电流几乎为 0。对反相放大器，V− 被负反馈拉到 0（虚短），所以输入电流只有 Vin/Rin，它全流过 Rf → Vout = −(Rf/Rin)·Vin。输出不可能超过电源轨，所以输入太大时会「削顶」失真。用作<b>比较器</b>时不开负反馈：V+ > V− 输出高，反之输出低。</p>
+    <div class="fml">反相放大：Vout = −(Rf / Rin) · Vin        同相放大：1 + Rf / Rin<i>虚短：V+≈V−；虚断：输入电流≈0。输出受电源轨限制</i></div>
+    <ul><li>想放大：接负反馈，增益由电阻比决定</li><li>想比较：开环或加正反馈，看输出高低</li><li>算输入范围：最大输出 = 电源轨，超了就失真</li><li>输出接 ADC 前加限流/滤波</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把增益调到「越大越好」：增益越大线性区越窄，输入稍大就削顶。</li><li>单电源供电时以为能输出负电压：实际低于 0V 就削到 0。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>Rf=100kΩ、Rin=10kΩ 的反相放大器，Vin=0.1V 时 Vout 是多少？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">增益 −10，Vout = −10×0.1 = <b>−1V</b>。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的 ADC 前端、<b>电机驱动控制</b> 的电流采样运放、<b>电子技术</b> 的滤波电路。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-bjt-mos.html">← 上一讲 · 三极管与 MOS：用小电流控制大电流</a><a class="btn" href="../electronics.html">返回课程目录</a><a class="btn pri" href="07-logic-gates.html">下一讲 · 逻辑门与布尔代数：0 和 1 的世界 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "max(-p.vs,min(p.vs,p.g*x))", "xr": [-1, 1], "yr": [-13, 13], "params": [{"k": "g", "l": "增益 Rf/Rin", "min": 2, "max": 50, "step": 1, "v": 10}, {"k": "vs", "l": "电源轨 (V)", "min": 3, "max": 12, "step": 0.5, "v": 12}], "probe": {"x": 0.5}, "xlab": "输入 Vin (V)", "ylab": "输出 Vout (V)", "ro": [{"l": "Vout", "e": "max(-p.vs,min(p.vs,p.g*x))", "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Op Amp: Amplification and Comparison · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 6 of 12</div>
+    <h1>Op Amp: Amplification and Comparison</h1>
+    <p class="sub">The sensor outputs several millivolts, and the ADC depends on 0~3.3V. Zoom in in the middle. The op amp circuit looks complicated, but using the two rules of "virtual short and virtual break", the gain is a ratio.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why is the amplification factor determined by only two resistors?</h2>
+    <p>The gain of an inverting amplifier is <b>−Rf/Rin</b>. The figure below shows the change of the output voltage with the input voltage: the middle section is linear amplification (slope = gain), and the two ends are flattened (saturated) by the power supply voltage. Drag the gain slider to see how the turning point moves.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Op Amp: Amplification and Comparison"></svg>
+      <figcaption><span>Drag the gain to 50 to see how much the linear area narrows</span><b id="cap_en">Gain 10× · Power supply ±12V</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Two resistors determine how much amplification</h2>
+    <p>Two ideal rules: <b>Virtual short</b> - the voltages at the two input terminals of the op amp are almost equal (V+ ≈ V−); <b>Virtual open</b> - the input current is almost 0. For the inverting amplifier, V− is pulled to 0 (virtually short) by negative feedback, so the input current is only Vin/Rin, which all flows through Rf → Vout = −(Rf/Rin)·Vin. The output cannot exceed the power rail, so if the input is too large, it will "clip" the distortion. When used as a <b>comparator</b>, negative feedback is not enabled: V+ > V−, the output is high, otherwise the output is low.</p>
+    <div class="fml">Inverting amplification: Vout = −(Rf / Rin) · Vin Non-inverting amplification: 1 + Rf / Rin<i>Virtual short: V+≈V−; virtual open: input current ≈0. Output is limited by power rails</i></div>
+    <ul><li>If you want to amplify: connect negative feedback, the gain is determined by the resistor ratio</li><li>Want to compare: open loop or add positive feedback, see the output level</li><li>Calculate the input range: Maximum output = power rail, beyond which there will be distortion</li><li>Add current limiting/filtering before connecting the output to the ADC</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Adjust the gain to "the bigger the better": the larger the gain, the narrower the linear area, and the higher the input, the higher the gain.</li><li>When powered by a single power supply, it is thought that it can output negative voltage: when it is actually lower than 0V, it is cut to 0.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>For an inverting amplifier with Rf=100kΩ and Rin=10kΩ, what is Vout when Vin=0.1V?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Gain −10, Vout = −10×0.1 = <b>−1V</b>.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>ADC front-end for <b>embedded systems</b>, current sampling op amps for <b>motor drive control</b>, and filter circuits for <b>electronic technology</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-bjt-mos.html">← Previous · Transistor and MOS: Use small current to control large current</a><a class="btn" href="../electronics.html">Course outline</a><a class="btn pri" href="07-logic-gates.html">Next · Logic Gates and Boolean Algebra: The World of 0s and 1s →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "max(-p.vs,min(p.vs,p.g*x))", "xr": [-1, 1], "yr": [-13, 13], "params": [{"k": "g", "l": "Gain Rf/Rin", "min": 2, "max": 50, "step": 1, "v": 10}, {"k": "vs", "l": "Power rail (V)", "min": 3, "max": 12, "step": 0.5, "v": 12}], "probe": {"x": 0.5}, "xlab": "Enter Vin(V)", "ylab": "OutputVout(V)", "ro": [{"l": "Vout", "e": "max(-p.vs,min(p.vs,p.g*x))", "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

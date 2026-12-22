@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 组合逻辑：把若干门拼成功能 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 组合逻辑：把若干门拼成功能 · 电子技术基础">
+  <div class="hero">
+    <div class="kicker">FND-05 · 电子技术基础 · 第 8 章 / 共 12 章</div>
+    <h1>组合逻辑：把若干门拼成功能</h1>
+    <p class="sub">把与/或/非接起来，就得到能「选一路数据」「把 2 进制译成 8 路」的模块。组合逻辑没有记忆：同样的输入永远给同样的输出。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>多路选择器和译码器分别在做什么</h2>
+    <p>看一个 2 选 1 多路选择器（MUX）：<code>sel</code> 决定把 D0 还是 D1 送到输出。点「下一步」改 sel 看输出跟着换。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="组合逻辑：把若干门拼成功能"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>没有记忆的电路，输入一定输出就定</h2>
+    <p>组合逻辑的三种常见积木：<b>MUX</b>（多选一，用 sel 选数据源）、<b>译码器</b>（n 位输入选 1 根输出，用于片选/地址译码）、<b>加法器</b>（XOR 给和、AND 给进位）。它们的共同特点是不存状态：把真值表写出来就能实现。芯片里的「寄存器选择」「地址译码」都是它们的直接应用。</p>
+    <ul><li>先写功能真值表</li><li>用 MUX 做「按条件选数据」，用译码器做「按编号点名」</li><li>多位运算：把 1 位全加器的进位串到高位</li><li>化简门数：用公共项 / 卡诺图</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>组合逻辑输出有毛刺：输入同时变化时，不同路径延迟不同，需要同步设计或加滤波。</li><li>把组合逻辑当时序用：没有时钟/触发器，它不会「记住」上一次结果。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>4 位输入能译出几根输出线？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">2⁴ = <b>16</b> 根。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>嵌入式系统</b> 的地址译码与 GPIO 复用、<b>计算机视觉</b> 硬件加速里的数据通路、<b>数字电路</b> 后续 CPU 组成。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-logic-gates.html">← 上一讲 · 逻辑门与布尔代数：0 和 1 的世界</a><a class="btn" href="../electronics.html">返回课程目录</a><a class="btn pri" href="09-sequential-logic.html">下一讲 · 时序逻辑：记住状态的电路 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "MUX 是「选择」，译码器是「点名」", "steps": [{"t": "① 2 选 1 MUX：输入 D0=1, D1=0, sel=0", "d": {"D0": 1, "D1": 0, "sel": 0, "输出 Y": 1}, "hi": ["输出 Y"]}, {"t": "② 把 sel 改成 1：输出变成 D1", "d": {"sel": 1, "输出 Y": 0, "逻辑": "Y = sel?D1:D0"}, "hi": ["sel", "输出 Y"]}, {"t": "③ 8 个 MUX 拼起来 = 8 位数据选择器（如寄存器堆读端口）", "d": {"数据位宽": 8, "控制线": "3 根选 8 个源", "应用": "CPU 选寄存器"}, "hi": ["数据位宽"]}, {"t": "④ 3-8 译码器：输入 3 位二进制，输出 8 根线中只有一根为 1", "d": {"输入": "101", "输出": "第 5 根 = 1", "作用": "选片/选通"}, "hi": ["输出"]}, {"t": "⑤ 加法器：XOR 算和、AND 算进位——1 位全加器就是半加器加进位", "d": {"和": "A⊕B", "进位": "A·B", "级联": "n 位行波进位"}, "hi": ["和", "进位"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Combinational logic: combine several gates into functions · Electronic Technology Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-05 · Electronic Technology Basics · Chapter 8 of 12</div>
+    <h1>Combinational logic: combine several gates into functions</h1>
+    <p class="sub">By connecting AND/OR/NOT, you will get a module that can "select one channel of data" and "translate binary into 8 channels". Combinational logic has no memory: the same input always gives the same output.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What do multiplexers and decoders do?</h2>
+    <p>Look at a 2-to-1 multiplexer (MUX): <code>sel</code> decides whether to send D0 or D1 to the output. Click "Next" to change sel and watch the output.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Combinational logic: combine several gates into functions"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>In a circuit without memory, the input is determined and the output is determined.</h2>
+    <p>Three common building blocks of combinational logic: <b>MUX</b> (select one from many, use sel to select the data source), <b>decoder</b> (n-bit input selects 1 output, used for chip select/address decoding), <b>adder</b> (XOR gives sum, AND gives carry). Their common feature is that there is no state: it can be realized by writing out the truth table. The "register selection" and "address decoding" in the chip are all direct applications of them.</p>
+    <ul><li>Write the function truth table first</li><li>Use MUX to do "select data based on conditions" and use the decoder to do "roll calling by number"</li><li>Multi-bit operation: string the carry bit of the 1-bit full adder to the high bit</li><li>Simplify the number of gates: using common terms/Karnaugh map</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>There are glitches in the combinational logic output: when the input changes at the same time, the delays of different paths are different, and synchronization design or filtering is required.</li><li>Use combinational logic for timing: without a clock/flip-flop, it won't "remember" the last result.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>How many output lines can be translated from 4-bit input?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">2⁴ = <b>16</b> roots.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Address decoding and GPIO multiplexing of <b>embedded systems</b>, data path in <b>computer vision</b> hardware acceleration, <b>digital circuits</b> and subsequent CPU composition.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-logic-gates.html">← Previous · Logic Gates and Boolean Algebra: The World of 0s and 1s</a><a class="btn" href="../electronics.html">Course outline</a><a class="btn pri" href="09-sequential-logic.html">Next · Sequential logic: circuits that remember states →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "MUX is \"selection\" and decoder is \"roll call\"", "steps": [{"t": "① 2 select 1 MUX: input D0=1, D1=0, sel=0", "d": {"D0": 1, "D1": 0, "sel": 0, "Output Y": 1}, "hi": ["Output Y"]}, {"t": "② Change sel to 1: the output becomes D1", "d": {"sel": 1, "Output Y": 0, "logic": "Y = sel?D1:D0"}, "hi": ["sel", "Output Y"]}, {"t": "③ 8 MUX put together = 8-bit data selector (such as register file read port)", "d": {"Data bit width": 8, "control line": "3 Roots Select 8 Sources", "application": "CPU select register"}, "hi": ["Data bit width"]}, {"t": "④ 3-8 decoder: input 3-bit binary, only one of the 8 output lines is 1", "d": {"enter": "101", "output": "Root 5 = 1", "effect": "Film selection/gating"}, "hi": ["output"]}, {"t": "⑤ Adder: XOR for sum, AND for carry - a 1-bit full adder is a half adder for carry", "d": {"and": "A⊕B", "carry": "A·B", "cascade": "n-bit traveling wave carry"}, "hi": ["and", "carry"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第08章 检索增强（RAG） · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第08章 检索增强（RAG） · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 8 章 / 共 12 章</div>
+    <h1>检索增强（RAG）</h1>
+    <p class="sub">模型不知道你公司的维修手册。RAG 先检索相关片段，再让模型「看着材料回答」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>切分大小和检索精度怎么权衡</h2>
+    <p>点「下一步」看 RAG 的四个步骤与常见失败点。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="检索增强（RAG）"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>给模型外挂一个知识库</h2>
+    <p>RAG 流程：把文档切块 → 向量化 → 检索相似片段（+ 重排）→ 拼进上下文让模型回答。好处：知识可更新、可引用、减幻觉。关键工程点：<b>切块大小与重叠</b>、<b>embedding 模型匹配</b>、<b>混合检索</b>（关键词 + 向量）、<b>重排</b>、<b>提示里要求「只根据材料回答」</b>。</p>
+    <div class="fml">retrieve: q_emb = embed(q); top-k = argmax cos(q_emb, doc_embs)<i>重排：cross-encoder 给 (q, chunk) 打分再排序</i></div>
+    <ul><li>文档清洗与切块（含标题/元数据）</li><li>建向量索引（FAISS/Milvus）</li><li>检索 + 重排</li><li>生成并附引用，评估召回率</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>切块把一句话切断：检索到的片段不完整。</li><li>只做向量检索不做关键词：专有名词/编号检索不到。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么纯向量检索有时搜不到专有名词或编号？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">embedding 偏向语义相似，对精确字符串（零件编号、型号）不敏感；需要关键词/BM25 与向量混合检索。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>桌面机器人</b> 的知识问答、<b>机器人</b> 的维修手册问答、<b>NLP</b> 的后端服务。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-finetune-prompt.html">← 上一讲 · 微调与提示工程</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="09-tools-mcp.html">下一讲 · 对话系统与工具调用（MCP / Function Calling） →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "切块太小丢上下文、太大检索不准；常 200~500 字+重叠", "nodes": [{"n": "切块", "d": "文档→chunk"}, {"n": "向量化", "d": "embedding"}, {"n": "检索", "d": "向量相似度"}, {"n": "重排", "d": "rerank"}, {"n": "生成", "d": "拼接+回答"}], "steps": [{"hi": [0, 1], "msg": "① 文档切块（带重叠）+ 向量化，建索引"}, {"hi": [2], "msg": "② 查询也向量化，取最相似的 top-k 片段"}, {"hi": [3], "msg": "③ 重排（cross-encoder）提高相关性排序"}, {"hi": [4], "msg": "④ 把片段拼进提示，让模型带引用回答"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 08 Retrieval Enhancement (RAG) · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 8 of 12</div>
+    <h1>Retrieval Enhancement (RAG)</h1>
+    <p class="sub">The model doesn't know your company's repair manual. RAG first retrieves relevant fragments, and then lets the model "look at the material and answer."</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to balance segmentation size and retrieval accuracy</h2>
+    <p>Click "Next" to see the four steps and common failure points of RAG.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Retrieval Enhancement (RAG)"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Plug-in a knowledge base for the model</h2>
+    <p>RAG process: Cut the document into pieces → Vectorize → Retrieve similar fragments (+ rearrange) → Spell into the context and let the model answer. Benefits: Knowledge can be updated, quoted, and reduces illusions. Key engineering points: <b>Cut size and overlap</b>, <b>embedding model matching</b>, <b>Hybrid retrieval</b> (keyword + vector), <b>Rearrangement</b>, <b>The prompt requires "Answer based on materials only"</b>.</p>
+    <div class="fml">retrieve: q_emb = embed(q); top-k = argmax cos(q_emb, doc_embs)<i>Rearrange: cross-encoder scores (q, chunk) and then sorts them</i></div>
+    <ul><li>Document cleaning and dicing (including titles/metadata)</li><li>Build vector index (FAISS/Milvus)</li><li>Search + Reorder</li><li>Generate and attach citations to evaluate recall</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Dicing cuts off a sentence: the retrieved fragment is incomplete.</li><li>Only perform vector search without keywords: proper nouns/numbers cannot be searched.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why do pure vector searches sometimes fail to find proper nouns or numbers?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Embedding prefers semantic similarity and is not sensitive to precise strings (part numbers, models); it requires keyword/BM25 and vector mixed retrieval.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Desktop Robot</b>'s knowledge Q&A, <b>Robot</b>'s maintenance manual Q&A, <b>NLP</b>'s back-end service.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="07-finetune-prompt.html">← Previous · Fine-tuning and hinting projects</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="09-tools-mcp.html">Next · Dialogue system and tool calling (MCP/Function Calling) →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "If the cut is too small, the context will be lost; if it is too large, the search will be inaccurate; often 200~500 words + overlap", "nodes": [{"n": "Cut into pieces", "d": "Document→chunk"}, {"n": "vectorization", "d": "embedding"}, {"n": "Search", "d": "vector similarity"}, {"n": "rearrange", "d": "rerank"}, {"n": "generate", "d": "splice+answer"}], "steps": [{"hi": [0, 1], "msg": "① Document slicing (with overlap) + vectorization, index building"}, {"hi": [2], "msg": "② The query is also vectorized and the most similar top-k fragments are taken."}, {"hi": [3], "msg": "③ Rearrange (cross-encoder) to improve relevance ranking"}, {"hi": [4], "msg": "④ Put the fragments into the prompt and let the model answer with references."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

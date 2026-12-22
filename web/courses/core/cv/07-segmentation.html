@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 分割与实例分割概览 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 分割与实例分割概览 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 7 章 / 共 12 章</div>
+    <h1>分割与实例分割概览</h1>
+    <p class="sub">检测给框，分割给像素级标签：语义分割（同类全标）、实例分割（每个个体分开）、全景分割（背景也标）。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>三种分割的输出差别</h2>
+    <p>点「下一步」看三种任务的输出形式与用途。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="分割与实例分割概览"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从「框」到「每个像素属于谁」</h2>
+    <p><b>语义分割</b>：像素分类（不知道个体）；<b>实例分割</b>：每个物体独立掩码（Mask R-CNN、YOLO-seg）；<b>全景分割</b>：两者合并（含背景类）。机器人抓取更关心实例掩码：它给精确轮廓、质心与朝向。实时性要求高时可以「先用检测框定位 ROI，再在 ROI 内做分割」。</p>
+    <ul><li>先明确需要「轮廓」还是「类别」</li><li>数据标注：多边形/掩码</li><li>选模型（Mask R-CNN 准、YOLO-seg 快）</li><li>评估用 mIoU（语义）/AP（实例）</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把语义分割当实例分割：两个同类物体会粘成一块，抓取失败。</li><li>对齐问题：掩码分辨率与原图不同，缩回时用最近邻不要用双线性。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>如果桌上有两个杯子，语义分割和实例分割的输出差别是什么？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">语义分割只给「杯子」这一类的像素；实例分割会给出<b>两个独立掩码</b>（杯子1、杯子2）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂抓取</b> 的物体轮廓、<b>机器人</b> 的避障区域、<b>人形</b> 的操作感知。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-object-detection.html">← 上一讲 · 深度学习目标检测</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="08-3d-vision.html">下一讲 · 3D 视觉：深度图与点云 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "抓取常需要实例分割：知道每个物体的精确轮廓", "steps": [{"t": "① 语义分割：每个像素 → 类别（人、车、天）", "d": {"输出": "H×W 类别图", "同类": "不区分个体"}, "hi": ["输出"]}, {"t": "② 实例分割：每个个体一个掩码（人1、人2）", "d": {"输出": "掩码 + 类别 + 实例 id", "代表": "Mask R-CNN"}, "hi": ["代表"]}, {"t": "③ 全景分割：语义 + 实例统一标注", "d": {"输出": "每个像素都有标签", "含背景": "stuff"}, "hi": ["输出"]}, {"t": "④ 抓取为什么用实例：要每个物体的精确轮廓与 xy", "d": {"用途": "抓取点/避障区域"}, "hi": ["用途"]}, {"t": "⑤ 实时方案：轻量网络 + 低分辨率，或只做 ROI 内分割", "d": {"取舍": "精度 vs 帧率"}, "hi": ["取舍"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Splitting and instance splitting overview · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 7 of 12</div>
+    <h1>Splitting and instance splitting overview</h1>
+    <p class="sub">Detection is given to frames and segmentation is given to pixel-level labels: semantic segmentation (all labels of the same category), instance segmentation (each individual is separated), and panoramic segmentation (the background is also labeled).</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>The output difference between the three segmentations</h2>
+    <p>Click "Next" to see the output forms and uses of the three tasks.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Splitting and instance splitting overview"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>From "frame" to "who does each pixel belong to"</h2>
+    <p><b>Semantic Segmentation</b>: pixel classification (without knowing the individual); <b>Instance Segmentation</b>: independent mask for each object (Mask R-CNN, YOLO-seg); <b>Panoramic Segmentation</b>: merge the two (including background class). Robotic grasping is more concerned with instance masks: it gives precise contours, centroids and orientations. When real-time requirements are high, you can "first use the detection frame to locate the ROI, and then perform segmentation within the ROI."</p>
+    <ul><li>First clarify whether you need "outline" or "category"</li><li>Data Annotation: Polygon/Mask</li><li>Select a model (Mask R-CNN is accurate, YOLO-seg is fast)</li><li>mIoU (semantic)/AP (instance) for evaluation</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Treat semantic segmentation as instance segmentation: two similar objects will stick together and the grasp will fail.</li><li>Alignment problem: The mask resolution is different from the original image. When retracting, use nearest neighbor instead of bilinear.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If there are two cups on the table, what is the difference in the output of semantic segmentation and instance segmentation?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Semantic segmentation only gives pixels of the "cup" category; instance segmentation will give <b>two independent masks</b> (cup 1, cup 2).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Robotic arm grabbing</b>'s object outline, <b>Robot</b>'s obstacle avoidance area, and <b>Humanoid</b>'s operational perception.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-object-detection.html">← Previous · Deep learning target detection</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="08-3d-vision.html">Next · 3D Vision: Depth Maps and Point Clouds →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Grasping often requires instance segmentation: knowing the precise contours of each object", "steps": [{"t": "① Semantic segmentation: each pixel → category (person, car, sky)", "d": {"output": "H×W class map", "similar": "no distinction between individuals"}, "hi": ["output"]}, {"t": "② Instance segmentation: one mask for each individual (person 1, person 2)", "d": {"output": "mask + category + instance id", "represent": "Mask R-CNN"}, "hi": ["represent"]}, {"t": "③ Panoramic segmentation: semantics + unified instance annotation", "d": {"output": "Each pixel has a label", "With background": "stuff"}, "hi": ["output"]}, {"t": "④ Why grab an example: you need the precise outline and xy of each object", "d": {"use": "Grab points/obstacle avoidance areas"}, "hi": ["use"]}, {"t": "⑤ Real-time solution: lightweight network + low resolution, or only segmentation within ROI", "d": {"trade-off": "Accuracy vs frame rate"}, "hi": ["trade-off"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

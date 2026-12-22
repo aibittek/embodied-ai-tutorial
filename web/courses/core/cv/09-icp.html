@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 点云处理与配准（ICP） · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 点云处理与配准（ICP） · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 9 章 / 共 12 章</div>
+    <h1>点云处理与配准（ICP）</h1>
+    <p class="sub">物体随意摆放，不知道姿态。把物体模型点云和现场扫描点云对齐，就能估计出它的姿态——这就是 ICP。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>ICP 迭代在做什么</h2>
+    <p>点「下一步」看 ICP 的两次迭代：找最近点、求变换、更新、残差下降。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="点云处理与配准（ICP）"></svg>
+      <figcaption><span>看残差怎么指数下降</span><b id="cap">r=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>两片点云怎么对齐</h2>
+    <p>ICP 两步循环：<b>① 找对应</b>（每个点在另一片里找最近点，KD-tree 加速）<b>② 求变换</b>（最小二乘/奇异值分解求 R,t 使距离最小），迭代到收敛。ICP 只能做<b>局部</b>对齐：初始位姿差太远会陷到局部最优，所以实际流程是「粗配准（RANSAC/特征/FPFH）+ 精配准（ICP）」。</p>
+    <div class="fml">对应：pᵢ ↔ qᵢ（最近邻）        求解：min Σ‖R·pᵢ + t − qᵢ‖²（SVD 闭式解）<i>迭代到变换量/残差变化 &lt; 阈值</i></div>
+    <ul><li>先粗配准（特征/FPHF/采样一致性）</li><li>再 ICP 精配</li><li>检查残差与重叠率</li><li>失败就换初值重试</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只做 ICP 不做粗配准：初始偏差大就配错（尤其在对称物体上）。</li><li>点云密度差太多：最近邻对应偏差大，先降采样到相近密度。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 ICP 需要「初始位姿」？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">ICP 按最近邻建立对应，只能做局部优化；初值太远会把错点当对应，收敛到错误结果。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>抓取位姿估计</b>、<b>3D SLAM</b>、<b>点云配准</b> 的物体定位。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-3d-vision.html">← 上一讲 · 3D 视觉：深度图与点云</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="10-visual-servo.html">下一讲 · 视觉伺服与抓取位姿 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y*p.r/(1+y*p.r)", "init": 0.8, "n": 20, "maxN": 40, "params": [{"k": "r", "l": "对应点数量/权重", "min": 0.1, "max": 1, "step": 0.1, "v": 0.6}], "xlab": "迭代次数", "ylab": "残余配准误差", "ro": [{"l": "误差", "e": "y", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Point cloud processing and registration (ICP) · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 9 of 12</div>
+    <h1>Point cloud processing and registration (ICP)</h1>
+    <p class="sub">Objects are placed randomly without knowing their posture. By aligning the object model point cloud with the on-site scan point cloud, its posture can be estimated - this is ICP.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What the ICP iteration is doing</h2>
+    <p>Click "Next" to see the two iterations of ICP: finding the closest point, finding transformation, updating, and residual reduction.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Point cloud processing and registration (ICP)"></svg>
+      <figcaption><span>See how the residual decreases exponentially</span><b id="cap_en">r=0.6</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>How to align two point clouds</h2>
+    <p>ICP two-step loop: <b>① Find the correspondence</b> (each point finds the closest point in the other slice, KD-tree accelerates) <b>② Find the transformation</b> (least squares/singular value decomposition to find R, t to minimize the distance), iterate until convergence. ICP can only perform <b>local</b> alignment: if the initial pose difference is too far, it will fall into the local optimum, so the actual process is "coarse registration (RANSAC/features/FPFH) + fine registration (ICP)".</p>
+    <div class="fml">Correspondence: pᵢ ↔ qᵢ (nearest neighbor) Solution: min Σ‖R·pᵢ + t − qᵢ‖² (SVD closed form solution)<i>Iterate until transformation amount/residual change &lt; threshold</i></div>
+    <ul><li>Coarse registration first (feature/FPHF/sampling consistency)</li><li>Then ICP fine matching</li><li>Check residuals and overlap rates</li><li>If it fails, change the initial value and try again.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only perform ICP without coarse registration: if the initial deviation is large, the registration will be misaligned (especially on symmetrical objects).</li><li>The point cloud density is too different: the nearest neighbor correspondence deviation is large, so downsample to a similar density first.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why does ICP need "initial pose"?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">ICP establishes correspondence based on nearest neighbors and can only perform local optimization; if the initial value is too far away, the wrong point will be regarded as a correspondence and convergence will result in an incorrect result.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Object positioning using <b>grabbing pose estimation</b>, <b>3D SLAM</b>, and <b>point cloud registration</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-3d-vision.html">← Previous · 3D Vision: Depth Maps and Point Clouds</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="10-visual-servo.html">Next · Visual servoing and grasping pose →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "iters", "step": "y*p.r/(1+y*p.r)", "init": 0.8, "n": 20, "maxN": 40, "params": [{"k": "r", "l": "Number of corresponding points/weight", "min": 0.1, "max": 1, "step": 0.1, "v": 0.6}], "xlab": "Number of iterations", "ylab": "residual registration error", "ro": [{"l": "error", "e": "y", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

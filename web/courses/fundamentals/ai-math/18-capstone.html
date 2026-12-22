@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第18章 综合项目：从数学到具身智能 · 人工智能数学基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ai-math.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第18章 综合项目：从数学到具身智能 · 人工智能数学基础">
+  <div class="hero">
+    <div class="kicker">FND-01 · 人工智能数学基础 · 第 18 章 / 共 18 章</div>
+    <h1>综合项目：从数学到具身智能</h1>
+    <p class="sub">前面每一讲都是一个零件：向量、矩阵、梯度、概率、熵、MDP。真实的机器人系统把它们排成一条流水线，缺哪一环都跑不起来。最后把这条链走一遍。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一个「看见→判断→行动」的系统用到了哪些数学</h2>
+    <p>下面这条链是一个简化的视觉导航系统。点「下一步」，每一步都会告诉它用了前面哪一讲。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合项目：从数学到具身智能"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把 17 讲串成一条链：数据 → 模型 → 估计 → 决策</h2>
+    <p>这个项目不需要写代码也能记住骨架：<b>用向量/矩阵表示数据 → 用贝叶斯和卡尔曼处理不确定 → 用熵与交叉熵定义「做得好不好」 → 用 MDP 与 Bellman 把「以后」算进来 → 用梯度下降把参数调到更好</b>。之后每门课（ML/DL、CV、RL、导航、驱动控制）都是把这条链的某一段做深。</p>
+    <ul><li>先画框图：传感器、估计、决策、执行、评估五块</li><li>为每块标出「输入是什么量、输出是什么量、用什么数学」</li><li>找一块先做最小可跑版本（如一维卡尔曼跟踪）</li><li>再横向接起来，用读数验证每一段</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>先学完所有数学再动手：数学要挂在具体模块上才记得住。</li><li>忽略「不确定性」：真实系统里几乎所有输入都是带噪声的，没有概率视角就会以为系统坏了。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>如果只允许你保留三讲来搭这个系统，你留哪三讲？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">没有标准答案，但要能说清理由：常见组合是「梯度（能优化）＋贝叶斯/卡尔曼（能处理不确定）＋MDP/Bellman（能决策）」，其余是它们的工具。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>这门课的出口：<b>ML/DL、计算机视觉、强化学习、自然语言处理、端侧 AI 部署、机器人技术基础</b> 都会回头用到这 18 讲里的具体工具。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="17-numeric-stability.html">← 上一讲 · 数值计算与梯度检查</a><a class="btn" href="../ai-math.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "每一步高亮「这一步在算什么」", "nodes": [{"n": "传感器", "d": "相机/IMU 读数"}, {"n": "特征与位姿", "d": "矩阵·标定"}, {"n": "状态估计", "d": "卡尔曼"}, {"n": "目标决策", "d": "概率·MDP"}, {"n": "规划控制", "d": "梯度·优化"}, {"n": "执行与评估", "d": "损失·熵"}], "steps": [{"hi": [0], "msg": "① 传感器给出数字：图像是矩阵、IMU 是带噪声的向量（第 1、2 讲）"}, {"hi": [1], "msg": "② 用矩阵变换把像素变到世界坐标，用最小二乘标定（第 2、4、8 讲）"}, {"hi": [2], "msg": "③ 带噪声的观测用贝叶斯/卡尔曼融合成「我在哪、多确定」（第 9、10、11 讲）"}, {"hi": [3], "msg": "④ 把任务写成 MDP，用 Bellman 算出每个动作的价值（第 14、15、16 讲）"}, {"hi": [4], "msg": "⑤ 用梯度下降/数值稳定技巧求解规划与控制参数（第 5、6、7、17 讲）"}, {"hi": [5], "msg": "⑥ 用交叉熵/KL 评估预测与实际的差距，回到第 1 步（第 12、13 讲）"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 18 Integrated Project: From Mathematics to Embodied Intelligence · AI Mathematics Foundation" style="display:none">
+  <div class="hero">
+    <div class="kicker">FND-01 · AI Mathematics Foundation · Chapter 18 of 18</div>
+    <h1>Integrated Project: From Mathematics to Embodied Intelligence</h1>
+    <p class="sub">Each of the previous lectures is a part: vector, matrix, gradient, probability, entropy, MDP. The real robot system arranges them into an assembly line, and no one link is missing. Walk the chain one last time.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What mathematics is used in a "see → judge → act" system?</h2>
+    <p>The chain below is a simplified visual navigation system. Click "Next" and each step will tell it which previous lesson it used.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Integrated Project: From Mathematics to Embodied Intelligence"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Put 17 together into a chain: data → model → estimation → decision-making</h2>
+    <p>You don’t need to write code to remember the skeleton of this project: <b>Use vectors/matrices to represent data → Use Bayes and Kalman to deal with uncertainty → Use entropy and cross-entropy to define "how well done" → Use MDP and Bellman to calculate "later" → Use gradient descent to adjust parameters to be better</b>. Each subsequent course (ML/DL, CV, RL, navigation, drive control) will deepen a certain section of this chain.</p>
+    <ul><li>First draw the block diagram: sensor, estimation, decision-making, execution, and evaluation.</li><li>For each block, label "what quantity is the input, what quantity is the output, and what math is used"</li><li>Find a piece and make the smallest runnable version first (such as one-dimensional Kalman tracking)</li><li>Then connect them horizontally and verify each section with readings.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Learn all the math before you start: Mathematics needs to be hung on specific modules to remember.</li><li>Ignore "uncertainty": Almost all inputs in real systems are noisy. Without a probabilistic perspective, the system will be thought to be broken.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>If you were only allowed to keep three lectures to build this system, which three lectures would you keep?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">There is no standard answer, but you need to be able to explain the reason: a common combination is "Gradient (can optimize) + Bayesian/Kalman (can handle uncertainty) + MDP/Bellman (can make decisions)", and the rest are their tools.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The exits of this course: <b>ML/DL, computer vision, reinforcement learning, natural language processing, client-side AI deployment, and basics of robotics technology</b> will all refer back to the specific tools in these 18 lectures.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="17-numeric-stability.html">← Previous · Numerical calculations and gradient checks</a><a class="btn" href="../ai-math.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Each step highlights \"What does this step mean?\"", "nodes": [{"n": "sensor", "d": "Camera/IMU readings"}, {"n": "Characteristics and posture", "d": "Matrix·Calibration"}, {"n": "state estimation", "d": "Kalman"}, {"n": "goal decision", "d": "Probability·MDP"}, {"n": "planning control", "d": "Gradient·Optimization"}, {"n": "Execution and evaluation", "d": "Loss·Entropy"}], "steps": [{"hi": [0], "msg": "① The sensor gives numbers: the image is a matrix and the IMU is a vector with noise (Lectures 1 and 2)"}, {"hi": [1], "msg": "② Use matrix transformation to transform pixels into world coordinates, and use least squares calibration (Lectures 2, 4, 8)"}, {"hi": [2], "msg": "③ Use Bayesian/Kalman fusion of noisy observations into \"Where am I, how certain I am\" (Lectures 9, 10, 11)"}, {"hi": [3], "msg": "④ Write the task as MDP and use Bellman to calculate the value of each action (Lectures 14, 15, 16)"}, {"hi": [4], "msg": "⑤ Use gradient descent/numerical stabilization techniques to solve planning and control parameters (Lectures 5, 6, 7, 17)"}, {"hi": [5], "msg": "⑥ Use cross entropy/KL to evaluate the gap between prediction and actual, return to step 1 (Lectures 12 and 13)"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第02章 开发环境与工具链 · 嵌入式系统（含C语言基础）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../embedded.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第02章 开发环境与工具链 · 嵌入式系统（含C语言基础）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · 嵌入式系统（含C语言基础） · 第 2 章 / 共 13 章</div>
+    <h1>开发环境与工具链</h1>
+    <p class="sub">电脑上写好代码，怎么变成板子里的机器码？中间要过四道关：编译、链接、下载、运行。用 CubeMX 建工程，点一次「下载」，这四步就自动跑完了。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>点一下「烧录」到底发生了什么</h2>
+    <p>点「下一步」看一次下载的完整链条，以及每个环节出问题时的典型症状。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="开发环境与工具链"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从一行代码到板子上跑起来</h2>
+    <p>工具链四件套：<b>IDE/编辑器 + 编译器（arm-none-eabi-gcc）+ 下载器（ST-Link）+ 调试器</b>。验证顺序永远是「先能打印，再能点灯，再做功能」：串口打印一行 hello 是确认时钟、下载、运行三件事都对了的最快方法。调试时用<b>断点</b>停住看变量，比反复烧录猜原因快得多。</p>
+    <ul><li>装好编译器/IDE 与下载器驱动</li><li>CubeMX 建工程，只开时钟和串口</li><li>编译下载，看串口有没有 hello</li><li>再加 GPIO 点灯，最后加断点验证</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>时钟配错（外部晶振没起振却按外部算）：串口变成乱码、延时不准。</li><li>BOOT 引脚或复位电路有问题：能下载但不运行，或根本连不上。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>编译通过但板子没反应，先做哪一步排查？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">先确认程序是否在运行：用串口打印或翻转一个 GPIO 接 LED（先确认时钟与下载都正常）。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>后面每一章都跑在这套环境上；<b>电机驱动控制</b> 的 FOC 固件也是同一个工具链。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../embedded.html">返回课程目录</a><a class="btn pri" href="03-gpio.html">下一讲 · GPIO：输入输出与上下拉 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "报错先看是哪一关：编译错、链接错、还是下载失败", "nodes": [{"n": "写代码", "d": "main.c / .h"}, {"n": "CubeMX", "d": "生成初始化代码"}, {"n": "编译", "d": "arm-none-eabi-gcc"}, {"n": "下载", "d": "ST-Link / SWD"}, {"n": "运行", "d": "Flash 里执行"}], "steps": [{"hi": [1], "msg": "① CubeMX 选芯片、配时钟和外设，生成初始化代码（省掉查手册配寄存器）"}, {"hi": [2], "msg": "② 编译：C → 目标文件，报的是语法/类型错误，看第一行"}, {"hi": [3], "msg": "③ 下载：通过 SWD 烧进 Flash，接好 GND、SWDIO、SWCLK 三根线"}, {"hi": [4], "msg": "④ 运行：上电复位后从 Flash 取指执行，用串口打印看它是不是活着"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 02 Development environment and tool chain · Embedded Systems (incl. C Language)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-01 · Embedded Systems (incl. C Language) · Chapter 2 of 13</div>
+    <h1>Development environment and tool chain</h1>
+    <p class="sub">Once the code is written on the computer, how can it be turned into machine code on the board? There are four stages to go through: compilation, linking, downloading, and running. Use CubeMX to build a project, click "Download" once, and these four steps will be completed automatically.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What exactly happens when you click "Burn"?</h2>
+    <p>Click "Next" to see the complete chain of downloads and the typical symptoms of problems in each link.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Development environment and tool chain"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>From one line of code to running on the board</h2>
+    <p>Four-piece tool chain set: <b>IDE/editor + compiler (arm-none-eabi-gcc) + downloader (ST-Link) + debugger</b>. The verification sequence is always "first print, then light, then function": printing a line of hello on the serial port is the fastest way to confirm that the clock, download, and operation are all correct. When debugging, use <b>breakpoint</b> to stop and look at variables, which is much faster than repeatedly burning and guessing the cause.</p>
+    <ul><li>Install the compiler/IDE and downloader driver</li><li>CubeMX construction project, only open the clock and serial port</li><li>Compile and download, check if there is hello on the serial port</li><li>Add GPIO lighting, and finally add breakpoint verification</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Clock mismatching (the external crystal oscillator is not started but is counted as external): the serial port becomes garbled and the delay is inaccurate.</li><li>There is a problem with the BOOT pin or reset circuit: it can be downloaded but not run, or it cannot be connected at all.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>The compilation passes but the board does not respond. Which troubleshooting step should be done first?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">First confirm whether the program is running: use the serial port to print or flip a GPIO to connect to the LED (first confirm that the clock and download are normal).</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Each subsequent chapter runs on this environment; the FOC firmware of <b>Motor Drive Control</b> is also the same tool chain.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../embedded.html">Course outline</a><a class="btn pri" href="03-gpio.html">Next · GPIO: input and output and pull-down →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "When reporting an error, first check which level it is: compilation error, link error, or download failure.", "nodes": [{"n": "write code", "d": "main.c / .h"}, {"n": "CubeMX", "d": "Generate initialization code"}, {"n": "compile", "d": "arm-none-eabi-gcc"}, {"n": "download", "d": "ST-Link / SWD"}, {"n": "run", "d": "Execute in Flash"}], "steps": [{"hi": [1], "msg": "① CubeMX selects the chip, configures the clock and peripherals, and generates the initialization code (no need to check the manual to configure the register)"}, {"hi": [2], "msg": "② Compile: C → object file, a syntax/type error is reported, see the first line"}, {"hi": [3], "msg": "③ Download: Burn into Flash through SWD, connect the three wires GND, SWDIO and SWCLK"}, {"hi": [4], "msg": "④ Run: After power-on reset, fetch the instruction from Flash and execute it. Use the serial port to print to see if it is alive."}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

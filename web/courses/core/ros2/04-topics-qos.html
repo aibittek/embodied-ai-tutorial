@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第04章 话题与消息：发布/订阅 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第04章 话题与消息：发布/订阅 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 4 章 / 共 12 章</div>
+    <h1>话题与消息：发布/订阅</h1>
+    <p class="sub">雷达 10Hz、相机 30Hz、电机状态 1kHz——不同频率的数据流需要不同的传输保证。QoS 就是「可靠性、历史深度、时限」这些约定。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么 QoS 不匹配就收不到数据</h2>
+    <p>点「下一步」看发布者与订阅者 QoS 组合的常见坑。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="话题与消息：发布/订阅"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>高频数据流的 QoS 怎么选</h2>
+    <p>发布/订阅是异步多对多；消息类型用 <code>.msg</code> 定义并由系统生成代码。QoS 关键项：<b>Reliability</b>（Reliable 保证到达/ BestEffort 尽力而为）、<b>Durability</b>（是否给「后加入的订阅者」补发历史）、<b>History/Depth</b>（队列多长）、<b>Deadline/Liveliness</b>。传感器流常用 BestEffort（掉帧可接受）；控制指令用 Reliable。带宽要事先算：点云/图像最容易撑爆。</p>
+    <div class="fml">消息：float32 ax / ay / az → 生成 xxx::msg::Imu        带宽 ≈ 单帧字节 × 频率<i>DDS 兼容规则：pub 与 sub 的 QoS 必须兼容，否则不建立连接</i></div>
+    <ul><li>建 msg 文件，colcon build 生成类型</li><li>发布者/订阅者用同一 QoS 配置（传感器用 SensorDataQoS）</li><li>ros2 topic hz / echo 验证频率与内容</li><li>算带宽，必要时降采样/增大 depth</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>pub/sub QoS 不一致：完全收不到，也不报错（最难查）。</li><li>大消息没降采样：网络与 CPU 打满，其它节点延迟上升。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么雷达点云话题常设成 BestEffort？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">传感器数据「旧的没用」，允许掉帧；BestEffort 少了重传，延迟更小、带宽更稳。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>感知导航</b> 的点云/图像传输、<b>电机驱动控制</b> 的状态上报、<b>端侧部署</b> 的推理结果发布。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-nodes-lifecycle.html">← 上一讲 · 节点与生命周期</a><a class="btn" href="../ros2.html">返回课程目录</a><a class="btn pri" href="05-services-actions.html">下一讲 · 服务与动作 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "传感器类常用 SensorDataQoS（BestEffort + 深度5）", "steps": [{"t": "① 定义消息：msg/Imu.msg → float32 ax、ay、az", "d": {"字段": "3 个 float32", "生成": "自动生成 C++/Python 类型"}, "hi": ["字段"]}, {"t": "② 发布者：create_publisher<Imu>(\"/imu\", 10)", "d": {"深度": 10, "含义": "队列长度", "QoS": "默认 Reliable"}, "hi": ["深度"]}, {"t": "③ 订阅者：create_subscription<Imu>(\"/imu\", 10, cb)", "d": {"回调": "每来一条进一次", "队列": "10", "匹配": "QoS 要兼容"}, "hi": ["匹配"]}, {"t": "④ 不兼容例子：pub Reliable + sub BestEffort", "d": {"结果": "连不上 / 收不到", "原因": "QoS 不兼容"}, "hi": ["结果"]}, {"t": "⑤ 带宽估算：点云 30 万点 × 12B × 10Hz ≈ 36MB/s", "d": {"30 万点": "约 3.6MB/帧", "10Hz": "36MB/s", "建议": "降采样/只传关键字段"}, "hi": ["建议"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 04 Topics and Messages: Publish/Subscribe · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 4 of 12</div>
+    <h1>Topics and Messages: Publish/Subscribe</h1>
+    <p class="sub">Radar 10Hz, camera 30Hz, motor status 1kHz – different frequency data streams require different transmission guarantees. QoS is the agreement of "reliability, historical depth, and time limit."</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can’t I receive data if QoS does not match?</h2>
+    <p>Click "Next" to see the common pitfalls of publisher and subscriber QoS combinations.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Topics and Messages: Publish/Subscribe"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>How to choose QoS for high-frequency data streams</h2>
+    <p>Publish/subscribe is asynchronous many-to-many; message types are defined with <code>.msg</code> and code is generated by the system. QoS key items: <b>Reliability</b> (Reliable guaranteed arrival/BestEffort best effort), <b>Durability</b> (whether to reissue history to "subscribers who joined later"), <b>History/Depth</b> (how long the queue is), <b>Deadline/Liveliness</b>. BestEffort is commonly used for sensor flow (frame drops are acceptable); Reliable is used for control instructions. Bandwidth must be calculated in advance: point clouds/images are most likely to burst.</p>
+    <div class="fml">Message: float32 ax / ay / az → generate xxx::msg::Imu bandwidth ≈ single frame bytes × frequency<i>DDS compatibility rules: The QoS of pub and sub must be compatible, otherwise the connection will not be established</i></div>
+    <ul><li>Build msg file, colcon build generation type</li><li>Publisher/subscriber uses the same QoS configuration (sensor uses SensorDataQoS)</li><li>ros2 topic hz / echo verification frequency and content</li><li>Calculate bandwidth, downsample/increase depth if necessary</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Pub/sub QoS is inconsistent: completely unable to receive and no error reported (the most difficult to check).</li><li>Big news is not downsampled: the network and CPU are full, and the latency of other nodes increases.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is the topic of radar point cloud often referred to as BestEffort?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Sensor data is "old and useless" and allows frame drops; BestEffort eliminates retransmissions, has smaller delays and more stable bandwidth.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Point cloud/image transmission of <b>Perceptual Navigation</b>, status reporting of <b>Motor Drive Control</b>, and release of inference results of <b>Device-side Deployment</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="03-nodes-lifecycle.html">← Previous · Nodes and life cycle</a><a class="btn" href="../ros2.html">Course outline</a><a class="btn pri" href="05-services-actions.html">Next · services and actions →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "SensorDataQoS (BestEffort + Depth 5) commonly used in sensor categories", "steps": [{"t": "① Define message: msg/Imu.msg → float32 ax, ay, az", "d": {"Field": "3 float32", "generate": "Automatically generate C++/Python types"}, "hi": ["Field"]}, {"t": "② Publisher: create_publisher<Imu>(\"/imu\", 10)", "d": {"depth": 10, "meaning": "queue length", "QoS": "Default Reliable"}, "hi": ["depth"]}, {"t": "③ Subscriber: create_subscription<Imu>(\"/imu\", 10, cb)", "d": {"callback": "Enter once for every entry", "queue": "10", "match": "QoS needs to be compatible"}, "hi": ["match"]}, {"t": "④ Incompatible example: pub Reliable + sub BestEffort", "d": {"result": "Can't connect/can't receive", "reason": "QoS incompatible"}, "hi": ["result"]}, {"t": "⑤ Bandwidth estimation: point cloud 300,000 points × 12B × 10Hz ≈ 36MB/s", "d": {"300,000 points": "About 3.6MB/frame", "10Hz": "36MB/s", "suggestion": "Downsampling/transmit only key fields"}, "hi": ["suggestion"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

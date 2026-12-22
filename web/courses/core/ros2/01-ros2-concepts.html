@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 ROS2 是什么：节点、话题、服务、动作 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 ROS2 是什么：节点、话题、服务、动作 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 1 章 / 共 12 章</div>
+    <h1>ROS2 是什么：节点、话题、服务、动作</h1>
+    <p class="sub">机器人软件要拆成很多小程序（读雷达、算路径、控电机）。ROS2 给它们定了一套通信方式：话题、服务、动作、参数。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>什么时候用话题、什么时候用服务</h2>
+    <p>看四者对比：话题是「一直广播」、服务是「问一句答一句」、动作是「长任务带反馈」、参数是「配置》。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="ROS2 是什么：节点、话题、服务、动作"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>四种通信方式，各管一件事</h2>
+    <p>ROS2 基于 DDS 做去中心化通信（没有 master）。<b>话题</b>是发布/订阅，适合高频数据流（传感器、控制指令）；<b>服务</b>是同步请求/响应，适合「问一下」；<b>动作</b>= 目标+反馈+结果，适合长时任务；<b>参数</b>是节点的配置项。选错会导致阻塞（用服务做长任务）或丢语义（用话题做一次性查询）。</p>
+    <div class="fml">话题：publisher → topic → subscriber        服务：client ⇄ server        动作：goal → feedback* → result<i>命名约定：/sensor/lidar（绝对）、lidar（相对当前命名空间）</i></div>
+    <ul><li>先画数据流：谁产生什么、谁消费什么、频率多少</li><li>持续高频 → 话题；一次性查询 → 服务；长任务 → 动作</li><li>配置项用参数，别硬编码</li><li>节点名/话题名用清晰命名空间</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>用服务做「移动到目标点」：会阻塞调用方几秒钟，其它回调都跑不了。</li><li>话题发了没人订阅：数据就丢了（要去 `ros2 topic info` 看订阅数）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>「让机械臂用 3 秒走到 A 点，中途能看进度、能取消」该用哪种通信？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>动作（Action）</b>——需要反馈与取消。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>所有 ROS2 后续章节；<b>智能机械臂小车</b> 的节点设计直接按这四类划分。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ros2.html">返回课程目录</a><a class="btn pri" href="02-workspace-colcon.html">下一讲 · 安装与工作空间：colcon 与包结构 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "选型的判断：要持续流？要立即答？要过程反馈？", "nodes": [{"n": "话题 Topic", "d": "发布/订阅 持续流"}, {"n": "服务 Service", "d": "请求/响应 一次"}, {"n": "动作 Action", "d": "长任务+反馈"}, {"n": "参数 Params", "d": "配置值"}], "steps": [{"hi": [0], "msg": "① 话题：雷达每秒发 10 帧点云、电机持续报转速——多对多、可丢旧帧"}, {"hi": [1], "msg": "② 服务：查一下当前电池电量、切一个模式——必须给结果，调用方会等"}, {"hi": [2], "msg": "③ 动作：机械臂「移动到目标点」——耗时、要中途反馈进度、可取消"}, {"hi": [3], "msg": "④ 参数：PID 增益、发布频率——启动时或运行时改的配置"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 What is ROS2: nodes, topics, services, actions · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 1 of 12</div>
+    <h1>What is ROS2: nodes, topics, services, actions</h1>
+    <p class="sub">The robot software needs to be broken down into many small programs (reading radar, calculating paths, controlling motors). ROS2 defines a set of communication methods for them: topics, services, actions, and parameters.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>When to use topics and when to use services</h2>
+    <p>Look at the comparison between the four: the topic is "broadcast all the time", the service is "question and answer", the action is "long task with feedback", and the parameter is "configuration".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="What is ROS2: nodes, topics, services, actions"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Four communication methods, each taking care of one thing</h2>
+    <p>ROS2 uses DDS for decentralized communication (without master). <b>Topic</b> is publish/subscribe, suitable for high-frequency data flow (sensors, control instructions); <b>Service</b> is synchronous request/response, suitable for "asking"; <b>Action</b> = target + feedback + result, suitable for long-term tasks; <b>Parameters</b> are configuration items of nodes. Choosing the wrong one can lead to blocking (using services to do long tasks) or losing semantics (using topics to do one-time queries).</p>
+    <div class="fml">Topic: publisher → topic → subscriber Service: client ⇄ server Action: goal → feedback* → result<i>Naming convention: /sensor/lidar (absolute), lidar (relative to the current namespace)</i></div>
+    <ul><li>First draw the data flow: who produces what, who consumes what, and how often</li><li>Continuous high frequency → topic; one-time query → service; long task → action</li><li>Use parameters for configuration items, don’t hardcode them</li><li>Use clear namespaces for node names/topic names</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Using a service to "move to the target point" will block the caller for a few seconds, and no other callbacks can run.</li><li>The topic is published but no one subscribes: the data is lost (go to `ros2 topic info` to see the number of subscriptions).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>"Let the robot arm walk to point A in 3 seconds, and you can check the progress and cancel it during the process." What kind of communication should be used?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>Action</b> - requires feedback and cancellation.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>All ROS2 subsequent chapters; the node design of <b>Smart Robot Cart</b> is directly divided into these four categories.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../ros2.html">Course outline</a><a class="btn pri" href="02-workspace-colcon.html">Next · Installation and workspace: colcon and package structure →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Judgment of type selection: Do you want continuous flow? Want to answer immediately? Want process feedback?", "nodes": [{"n": "Topic", "d": "Publish/Subscribe Continuous Streaming"}, {"n": "Service Service", "d": "Request/response once"}, {"n": "Action Action", "d": "Long tasks + feedback"}, {"n": "Parameters", "d": "configuration value"}], "steps": [{"hi": [0], "msg": "① Topic: Radar sends 10 frames of point cloud per second, motor continuously reports speed - many-to-many, old frames can be discarded"}, {"hi": [1], "msg": "② Service: Check the current battery level and switch to a mode - the result must be given, the caller will wait"}, {"hi": [2], "msg": "③ Action: The robot arm \"moves to the target point\" - time-consuming, progress feedback is required midway, and can be canceled"}, {"hi": [3], "msg": "④ Parameters: PID gain, release frequency - configuration changed at startup or runtime"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

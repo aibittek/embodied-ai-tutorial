@@ -58,124 +58,217 @@
      data-en="A one-stop progressive learning path, from fundamentals to core courses to practical products, covering electronic information, robotics, and AI — three major directions.">一站渐进式学习方案，从基础课程到核心课程再到实践产品，覆盖电子信息方向、机器人方向、人工智能三大方向。</p>
   <div class="badges">
     <span class="badge" data-zh="🧭 3 大方向" data-en="🧭 3 Directions">🧭 3 大方向</span>
-    <span class="badge" data-zh="📚 15 基础 + 14 核心 + 5 实践" data-en="📚 15 Fundamentals + 14 Core + 5 Labs">📚 15 基础 + 14 核心 + 5 实践</span>
+    <span class="badge" data-zh="📚 6 基础 + 10 核心 + 5 实践" data-en="📚 6 Fundamentals + 10 Core + 5 Labs">📚 6 基础 + 10 核心 + 5 实践</span>
     <span class="badge" data-zh="🌐 中文 / English" data-en="🌐 Chinese / English">🌐 中文 / English</span>
   </div>
 </header>
 
 <section class="stats reveal">
   <div class="stats-inner">
-    <div class="stat"><div class="num">15</div><div class="lbl" data-zh="基础课程" data-en="Fundamentals">基础课程</div></div>
-    <div class="stat"><div class="num c">14</div><div class="lbl" data-zh="核心课程" data-en="Core Courses">核心课程</div></div>
+    <div class="stat"><div class="num">6</div><div class="lbl" data-zh="基础课程" data-en="Fundamentals">基础课程</div></div>
+    <div class="stat"><div class="num c">10</div><div class="lbl" data-zh="核心课程" data-en="Core Courses">核心课程</div></div>
     <div class="stat"><div class="num t">5</div><div class="lbl" data-zh="实践产品" data-en="Practical Products">实践产品</div></div>
     <div class="stat"><div class="num a">3</div><div class="lbl" data-zh="大方向" data-en="Directions">大方向</div></div>
   </div>
 </section>
 
-<!-- ============ 基础课程（三个方向入口） ============ -->
+<!-- ============ 基础课程（按依赖顺序卡片） ============ -->
 <section class="section" id="fundamentals">
   <div class="section-head">
     <h2><span class="idx">BASE</span><span data-zh="基础课程" data-en="Fundamentals">基础课程</span></h2>
-    <span class="sub" data-zh="15 门 · 三大方向各 5 门" data-en="15 courses · 5 per direction">15 门 · 三大方向各 5 门</span>
+    <span class="sub" data-zh="6 门 · 依赖顺序：数学 → Python → 机器人 → 电子 → C/C++" data-en="6 courses · dependency order: Math → Python → Robotics → Electronics → C/C++">6 门 · 依赖顺序：数学 → Python → 机器人 → 电子 → C/C++</span>
   </div>
-  <p class="desc" data-zh="基础课程按三大方向划分：电子信息、机器人、人工智能。点击方向卡片，查看该方向的基础课。"
-     data-en="Fundamentals are grouped by three directions: electronic information, robotics, and AI. Click a direction card to see its fundamental courses.">基础课程按三大方向划分：电子信息、机器人、人工智能。点击方向卡片，查看该方向的基础课。</p>
+  <p class="desc" data-zh="基础课程不再按方向分入口，按前后依赖排成卡片；每张卡片标注类别（电子类 / 运动控制类 / 算法类）与前置课程。"
+     data-en="Fundamentals are no longer split by direction entries — they are listed as cards in dependency order; each card is tagged with its category (Electronics / Motion Control / Algorithm) and prerequisites.">基础课程不再按方向分入口，按前后依赖排成卡片；每张卡片标注类别（电子类 / 运动控制类 / 算法类）与前置课程。</p>
 
   <div class="grid">
-    <a class="entry-card reveal" href="courses/fundamentals/electronic-information.html">
-      <div class="top"><span class="code">BASE-EI</span><span class="arrow">→</span></div>
-      <h3 data-zh="电子信息方向" data-en="Electronic Information">电子信息方向</h3>
-      <p data-zh="电路、模电、数电、信号——硬件方向的共同地基。" data-en="Circuits, analog/digital electronics, signals — the shared foundation of the hardware track.">电路、模电、数电、信号——硬件方向的共同地基。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="电路分析" data-en="Circuit Analysis">电路分析</span></li>
-        <li><b>02</b><span data-zh="模拟电子技术" data-en="Analog Electronics">模拟电子技术</span></li>
-        <li><b>03</b><span data-zh="数字电子技术" data-en="Digital Electronics">数字电子技术</span></li>
-        <li><b>04</b><span data-zh="信号与系统" data-en="Signals &amp; Systems">信号与系统</span></li>
-        <li><b>05</b><span data-zh="数字信号处理（DSP）" data-en="Digital Signal Processing (DSP)">数字信号处理（DSP）</span></li>
-      </ol>
-      <div class="enter" data-zh="查看基础课程 →" data-en="View fundamentals →">查看基础课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-01</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="★ 人工智能数学基础" data-en="★ AI Mathematics Foundation">★ 人工智能数学基础</h3>
+      <p data-zh="高等数学（微积分、常微分方程）；线性代数（向量、矩阵运算、矩阵变换）；概率论与数理统计（随机变量、概率分布、参数估计、假设检验）。"
+         data-en="Advanced Mathematics (calculus, ODEs); Linear Algebra (vectors, matrix operations, matrix transformations); Probability &amp; Statistics (random variables, distributions, parameter estimation, hypothesis testing).">高等数学（微积分、常微分方程）；线性代数（向量、矩阵运算、矩阵变换）；概率论与数理统计（随机变量、概率分布、参数估计、假设检验）。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="微积分/线代/概率" data-en="Calculus / Linear Algebra / Probability">微积分/线代/概率</span>
+      </div>
+      <div class="foot"><span data-zh="前置：无（高中数学） · 支撑：Python、机器人技术基础、ML/DL、CV、RL、NLP" data-en="Prereq: none (high school math) · Supports: Python, Fundamentals of Robotics, ML/DL, CV, RL, NLP">前置：无（高中数学） · 支撑：Python、机器人技术基础、ML/DL、CV、RL、NLP</span><a href="courses/fundamentals/ai-math.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
 
-    <a class="entry-card reveal" href="courses/fundamentals/robotics.html">
-      <div class="top"><span class="code">BASE-RB</span><span class="arrow">→</span></div>
-      <h3 data-zh="机器人方向" data-en="Robotics">机器人方向</h3>
-      <p data-zh="机械设计、制图、力学、控制、电机——机器人本体与控制的地基。" data-en="Mechanical design, CAD, mechanics, control, electric machines — the foundation of robotics.">机械设计、制图、力学、控制、电机——机器人本体与控制的地基。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="机械设计基础" data-en="Mechanical Design Fundamentals">机械设计基础</span></li>
-        <li><b>02</b><span data-zh="工程制图（CAD）" data-en="Engineering Drawing (CAD)">工程制图（CAD）</span></li>
-        <li><b>03</b><span data-zh="理论力学/材料力学" data-en="Theoretical / Material Mechanics">理论力学/材料力学</span></li>
-        <li><b>04</b><span data-zh="自动控制原理" data-en="Automatic Control Theory">自动控制原理</span></li>
-        <li><b>05</b><span data-zh="电机学" data-en="Electric Machines">电机学</span></li>
-      </ol>
-      <div class="enter" data-zh="查看基础课程 →" data-en="View fundamentals →">查看基础课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-02</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="Python编程基础（含数据分析）" data-en="Python Programming Basics (incl. Data Analysis)">Python编程基础（含数据分析）</h3>
+      <p data-zh="Python 基础语法、数据结构、函数与模块、NumPy/Pandas/Matplotlib、数据预处理与数据分析工具。"
+         data-en="Python syntax, data structures, functions and modules, NumPy/Pandas/Matplotlib, data preprocessing and data analysis tools.">Python 基础语法、数据结构、函数与模块、NumPy/Pandas/Matplotlib、数据预处理与数据分析工具。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="ROS/算法/数据分析" data-en="ROS / Algorithm / Data">ROS/算法/数据分析</span>
+      </div>
+      <div class="foot"><span data-zh="前置：人工智能数学基础（建议） · 支撑：ML/DL、CV、RL、NLP、ROS2、端侧AI" data-en="Prereq: AI Mathematics Foundation (recommended) · Supports: ML/DL, CV, RL, NLP, ROS2, Edge AI">前置：人工智能数学基础（建议） · 支撑：ML/DL、CV、RL、NLP、ROS2、端侧AI</span><a href="courses/fundamentals/python.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
 
-    <a class="entry-card reveal" href="courses/fundamentals/ai.html">
-      <div class="top"><span class="code">BASE-AI</span><span class="arrow">→</span></div>
-      <h3 data-zh="人工智能方向" data-en="Artificial Intelligence">人工智能方向</h3>
-      <p data-zh="三门数学加两门编程——AI 方向的数学与代码地基。" data-en="Three mathematics courses plus two programming languages — the math and coding foundation of AI.">三门数学加两门编程——AI 方向的数学与代码地基。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="高等数学" data-en="Advanced Mathematics">高等数学</span></li>
-        <li><b>02</b><span data-zh="线性代数" data-en="Linear Algebra">线性代数</span></li>
-        <li><b>03</b><span data-zh="概率论与数理统计" data-en="Probability &amp; Statistics">概率论与数理统计</span></li>
-        <li><b>04</b><span data-zh="Python编程" data-en="Python Programming">Python编程</span></li>
-        <li><b>05</b><span data-zh="C++编程" data-en="C++ Programming">C++编程</span></li>
-      </ol>
-      <div class="enter" data-zh="查看基础课程 →" data-en="View fundamentals →">查看基础课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-03</span><span class="tag teal" data-zh="运动控制类" data-en="Motion Control">运动控制类</span></div>
+      <h3 data-zh="★ 机器人技术基础" data-en="★ Fundamentals of Robotics">★ 机器人技术基础</h3>
+      <p data-zh="机器人导论（齐次变换矩阵、D-H 参数、正/逆运动学、雅可比矩阵、动力学）；机械原理与结构（机构学、零件、轴承/减速器选型、SolidWorks、工程图、FEA）；运动控制原理（PID、LQR、MPC、EKF/UKF、轨迹规划、力控、WBC）。"
+         data-en="Robot Introduction (homogeneous transforms, D-H parameters, forward/inverse kinematics, Jacobian, dynamics); Mechanical Principles &amp; Structure (mechanisms, components, bearing/reducer selection, SolidWorks, engineering drawings, FEA); Motion Control Principles (PID, LQR, MPC, EKF/UKF, trajectory planning, force control, WBC).">机器人导论（齐次变换矩阵、D-H 参数、正/逆运动学、雅可比矩阵、动力学）；机械原理与结构（机构学、零件、轴承/减速器选型、SolidWorks、工程图、FEA）；运动控制原理（PID、LQR、MPC、EKF/UKF、轨迹规划、力控、WBC）。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="机器人导论/机械结构/运动控制" data-en="Robot Intro / Mechanics / Motion Control">机器人导论/机械结构/运动控制</span>
+      </div>
+      <div class="foot"><span data-zh="前置：人工智能数学基础（线代） · 建议同步修电子技术基础 · 支撑：ROS2、感知导航、机器人驱动与控制" data-en="Prereq: AI Mathematics Foundation (linear algebra) · Electronics recommended in parallel · Supports: ROS2, Perception & Navigation, Robot Driving & Control">前置：人工智能数学基础（线代） · 建议同步修电子技术基础 · 支撑：ROS2、感知导航、机器人驱动与控制</span><a href="courses/fundamentals/robotics.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-04</span><span class="tag" data-zh="电子类" data-en="Electronics">电子类</span></div>
+      <h3 data-zh="★ 电子技术基础" data-en="★ Electronic Technology Basics">★ 电子技术基础</h3>
+      <p data-zh="电路分析（元器件识别、欧姆定律、基尔霍夫定律、串并联电路）；模拟电子（放大器、滤波器、运放）；数字电子（逻辑门、时序电路、寄存器）；信号与滤波基础（采样、滤波、FFT）。"
+         data-en="Circuit analysis (components, Ohm's law, Kirchhoff's laws, series/parallel circuits); analog electronics (amplifiers, filters, op-amps); digital electronics (logic gates, sequential circuits, registers); signal &amp; filtering basics (sampling, filtering, FFT).">电路分析（元器件识别、欧姆定律、基尔霍夫定律、串并联电路）；模拟电子（放大器、滤波器、运放）；数字电子（逻辑门、时序电路、寄存器）；信号与滤波基础（采样、滤波、FFT）。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="电路/模电/数电" data-en="Circuits / Analog / Digital">电路/模电/数电</span>
+      </div>
+      <div class="foot"><span data-zh="前置：无（建议先修数学） · 支撑：嵌入式系统、电机驱动控制（PCBA）、机器人技术基础" data-en="Prereq: none (math recommended) · Supports: Embedded Systems, Motor Driving Control (PCBA), Fundamentals of Robotics">前置：无（建议先修数学） · 支撑：嵌入式系统、电机驱动控制（PCBA）、机器人技术基础</span><a href="courses/fundamentals/electronics.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-05</span><span class="tag" data-zh="电子类" data-en="Electronics">电子类</span></div>
+      <h3 data-zh="C语言基础" data-en="C Language Basics">C语言基础</h3>
+      <p data-zh="语法、数据类型、流程控制、函数、指针、内存管理、结构体与数据结构（栈、队列、链表、环形缓冲、查找排序）。"
+         data-en="Syntax, data types, control flow, functions, pointers, memory management, structs and data structures (stack, queue, linked list, ring buffer, search &amp; sort).">语法、数据类型、流程控制、函数、指针、内存管理、结构体与数据结构（栈、队列、链表、环形缓冲、查找排序）。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="MCU/嵌入式" data-en="MCU / Embedded">MCU/嵌入式</span>
+      </div>
+      <div class="foot"><span data-zh="前置：无（建议先修 Python） · 支撑：嵌入式系统、电机驱动控制" data-en="Prereq: none (Python recommended) · Supports: Embedded Systems, Motor Driving Control">前置：无（建议先修 Python） · 支撑：嵌入式系统、电机驱动控制</span><a href="courses/fundamentals/c-lang.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">FND-06</span><span class="tag teal" data-zh="运动控制类" data-en="Motion Control">运动控制类</span></div>
+      <h3 data-zh="C++编程基础" data-en="C++ Programming Basics">C++编程基础</h3>
+      <p data-zh="C++ 语法、类与对象、继承/多态、STL 容器与算法、内存管理与模板基础。"
+         data-en="C++ syntax, classes and objects, inheritance/polymorphism, STL containers and algorithms, memory management and template basics.">C++ 语法、类与对象、继承/多态、STL 容器与算法、内存管理与模板基础。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="ROS/嵌入式/算法" data-en="ROS / Embedded / Algorithm">ROS/嵌入式/算法</span>
+      </div>
+      <div class="foot"><span data-zh="前置：C语言基础 · 支撑：ROS2、嵌入式、算法工程" data-en="Prereq: C Language Basics · Supports: ROS2, Embedded, algorithm engineering">前置：C语言基础 · 支撑：ROS2、嵌入式、算法工程</span><a href="courses/fundamentals/cpp.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
   </div>
 </section>
 
-<!-- ============ 核心课程（三个方向入口） ============ -->
+<!-- ============ 核心课程（按依赖顺序卡片） ============ -->
 <section class="section" id="core-courses">
   <div class="section-head">
     <h2><span class="idx">CORE</span><span data-zh="核心课程" data-en="Core Courses">核心课程</span></h2>
-    <span class="sub" data-zh="14 门 · 电子信息 5 + 机器人 4 + 人工智能 5" data-en="14 courses · 5 + 4 + 5">14 门 · 电子信息 5 + 机器人 4 + 人工智能 5</span>
+    <span class="sub" data-zh="10 门 · 按前后依赖排序（电子 / 运动控制 / 算法交叉）" data-en="10 courses · ordered by dependencies (Electronics / Motion Control / Algorithm interleaved)">10 门 · 按前后依赖排序（电子 / 运动控制 / 算法交叉）</span>
   </div>
-  <p class="desc" data-zh="核心课程同样按三大方向划分。点击方向卡片，查看该方向的核心课（按学习顺序排列）。"
-     data-en="Core courses are also grouped by the three directions. Click a direction card to see its core courses in learning order.">核心课程同样按三大方向划分。点击方向卡片，查看该方向的核心课（按学习顺序排列）。</p>
+  <p class="desc" data-zh="核心课程同样按前后依赖排成卡片；卡片标注类别与前置课程，最终以 5 个实践产品的依赖为准。"
+     data-en="Core courses are also listed as cards in dependency order, tagged with category and prerequisites, ultimately driven by the 5 practical labs.">核心课程同样按前后依赖排成卡片；卡片标注类别与前置课程，最终以 5 个实践产品的依赖为准。</p>
 
   <div class="grid">
-    <a class="entry-card reveal" href="courses/core/electronic-information.html">
-      <div class="top"><span class="code">CORE-EI</span><span class="arrow">→</span></div>
-      <h3 data-zh="电子信息方向" data-en="Electronic Information">电子信息方向</h3>
-      <p data-zh="按学习顺序排列，从 C语言 一路走到 PCB 设计。" data-en="Listed in learning order, from C language all the way to PCB design.">按学习顺序排列，从 C语言 一路走到 PCB 设计。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="C语言" data-en="C Language">C语言</span></li>
-        <li><b>02</b><span data-zh="嵌入式系统" data-en="Embedded Systems">嵌入式系统</span></li>
-        <li><b>03</b><span data-zh="传感器技术" data-en="Sensor Technology">传感器技术</span></li>
-        <li><b>04</b><span data-zh="电机驱动控制（FOC）" data-en="Motor Driving Control (FOC)">电机驱动控制（FOC）</span></li>
-        <li><b>05</b><span data-zh="原理图与PCB设计" data-en="Schematic &amp; PCB Design">原理图与PCB设计</span></li>
-      </ol>
-      <div class="enter" data-zh="查看核心课程 →" data-en="View core courses →">查看核心课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-01</span><span class="tag" data-zh="电子类" data-en="Electronics">电子类</span></div>
+      <h3 data-zh="嵌入式系统（含传感器驱动与RTOS）" data-en="Embedded Systems (incl. Sensor Driving &amp; RTOS)">嵌入式系统（含传感器驱动与RTOS）</h3>
+      <p data-zh="STM32/Arduino 开发、中断、FreeRTOS（含实时性调优）、CAN/RS485/EtherCAT、I2C/SPI 传感器驱动、IMU/相机/激光雷达标定、嵌入式 Linux 与 RK3566/RK3576 上位机。"
+         data-en="STM32/Arduino development, interrupts, FreeRTOS (real-time tuning), CAN/RS485/EtherCAT, I2C/SPI sensor drivers, IMU/camera/LiDAR calibration, embedded Linux and RK3566/RK3576 upper computer.">STM32/Arduino 开发、中断、FreeRTOS（含实时性调优）、CAN/RS485/EtherCAT、I2C/SPI 传感器驱动、IMU/相机/激光雷达标定、嵌入式 Linux 与 RK3566/RK3576 上位机。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="RTOS/总线/传感器" data-en="RTOS / Buses / Sensors">RTOS/总线/传感器</span>
+      </div>
+      <div class="foot"><span data-zh="前置：C语言基础、电子技术基础 · 支撑：Lab1/Lab2/Lab3/Lab4/Lab5" data-en="Prereq: C Language Basics, Electronic Technology Basics · Supports: Lab1-5">前置：C语言基础、电子技术基础 · 支撑：Lab1/Lab2/Lab3/Lab4/Lab5</span><a href="courses/core/embedded.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
 
-    <a class="entry-card reveal" href="courses/core/robotics.html">
-      <div class="top"><span class="code">CORE-RB</span><span class="arrow">→</span></div>
-      <h3 data-zh="机器人方向" data-en="Robotics">机器人方向</h3>
-      <p data-zh="按学习顺序排列，从机器人学本体一路走到机械臂控制。" data-en="Listed in learning order, from robotics fundamentals all the way to robot arm control.">按学习顺序排列，从机器人学本体一路走到机械臂控制。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="机器人学/运动学与动力学" data-en="Robotics: Kinematics &amp; Dynamics">机器人学/运动学与动力学</span></li>
-        <li><b>02</b><span data-zh="ROS（机器人操作系统）" data-en="ROS (Robot Operating System)">ROS（机器人操作系统）</span></li>
-        <li><b>03</b><span data-zh="SLAM与导航" data-en="SLAM &amp; Navigation">SLAM与导航</span></li>
-        <li><b>04</b><span data-zh="机械臂控制" data-en="Robot Arm Control">机械臂控制</span></li>
-      </ol>
-      <div class="enter" data-zh="查看核心课程 →" data-en="View core courses →">查看核心课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-02</span><span class="tag" data-zh="电子类" data-en="Electronics">电子类</span></div>
+      <h3 data-zh="电机驱动控制（含电机学与驱动板PCBA）" data-en="Motor Driving Control (incl. Motor Science &amp; Driver Board PCBA)">电机驱动控制（含电机学与驱动板PCBA）</h3>
+      <p data-zh="电机学原理（直流/交流/伺服、等效电路）；电机驱动控制（伺服、BLDC、FOC 算法实现）；驱动板设计 PCBA（原理图 → PCB 布局布线 → Gerber、电路仿真）。"
+         data-en="Motor science (DC/AC/servo motors, equivalent circuits); motor driving control (servo, BLDC, FOC implementation); driver board design PCBA (schematic → PCB layout/routing → Gerber, circuit simulation).">电机学原理（直流/交流/伺服、等效电路）；电机驱动控制（伺服、BLDC、FOC 算法实现）；驱动板设计 PCBA（原理图 → PCB 布局布线 → Gerber、电路仿真）。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="电机学/FOC/PCBA" data-en="Motor Science / FOC / PCBA">电机学/FOC/PCBA</span>
+      </div>
+      <div class="foot"><span data-zh="前置：嵌入式系统、电子技术基础 · 支撑：Lab1/Lab2/Lab5" data-en="Prereq: Embedded Systems, Electronic Technology Basics · Supports: Lab1/Lab2/Lab5">前置：嵌入式系统、电子技术基础 · 支撑：Lab1/Lab2/Lab5</span><a href="courses/core/motor.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
 
-    <a class="entry-card reveal" href="courses/core/ai.html">
-      <div class="top"><span class="code">CORE-AI</span><span class="arrow">→</span></div>
-      <h3 data-zh="人工智能方向" data-en="Artificial Intelligence">人工智能方向</h3>
-      <p data-zh="按学习顺序排列，从数据分析一路走到自然语言处理。" data-en="Listed in learning order, from data analysis all the way to NLP.">按学习顺序排列，从数据分析一路走到自然语言处理。</p>
-      <ol class="mini-list">
-        <li><b>01</b><span data-zh="数据分析" data-en="Data Analysis">数据分析</span></li>
-        <li><b>02</b><span data-zh="机器学习（含强化学习）" data-en="Machine Learning (incl. RL)">机器学习（含强化学习）</span></li>
-        <li><b>03</b><span data-zh="深度学习（含Transformer）" data-en="Deep Learning (incl. Transformer)">深度学习（含Transformer）</span></li>
-        <li><b>04</b><span data-zh="计算机视觉" data-en="Computer Vision">计算机视觉</span></li>
-        <li><b>05</b><span data-zh="自然语言处理" data-en="Natural Language Processing">自然语言处理</span></li>
-      </ol>
-      <div class="enter" data-zh="查看核心课程 →" data-en="View core courses →">查看核心课程 →</div>
-    </a>
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-03</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="机器学习与深度学习" data-en="Machine Learning &amp; Deep Learning">机器学习与深度学习</h3>
+      <p data-zh="机器学习算法、神经网络基础（MLP/CNN/RNN/Transformer）、PyTorch/TensorFlow、模仿学习基础（行为克隆、ACT/Diffusion Policy 概念）。"
+         data-en="Machine learning algorithms, neural network basics (MLP/CNN/RNN/Transformer), PyTorch/TensorFlow, imitation learning basics (behavior cloning, ACT/Diffusion Policy concepts).">机器学习算法、神经网络基础（MLP/CNN/RNN/Transformer）、PyTorch/TensorFlow、模仿学习基础（行为克隆、ACT/Diffusion Policy 概念）。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="ML/DL/模仿学习" data-en="ML / DL / Imitation Learning">ML/DL/模仿学习</span>
+      </div>
+      <div class="foot"><span data-zh="前置：人工智能数学基础、Python编程基础 · 支撑：Lab3/Lab4/Lab5" data-en="Prereq: AI Mathematics Foundation, Python Basics · Supports: Lab3/Lab4/Lab5">前置：人工智能数学基础、Python编程基础 · 支撑：Lab3/Lab4/Lab5</span><a href="courses/core/ml-dl.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-04</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="计算机视觉" data-en="Computer Vision">计算机视觉</h3>
+      <p data-zh="图像处理、物体识别、3D 视觉（点云处理）、多模态大模型（VLM）基础。"
+         data-en="Image processing, object recognition, 3D vision (point cloud processing), multimodal large models (VLM) basics.">图像处理、物体识别、3D 视觉（点云处理）、多模态大模型（VLM）基础。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="图像/点云/VLM" data-en="Image / Point Cloud / VLM">图像/点云/VLM</span>
+      </div>
+      <div class="foot"><span data-zh="前置：机器学习与深度学习、Python编程基础 · 支撑：Lab4/Lab5" data-en="Prereq: ML &amp; Deep Learning, Python Basics · Supports: Lab4/Lab5">前置：机器学习与深度学习、Python编程基础 · 支撑：Lab4/Lab5</span><a href="courses/core/cv.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-05</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="强化学习" data-en="Reinforcement Learning">强化学习</h3>
+      <p data-zh="Q-learning、策略梯度、PPO/SAC、并行仿真训练（Isaac Gym/MuJoCo）、sim2real。"
+         data-en="Q-learning, policy gradients, PPO/SAC, parallel simulation training (Isaac Gym/MuJoCo), sim2real.">Q-learning、策略梯度、PPO/SAC、并行仿真训练（Isaac Gym/MuJoCo）、sim2real。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="PPO/SAC/sim2real" data-en="PPO / SAC / sim2real">PPO/SAC/sim2real</span>
+      </div>
+      <div class="foot"><span data-zh="前置：机器学习与深度学习、Python编程基础 · 支撑：Lab5（步态/决策）" data-en="Prereq: ML &amp; Deep Learning, Python Basics · Supports: Lab5 (gait/decision)">前置：机器学习与深度学习、Python编程基础 · 支撑：Lab5（步态/决策）</span><a href="courses/core/rl.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-06</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="自然语言处理" data-en="Natural Language Processing">自然语言处理</h3>
+      <p data-zh="NLP 基础、文本处理、对话生成、Transformer 讲解、大语言模型（LLM）基础。"
+         data-en="NLP basics, text processing, dialogue generation, Transformer explanation, large language model (LLM) basics.">NLP 基础、文本处理、对话生成、Transformer 讲解、大语言模型（LLM）基础。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="Transformer/LLM" data-en="Transformer / LLM">Transformer/LLM</span>
+      </div>
+      <div class="foot"><span data-zh="前置：机器学习与深度学习、Python编程基础 · 支撑：Lab3/Lab4（VLN）/Lab5" data-en="Prereq: ML &amp; Deep Learning, Python Basics · Supports: Lab3/Lab4 (VLN)/Lab5">前置：机器学习与深度学习、Python编程基础 · 支撑：Lab3/Lab4（VLN）/Lab5</span><a href="courses/core/nlp.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-07</span><span class="tag violet" data-zh="算法类" data-en="Algorithm">算法类</span></div>
+      <h3 data-zh="端侧AI部署与优化" data-en="Edge AI Deployment &amp; Optimization">端侧AI部署与优化</h3>
+      <p data-zh="模型量化、推理加速（TensorRT/ONNX Runtime）、训练-量化-部署数据闭环、VLA/大模型端侧部署（多模态推理）。"
+         data-en="Model quantization, inference acceleration (TensorRT/ONNX Runtime), training-quantization-deployment loop, VLA/large model edge deployment (multimodal inference).">模型量化、推理加速（TensorRT/ONNX Runtime）、训练-量化-部署数据闭环、VLA/大模型端侧部署（多模态推理）。</p>
+      <div class="meta">
+        <span class="tag teal" data-zh="量化/推理/VLA部署" data-en="Quantization / Inference / VLA">量化/推理/VLA部署</span>
+      </div>
+      <div class="foot"><span data-zh="前置：ML/DL、CV 或 NLP、嵌入式系统 · 支撑：Lab3/Lab4/Lab5" data-en="Prereq: ML/DL, CV or NLP, Embedded Systems · Supports: Lab3/Lab4/Lab5">前置：ML/DL、CV 或 NLP、嵌入式系统 · 支撑：Lab3/Lab4/Lab5</span><a href="courses/core/edge-ai.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-08</span><span class="tag teal" data-zh="运动控制类" data-en="Motion Control">运动控制类</span></div>
+      <h3 data-zh="ROS2基础" data-en="ROS2 Basics">ROS2基础</h3>
+      <p data-zh="ROS2 节点、消息、服务、导航框架、Gazebo 仿真与 RViz 可视化。"
+         data-en="ROS2 nodes, messages, services, navigation framework, Gazebo simulation and RViz visualization.">ROS2 节点、消息、服务、导航框架、Gazebo 仿真与 RViz 可视化。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="节点/Gazebo/RViz" data-en="Nodes / Gazebo / RViz">节点/Gazebo/RViz</span>
+      </div>
+      <div class="foot"><span data-zh="前置：C++编程基础、Python编程基础、机器人技术基础 · 支撑：Lab4/Lab5" data-en="Prereq: C++ Basics, Python Basics, Fundamentals of Robotics · Supports: Lab4/Lab5">前置：C++编程基础、Python编程基础、机器人技术基础 · 支撑：Lab4/Lab5</span><a href="courses/core/ros2.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-09</span><span class="tag teal" data-zh="运动控制类" data-en="Motion Control">运动控制类</span></div>
+      <h3 data-zh="智能感知与导航控制" data-en="Intelligent Perception &amp; Navigation Control">智能感知与导航控制</h3>
+      <p data-zh="路径规划、SLAM、导航规划、智能感知、多模态感知融合（视觉+触觉+本体）、视觉语言导航（VLN）。"
+         data-en="Path planning, SLAM, navigation planning, intelligent perception, multimodal perception fusion (vision + tactile + proprioception), Vision-Language Navigation (VLN).">路径规划、SLAM、导航规划、智能感知、多模态感知融合（视觉+触觉+本体）、视觉语言导航（VLN）。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="SLAM/Nav2/VLN" data-en="SLAM / Nav2 / VLN">SLAM/Nav2/VLN</span>
+      </div>
+      <div class="foot"><span data-zh="前置：ROS2基础、计算机视觉 · 支撑：Lab4/Lab5" data-en="Prereq: ROS2 Basics, Computer Vision · Supports: Lab4/Lab5">前置：ROS2基础、计算机视觉 · 支撑：Lab4/Lab5</span><a href="courses/core/nav.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
+
+    <article class="card reveal">
+      <div class="top"><span class="code">CORE-10</span><span class="tag teal" data-zh="运动控制类" data-en="Motion Control">运动控制类</span></div>
+      <h3 data-zh="机器人驱动与控制" data-en="Robot Driving &amp; Control">机器人驱动与控制</h3>
+      <p data-zh="6自由度机械臂关节动力学、机器人驱动控制算法、轨迹规划、抓取控制、力控/阻抗控制、关节模组（减速器/编码器/背隙）。"
+         data-en="6-DOF robot arm joint dynamics, robot driving control algorithms, trajectory planning, grasping control, force/impedance control, joint modules (reducers/encoders/backlash).">6自由度机械臂关节动力学、机器人驱动控制算法、轨迹规划、抓取控制、力控/阻抗控制、关节模组（减速器/编码器/背隙）。</p>
+      <div class="meta">
+        <span class="tag amber" data-zh="机械臂/抓取/力控" data-en="Robot Arm / Grasping / Force Control">机械臂/抓取/力控</span>
+      </div>
+      <div class="foot"><span data-zh="前置：机器人技术基础、电机驱动控制、ROS2基础 · 支撑：Lab4/Lab5" data-en="Prereq: Fundamentals of Robotics, Motor Driving Control, ROS2 Basics · Supports: Lab4/Lab5">前置：机器人技术基础、电机驱动控制、ROS2基础 · 支撑：Lab4/Lab5</span><a href="courses/core/robot-control.html" style="color:var(--accent-blue);font-weight:600;text-decoration:none" data-zh="开始学习 →" data-en="Start →">开始学习 →</a></div>
+    </article>
   </div>
 </section>
 
@@ -264,10 +357,10 @@
       <span class="pill blue"><i></i>ESP32 DevKit</span>
       <span class="pill blue"><i></i>RK3566/RK3576</span>
       <span class="pill blue"><i></i>BLDC motor</span>
-      <span class="pill blue"><i></i>激光雷达 RPLidar</span>
-      <span class="pill blue"><i></i>深度相机 RealSense D435i</span>
-      <span class="pill blue"><i></i>6自由度机械臂</span>
-      <span class="pill blue"><i></i>人形本体 + 灵巧手</span>
+      <span class="pill blue"><i></i><span data-zh="激光雷达 RPLidar" data-en="LiDAR (RPLidar)">激光雷达 RPLidar</span></span>
+      <span class="pill blue"><i></i><span data-zh="深度相机 RealSense D435i" data-en="Depth camera (RealSense D435i)">深度相机 RealSense D435i</span></span>
+      <span class="pill blue"><i></i><span data-zh="6自由度机械臂" data-en="6-DOF robotic arm">6自由度机械臂</span></span>
+      <span class="pill blue"><i></i><span data-zh="人形本体 + 灵巧手" data-en="Humanoid body + dexterous hands">人形本体 + 灵巧手</span></span>
     </div>
   </div>
 
@@ -279,9 +372,9 @@
     <div class="pills">
       <span class="pill teal"><i></i>FreeRTOS</span>
       <span class="pill teal"><i></i>ROS2 Humble</span>
-      <span class="pill teal"><i></i>DDS 通信</span>
-      <span class="pill teal"><i></i>话题 / 服务 / 动作</span>
-      <span class="pill teal"><i></i>Linux / SSH 部署</span>
+      <span class="pill teal"><i></i><span data-zh="DDS 通信" data-en="DDS communication">DDS 通信</span></span>
+      <span class="pill teal"><i></i><span data-zh="话题 / 服务 / 动作" data-en="Topics / Services / Actions">话题 / 服务 / 动作</span></span>
+      <span class="pill teal"><i></i><span data-zh="Linux / SSH 部署" data-en="Linux / SSH deployment">Linux / SSH 部署</span></span>
     </div>
   </div>
 
@@ -291,11 +384,11 @@
       <em data-zh="让机器人看得见、知道自己在哪" data-en="Let the robot see and know where it is">让机器人看得见、知道自己在哪</em>
     </div>
     <div class="pills">
-      <span class="pill amber"><i></i>I2C/SPI 传感器驱动</span>
-      <span class="pill amber"><i></i>IMU 数据标定</span>
-      <span class="pill amber"><i></i>OpenCV 图像处理</span>
+      <span class="pill amber"><i></i><span data-zh="I2C/SPI 传感器驱动" data-en="I2C/SPI sensor drivers">I2C/SPI 传感器驱动</span></span>
+      <span class="pill amber"><i></i><span data-zh="IMU 数据标定" data-en="IMU calibration">IMU 数据标定</span></span>
+      <span class="pill amber"><i></i><span data-zh="OpenCV 图像处理" data-en="OpenCV image processing">OpenCV 图像处理</span></span>
       <span class="pill amber"><i></i>SLAM Toolbox</span>
-      <span class="pill amber"><i></i>Nav2 路径规划</span>
+      <span class="pill amber"><i></i><span data-zh="Nav2 路径规划" data-en="Nav2 path planning">Nav2 路径规划</span></span>
     </div>
   </div>
 
@@ -305,10 +398,10 @@
       <em data-zh="知道要做什么、怎么走过去" data-en="Know what to do and how to get there">知道要做什么、怎么走过去</em>
     </div>
     <div class="pills">
-      <span class="pill rose"><i></i>电机驱动控制算法</span>
-      <span class="pill rose"><i></i>轨迹规划</span>
-      <span class="pill rose"><i></i>FK / IK 运动学</span>
-      <span class="pill rose"><i></i>抓取位姿规划</span>
+      <span class="pill rose"><i></i><span data-zh="电机驱动控制算法" data-en="Motor drive control algorithms">电机驱动控制算法</span></span>
+      <span class="pill rose"><i></i><span data-zh="轨迹规划" data-en="Trajectory planning">轨迹规划</span></span>
+      <span class="pill rose"><i></i><span data-zh="FK / IK 运动学" data-en="Forward / inverse kinematics">FK / IK 运动学</span></span>
+      <span class="pill rose"><i></i><span data-zh="抓取位姿规划" data-en="Grasp pose planning">抓取位姿规划</span></span>
     </div>
   </div>
 
@@ -319,11 +412,11 @@
     </div>
     <div class="pills">
       <span class="pill violet"><i></i>PyTorch / TensorFlow</span>
-      <span class="pill violet"><i></i>机器学习算法</span>
-      <span class="pill violet"><i></i>强化学习 Q-learning</span>
-      <span class="pill violet"><i></i>深度学习 Transformer</span>
-      <span class="pill violet"><i></i>计算机视觉</span>
-      <span class="pill violet"><i></i>NLP 对话生成</span>
+      <span class="pill violet"><i></i><span data-zh="机器学习算法" data-en="Machine learning algorithms">机器学习算法</span></span>
+      <span class="pill violet"><i></i><span data-zh="强化学习 Q-learning" data-en="Reinforcement learning (Q-learning)">强化学习 Q-learning</span></span>
+      <span class="pill violet"><i></i><span data-zh="深度学习 Transformer" data-en="Deep learning (Transformers)">深度学习 Transformer</span></span>
+      <span class="pill violet"><i></i><span data-zh="计算机视觉" data-en="Computer vision">计算机视觉</span></span>
+      <span class="pill violet"><i></i><span data-zh="NLP 对话生成" data-en="NLP dialogue generation">NLP 对话生成</span></span>
     </div>
   </div>
 
@@ -334,16 +427,16 @@
     </div>
     <div class="pills">
       <span class="pill indigo"><i></i>KiCad / Altium Designer</span>
-      <span class="pill indigo"><i></i>原理图绘制</span>
-      <span class="pill indigo"><i></i>PCB布局布线</span>
-      <span class="pill indigo"><i></i>电路仿真</span>
+      <span class="pill indigo"><i></i><span data-zh="原理图绘制" data-en="Schematic capture">原理图绘制</span></span>
+      <span class="pill indigo"><i></i><span data-zh="PCB布局布线" data-en="PCB layout and routing">PCB布局布线</span></span>
+      <span class="pill indigo"><i></i><span data-zh="电路仿真" data-en="Circuit simulation">电路仿真</span></span>
     </div>
   </div>
 </section>
 
 <footer>
-  <span data-zh="具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
-        data-en="Embodied AI Course · 3 Directions / 15 Fundamentals + 14 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 15 基础 + 14 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
+  <span data-zh="具身智能课程 · 3 大方向 / 6 基础 + 10 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial"
+        data-en="Embodied AI Course · 3 Directions / 6 Fundamentals + 10 Core + 5 Labs · GitHub: github.com/aibittek/embodied-ai-tutorial">具身智能课程 · 3 大方向 / 6 基础 + 10 核心 + 5 实践 · GitHub: github.com/aibittek/embodied-ai-tutorial</span><br>
   <span data-zh="License: MIT | Language: 中文 / English | Visibility: Public"
         data-en="License: MIT | Language: Chinese / English | Visibility: Public">License: MIT | Language: 中文 / English | Visibility: Public</span>
 </footer>

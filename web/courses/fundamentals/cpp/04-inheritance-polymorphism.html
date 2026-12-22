@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 继承与多态 · C++编程基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cpp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-04 · C++编程基础 · 第 4 章 / 共 10 章</div>
+    <h1 data-i="1">继承与多态：<br>一个接口，多种设备</h1>
+    <p class="sub" data-i="2">机器人上有很多“能读数据的设备”：IMU、相机、激光雷达……它们的读取细节完全不同，但对上层来说，都只想说一句 <code>sensor-&gt;read()</code>。C++ 用<b>继承 + 虚函数</b> 让这一句话自动分派到正确的设备——这就是多态。</p>
+    <div class="meta" data-i="3">建议 50 分钟 · <b>试一试</b> 先动手，注意 virtual 开关的区别</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先看痛点：如果不用继承</h2>
+    <p data-i="5">没有多态时，上层代码只好写成一堆 if / switch：</p>
+    <div class="code"><span class="kw">if</span> (dev.type == IMU)    imu_read(dev.imu);
+<span class="kw">else if</span> (dev.type == CAMERA) cam_read(dev.cam);
+<span class="kw">else if</span> (dev.type == LIDAR)  lidar_read(dev.lidar);
+<span class="cm">// 每加一种新设备，都要回来改这段 if —— 而且好几个地方都要改</span></div>
+    <p data-i="6">继承的思路：让所有设备都继承同一个基类 <code>Sensor</code>，基类里声明一个<b>接口</b> <code>read()</code>。上层只认 <code>Sensor*</code>，调用 <code>read()</code>，具体执行哪个设备的 read，由对象自己决定。</p>
+    <div class="why" data-i="7">这在机器人里太常见了：ROS2 的 <code>Sensor</code> 抽象、各种 <code>Plugin</code> 插件（传感器驱动、规划器、控制器）都是这个模式——上层框架只依赖接口，具体实现随便换。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="8">继承的写法：基类 + 派生类</h2>
+    <div class="code"><span class="kw">class</span> Sensor {
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> <span class="kw">void</span> read() { cout &lt;&lt; <span class="st">"Sensor::read（基类默认）\n"</span>; }
+    <span class="kw">virtual</span> ~Sensor() {}          <span class="cm">// 虚析构：多态删除时必须</span>
+};
+
+<span class="kw">class</span> IMU : <span class="kw">public</span> Sensor {
+<span class="kw">public</span>:
+    <span class="kw">void</span> read() <span class="kw">override</span> { cout &lt;&lt; <span class="st">"IMU::read：读加速度/角速度\n"</span>; }
+};
+
+<span class="kw">class</span> Camera : <span class="kw">public</span> Sensor {
+<span class="kw">public</span>:
+    <span class="kw">void</span> read() <span class="kw">override</span> { cout &lt;&lt; <span class="st">"Camera::read：读一帧图像\n"</span>; }
+};</div>
+    <p data-i="9"><code>class IMU : public Sensor</code> 读作「IMU 继承 Sensor」：它自动拥有基类的成员，同时可以重写（<code>override</code>）基类的虚函数。</p>
+    <div class="why" data-i="10"><b>为什么基类里要写 <code>virtual</code>？</b>因为只有标了 virtual 的函数，用基类指针调用时才会“看对象的真实类型”——下面这张图就是验证。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="11">多态跑起来：同一个 <code>sensor-&gt;read()</code>，结果不同</h2>
+    <p data-i="12">下面有基类指针 <code>Sensor* sensor</code>，它可能指向一个 IMU 对象、也可能指向一个 Camera 对象。点按钮切换它指向谁，再看 <code>sensor-&gt;read()</code> 打印什么；也可以把基类的 <code>virtual</code> 去掉对比。</p>
+    <div class="pbtns">
+      <button id="toImu" class="pri" data-i="13">sensor → IMU 对象</button>
+      <button id="toCam" class="pri" data-i="14">sensor → Camera 对象</button>
+      <button id="vToggle" data-i="15">virtual：开 → 关</button>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="16"><span>基类指针指向不同对象</span><span>图中显示：<b>实际执行的 read()</b></span></figcaption>
+    </figure>
+    <div class="fb" id="polyMsg"></div>
+    <div class="why" data-i="17">这就是多态的一句话：<b>调用哪个函数，不看指针的类型，看指针实际指向的对象的类型</b>（前提是 virtual）。有了它，上层写 <code>for (auto s : sensors) s-&gt;read();</code> 就能把所有设备读一遍。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="18">抽象类：一个“只给接口、不给实现”的基类</h2>
+    <p data-i="19">如果 <code>Sensor</code> 只是个概念、根本不该被单独创建，就把 <code>read()</code> 写成<b>纯虚函数</b>（<code>= 0</code>）：</p>
+    <div class="code"><span class="kw">class</span> Sensor {
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> <span class="kw">void</span> read() = 0;   <span class="cm">// 纯虚：必须由派生类实现</span>
+    <span class="kw">virtual</span> ~Sensor() {}
+};</div>
+    <p data-i="20">这样的类叫<b>抽象类</b>：你不能直接写 <code>Sensor s;</code>（编译报错），但它仍能做 <code>Sensor* p = new IMU();</code>。你以后看到的 <code>rclcpp::Node</code> 的某些接口、ROS2 的 controller 接口，基本都是抽象类。</p>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="21">两个必踩的坑：虚析构 与 对象切片</h2>
+    <ul>
+      <li data-i="22"><b>虚析构</b>：如果用 <code>Sensor* p = new IMU(); delete p;</code> 而基类析构不是 virtual，只会调用 <code>~Sensor</code>，<code>~IMU</code> 不执行 → 派生类占的资源没释放。规则：<b>只要类有虚函数，析构就写成 virtual</b>。</li>
+      <li data-i="23"><b>对象切片</b>：<code>void f(Sensor s)</code> 按值传参时，传进去的 IMU 会被“切掉多余部分”变成 Sensor → 多态失效。规则：<b>多态对象永远按指针或引用传</b>（<code>Sensor&amp;</code> 或 <code>Sensor*</code>）。</li>
+    </ul>
+    <div class="why" data-i="24">这两条几乎每次代码评审都会被提；记住它们的原因是：上面第 3 节的多态全靠“指针/引用 + 虚函数”两件事同时成立。</div>
+  </section>
+
+  <div class="after">
+    <h3 data-i="25">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="26">忘了 virtual → 多态失效</span><span class="cx" data-i="27">没有 virtual 时，编译器按“指针类型”选函数，永远调基类版本，而且不报错，很难发现。</span></div>
+      <div class="card warn"><span class="ct" data-i="28">按值传递会切片</span><span class="cx" data-i="29">多态对象要按引用/指针传：<code>void f(Sensor&amp; s)</code>、<code>f(Sensor* s)</code>。</span></div>
+      <div class="card warn"><span class="ct" data-i="30">基类析构要 virtual</span><span class="cx" data-i="31">否则 <code>delete</code> 基类指针不会调用派生析构，RAII 资源会泄漏。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="32">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="33"><span class="pno">1</span><span class="pt"><code>Sensor* p = new IMU(); p-&gt;read();</code> 调的是谁的 read？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="34"><span class="pno">2</span><span class="pt">把基类 <code>read()</code> 的 <code>virtual</code> 去掉，结果会怎样？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="35"><span class="pno">3</span><span class="pt">为什么基类要有虚析构？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="36">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-05</div><div class="nn" data-i="37">STL 容器：vector、map、set——什么时候用哪个</div></div>
+      <a href="../cpp.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="38">具身智能课程 · C++编程基础 · 第 4 章 / 共 10 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+var PL={obj:'imu',virt:true};
+var f1=E.fig('f1',{w:660,h:300,state:PL,draw:function(S){
+ var s='';
+ var name=S.obj==='imu'?'IMU':'Camera';
+ var cls=S.obj==='imu'?'var(--accent-blue)':'var(--accent-teal)';
+ /* 指针盒子 */
+ s+=E.box(40,100,150,60,'var(--bg-soft)','var(--border)',12);
+ s+=E.txt(115,124,'Sensor* sensor','pri','middle',12);
+ s+=E.txt(115,146,T('（基类指针）','(base class pointer)'),'muted','middle',11);
+ /* 对象 */
+ s+=E.box(300,70,300,120,'var(--bg-card)',cls,12);
+ s+=E.txt(320,100,T('真实对象：','Real object:')+name,'pri',null,13);
+ s+=E.txt(320,126,T('read() 实现在 ','read() is implemented in')+name+T(' 里','inside'),'muted',null,11.5);
+ s+=E.arrow(192,130,296,130,'var(--text-muted)',2);
+ s+=E.txt(244,118,T('指向','point to'),'muted','middle',10.5);
+ /* 调用结果 */
+ s+=E.txt(40,226,T('sensor->read() 实际执行：','sensor->read() actual execution:'),'muted',null,12);
+ var res;
+ if(S.virt) res=name+T('::read　✔ 多态生效（看对象真实类型）','::read　✔ Polymorphism takes effect (see the real type of the object)');
+ else res=T('Sensor::read（基类默认）　✘ 没 virtual，只看指针类型','Sensor::read (base class default) ✘ No virtual, only pointer type');
+ s+=E.box(40,238,560,42,S.virt?'var(--bg-tint)':'var(--bg-soft)',S.virt?'var(--accent-teal)':'var(--accent-rose)',9);
+ s+=E.txt(56,266,res,S.virt?'b':'ro',null,13);
+ return s;
+}});
+function pm(){
+ document.getElementById('polyMsg').innerHTML=PL.virt?T('<code>virtual</code> 开着：虽然调用写的是基类指针，但实际执行的是 <b>','<code>virtual</code> is on: Although the call writes a base class pointer, the actual execution is <b>')+ (PL.obj==='imu'?'IMU':'Camera') +T('::read</b>——这就是多态。','::read</b>—This is polymorphism.'):T('<code>virtual</code> 关掉后：同一句 <code>sensor-&gt;read()</code> 只执行基类版本，设备自己的实现根本不会被调用（而且不报错）。','After <code>virtual</code> is turned off: the same call <code>sensor-&gt;read()</code> runs the base-class version only. The device\'s own implementation is never called (and no error is reported).');
+}
+document.getElementById('toImu').addEventListener('click',function(){PL.obj='imu';f1.render();pm();});
+document.getElementById('toCam').addEventListener('click',function(){PL.obj='cam';f1.render();pm();});
+document.getElementById('vToggle').addEventListener('click',function(){
+ PL.virt=!PL.virt; f1.render(); pm();
+ document.getElementById('vToggle').textContent=PL.virt?T('virtual：开 → 关','virtual: on → off'):T('virtual：关 → 开','virtual: off → on');
+});
+pm();
+
+var ans=[T('调 <b>IMU::read()</b>（因为基类声明了 virtual，运行时按真实对象类型分派）。','Call <b>IMU::read()</b> (because the base class declares virtual, the runtime dispatches according to the real object type).'),
+ T('就会调 <b>Sensor::read()</b> 基类版本——静态绑定，多态失效，且编译器不提醒。','The base class version of <b>Sensor::read()</b> will be called — static binding, polymorphism will be invalid, and the compiler will not remind you.'),
+ T('因为通过基类指针 <code>delete</code> 时，若析构不是 virtual，只会调用基类析构，派生类的析构不执行，派生类持有的资源（内存、文件、串口）会泄漏。','Because when <code>delete</code> is passed through the base class pointer, if the destructor is not virtual, only the base class destructor will be called, and the destructor of the derived class will not be executed, and the resources (memory, files, serial ports) held by the derived class will be leaked.')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"38": "Embodied Intelligence Course · C++ Programming Basics · Chapter 4 / 10 chapters in total", "37": "STL containers: vector, map, set - when to use which one", "36": "Next chapter", "35": "<span class=\"pno\">3<\/span><span class=\"pt\">Why does the base class have virtual destructor? <\/span><span class=\"pn\"><\/span>", "34": "<span class=\"pno\">2<\/span><span class=\"pt\">What will happen if the <code>virtual<\/code> of the base class <code>read()<\/code> is removed? <\/span><span class=\"pn\"><\/span>", "33": "<span class=\"pno\">1<\/span><span class=\"pt\"><code>Sensor* p = new IMU(); p->read();<\/code> Whose read is being adjusted? <\/span><span class=\"pn\"><\/span>", "32": "Self-test (click to see answers)", "31": "Otherwise the <code>delete<\/code> base class pointer will not call derived destructor and RAII resources will be leaked.", "30": "Base class destructor needs to be virtual", "29": "Polymorphic objects must be passed by reference/pointer: <code>void f(Sensor& s)<\/code>, <code>f(Sensor* s)<\/code>.", "28": "Passing by value will slice", "27": "When there is no virtual, the compiler selects functions according to \"pointer type\" and always adjusts the base class version without reporting an error, making it difficult to find.", "26": "Forgot virtual → polymorphic invalidation", "25": "The three most common mistakes", "24": "These two items are mentioned in almost every code review; the reason to remember them is: the polymorphism in Section 3 above relies entirely on the two things \"pointer/reference + virtual function\" to be true at the same time.", "23": "<b>Object slicing<\/b>: <code>void f(Sensor s)<\/code> When passing parameters by value, the passed-in IMU will be \"cut off the excess part\" and become Sensor → Polymorphic invalidation. Rule: <b>Polymorphic objects are always passed by pointer or reference<\/b> (<code>Sensor&<\/code> or <code>Sensor*<\/code>).", "22": "<b>Virtual destructor<\/b>: If you use <code>Sensor* p = new IMU(); delete p;<\/code> and the base class destructor is not virtual, only <code>~Sensor<\/code> will be called, and <code>~IMU<\/code> will not be executed → the resources occupied by the derived class will not be released. Rule: <b>As long as the class has a virtual function, the destructor is written as virtual<\/b>.", "21": "Two must-step pitfalls: virtual destructor and object slicing", "20": "Such a class is called an <b>abstract class<\/b>: you cannot directly write <code>Sensor s;<\/code> (compile error), but it can still do <code>Sensor* p = new IMU();<\/code>. Some of the interfaces of <code>rclcpp::Node<\/code> and the controller interface of ROS2 that you will see in the future are basically abstract classes.", "19": "If <code>Sensor<\/code> is just a concept and should not be created separately, write <code>read()<\/code> as a <b>pure virtual function<\/b> (<code>= 0<\/code>):", "18": "Abstract class: a base class that “only provides interfaces, not implementations”", "17": "This is a sentence about polymorphism: <b>Which function is called does not depend on the type of the pointer, but the type of the object that the pointer actually points to<\/b> (provided that it is virtual). With it, the upper layer can read all devices by writing <code>for (auto s : sensors) s->read();<\/code>.", "16": "<span>Base class pointers point to different objects<\/span><span>The picture shows: <b>The actual execution of read()<\/b><\/span>", "15": "virtual: on → off", "14": "sensor → Camera object", "13": "sensor → IMU object", "12": "Below is the base class pointer <code>Sensor* sensor<\/code>, which may point to an IMU object or a Camera object. Click the button to switch who it points to, and then see what <code>sensor->read()<\/code> prints; you can also remove the <code>virtual<\/code> of the base class for comparison.", "11": "Polymorphism runs: the same <code>sensor->read()<\/code> has different results", "10": "<b>Why do we need to write <code>virtual<\/code> in the base class? <\/b>Because only functions marked virtual will \"see the real type of the object\" when called with a base class pointer - the picture below is a verification.", "9": "<code>class IMU : public Sensor<\/code> is pronounced as \"IMU inherits Sensor\": it automatically owns members of the base class and can override (<code>override<\/code>) the virtual functions of the base class.", "8": "Inheritance is written as: base class + derived class", "7": "This is too common in robots: ROS2's <code>Sensor<\/code> abstraction and various <code>Plugin<\/code> plug-ins (sensor drivers, planners, controllers) are all in this mode - the upper-layer framework only relies on interfaces, and the specific implementation can be changed at will.", "6": "The idea of ​​inheritance: let all devices inherit the same base class <code>Sensor<\/code>, and declare an <b>interface<\/b> <code>read()<\/code> in the base class. The upper layer only recognizes <code>Sensor*<\/code> and calls <code>read()<\/code>. The specific device to execute the read is decided by the object itself.", "5": "Without polymorphism, the upper-level code has to be written as a bunch of if / switch:", "4": "Let’s look at the pain points first: If you don’t need inheritance", "3": "Recommended 50 minutes · <b>Try it<\/b> First, pay attention to the difference between virtual switches", "2": "There are many \"devices that can read data\" on the robot: IMU, camera, lidar...their reading details are completely different, but for the upper layer, they all just want to say <code>sensor->read()<\/code>. C++ uses <b>inheritance + virtual function<\/b> to allow this sentence to be automatically assigned to the correct device - this is polymorphism.", "1": "Inheritance and polymorphism:<br>One interface, multiple devices", "0": "FND-04 · Basics of C++ Programming · Chapter 4 / 10 chapters in total"};window.__ZH_TITLE = "第4章 继承与多态 · C++编程基础";window.__EN_TITLE = "Chapter 4 Inheritance and Polymorphism · Basics of C++ Programming";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

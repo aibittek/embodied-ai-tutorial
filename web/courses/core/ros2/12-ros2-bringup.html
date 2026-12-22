@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第12章 综合：一个能跑的小车节点包 · ROS2 基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ros2.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第12章 综合：一个能跑的小车节点包 · ROS2 基础">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 基础 · 第 12 章 / 共 12 章</div>
+    <h1>综合：一个能跑的小车节点包</h1>
+    <p class="sub">最后把前面拼起来：一个包提供 URDF、一个 launch 起仿真与导航、参数 YAML 统一配置，做到「一条命令启动整套系统」。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一个可复现的启动包应该包含什么</h2>
+    <p>点「下一步」看包结构与启动顺序。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="综合：一个能跑的小车节点包"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>把 URDF、仿真、话题、参数串成一个包</h2>
+    <p>可复现的启动包 = <b>描述 + 配置 + 编排 + 可视化</b> 四件套，加上清晰的 README。「一键启动」的价值是别人能复现你的实验；调试时再用参数覆盖单测某个模块。这一步做完，仿真环境就跟真实小车等价了（换成真机只是换底层驱动与传感器）。</p>
+    <ul><li>拆包：description / bringup / nav 各自职责</li><li>把频率、增益、阈值都搬进 YAML</li><li>launch 里显式声明启动顺序与依赖</li><li>写 README：一条命令怎么跑、要看什么</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>所有节点塞进一个 launch 里且互相硬依赖：一个挂了全挂。</li><li>参数散落在代码与多个 YAML：调参要到处找。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么把参数放 YAML 而不住在代码里？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">可以切换场景/机型不改代码，也方便版本管理与对比实验。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>交付 <b>机械臂小车</b> 的软件栈；<b>人形</b> 的系统编排也是同一套做法。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-write-nodes.html">← 上一讲 · 用 rclcpp / rclpy 写节点</a><a class="btn" href="../ros2.html">返回课程目录</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "分解清楚：描述（URDF）／仿真／导航／参数／launch", "nodes": [{"n": "robot_desc", "d": "xacro 模型"}, {"n": "bringup", "d": "launch 编排"}, {"n": "nav2_bringup", "d": "导航栈"}, {"n": "params", "d": "yaml 配置"}, {"n": "rviz", "d": "可视化配置"}], "steps": [{"hi": [0], "msg": "① 模型包：URDF/Xacro + mesh，能被 RViz 正确显示"}, {"hi": [4], "msg": "② RViz 配置文件与 launch 绑定，别人打开就能看到该看的东西"}, {"hi": [3], "msg": "③ 参数 YAML 集中管理：导航、控制、传感器各自的参数"}, {"hi": [2], "msg": "④ launch 分层：底层照搬 nav2_bringup，再叠加自己的节点"}, {"hi": [1], "msg": "⑤ 一条命令 ros2 launch my_bot bringup.launch.py 起全部"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 12 Comprehensive: A running car node package · ROS2 Basics" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-01 · ROS2 Basics · Chapter 12 of 12</div>
+    <h1>Comprehensive: A running car node package</h1>
+    <p class="sub">Finally, put it all together: one package provides URDF, one launch for simulation and navigation, and parameter YAML unified configuration to achieve "one command to start the entire system."</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What should a reproducible startup package contain?</h2>
+    <p>Click "Next" to see the package structure and startup sequence.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Comprehensive: A running car node package"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>String URDF, simulation, topic, and parameters into a package</h2>
+    <p>Reproducible startup package = <b>Description + Configuration + Orchestration + Visualization</b> Four-piece set, plus a clear README. The value of "one-click startup" is that others can reproduce your experiments; during debugging, you can use parameters to overwrite a single test of a certain module. After this step is completed, the simulation environment will be equivalent to a real car (replacing it with a real machine only requires replacing the underlying drivers and sensors).</p>
+    <ul><li>Unpacking: description / bringup / nav respective responsibilities</li><li>Move frequency, gain, and threshold into YAML</li><li>Explicitly declare the startup sequence and dependencies in launch</li><li>Writing a README: How to run a command and what to look for</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>All nodes are packed into one launch and are hard dependent on each other: if one fails, all will fail.</li><li>Parameters are scattered in the code with multiple YAML: you have to find them everywhere to adjust the parameters.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why put parameters in YAML instead of in code?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">You can switch scenes/models without changing the code, which also facilitates version management and comparison experiments.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The software stack for delivering <b>Robotic Arm Car</b>; the system orchestration for <b>Humanoid</b> is the same.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="11-write-nodes.html">← Previous · Write nodes using rclcpp / rclpy</a><a class="btn" href="../ros2.html">Course outline</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Decomposed clearly: description (URDF)/simulation/navigation/parameters/launch", "nodes": [{"n": "robot_desc", "d": "xacro model"}, {"n": "bringup", "d": "launch orchestration"}, {"n": "nav2_bringup", "d": "Navigation stack"}, {"n": "params", "d": "yaml configuration"}, {"n": "rviz", "d": "Visual configuration"}], "steps": [{"hi": [0], "msg": "① Model package: URDF/Xacro + mesh, which can be displayed correctly by RViz"}, {"hi": [4], "msg": "② The RViz configuration file is bound to launch, so others can see what they need to see when they open it."}, {"hi": [3], "msg": "③ Parameter YAML centralized management: navigation, control, and sensor parameters"}, {"hi": [2], "msg": "④ launch layering: the bottom layer copies nav2_bringup, and then superimposes its own nodes"}, {"hi": [1], "msg": "⑤ One command ros2 launch my_bot bringup.launch.py ​​starts all"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

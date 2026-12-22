@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 图优化与位姿图 · 智能感知与导航控制</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nav.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 图优化与位姿图 · 智能感知与导航控制">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · 智能感知与导航控制 · 第 5 章 / 共 12 章</div>
+    <h1>图优化与位姿图</h1>
+    <p class="sub">走了 100 米回到起点，地图却显示差 0.5 米。位姿图把所有位姿当变量，把所有「我走了多少」「我看到了同一面墙」当约束，一起优化。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>回环检测和误差函数在做什么</h2>
+    <p>点「下一步」看一个四节点位姿图的误差怎么分布、优化后怎么闭合。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="图优化与位姿图"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>绕一圈回来发现对不上，怎么修</h2>
+    <p>位姿图（Pose Graph）是 SLAM 后端的标准形式：<b>顶点</b>是位姿、<b>边</b>是相对位姿约束（里程计、回环、IMU 融合）。目标是最小化 Σ eᵀΩe。回环检测（如扫描匹配得分、描述子匹配）提供「强约束」，把累积误差一次拉平。计算量随位姿数量增长，工程上用<b>关键帧</b>（不是每帧都加节点）与局部优化控制规模。</p>
+    <div class="fml">eᵢⱼ = (xⱼ⁻¹ xᵢ)⁻¹ · Δᵢⱼ（误差）；min Σ eᵢⱼᵀ Ωᵢⱼ eᵢⱼ<i>Ω 是信息矩阵（约束的「可信度」）：回环约束权重大</i></div>
+    <ul><li>选关键帧作为顶点</li><li>加里程计边（相邻关键帧）</li><li>检测回环并加边</li><li>求解最小二乘，再重建地图</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>回环误检（把相似但不同地方当成同一处）：地图被拧坏，务必做几何验证。</li><li>把所有帧都做顶点：计算量爆炸，实时性不够。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么回环约束的权重（信息矩阵）比里程计大？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">回环是「同一个物理位置」的观测，比累积了误差的里程计更可信，权重大才能把漂移拉回来。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>SLAM 后端</b>、<b>计算机视觉</b> 的 Bundle Adjustment、<b>智能机械臂小车</b> 的建图闭环。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-2d-slam.html">← 上一讲 · 2D SLAM：栅格地图与扫描匹配</a><a class="btn" href="../nav.html">返回课程目录</a><a class="btn pri" href="06-filter-localization.html">下一讲 · 滤波定位：EKF 与粒子滤波 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "误差函数就是「预测变换与实际约束差多少」，用最小二乘求位姿", "steps": [{"t": "① 节点：每个时刻的位姿 x1..xn 都是待优化的变量", "d": {"变量": "x,y,θ", "数量": "每帧 1 个"}, "hi": ["变量"]}, {"t": "② 边：里程计边（相邻位姿相对变换）", "d": {"约束": "Δx 约 1m", "误差": "很小"}, "hi": ["约束"]}, {"t": "③ 回环边：最后一个位姿与第一个位姿也相邻 → 加一条强约束", "d": {"回环": "Δ = 0", "权重": "高", "作用": "拉回漂移"}, "hi": ["作用"]}, {"t": "④ 优化：最小化 Σ 误差ᵀΩ误差（g2o/Ceres/GTSAM）", "d": {"方法": "高斯-牛顿/Levenberg", "Ω": "信息矩阵", "收敛": "多次迭代"}, "hi": ["方法"]}, {"t": "⑤ 结果：误差被分摊到所有边，地图闭合", "d": {"效果": "地图不重影", "代价": "计算量随节点增长", "工程": "滑窗/关键帧"}, "hi": ["效果"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Graph optimization and pose graph · Intelligent Perception & Navigation Control" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-R-02 · Intelligent Perception &amp; Navigation Control · Chapter 5 of 12</div>
+    <h1>Graph optimization and pose graph</h1>
+    <p class="sub">After walking 100 meters back to the starting point, the map showed a difference of 0.5 meters. The pose graph treats all poses as variables, and all "how far I walked" and "I saw the same wall" as constraints, and are optimized together.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What the loop detection and error functions are doing</h2>
+    <p>Click "Next" to see how the error of a four-node pose graph is distributed and how it is closed after optimization.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Graph optimization and pose graph"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>I went around a circle and found that it was not correct. How can I fix it?</h2>
+    <p>Pose Graph is the standard form of SLAM backend: <b>vertices</b> are poses, and <b>edges</b> are relative pose constraints (odometry, loop closure, IMU fusion). The goal is to minimize Σ eᵀΩe. Loop closure detection (such as scan matching score, descriptor matching) provides "strong constraints" and evens out the accumulated error at once. The amount of calculation increases with the number of poses. In engineering, <b>key frames</b> (not adding nodes in every frame) and local optimization are used to control the scale.</p>
+    <div class="fml">eᵢⱼ = (xⱼ⁻¹ xᵢ)⁻¹ · Δᵢⱼ(error); min Σ eᵢⱼᵀ Ωᵢⱼ eᵢⱼ<i>Ω is the information matrix (the "confidence" of the constraint): loop-closing constraints are heavily weighted</i></div>
+    <ul><li>Select keyframes as vertices</li><li>Add odometry edges (adjacent keyframes)</li><li>Detect loops and add edges</li><li>Solve the least squares and reconstruct the map</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Loopback false detection (treating similar but different places as the same place): The map is screwed up, so geometric verification must be done.</li><li>Make all frames vertices: the amount of calculation explodes and the real-time performance is not enough.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is the weight of the loop constraint (information matrix) larger than the odometry?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Loopback is an observation of "the same physical position", which is more credible than an odometry with accumulated errors. Only with a heavy weight can the drift be pulled back.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>SLAM backend</b>, <b>Computer Vision</b>'s Bundle Adjustment, and <b>Smart Robot Cart</b>'s mapping closed loop.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-2d-slam.html">← Previous · 2D SLAM: Raster map and scan matching</a><a class="btn" href="../nav.html">Course outline</a><a class="btn pri" href="06-filter-localization.html">Next · Filter positioning: EKF and particle filtering →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "The error function is \"how much is the difference between the predicted transformation and the actual constraint\". Use least squares to find the pose.", "steps": [{"t": "① Node: The pose x1..xn at each moment are variables to be optimized", "d": {"variable": "x,y,θ", "quantity": "1 per frame"}, "hi": ["variable"]}, {"t": "② Edge: Odometer edge (relative transformation of adjacent poses)", "d": {"constraint": "Δx about 1m", "error": "very small"}, "hi": ["constraint"]}, {"t": "③ Loop edge: The last pose is also adjacent to the first pose → add a strong constraint", "d": {"loopback": "Δ = 0", "weight": "high", "effect": "pull back drift"}, "hi": ["effect"]}, {"t": "④ Optimization: Minimize Σ errorᵀΩ error (g2o/Ceres/GTSAM)", "d": {"method": "Gauss-Newton/Levenberg", "Ω": "information matrix", "convergence": "multiple iterations"}, "hi": ["method"]}, {"t": "⑤ Result: The error is distributed to all edges and the map is closed", "d": {"Effect": "No ghosting of the map", "cost": "The amount of calculation increases with the node", "project": "Sliding window/keyframe"}, "hi": ["Effect"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

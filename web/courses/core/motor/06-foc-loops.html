@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 FOC 实现（下）：双环与观测器 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 FOC 实现（下）：双环与观测器 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 6 章 / 共 12 章</div>
+    <h1>FOC 实现（下）：双环与观测器</h1>
+    <p class="sub">电流环快（µs 级）、速度环慢（ms 级）。把两个 PI 串起来：速度环给出 Iq 目标，电流环负责把 Iq 做出来。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>没有霍尔时怎么知道转子角度</h2>
+    <p>点「下一步」看双率的串级结构，以及无感观测器（龙伯格/滑模）从电压电流估算角度。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="FOC 实现（下）：双环与观测器"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>内环管电流，外环管速度</h2>
+    <p>串级 PI 的原则是<b>带宽分离</b>：电流环周期 50µs、带宽几 kHz；速度环 1ms、带宽几十到几百 Hz；位置环更慢。这样内环就觉得外环的指令「很慢」，不会互相激发振荡。无感 FOC 用观测器估算转子位置：中高速用反电动势类（龙伯格、滑模、EKF），零速/低速用高频注入；用磁编码器时记得<b>电角度零偏标定</b>。</p>
+    <div class="fml">Iq* = PI_ω(ω* − ω)，Vq* = PI_q(Iq* − Iq)，Vd* = PI_d(−Id)<i>带宽分离：f_bw(电流环) ≈ 5~10 × f_bw(速度环)</i></div>
+    <ul><li>先把电流环调成阶跃响应干净（约 1 个采样周期稳定）</li><li>再加速度环，从小 Kp 慢慢加</li><li>无感方案先在中高速验证，再挑战低速</li><li>记录电流/速度波形，确认无振荡</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>内环带宽比外环低：外环一调就振荡（看起来像「调不好 PID」）。</li><li>无感算法在零速就盲目上：反电动势为 0，估不准，必须用高频注入或开环启动。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么速度环的带宽要比电流环低很多？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为内环必须比外环「快」才能及时跟随外环指令；若内外接近，两个环互相耦合会持续振荡。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>平衡车</b> 的串级 PID（位置环+速度环）是同构的；<b>机器人驱动与控制</b> 的力矩/速度/位置三环也一样。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-foc-implementation.html">← 上一讲 · FOC 实现（上）：采样、变换、SVPWM</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="07-servo-modes.html">下一讲 · 伺服电机与控制模式 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "带宽：电流环 >> 速度环（差 5~10 倍），否则会振荡", "steps": [{"t": "① 速度环：ω_target − ω_actual → PI → Iq_target", "d": {"输入": "ω 误差", "输出": "Iq 目标", "周期": "1ms"}, "hi": ["输出"]}, {"t": "② 电流环：Iq_target − Iq_actual → PI → Vq", "d": {"周期": "50µs", "输出": "Vd/Vq"}, "hi": ["周期"]}, {"t": "③ 电流环带宽要远高于速度环：内环快外环才稳", "d": {"建议": "5~10 倍", "否则": "外环一动内环跟不上"}, "hi": ["否则"]}, {"t": "④ 无感：观测器用 V、I 估算反电动势 → 得角度", "d": {"龙伯格": "线性观测器", "滑模": "鲁棒但抖", "高频注入": "低速（零速）用"}, "hi": ["滑模"]}, {"t": "⑤ 有编码器时用绝对角度：通常还要校零偏", "d": {"AS5600": "12 位", "校零": "使电角度对齐"}, "hi": ["校零"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 FOC implementation (Part 2): dual loops and observers · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 6 of 12</div>
+    <h1>FOC implementation (Part 2): dual loops and observers</h1>
+    <p class="sub">The current loop is fast (µs level) and the speed loop is slow (ms level). Connect two PIs together: the speed loop gives the Iq target, and the current loop is responsible for producing Iq.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How to know the rotor angle without Hall</h2>
+    <p>Click "Next" to see the double-rate cascade structure, and the non-inductive observer (Romberg/sliding mode) from the perspective of voltage and current estimation.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="FOC implementation (Part 2): dual loops and observers"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Inner loop current, outer loop speed</h2>
+    <p>The principle of cascade PI is <b>bandwidth separation</b>: the current loop period is 50µs and the bandwidth is several kHz; the speed loop is 1ms and the bandwidth is tens to hundreds of Hz; the position loop is slower. In this way, the inner loop feels that the instructions of the outer loop are "very slow" and will not stimulate each other to oscillate. The non-inductive FOC uses an observer to estimate the rotor position: back electromotive force (Romberg, sliding mode, EKF) is used for medium and high speeds, and high frequency injection is used for zero/low speeds; when using a magnetic encoder, remember to <b>electrical angle zero offset calibration</b>.</p>
+    <div class="fml">Iq* = PI_ω(ω* − ω)，Vq* = PI_q(Iq* − Iq)，Vd* = PI_d(−Id)<i>Bandwidth separation: f_bw (current loop) ≈ 5~10 × f_bw (speed loop)</i></div>
+    <ul><li>First adjust the current loop to a clean step response (stable for about 1 sampling period)</li><li>Increase the speed ring, and slowly increase the Kp from a small</li><li>The non-inductive solution is first verified at medium and high speeds, and then challenged at low speeds</li><li>Record current/speed waveforms to confirm there is no oscillation</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The inner loop bandwidth is lower than the outer loop: the outer loop oscillates as soon as it is adjusted (it looks like "the PID cannot be adjusted well").</li><li>The non-inductive algorithm is blind at zero speed: the back electromotive force is 0 and cannot be estimated accurately, so high-frequency injection or open-loop startup must be used.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is the bandwidth of the speed loop much lower than the current loop?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because the inner ring must be "faster" than the outer ring in order to follow the instructions of the outer ring in time; if the inner and outer rings are close, the two rings will be coupled to each other and will continue to oscillate.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The cascade PID (position loop + speed loop) of <b>Balance Car</b> is isomorphic; the same is true for the torque/speed/position three loops of <b>Robot Drive and Control</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-foc-implementation.html">← Previous · FOC implementation (Part 1): sampling, transformation, SVPWM</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="07-servo-modes.html">Next · Servo motor and control mode →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Bandwidth: current loop >> speed loop (5~10 times difference), otherwise it will oscillate", "steps": [{"t": "① Speed ​​loop: ω_target − ω_actual → PI → Iq_target", "d": {"enter": "ω error", "output": "Iq target", "cycle": "1ms"}, "hi": ["output"]}, {"t": "② Current loop: Iq_target − Iq_actual → PI → Vq", "d": {"cycle": "50µs", "output": "Vd/Vq"}, "hi": ["cycle"]}, {"t": "③ The current loop bandwidth is much higher than the speed loop: only the inner loop is faster and the outer loop is stable.", "d": {"suggestion": "5~10 times", "otherwise": "When the outer ring moves, the inner ring cannot keep up."}, "hi": ["otherwise"]}, {"t": "④ No sense: The observer uses V and I to estimate the back electromotive force → get the angle", "d": {"Romberg": "linear observer", "Sliding form": "Robust but shaky", "high frequency injection": "For low speed (zero speed)"}, "hi": ["Sliding form"]}, {"t": "⑤ Use absolute angle when there is an encoder: usually the zero offset needs to be calibrated", "d": {"AS5600": "12 bits", "Zero calibration": "Align electrical angles"}, "hi": ["Zero calibration"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

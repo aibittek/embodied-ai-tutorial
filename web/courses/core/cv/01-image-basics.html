@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第01章 图像是什么：像素、通道、色彩空间 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第01章 图像是什么：像素、通道、色彩空间 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 1 章 / 共 12 章</div>
+    <h1>图像是什么：像素、通道、色彩空间</h1>
+    <p class="sub">灰度图是「高×宽」的数字矩阵，彩色图是「高×宽×3」。任何图像处理的起点，都是把图当数组看。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么 OpenCV 的颜色顺序是 BGR</h2>
+    <p>点「下一步」看一张图在内存里的形状与通道拆分，以及通道顺序的历史原因。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="图像是什么：像素、通道、色彩空间"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>一张图就是一个三维数组</h2>
+    <p>图像是 ndarray：<code>(H, W)</code> 灰度、<code>(H, W, 3)</code> 彩色。<b>OpenCV 用 BGR</b>（历史原因，接摄像头常用它），PIL/Matplotlib 用 RGB——混用会导致颜色怪异（「红变蓝」）。切片用 <code>img[y0:y1, x0:x1]</code>（先行后列）。训练时常归一化到 0~1 或标准化（减均值除方差），<b>预处理必须与训练时一致</b>。</p>
+    <ul><li>读图先 print shape 和 dtype</li><li>确认通道顺序（BGR/RGB）</li><li>Ros 里用 cv_bridge 转换时注意编码</li><li>统一预处理代码，训练和部署共用</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>把 H 和 W 写反：坐标错位、裁剪错。</li><li>忘了颜色顺序转换：imshow 看起来「红蓝互换」。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>(480, 640, 3) 的图，某个像素 (y=10, x=20) 的值怎么取？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><code>img[10, 20]</code> 得到 BGR 三个值；或 <code>img[10, 20, 0]</code> 取 B 通道。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p>后面所有 CV 步骤；<b>端侧部署</b> 的预处理；<b>机械臂小车</b> 的相机输入。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="02-conv-filter-edge.html">下一讲 · 卷积、滤波与边缘 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Shape = (H, W, C)；H 行、W 列、C 通道", "steps": [{"t": "① 彩色图 shape = (480, 640, 3)", "d": {"H": 480, "W": 640, "C": 3, "像素数": "307200"}, "hi": ["C"]}, {"t": "② 灰度图 shape = (480, 640)，每个点一个数 0~255", "d": {"H": 480, "W": 640, "值域": "0~255"}, "hi": ["值域"]}, {"t": "③ 通道拆分：img[:,:,0] 是 B 通道…", "d": {"通道": "B/G/R", "OpenCV": "BGR 顺序", "PIL": "RGB"}, "hi": ["OpenCV"]}, {"t": "④ 切片：img[100:200, 300:400] 取区域", "d": {"维度": "行切片,列切片", "返回": "子图"}, "hi": ["返回"]}, {"t": "⑤ 归一化：/255 → 0~1，模型输入常用", "d": {"常用": "float32 / 255", "减均值除方差": "标准化"}, "hi": ["常用"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 01 What an image is: pixels, channels, color space · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 1 of 12</div>
+    <h1>What an image is: pixels, channels, color space</h1>
+    <p class="sub">The grayscale image is a numerical matrix of "height × width", and the color image is "height × width × 3". The starting point for any image processing is to treat images as arrays.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why OpenCV’s color order is BGR</h2>
+    <p>Click "Next" to see the shape and channel split of a picture in memory, as well as the historical reasons for the channel order.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="What an image is: pixels, channels, color space"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>A picture is a three-dimensional array</h2>
+    <p>The image is an ndarray: <code>(H, W)</code> grayscale, <code>(H, W, 3)</code> color. <b>OpenCV uses BGR</b> (for historical reasons, it is commonly used when connecting to cameras), and PIL/Matplotlib uses RGB - mixing will cause weird colors ("red turns blue"). Use <code>img[y0:y1, x0:x1]</code> for slicing (row first, then column). Training is often normalized to 0~1 or standardized (subtracting the mean and dividing the variance). <b>The preprocessing must be consistent with the training</b>.</p>
+    <ul><li>To read the image, print shape and dtype first</li><li>Confirm channel order (BGR/RGB)</li><li>Pay attention to encoding when converting using cv_bridge in Ros</li><li>Unified preprocessing code, shared by training and deployment</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Write H and W in reverse: the coordinates are misaligned and the cropping is wrong.</li><li>Forgot about color order conversion: imshow looks like "red and blue swapped".</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>In the picture of (480, 640, 3), how to get the value of a certain pixel (y=10, x=20)?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><code>img[10, 20]</code> gets three BGR values; or <code>img[10, 20, 0]</code> gets the B channel.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>All subsequent CV steps; preprocessing of <b>end-side deployment</b>; camera input of <b>robot car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="02-conv-filter-edge.html">Next · Convolution, filtering and edges →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Shape = (H, W, C); H row, W column, C channel", "steps": [{"t": "① Color image shape = (480, 640, 3)", "d": {"H": 480, "W": 640, "C": 3, "Number of pixels": "307200"}, "hi": ["C"]}, {"t": "② Grayscale image shape = (480, 640), each point has a number 0~255", "d": {"H": 480, "W": 640, "range": "0~255"}, "hi": ["range"]}, {"t": "③ Channel splitting: img[:,:,0] is B channel...", "d": {"aisle": "B/G/R", "OpenCV": "BGR order", "PIL": "RGB"}, "hi": ["OpenCV"]}, {"t": "④ Slice: img[100:200, 300:400] take the area", "d": {"Dimensions": "row slicing, column slicing", "return": "subplot"}, "hi": ["return"]}, {"t": "⑤ Normalization: /255 → 0~1, commonly used for model input", "d": {"Commonly used": "float32 / 255", "Subtract the mean and divide the variance": "standardization"}, "hi": ["Commonly used"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

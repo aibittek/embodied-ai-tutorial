@@ -1,0 +1,991 @@
+{
+ "course": {
+  "slug": "nlp",
+  "code": "CORE-AI-04",
+  "name": "自然语言处理",
+  "dir": "core",
+  "total": 12
+ },
+ "chapters": [
+  {
+   "no": "01",
+   "slug": "token-embedding",
+   "t": "Text representation: word segmentation and word vectors",
+   "h2": "Turn words into numbers that can be counted",
+   "hook": "Models only eat numbers. Word segmentation (tokenizer) cuts the text into tokens, and word vector (embedding) turns each token into a vector. Vectors with similar semantics are also close to each other.",
+   "q": "Why use subwords (BPE) instead of whole words",
+   "why": "Click \"Next\" to see the process of word segmentation, table lookup, and similarity calculation.",
+   "fig": {
+    "k": "steps",
+    "hint": "Subword segmentation: New words that you have never seen before can also be broken into known fragments",
+    "steps": [
+     {
+      "t": "① Participle: \"The robot is learning\" → [machine, device, person, in, study, study] or subword",
+      "d": {
+       "Way": "word/word/subword",
+       "Vocabulary": "Tens of thousands to hundreds of thousands"
+      },
+      "hi": [
+       "Way"
+      ]
+     },
+     {
+      "t": "② Look up the table to get the ID: each token is an integer",
+      "d": {
+       "ID": "index of vocabulary",
+       "effect": "Feed the embedding layer"
+      },
+      "hi": [
+       "ID"
+      ]
+     },
+     {
+      "t": "③ embedding: ID → vector (such as 768 dimensions)",
+      "d": {
+       "Dimensions": "768",
+       "semantics": "Similar word vectors are close"
+      },
+      "hi": [
+       "Dimensions"
+      ]
+     },
+     {
+      "t": "④ Similarity: cos(king−man+woman, queen) maximum",
+      "d": {
+       "classic": "word vector arithmetic",
+       "use": "Search/Classify"
+      },
+      "hi": [
+       "use"
+      ]
+     },
+     {
+      "t": "⑤ Unregistered words: BPE split into sub-words (un + believe + able)",
+      "d": {
+       "benefit": "OOV almost none",
+       "cost": "Sequence becomes longer"
+      },
+      "hi": [
+       "benefit"
+      ]
+     }
+    ]
+   },
+   "idea": "text → token ID → embedding vector. The word segmentation granularity includes words, words, and subwords (BPE/SentencePiece): Chinese commonly used words or subwords, and English commonly used subwords. Word vectors are \"semantic coordinates\": similar word vectors have small angles. Word vectors are <b>context-independent</b> (the same word is always the same vector), so later models use attention to dynamically calculate representations based on context.",
+   "fml": [
+    "token_ids = tokenizer(text)        x = embedding(token_ids)  → (seq_len, d_model)",
+    "Similarity: cos(a,b) = a·b/(‖a‖‖b‖)"
+   ],
+   "steps": [
+    "Select tokenizer (matched with model)",
+    "View word segmentation results (Chinese suggested words/subwords)",
+    "Take embedding or use your own encoder",
+    "Check whether the number of tokens exceeds the context length"
+   ],
+   "pit": [
+    "Chinese is too chopped by characters / English is chopped too much by spaces: both need to be balanced with sub-words.",
+    "If you change the tokenizer yourself but use someone else's weights: the vocabulary list does not match, it is equal to garbled code."
+   ],
+   "quiz": [
+    "Why do BPE subwords alleviate the out-of-service word (OOV) problem?",
+    "Common subwords are all in the vocabulary, and rare words/new words can be split into known subword combinations, so there are almost no completely unknown tokens."
+   ],
+   "app": "<b>NLP</b> All follow-up; <b>VLA/VLN</b> language input; <b>Client-side deployment</b> tokenizer and KV cache."
+  },
+  {
+   "no": "02",
+   "slug": "n-gram-lm",
+   "t": "Language models and n-grams",
+   "h2": "Guess the next word: the job of language models",
+   "hook": "\"I'm hungry and want to eat ___\" - you can almost guess the next word. The language model is a model that calculates the probability of the \"next word\".",
+   "q": "What does it mean to use perplexity to evaluate language models?",
+   "why": "Click \"Next\" to see how n-gram predicts the next word based on statistics, and what to do if you \"have never seen the combination\".",
+   "fig": {
+    "k": "steps",
+    "hint": "The larger n, the longer the context, but the combinatorial explosion (sparse)",
+    "steps": [
+     {
+      "t": "① Statistical corpus: \"eat\" is followed by rice (60%), noodles (20%)...",
+      "d": {
+       "context": "eat",
+       "candidate": "Rice/noodles/fruit"
+      },
+      "hi": [
+       "candidate"
+      ]
+     },
+     {
+      "t": "② Use the chain rule: P (sentence) = Π P (wᵢ|wᵢ₋ₙ₊₁..wᵢ₋₁)",
+      "d": {
+       "n-gram": "n=2 binary",
+       "approximate": "Only look at the first n-1"
+      },
+      "hi": [
+       "approximate"
+      ]
+     },
+     {
+      "t": "③ Never seen the combination → Probability 0: Smoothing (add one/regress/interpolation)",
+      "d": {
+       "question": "sparse",
+       "Countermeasures": "smooth"
+      },
+      "hi": [
+       "Countermeasures"
+      ]
+     },
+     {
+      "t": "④ Perplexity PPL = exp(−1/N Σ log P(wᵢ)): The lower the better",
+      "d": {
+       "meaning": "average number of branches",
+       "The lower": "the better"
+      },
+      "hi": [
+       "meaning"
+      ]
+     },
+     {
+      "t": "⑤ Limitation: The larger n is, the larger the table to be stored will be, and the semantics will still be unclear.",
+      "d": {
+       "bottleneck": "limited to statistics",
+       "evolution": "Neural network LM"
+      },
+      "hi": [
+       "bottleneck"
+      ]
+     }
+    ]
+   },
+   "idea": "The language model calculates the probability for the sequence: <b>P(w₁..w_T)=∏P(wₜ|wₜ₋ₙ₊₁..wₜ₋₁)</b> (n-gram assumes that only the first n−1 words are looked at). The problem is that it is sparse (long combinations have never been seen) and has no semantics. Perplexity PPL = exp (average negative log likelihood), which can be understood as \"the average number of candidates hesitating in each step.\" Modern LLM is also a language model, but uses Transformer to do conditions and predict the next token.",
+   "fml": [
+    "P(w₁..w_T) = ∏ₜ P(wₜ | wₜ₋ₙ₊₁..wₜ₋₁)        PPL = exp(−(1/N)Σ log P(wₜ))",
+    "Smoothing: Plus One / Kneser-Ney / Fallback"
+   ],
+   "steps": [
+    "Count n-gram frequency from corpus",
+    "Add smoothing to avoid 0 probability",
+    "Calculate PPL comparison model",
+    "Look at the generation effect (greedy/sampling)"
+   ],
+   "pit": [
+    "Too large n leads to sparsity: most n-grams appear only once.",
+    "Use PPL to determine \"whether dialogue is possible\": PPL only measures the degree of fit, not usefulness."
+   ],
+   "quiz": [
+    "PPL=10 What does intuitive mean?",
+    "On average the model \"hesitates\" between about <b>10</b> equally likely candidates at each step."
+   ],
+   "app": "<b>NLP</b>'s LLM and dialogue, <b>Device-side deployment</b>'s end-side dialogue model (PPL and latency trade-off)."
+  },
+  {
+   "no": "03",
+   "slug": "rnn",
+   "t": "RNN and sequence modeling",
+   "h2": "Pass the \"memory\" of the previous moment to the next",
+   "hook": "RNN uses hidden state h to pass history: each step reads a token, updates h, and outputs predictions. The problem is that gradients tend to disappear in long sequences.",
+   "q": "Why can’t I remember long sequences?",
+   "why": "Click \"Next\" to see the intuition of time unfolding and gradient disappearance.",
+   "fig": {
+    "k": "steps",
+    "hint": "h multiplies the weight + activation at each step, and the long chain is repeatedly compressed → the gradient disappears",
+    "steps": [
+     {
+      "t": "① Time expansion: each step hₜ = tanh(W xₜ + U hₜ₋₁)",
+      "d": {
+       "enter": "xₜ",
+       "memory": "hₜ₋₁",
+       "output": "hₜ"
+      },
+      "hi": [
+       "memory"
+      ]
+     },
+     {
+      "t": "② Output: yₜ = softmax(V hₜ) predict the next word",
+      "d": {
+       "use": "Classification/Generation",
+       "shared": "same set of weights"
+      },
+      "hi": [
+       "use"
+      ]
+     },
+     {
+      "t": "③ Long sequence: the gradient propagates backward along time, multiplying U and the activation derivative",
+      "d": {
+       "question": "Gradient vanishing/exploding",
+       "Performance": "Can't remember the distance"
+      },
+      "hi": [
+       "question"
+      ]
+     },
+     {
+      "t": "④ Mitigation: LSTM/GRU gating allows information to \"cut corners\"",
+      "d": {
+       "Door": "forget/input/output",
+       "Effect": "Can remember for a little longer"
+      },
+      "hi": [
+       "Door"
+      ]
+     },
+     {
+      "t": "⑤ Still difficult to parallelize and do long distance → Transformer replaces",
+      "d": {
+       "shortcoming": "serial",
+       "ending": "attention parallelism"
+      },
+      "hi": [
+       "shortcoming"
+      ]
+     }
+    ]
+   },
+   "idea": "RNNs pass history through hidden states, and the same set of weights are shared across time. Backpropagation needs to be spread out over time (BPTT), and gradients on long chains are easily compressed (disappeared) or amplified (exploded) → distant information cannot be remembered. LSTM/GRU uses gating (forget gate, input gate, output gate) to alleviate but is still limited, and cannot be parallelized → Transformer uses attention to directly connect arbitrary positions.",
+   "fml": [
+    "hₜ = tanh(W xₜ + U hₜ₋₁)        yₜ = softmax(V hₜ)",
+    "LSTM：cₜ = fₜ⊙cₜ₋₁ + iₜ⊙gₜ；hₜ = oₜ⊙tanh(cₜ)"
+   ],
+   "steps": [
+    "First run through character-level RNN generation",
+    "See if hidden state carries context",
+    "Change GRU/LSTM to compare long sentences",
+    "Understand again why Attention is needed"
+   ],
+   "pit": [
+    "Think of RNN as \"being able to remember the entire paragraph\": long sequences will be lost.",
+    "Forget about truncation of BPTT: too long sequences make memory/gradient unstable (truncated BPTT)."
+   ],
+   "quiz": [
+    "Two reasons why RNN cannot handle long-distance dependencies well?",
+    "① Gradient multiplication along time <b>disappears/explodes</b>; ② The structure is <b>serial</b>, cannot be parallelized, and is difficult to transmit over long distances."
+   ],
+   "app": "The historical evolution of <b>NLP</b> (compare and understand Transformer); the streaming speech model of <b>end-side deployment</b> still has RNN variants."
+  },
+  {
+   "no": "04",
+   "slug": "attention",
+   "t": "attention mechanism",
+   "h2": "Lookup table: What am I looking for and who is the best match?",
+   "hook": "When translating \"it\", the model should look at the most relevant words in the previous text. Attention is scored using Q (what I want) and K (what I have), and V is weighted by the scores.",
+   "q": "What is the intuition for Q, K, V?",
+   "why": "Click \"Next\" to see the complete calculation process of self-attention.",
+   "fig": {
+    "k": "steps",
+    "hint": "score = Q·K/√d, the sum of weights after softmax is 1",
+    "steps": [
+     {
+      "t": "① Each position is calculated from input Q, K, V",
+      "d": {
+       "Q": "Query",
+       "K": "key",
+       "V": "value"
+      },
+      "hi": [
+       "Q"
+      ]
+     },
+     {
+      "t": "② Scoring: Dot product of current Q and all K → correlation",
+      "d": {
+       "example": "\"It\" and \"cat\" have the highest scores"
+      },
+      "hi": [
+       "example"
+      ]
+     },
+     {
+      "t": "③ softmax normalization → weight",
+      "d": {
+       "weight": "sum to 1",
+       "meaning": "attention ratio"
+      },
+      "hi": [
+       "weight"
+      ]
+     },
+     {
+      "t": "④ Get a new representation by weighted summation V",
+      "d": {
+       "Fusion": "context",
+       "output": "new vector"
+      },
+      "hi": [
+       "Fusion"
+      ]
+     },
+     {
+      "t": "⑤ Multi-head: Multiple groups of Q/K/V in parallel, put together",
+      "d": {
+       "effect": "different relationship models",
+       "cost": "Many parameters"
+      },
+      "hi": [
+       "effect"
+      ]
+     }
+    ]
+   },
+   "idea": "Attention = <b>softmax(QKᵀ/√d_k)·V</b>. QKᵀ calculates \"the correlation between each position and its position\", softmax normalizes, and then uses weights to aggregate V. Advantages: Any two locations are directly connected (the distance is no longer O(n) steps) and can be fully parallelized. Multi-heading lets the model focus on different types of relationships (syntactic/referential/positional) simultaneously.",
+   "fml": [
+    "Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V",
+    "Long: headᵢ = Attention(Q WᵢQ, K WᵢK, V WᵢV)"
+   ],
+   "steps": [
+    "Implement single header (matrix multiplication + softmax + multiply V)",
+    "Adding multiple heads and linear projection",
+    "Visualizing attention weights",
+    "Add residuals with LayerNorm"
+   ],
+   "pit": [
+    "Forget scaling √d_k: large dot product → softmax saturation → vanishing gradient.",
+    "Believe the attention weight directly as an \"explanation\": it is only an intermediate calculation and may not equal causation."
+   ],
+   "quiz": [
+    "What is the role of √d_k in attention?",
+    "Scaling the dot product to avoid softmax saturation and gradient disappearance caused by too large a dot product when the dimension is large."
+   ],
+   "app": "<b>NLP</b>'s Transformer, <b>CV</b>'s ViT/VLM, <b>Robot</b>'s VLA action query."
+  },
+  {
+   "no": "05",
+   "slug": "transformer-arch",
+   "t": "Transformer structure detailed explanation",
+   "h2": "A Block: Attention + Feedforward + Residual",
+   "hook": "Put together attention and MLP, add residuals and LayerNorm, and stack N layers to get Transformer.",
+   "q": "What do residuals, LayerNorm, and position coding solve?",
+   "why": "Click \"Next\" to see the data flow of a Block and the functions of each part.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Residual allows deep layers to be trained; LayerNorm makes numerical values ​​stable.",
+    "nodes": [
+     {
+      "n": "input+location",
+      "d": "embedding"
+     },
+     {
+      "n": "Multi-Head Attn",
+      "d": "interaction"
+     },
+     {
+      "n": "Add&Norm",
+      "d": "Residual + normalization"
+     },
+     {
+      "n": "FFN",
+      "d": "Position-wise MLP"
+     },
+     {
+      "n": "Add&Norm",
+      "d": "→ next level"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Input = token embedding + position encoding (sine/learnable)"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② Multi-head self-attention: Aggregate global context at each position (Decoder requires causal mask)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Residual connection + LayerNorm: Deeply trainable, numerically stable"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ FFN (two-layer MLP, wide in the middle) performs nonlinear transformation position by position"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ Stack N layers (such as 12/24/96), and finally output the header (category/next token)"
+     }
+    ]
+   },
+   "idea": "Transformer Block = <b>Multi-Head Attention + Residual + LayerNorm + FFN + Residual + LayerNorm</b>. Encoder bidirectional attention, Decoder causal attention (mask). <b>Position coding</b> Because attention itself does not perceive order. Scaling dot products, Pre-LN (normalize before sub-layers) are the keys to modern stable training. Complexity O(n²) is the main bottleneck for long contexts (so there are various sparse/KV cache optimizations).",
+   "fml": [
+    "out = LN(x + Attn(x));  y = LN(out + FFN(out))",
+    "Position encoding PE(pos,2i)=sin(pos/10000^(2i/d)), PE(pos,2i+1)=cos(...)"
+   ],
+   "steps": [
+    "Implement Encoder-only (classification) first",
+    "Add causal mask to become Decoder (generated)",
+    "Add position encoding and dropout",
+    "Check dimensions against open source implementation"
+   ],
+   "pit": [
+    "The mask is written in reverse: the future is seen during training, the loss is very low but nonsense is generated.",
+    "Forget residual/Pre-LN: it cannot be trained once there are too many layers."
+   ],
+   "quiz": [
+    "Why is positional encoding necessary?",
+    "Self-attention is <b>replacement</b> invariant to the input order (the result is the same if the word order is disrupted), and position information must be explicitly injected."
+   ],
+   "app": "<b>NLP</b>’s LLM, <b>CV</b>’s ViT, <b>Robot</b>’s VLA policy network."
+  },
+  {
+   "no": "06",
+   "slug": "pretrain-llm",
+   "t": "Pre-training and large language models",
+   "h2": "Read thousands of books first, then learn to do things",
+   "hook": "LLM = Large-scale self-supervised pre-training (guess next word) + instruction fine-tuning/alignment. Bigger scale brings greater power, but it also comes at a cost.",
+   "q": "Why quantization and KV cache are key words for large model deployment",
+   "why": "Click \"Next\" to see the three-stage formula of pre-training → fine-tuning → alignment, as well as the account of the context window and video memory.",
+   "fig": {
+    "k": "blocks",
+    "hint": "The longer the context window, the larger the KV cache (the main cause of video memory and latency)",
+    "nodes": [
+     {
+      "n": "pre-training",
+      "d": "Massive text next word"
+     },
+     {
+      "n": "Instruction fine-tuning",
+      "d": "SFT conversational format"
+     },
+     {
+      "n": "Alignment",
+      "d": "RLHF/preference"
+     },
+     {
+      "n": "reasoning",
+      "d": "KV cache/quantization"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Pre-training: self-supervised prediction of the next token, learning language and world knowledge"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② SFT: Use command-reply data to fine-tune it into a \"follow command\" model"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ Alignment (RLHF/DPO): Make the output more consistent with human preferences and security"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ Reasoning: KV cache caches the K/V of historical attention to avoid repeated calculations"
+     }
+    ]
+   },
+   "idea": "There are three stages of LLM training: <b>Pre-training</b> (self-supervision, massive corpus, predicting the next token) → <b>SFT</b> (instruction data) → <b>Alignment</b> (RLHF/DPO). Use <b>KV cache</b> to cache historical key values ​​during inference, reducing the complexity of each step from O(n²) to O(n). <b>Context window</b> determines how long the history can be viewed, and also determines the video memory (KV cache ∝ number of layers × number of heads × length × precision). End-side deployment must quantify and limit context length.",
+   "fml": [
+    "Pre-training loss: −Σ log P(wₜ | w_<t) Each step of inference: only calculate Q of new tokens, reuse K/V cache",
+    "KV cache size ≈ 2 × number of layers × number of heads × d_head × length × number of precision bytes"
+   ],
+   "steps": [
+    "Select base model and context length",
+    "Fine-tune by task (LoRA/SFT) or use prompts directly",
+    "Calculate video memory budget (weight + KV cache)",
+    "Quantization and context truncation on the client side"
+   ],
+   "pit": [
+    "Treat the context window as a permanent memory: get out if it exceeds the limit, and the model will not remember it.",
+    "Think that fine-tuning can supplement knowledge: new knowledge is more suitable for RAG/retrieval."
+   ],
+   "quiz": [
+    "What does KV cache do?",
+    "Caching the K/V of historical tokens, there is no need to recalculate the previous parts when generating new tokens, significantly reducing the amount of calculation and delay."
+   ],
+   "app": "<b>Desktop robot</b>'s dialogue model, <b>Device-side deployment</b>'s LLM reasoning, <b>VLA</b>'s language base."
+  },
+  {
+   "no": "07",
+   "slug": "finetune-prompt",
+   "t": "Fine-tuning and hinting projects",
+   "h2": "Change the prompt or the weight?",
+   "hook": "For most tasks, try the prompts first (write down the role/task/example/format); if the prompts don't work, then fine-tune (SFT/LoRA).",
+   "q": "Why does LoRA save video memory?",
+   "why": "Click \"Next\" to see the prompt structure, fine-tuning options and LoRA principles.",
+   "fig": {
+    "k": "steps",
+    "hint": "LoRA: freeze the original weights and only train low-rank matrices A and B",
+    "steps": [
+     {
+      "t": "① Prompt four elements: role/task/input/output format",
+      "d": {
+       "Role": "Who are you…",
+       "Task": "Please judge…",
+       "Format": "Return JSON"
+      },
+      "hi": [
+       "Format"
+      ]
+     },
+     {
+      "t": "② Few samples: Give 2~3 examples (few-shot)",
+      "d": {
+       "Effect": "Format stable",
+       "cost": "Account for context"
+      },
+      "hi": [
+       "Effect"
+      ]
+     },
+     {
+      "t": "③ Fine-tuning: SFT uses domain data to continue training",
+      "d": {
+       "need": "Hundreds to thousands",
+       "income": "style/format/domain"
+      },
+      "hi": [
+       "need"
+      ]
+     },
+     {
+      "t": "④ LoRA: freeze W, train A·B (low rank)",
+      "d": {
+       "parameter": "1~5%",
+       "Video memory": "big reduction"
+      },
+      "hi": [
+       "parameter"
+      ]
+     },
+     {
+      "t": "⑤ When not to fine-tune: knowledge update/fact question and answer → Use RAG",
+      "d": {
+       "judge": "Use hints to change the sentence, and search to change the knowledge."
+      },
+      "hi": [
+       "judge"
+      ]
+     }
+    ]
+   },
+   "idea": "The prompt project uses structured prompts (roles, tasks, constraints, examples, output formats) to obtain stable output; <b>fine-tuning</b> changes the model weight adaptation field and format; <b>LoRA</b> freezes the original weights and only trains low-rank incremental matrices (parameters are reduced to 1~5%). Judgment criteria: To stabilize the output format/style → hints or few samples; to inject new knowledge/facts → RAG; to change abilities/behavior → fine-tuning.",
+   "fml": [
+    "Hint: \"System:... User:... Output: JSON schema...\" Fine-tuning: L(θ) continues to minimize CE on domain data",
+    "LoRA：W' = W + (α/r)·B·A，A∈R^{r×d}, B∈R^{d×r}"
+   ],
+   "steps": [
+    "First use tips + few-shot to verify feasibility",
+    "Confirm output format (JSON schema/enumeration)",
+    "No more SFT/LoRA fine-tuning",
+    "Record experimental comparison (accuracy/stability)"
+   ],
+   "pit": [
+    "The prompt requires JSON output but does not verify it: the model occasionally outputs illegal formats.",
+    "Using too small data for fine-tuning: overfitting, not as good as a prompt."
+   ],
+   "quiz": [
+    "What method should be used first to \"make the model output stable JSON format\"?",
+    "Provide JSON schema + few sample examples in the prompt (add output verification/retry if necessary); if not enough, fine-tune."
+   ],
+   "app": "<b>Desktop Robot</b>'s dialogue and tool invocation, <b>NLP</b>'s server, and <b>VLA</b>'s instruction fine-tuning."
+  },
+  {
+   "no": "08",
+   "slug": "rag",
+   "t": "Retrieval Enhancement (RAG)",
+   "h2": "Plug-in a knowledge base for the model",
+   "hook": "The model doesn't know your company's repair manual. RAG first retrieves relevant fragments, and then lets the model \"look at the material and answer.\"",
+   "q": "How to balance segmentation size and retrieval accuracy",
+   "why": "Click \"Next\" to see the four steps and common failure points of RAG.",
+   "fig": {
+    "k": "blocks",
+    "hint": "If the cut is too small, the context will be lost; if it is too large, the search will be inaccurate; often 200~500 words + overlap",
+    "nodes": [
+     {
+      "n": "Cut into pieces",
+      "d": "Document→chunk"
+     },
+     {
+      "n": "vectorization",
+      "d": "embedding"
+     },
+     {
+      "n": "Search",
+      "d": "vector similarity"
+     },
+     {
+      "n": "rearrange",
+      "d": "rerank"
+     },
+     {
+      "n": "generate",
+      "d": "splice+answer"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Document slicing (with overlap) + vectorization, index building"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② The query is also vectorized and the most similar top-k fragments are taken."
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Rearrange (cross-encoder) to improve relevance ranking"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Put the fragments into the prompt and let the model answer with references."
+     }
+    ]
+   },
+   "idea": "RAG process: Cut the document into pieces → Vectorize → Retrieve similar fragments (+ rearrange) → Spell into the context and let the model answer. Benefits: Knowledge can be updated, quoted, and reduces illusions. Key engineering points: <b>Cut size and overlap</b>, <b>embedding model matching</b>, <b>Hybrid retrieval</b> (keyword + vector), <b>Rearrangement</b>, <b>The prompt requires \"Answer based on materials only\"</b>.",
+   "fml": [
+    "retrieve: q_emb = embed(q); top-k = argmax cos(q_emb, doc_embs)",
+    "Rearrange: cross-encoder scores (q, chunk) and then sorts them"
+   ],
+   "steps": [
+    "Document cleaning and dicing (including titles/metadata)",
+    "Build vector index (FAISS/Milvus)",
+    "Search + Reorder",
+    "Generate and attach citations to evaluate recall"
+   ],
+   "pit": [
+    "Dicing cuts off a sentence: the retrieved fragment is incomplete.",
+    "Only perform vector search without keywords: proper nouns/numbers cannot be searched."
+   ],
+   "app": "<b>Desktop Robot</b>'s knowledge Q&A, <b>Robot</b>'s maintenance manual Q&A, <b>NLP</b>'s back-end service.",
+   "quiz": [
+    "Why do pure vector searches sometimes fail to find proper nouns or numbers?",
+    "Embedding prefers semantic similarity and is not sensitive to precise strings (part numbers, models); it requires keyword/BM25 and vector mixed retrieval."
+   ]
+  },
+  {
+   "no": "09",
+   "slug": "tools-mcp",
+   "t": "Dialogue system and tool calling (MCP/Function Calling)",
+   "h2": "The model won't do anything, but it will \"call names\"",
+   "hook": "\"Turn the lights on\" requires actually writing the register. Method: The model outputs a structured call (tool name + parameters), and the results are returned to the model after the program is executed.",
+   "q": "Why do tool calls need to verify parameters?",
+   "why": "Click \"Next\" to see a round of interaction sequence of \"User→Model→Tool→Model→Reply\".",
+   "fig": {
+    "k": "blocks",
+    "hint": "MCP is a protocol that \"registers device capabilities as tools\", allowing model discovery and invocation",
+    "nodes": [
+     {
+      "n": "user",
+      "d": "Voice/Text"
+     },
+     {
+      "n": "LLM",
+      "d": "Select tool+parameter"
+     },
+     {
+      "n": "check",
+      "d": "Parameters/Permissions"
+     },
+     {
+      "n": "implement",
+      "d": "GPIO/Servo"
+     },
+     {
+      "n": "result",
+      "d": "Reply to LLM"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① The user says \"brighten the lights\", and the model generates function call: {name:\"set_led\", args:{brightness:0.8}}"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Program verification parameters (scope, permissions), do not directly trust the model output"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Execution: write PWM/GPIO and return the execution result"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ Give the result to the model, and it will generate a natural language reply \"The light has been adjusted to 80%\""
+     }
+    ]
+   },
+   "idea": "Function Calling: The model outputs structured JSON specifying tools and parameters; the program is <b>verified</b> (parameter range, device existence, security) before execution and the results are returned. MCP (Model Context Protocol) standardizes the registration of \"resources/tools\" so that models can discover tools and call them. The value of robots lies in this: language → structured instructions → real actions. Safety is always on the program side: the model may generate out-of-bounds parameters.",
+   "fml": [
+    "tools: [{name, description, parameters(JSON Schema)}] Model output: {name, arguments}",
+    "Local verification: parameter range, permissions, frequency limits; failure returns error message to the model"
+   ],
+   "steps": [
+    "Define tool list (name, description, parameter schema)",
+    "Implement it in the program and do parameter verification",
+    "Parse model output into tool calls",
+    "Execute, send results back, and record logs"
+   ],
+   "pit": [
+    "Directly execute the parameters given by the model without verification: the brightness may be 5.0 or a negative number.",
+    "The tool description is vague: the wrong tool is selected for the model (the description should clearly indicate when to use it)."
+   ],
+   "quiz": [
+    "What should the program do when the model is generated with set_led(brightness=5.0)?",
+    "<b>Verify and reject</b> (legal range 0~1), return an error message to allow the model to retry or switch to manual operation."
+   ],
+   "app": "Task dismantling and execution of <b>desktop robot</b> (MCP device control of Xiaozhi AI) and <b>humanoid</b>."
+  },
+  {
+   "no": "10",
+   "slug": "asr-tts",
+   "t": "Speech Recognition and TTS Overview",
+   "h2": "Can understand, answer and read clearly",
+   "hook": "A chain of voice interaction: wake up → recording → ASR to text → LLM reply → TTS synthesis → playback. The device side does the wake-up, and the cloud/device side does the recognition and synthesis.",
+   "q": "Where is end-to-end voice delay mainly spent?",
+   "why": "Click \"Next\" to see the voice link and delay sources.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Streaming: ASR identifies while receiving, TTS synthesizes while broadcasting",
+    "nodes": [
+     {
+      "n": "Wake up KWS",
+      "d": "local detection"
+     },
+     {
+      "n": "Recording VAD",
+      "d": "Endpoint detection"
+     },
+     {
+      "n": "ASR",
+      "d": "Voice→Text"
+     },
+     {
+      "n": "LLM",
+      "d": "Generate reply"
+     },
+     {
+      "n": "TTS/play",
+      "d": "text → speech"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0
+      ],
+      "msg": "① Wake word detection (KWS) is resident locally and has low power consumption"
+     },
+     {
+      "hi": [
+       1
+      ],
+      "msg": "② VAD judgment endpoint: start/end of speaking, avoid recording all the time"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "③ ASR: WebRTC/whisper/end-side model, streaming text output"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "④ LLM generates a reply (can be called with tools)"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "⑤ TTS synthesis (such as XiaoxiaoNeural tone), streaming playback"
+     }
+    ]
+   },
+   "idea": "Voice link:<b>KWS (wake up) → VAD (endpoint) → ASR (recognition) → LLM (understanding/generation) → TTS (synthesis) → playback</b>. Latency is the first token of ASR and LLM; streaming (recognizing while speaking, broadcasting while generating) can significantly reduce the perceived delay. KWS + VAD is done on the device side, ASR/LLM/TTS is done on the cloud or end side, and the sampling rate (16kHz) and audio format (Opus/PCM) must be fully aligned.",
+   "fml": [
+    "Sampling rate 16kHz, mono 16bit; one frame every 20ms",
+    "Delay ≈ network + ASR first word + LLM first token + TTS first packet"
+   ],
+   "steps": [
+    "Wake word → Recording (with noise reduction/echo cancellation)",
+    "ASR (Streaming) → Text",
+    "LLM → reply text (adjustable tool)",
+    "TTS → Audio streaming"
+   ],
+   "pit": [
+    "Ignore sample rate/encoding: all wrong or no sound.",
+    "There is no interruption mechanism: you cannot interrupt when speaking, and the experience is poor."
+   ],
+   "app": "Voice interaction of <b>desktop robot</b> (Xiaozhi AI solution: ESP32-S3 + INMP441 + MAX98357A) and <b>humanoid</b>.",
+   "quiz": [
+    "In end-to-end voice conversations, which two segments usually suffer the greatest delay?",
+    "The first word delay of ASR is the same as the first token delay of LLM; using flow recognition and flow generation can significantly reduce the somatosensory delay."
+   ]
+  },
+  {
+   "no": "11",
+   "slug": "edge-llm",
+   "t": "Overview of client-side dialogue deployment",
+   "h2": "We need to be able to chat on the board, so how do we calculate this score?",
+   "hook": "The bottleneck of large end-side models is not computing power, but memory bandwidth and video memory (KV cache). Calculate the budget first, and then decide how big the model and how long the context will be.",
+   "q": "\"Being able to hold it down\" and \"being able to run fast\" are two different things.",
+   "why": "Drag the model parameter scale and context length to see how memory and latency change.",
+   "fig": {
+    "k": "plot",
+    "fx": "x*p.bw",
+    "xr": [
+     0.5,
+     8
+    ],
+    "params": [
+     {
+      "k": "bw",
+      "l": "Bandwidth cost per token (GB/s)",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "v": 0.6
+     }
+    ],
+    "probe": {
+     "x": 4
+    },
+    "xlab": "Context length (thousand tokens)",
+    "ylab": "relative inference latency",
+    "ro": [
+     {
+      "l": "relative delay",
+      "e": "x*p.bw",
+      "c": "am"
+     }
+    ],
+    "cap": "bw=0.6",
+    "tip": "The context is doubled, and the KV cache and latency are approximately doubled."
+   },
+   "idea": "End-side LLM budget: <b>Weight memory = parameter amount × bytes per parameter</b> (int8 is about 1 byte/parameter, 400 million parameters ≈ 400MB), <b>KV cache = 2×layer×header×d×length×bytes</b>. Latency is determined by memory bandwidth and KV cache length. Countermeasures: quantization (int8/int4), restricted context, KV cache quantization, speculative decoding, time-sharing inference (and vision shared NPU).",
+   "fml": [
+    "Weight ≈ P × 1B (int8); KV ≈ 2·L·H·d·T·1B",
+    "min delay ≈ (weight + KV) / bandwidth"
+   ],
+   "steps": [
+    "First calculate the weight size and available memory",
+    "Then calculate the KV cache (according to the target context length)",
+    "Quantizing to int8/int4 is a bit disappointing",
+    "Measured first token delay and token/s"
+   ],
+   "pit": [
+    "Only look at the number of parameters and not the bandwidth: small models may not run fast (bandwidth card).",
+    "The context setting is very long: the KV cache fills up the memory and directly OOMs."
+   ],
+   "quiz": [
+    "An int8 model with 400 million parameters, how much memory does only the weights occupy?",
+    "About <b>400MB</b> (1 byte/parameter); including KV cache and runtime overhead."
+   ],
+   "app": "<b>Deployment of client-side AI</b> Chapter 09/10, local dialogue of <b>desktop robot</b>, client-side language model of <b>humanoid</b>."
+  },
+  {
+   "no": "12",
+   "slug": "nlp-capstone",
+   "t": "Comprehensive: Give the robot a voice conversation",
+   "h2": "End-to-end timing from \"hearing\" to \"doing\"",
+   "hook": "Connect KWS, ASR, LLM (with tool call), and TTS to make the robot really do what it says.",
+   "q": "Where is the failure point of this link?",
+   "why": "Click \"Next\" to see the end-to-end timing and the details of each segment.",
+   "fig": {
+    "k": "blocks",
+    "hint": "Each segment must have a timeout and a caveat: the network is down, the ASR is wrong, the tool fails.",
+    "nodes": [
+     {
+      "n": "wake",
+      "d": "KWS"
+     },
+     {
+      "n": "ASR",
+      "d": "Word"
+     },
+     {
+      "n": "Conversation management",
+      "d": "state/context"
+     },
+     {
+      "n": "Tool call",
+      "d": "set_led"
+     },
+     {
+      "n": "TTS",
+      "d": "play"
+     }
+    ],
+    "steps": [
+     {
+      "hi": [
+       0,
+       1
+      ],
+      "msg": "① Wake up → Record → ASR to get the text (if failed, prompt to repeat)"
+     },
+     {
+      "hi": [
+       2
+      ],
+      "msg": "② Dialogue management: maintain context, determine whether it is chatting or device instructions"
+     },
+     {
+      "hi": [
+       3
+      ],
+      "msg": "③ Tool call: parameter verification, execution, return results"
+     },
+     {
+      "hi": [
+       4
+      ],
+      "msg": "④ TTS playback reply; failure/timeout prompts"
+     }
+    ]
+   },
+   "idea": "End-to-end voice assistant = <b>Wake + ASR + Dialog Management + Tool Invocation + TTS</b>. Reliability relies on \"timeout/retry/recovery of each segment\": if ASR fails, the user will be asked to retry, if the tool fails, an error will be reported and rolled back, and if the network is disconnected, a local prompt will be used. The experience relies on \"streaming and interruption\": recognition while speaking, and playback can be interrupted at any time.",
+   "steps": [
+    "First make the minimum link of \"voice → text → fixed reply\"",
+    "Add LLM and tool calls",
+    "Add timeout, retry, interrupt",
+    "Record failure rate and average response delay"
+   ],
+   "pit": [
+    "There is no timeout: the network shakes and the robot is stuck and does not speak.",
+    "Execute LLM output directly: verification and permission control are required."
+   ],
+   "quiz": [
+    "Why is it necessary to design a \"failure cover\" in every paragraph?",
+    "Any link in the end-to-end link may fail (network, identification, model, device), and if there is no guarantee, the whole thing will get stuck or malfunction."
+   ],
+   "app": "<b>Desktop robot</b> delivery (Xiaozhi AI solution); <b>Humanoid</b> multi-modal interaction portal."
+  }
+ ]
+}

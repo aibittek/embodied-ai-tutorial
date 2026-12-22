@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第06章 深度学习目标检测 · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第06章 深度学习目标检测 · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 6 章 / 共 12 章</div>
+    <h1>深度学习目标检测</h1>
+    <p class="sub">分类只给类别；检测要给框 + 类别 + 置信度。两阶段（R-CNN 系）先提案再分类，单阶段（YOLO 系）一步出框。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>锚框、NMS、IoU、mAP 各是什么</h2>
+    <p>点「下一步」看检测头的输出、NMS 去重与评价指标。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="深度学习目标检测"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>从「是什么」到「在哪、是什么」</h2>
+    <p>检测模型预测 <b>类别分数 + 框</b>（单阶段直接出，两阶段先出 proposal）。<b>锚框</b>是预设的参考框，模型预测偏移量；<b>NMS</b> 去掉同一物体的重复检测；<b>IoU</b> 衡量两个框重合度（评估与 NMS 都用它）；<b>mAP</b> 是各类 AP（PR 曲线下面积）的平均。工程上更要关注：小目标、遮挡、运动模糊。</p>
+    <div class="fml">IoU = area(∩)/area(∪)        NMS：按分数降序，抑制 IoU &gt; τ 的框<i>mAP@0.5：IoU 阈值 0.5 时的平均精度</i></div>
+    <ul><li>先跑通预训练 YOLO（COCO 权重）</li><li>换成自己的数据：标注 → 适配类别数 → 微调</li><li>看 mAP 与混淆矩阵，找薄弱类</li><li>导出 ONNX 做部署</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>只看 mAP 不看业务：错检/漏检的代价不同（安全场景）。</li><li>IoU 阈值设太高：几乎把所有框都留下，NMS 失效。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>两个框的 IoU 是什么含义？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">交集面积 / 并集面积，取值 0~1，越大越重合。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>机械臂小车</b> 的目标识别、<b>端侧部署</b> 的视觉模型、<b>人形</b> 的物体感知。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-pnp-pose.html">← 上一讲 · 位姿估计与 PnP</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="07-segmentation.html">下一讲 · 分割与实例分割概览 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "NMS 就是「同一物体只留一个最高分框」", "steps": [{"t": "① 网络输出大量候选框（在锚框/anchor 基础上回归）", "d": {"锚框": "预设尺度/比例", "输出": "类别分数 + 框偏移"}, "hi": ["锚框"]}, {"t": "② 每个候选：类别概率 + 边界框 (x,y,w,h)", "d": {"置信度": "0~1", "类别": "softmax"}, "hi": ["置信度"]}, {"t": "③ 按置信度阈值筛掉低分的", "d": {"阈值": "0.25/0.5", "多余": "重叠框"}, "hi": ["阈值"]}, {"t": "④ NMS：IoU > 阈值的重叠框只留最高分", "d": {"IoU": "交集/并集", "阈值": "0.45~0.5"}, "hi": ["IoU"]}, {"t": "⑤ 评估 mAP：各类 AP 的平均；IoU 阈值敏感", "d": {"AP": "PR 曲线下面积", "mAP": "各类平均"}, "hi": ["mAP"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 06 Deep learning target detection · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 6 of 12</div>
+    <h1>Deep learning target detection</h1>
+    <p class="sub">Classification only gives categories; detection requires box + category + confidence. The two-stage (R-CNN system) first proposes proposals and then classifies them, and the single-stage (YOLO system) performs one step out of the box.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>What are anchor boxes, NMS, IoU, and mAP?</h2>
+    <p>Click "Next" to see the output of the detection head, NMS deduplication and evaluation indicators.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Deep learning target detection"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>From "what is" to "where and what"</h2>
+    <p>The detection model predicts <b>category score + box</b> (direct output in one stage, proposal first in two stages). <b>Anchor box</b> is a preset reference box, and the model predicts the offset; <b>NMS</b> removes repeated detections of the same object; <b>IoU</b> measures the coincidence of two boxes (it is used in both evaluation and NMS); <b>mAP</b> is the average of various types of AP (area under the PR curve). In engineering, we should pay more attention to: small targets, occlusion, and motion blur.</p>
+    <div class="fml">IoU = area(∩)/area(∪) NMS: In descending order of scores, suppress boxes with IoU &gt; τ<i>mAP@0.5: Average accuracy at IoU threshold 0.5</i></div>
+    <ul><li>Run through the pre-training YOLO (COCO weight) first</li><li>Replace with your own data: label → number of adaptation categories → fine-tuning</li><li>Look at mAP and confusion matrix to find weak classes</li><li>Export ONNX for deployment</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Only look at mAP but not the business: the costs of misdetection/missing detection are different (security scenario).</li><li>The IoU threshold is set too high: almost all boxes are left, and NMS fails.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What does the IoU of two boxes mean?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Intersection area/union area, the value is 0~1, the larger the area, the more overlap.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Target recognition of <b>robot car</b>, visual model of <b>end-to-side deployment</b>, and object perception of <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="05-pnp-pose.html">← Previous · Pose estimation and PnP</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="07-segmentation.html">Next · Splitting and instance splitting overview →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "NMS means \"only one highest score frame is left for the same object\"", "steps": [{"t": "① The network outputs a large number of candidate boxes (regressed on the basis of anchor boxes/anchor)", "d": {"anchor box": "Default scale/proportion", "output": "Category Score + Box Offset"}, "hi": ["anchor box"]}, {"t": "② Each candidate: category probability + bounding box (x,y,w,h)", "d": {"Confidence": "0~1", "category": "softmax"}, "hi": ["Confidence"]}, {"t": "③ Filter out those with low scores according to the confidence threshold", "d": {"threshold": "0.25/0.5", "redundant": "overlapping boxes"}, "hi": ["threshold"]}, {"t": "④ NMS: IoU > Threshold overlapping box only retains the highest score", "d": {"IoU": "Intersection/Union", "threshold": "0.45~0.5"}, "hi": ["IoU"]}, {"t": "⑤ Evaluate mAP: average of various APs; sensitive to IoU threshold", "d": {"AP": "Area under the PR curve", "mAP": "Average of various types"}, "hi": ["mAP"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

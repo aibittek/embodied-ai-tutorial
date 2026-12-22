@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第05章 位姿估计与 PnP · 计算机视觉</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../cv.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第05章 位姿估计与 PnP · 计算机视觉">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · 计算机视觉 · 第 5 章 / 共 12 章</div>
+    <h1>位姿估计与 PnP</h1>
+    <p class="sub">如果我知道桌上四个角的真实 3D 坐标，也知道它们在图像里的像素位置，就能反解出相机的位姿。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么至少需要 4 个点、为什么要 RANSAC</h2>
+    <p>点「下一步」看 PnP 的输入、求解步骤与退化情况。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="位姿估计与 PnP"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>已知 3D 点和它的 2D 像点，解相机在哪</h2>
+    <p>PnP 解决问题：已知 n 个 3D 点及其 2D 投影，求相机外参 (R,t)。<b>EPnP</b> 用 4 个控制点在线性化求解，快；<b>迭代法</b>最小化重投影误差，更准但要初值。关键前提是<b>内参已标定</b>（否则尺度错）。退化位形：所有 3D 点共线时无解；共面时可用但精度受限于平面外信息（有些实现会有二义性）。</p>
+    <div class="fml">s·[u,v,1]ᵀ = K·[R|t]·[X,Y,Z,1]ᵀ          min Σ‖π(RX+t) − x_obs‖²<i>RANSAC 迭代：随机 4 点 → 求解 → 数内点 → 取最优</i></div>
+    <ul><li>标定内参</li><li>准备 3D-2D 对应（物体模型 + 检测到的角点）</li><li>solvePnPRansac</li><li>用 solvePnPRefineLM 精修，检查重投影误差</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>内参未标就用：尺度错、结果不能用。</li><li>目标尺寸写错：位姿整体偏（物体模型必须准）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么 PnP 输出的平移 t 是米制尺度，而单目视觉里程计的 t 有尺度不确定性？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">因为 PnP 用了<b>已知真实尺寸</b>的 3D 点（如棋盘格边长），尺度被锚定了。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>视觉抓取</b> 的物体位姿、<b>AR</b>、<b>机器人</b> 的视觉伺服。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-camera-calibration.html">← 上一讲 · 相机模型与标定</a><a class="btn" href="../cv.html">返回课程目录</a><a class="btn pri" href="06-object-detection.html">下一讲 · 深度学习目标检测 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "平面目标会退化（旋转不可分辨）", "steps": [{"t": "① 输入：3D 点（物体坐标系）+ 对应 2D 像素", "d": {"点数": 4, "坐标系": "物体系 → 相机系"}, "hi": ["点数"]}, {"t": "② PnP 求解：EPnP / 迭代法求 R、t", "d": {"输出": "R (3×3), t (3)", "误差": "重投影误差"}, "hi": ["输出"]}, {"t": "③ 多点时用 RANSAC 剔外点", "d": {"迭代": "随机 4 点", "选": "内点最多"}, "hi": ["迭代"]}, {"t": "④ 退化：共面点、共线点不可解", "d": {"共面": "平面棋盘可行", "共线": "完全无法解"}, "hi": ["共面"]}, {"t": "⑤ 拿到位姿：可做 AR、视觉抓取、手眼变换", "d": {"结合内参": "得米制位姿", "用于": "抓取引导"}, "hi": ["用于"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 05 Pose estimation and PnP · Computer Vision" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-02 · Computer Vision · Chapter 5 of 12</div>
+    <h1>Pose estimation and PnP</h1>
+    <p class="sub">If I know the real 3D coordinates of the four corners on the table and their pixel positions in the image, I can inversely figure out the camera's pose.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why at least 4 points are needed, why RANSAC</h2>
+    <p>Click "Next" to see the input, solution steps and degradation of PnP.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Pose estimation and PnP"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Given a 3D point and its 2D image point, find out where the camera is</h2>
+    <p>PnP solves the problem: given n 3D points and their 2D projections, find the camera external parameters (R,t). <b>EPnP</b> uses 4 control points to linearize the solution, which is fast; the <b>iterative method</b> minimizes the reprojection error, which is more accurate but requires an initial value. The key prerequisite is that <b>the internal parameters have been calibrated</b> (otherwise the scale is wrong). Degenerate configuration: No solution when all 3D points are collinear; available when coplanar but the accuracy is limited by out-of-plane information (some implementations will be ambiguous).</p>
+    <div class="fml">s·[u,v,1]ᵀ = K·[R|t]·[X,Y,Z,1]ᵀ          min Σ‖π(RX+t) − x_obs‖²<i>RANSAC iteration: Random 4 points → Solve → Points within the number → Optimal</i></div>
+    <ul><li>Calibrate internal reference</li><li>Prepare 3D-2D correspondence (object model + detected corner points)</li><li>solvePnPRansac</li><li>Refine with solvePnPRefineLM to check for reprojection errors</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Internal parameters are used without labeling: the scale is wrong and the results cannot be used.</li><li>The target size is written incorrectly: the overall pose is biased (the object model must be accurate).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why is the translation t output by PnP in metric scale, while the t of monocular visual odometry has scale uncertainty?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Because PnP uses 3D points of <b>known true size</b> (such as the side lengths of a checkerboard), the scale is anchored.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p><b>Visual grasping</b> object pose, <b>AR</b>, <b>robot</b> visual servoing.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="04-camera-calibration.html">← Previous · Camera model and calibration</a><a class="btn" href="../cv.html">Course outline</a><a class="btn pri" href="06-object-detection.html">Next · Deep learning target detection →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Planar targets will be degenerate (rotations cannot be resolved)", "steps": [{"t": "① Input: 3D point (object coordinate system) + corresponding 2D pixel", "d": {"Points": 4, "coordinate system": "Object system → Camera system"}, "hi": ["Points"]}, {"t": "② PnP solution: EPnP / iterative method to find R, t", "d": {"output": "R (3×3), t (3)", "error": "reprojection error"}, "hi": ["output"]}, {"t": "③ Use RANSAC to remove outer points when there are multiple points", "d": {"Iterate": "Random 4 points", "select": "Most interior points"}, "hi": ["Iterate"]}, {"t": "④ Degeneracy: Coplanar points and collinear points cannot be solved", "d": {"coplanar": "Flat chessboard is feasible", "collinear": "Completely incomprehensible"}, "hi": ["coplanar"]}, {"t": "⑤ Get the pose: can do AR, visual grabbing, hand-eye transformation", "d": {"Combined with internal reference": "metric position", "used for": "Grab guide"}, "hi": ["used for"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

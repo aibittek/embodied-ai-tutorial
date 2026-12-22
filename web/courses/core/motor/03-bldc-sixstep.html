@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 无刷直流（BLDC）与六步换向 · 电机驱动控制（含电机学原理与驱动板PCBA）</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../motor.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 无刷直流（BLDC）与六步换向 · 电机驱动控制（含电机学原理与驱动板PCBA）">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · 电机驱动控制（含电机学原理与驱动板PCBA） · 第 3 章 / 共 12 章</div>
+    <h1>无刷直流（BLDC）与六步换向</h1>
+    <p class="sub">把有刷电机的换向器换成三个半桥 + 霍尔传感器，就成了无刷电机。每转 60° 换一次通电组合，共六步，所以叫六步换向。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>为什么无刷电机不能直接接直流电</h2>
+    <p>看六步换向表：每一步给两相通电（另外一相悬空），按霍尔状态依次切换。点「下一步」看电流走到哪两相。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="无刷直流（BLDC）与六步换向"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>没有电刷，就得靠电子「换向」</h2>
+    <p>BLDC 有三相绕组，任意时刻只让两相通电（一相进、一相出、一相悬空），按转子位置每 60° 换一次组合，得到方向不变、幅值有脉动的转矩。位置信息来自<b>霍尔传感器</b>（最简单）或<b>无感检测</b>（看悬空相反电动势过零点，或高频注入）。六步换向控制简单、成本低，适合风扇、水泵；要更平滑、更安静就用 FOC。</p>
+    <div class="fml">六步换向：6 个扇区 × 每扇区 60°，对应 6 种 A+/B−、A+/C−… 组合<i>换向时刻 = 霍尔状态变化或反电动势过零点</i></div>
+    <ul><li>先查相序：三根相线与霍尔是否对应（接错电机抖动不转）</li><li>用到一个换向表（霍尔状态 → 导通相）</li><li>用 PWM 调占空比调速（一个桥臂斩波即可）</li><li>先低速开环转起来，再加速度/电流环</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>相序接错（相线或霍尔对调）：电机抖动、反转、或不转。</li><li>忘了悬空相：三相同通没有正确电流路径，转矩不对。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>六步换向一圈要换几次？每次换多少度？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>6 次</b>，每次 60°。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>电机驱动控制</b> 的 BLDC 无感算法、<b>四旋翼电调</b>、<b>智能机械臂小车</b> 的轮毂电机。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-h-bridge.html">← 上一讲 · 直流有刷电机与 H 桥</a><a class="btn" href="../motor.html">返回课程目录</a><a class="btn pri" href="04-foc-intro.html">下一讲 · FOC 是什么：把电流投影到两个轴 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "霍尔给出转子扇区，扇区决定下一步给哪两相通电", "steps": [{"t": "① 扇区 1（霍尔 001）：A+ B−", "d": {"霍尔": "001", "通电": "A+ / B−", "悬空": "C"}, "hi": ["通电"]}, {"t": "② 扇区 2（011）：A+ C−", "d": {"霍尔": "011", "通电": "A+ / C−", "悬空": "B"}, "hi": ["通电"]}, {"t": "③ 扇区 3（010）：B+ C−", "d": {"霍尔": "010", "通电": "B+ / C−", "悬空": "A"}, "hi": ["通电"]}, {"t": "④ 扇区 4（110）：B+ A−", "d": {"霍尔": "110", "通电": "B+ / A−"}, "hi": ["通电"]}, {"t": "⑤ 六步走完一圈，每 60° 换一次", "d": {"周期": "6 步", "每步": "60°", "转矩": "有脉动"}, "hi": ["周期"]}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Brushless DC (BLDC) and six-step commutation · Motor Driving Control (incl. Motor Science & PCBA)" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-EI-02 · Motor Driving Control (incl. Motor Science &amp; PCBA) · Chapter 3 of 12</div>
+    <h1>Brushless DC (BLDC) and six-step commutation</h1>
+    <p class="sub">Replace the commutator of the brushed motor with three half-bridges + Hall sensors to become a brushless motor. The power combination is changed every 60°, a total of six steps, so it is called six-step commutation.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why can't brushless motors be directly connected to DC power?</h2>
+    <p>Look at the six-step commutation table: each step energizes two phases (the other phase is suspended), and switches in sequence according to the Hall state. Click "Next" to see which two phases the current goes to.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Brushless DC (BLDC) and six-step commutation"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Without brushes, you have to rely on electronic "commutation"</h2>
+    <p>BLDC has three-phase windings. Only two phases are energized at any time (one phase in, one phase out, and one phase suspended). The combination is changed every 60° according to the rotor position to obtain a torque with unchanged direction and pulsating amplitude. The position information comes from <b>Hall sensor</b> (the simplest) or <b>non-inductive detection</b> (see the zero-crossing point of the suspended opposite electromotive force, or high-frequency injection). Six-step reversal control is simple and low-cost, suitable for fans and water pumps; if you want smoother and quieter, use FOC.</p>
+    <div class="fml">Six-step commutation: 6 sectors × 60° per sector, corresponding to 6 combinations of A+/B−, A+/C−…<i>Commutation moment = Hall state change or back electromotive force zero crossing point</i></div>
+    <ul><li>First check the phase sequence: whether the three phase lines correspond to the Hall (the motor shakes and does not rotate when connected incorrectly)</li><li>A commutation table is used (Hall state → conducting phase)</li><li>Use PWM to adjust duty cycle and speed (one bridge arm can be chopped)</li><li>First start the low speed open loop, then add the speed/current loop</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Wrong phase sequence connection (phase line or Hall swap): the motor shakes, reverses, or does not rotate.</li><li>Forget about the floating phase: the three phases do not have the correct current path and the torque is wrong.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>How many times does it take to change directions in six steps? How many degrees should be changed each time?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>6 times</b>, 60° each time.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>BLDC sensorless algorithm for <b>motor drive control</b>, <b>four-rotor ESC</b>, and hub motor for <b>intelligent robotic arm car</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-h-bridge.html">← Previous · DC Brushed Motors and H-Bridges</a><a class="btn" href="../motor.html">Course outline</a><a class="btn pri" href="04-foc-intro.html">Next · What is FOC: Projecting current onto two axes →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "steps", "hint": "Hall gives the rotor sector, which determines which two phases are energized next.", "steps": [{"t": "① Sector 1 (Hall 001): A+ B−", "d": {"Hall": "001", "power ups": "A+ / B−", "hanging in the air": "C"}, "hi": ["power ups"]}, {"t": "② Sector 2 (011): A+ C−", "d": {"Hall": "011", "power ups": "A+ / C−", "hanging in the air": "B"}, "hi": ["power ups"]}, {"t": "③ Sector 3 (010): B+ C−", "d": {"Hall": "010", "power ups": "B+ / C−", "hanging in the air": "A"}, "hi": ["power ups"]}, {"t": "④ Sector 4 (110): B+ A−", "d": {"Hall": "110", "power ups": "B+ / A−"}, "hi": ["power ups"]}, {"t": "⑤ Complete a circle in six steps, changing every 60°", "d": {"cycle": "6 steps", "every step": "60°", "Torque": "pulsating"}, "hi": ["cycle"]}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

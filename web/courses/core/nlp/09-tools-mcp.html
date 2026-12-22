@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第09章 对话系统与工具调用（MCP / Function Calling） · 自然语言处理</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../nlp.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第09章 对话系统与工具调用（MCP / Function Calling） · 自然语言处理">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · 自然语言处理 · 第 9 章 / 共 12 章</div>
+    <h1>对话系统与工具调用（MCP / Function Calling）</h1>
+    <p class="sub">「把灯调亮」需要真正去写寄存器。做法：模型输出一个结构化调用（工具名 + 参数），程序执行后把结果回给模型。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>工具调用为什么要校验参数</h2>
+    <p>点「下一步」看一轮「用户→模型→工具→模型→回复」的交互时序。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="对话系统与工具调用（MCP / Function Calling）"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>模型不会动手，但它会「点名」</h2>
+    <p>Function Calling：模型输出结构化 JSON 指定工具与参数；程序<b>校验</b>（参数范围、设备存在、安全）后执行，把结果回传。MCP（Model Context Protocol）把「资源/工具」标准化注册，让模型能发现工具与调用。机器人的价值就在这：语言 → 结构化指令 → 真实动作。安全永远在程序侧：模型可能生成越界参数。</p>
+    <div class="fml">tools: [{name, description, parameters(JSON Schema)}]        模型输出：{name, arguments}<i>本地校验：参数范围、权限、频率限制；失败返回错误信息给模型</i></div>
+    <ul><li>定义工具清单（名字、描述、参数 schema）</li><li>在程序里实现并做参数校验</li><li>把模型输出解析成工具调用</li><li>执行、把结果回传，记录日志</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>直接执行模型给的参数不做校验：可能输出亮度 5.0 或负数。</li><li>工具描述含糊：模型选错工具（描述要写清什么时候用）。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>模型生成 set_led(brightness=5.0) 时程序应该怎么做？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good"><b>校验并拒绝</b>（合法范围 0~1），返回错误信息让模型重试或转人工。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>桌面机器人</b>（小智 AI 的 MCP 设备控制）、<b>人形</b> 的任务拆解与执行。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-rag.html">← 上一讲 · 检索增强（RAG）</a><a class="btn" href="../nlp.html">返回课程目录</a><a class="btn pri" href="10-asr-tts.html">下一讲 · 语音识别与 TTS 概览 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "MCP 是「把设备能力注册成工具」的协议，让模型发现与调用", "nodes": [{"n": "用户", "d": "语音/文字"}, {"n": "LLM", "d": "选工具+参数"}, {"n": "校验", "d": "参数/权限"}, {"n": "执行", "d": "GPIO/舵机"}, {"n": "结果", "d": "回给 LLM"}], "steps": [{"hi": [0, 1], "msg": "① 用户说「把灯调亮」，模型生成 function call：{name:\"set_led\", args:{brightness:0.8}}"}, {"hi": [2], "msg": "② 程序校验参数（范围、权限），不要直接信任模型输出"}, {"hi": [3], "msg": "③ 执行：写 PWM/GPIO，返回执行结果"}, {"hi": [4], "msg": "④ 把结果给模型，由它生成自然语言回复「灯已调到 80%」"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 09 Dialogue system and tool calling (MCP/Function Calling) · Natural Language Processing" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-04 · Natural Language Processing · Chapter 9 of 12</div>
+    <h1>Dialogue system and tool calling (MCP/Function Calling)</h1>
+    <p class="sub">"Turn the lights on" requires actually writing the register. Method: The model outputs a structured call (tool name + parameters), and the results are returned to the model after the program is executed.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Why do tool calls need to verify parameters?</h2>
+    <p>Click "Next" to see a round of interaction sequence of "User→Model→Tool→Model→Reply".</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Dialogue system and tool calling (MCP/Function Calling)"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>The model won't do anything, but it will "call names"</h2>
+    <p>Function Calling: The model outputs structured JSON specifying tools and parameters; the program is <b>verified</b> (parameter range, device existence, security) before execution and the results are returned. MCP (Model Context Protocol) standardizes the registration of "resources/tools" so that models can discover tools and call them. The value of robots lies in this: language → structured instructions → real actions. Safety is always on the program side: the model may generate out-of-bounds parameters.</p>
+    <div class="fml">tools: [{name, description, parameters(JSON Schema)}] Model output: {name, arguments}<i>Local verification: parameter range, permissions, frequency limits; failure returns error message to the model</i></div>
+    <ul><li>Define tool list (name, description, parameter schema)</li><li>Implement it in the program and do parameter verification</li><li>Parse model output into tool calls</li><li>Execute, send results back, and record logs</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Directly execute the parameters given by the model without verification: the brightness may be 5.0 or a negative number.</li><li>The tool description is vague: the wrong tool is selected for the model (the description should clearly indicate when to use it).</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>What should the program do when the model is generated with set_led(brightness=5.0)?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good"><b>Verify and reject</b> (legal range 0~1), return an error message to allow the model to retry or switch to manual operation.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Task dismantling and execution of <b>desktop robot</b> (MCP device control of Xiaozhi AI) and <b>humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="08-rag.html">← Previous · Retrieval Enhancement (RAG)</a><a class="btn" href="../nlp.html">Course outline</a><a class="btn pri" href="10-asr-tts.html">Next · Speech Recognition and TTS Overview →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "MCP is a protocol that \"registers device capabilities as tools\", allowing model discovery and invocation", "nodes": [{"n": "user", "d": "Voice/Text"}, {"n": "LLM", "d": "Select tool+parameter"}, {"n": "check", "d": "Parameters/Permissions"}, {"n": "implement", "d": "GPIO/Servo"}, {"n": "result", "d": "Reply to LLM"}], "steps": [{"hi": [0, 1], "msg": "① The user says \"brighten the lights\", and the model generates function call: {name:\"set_led\", args:{brightness:0.8}}"}, {"hi": [2], "msg": "② Program verification parameters (scope, permissions), do not directly trust the model output"}, {"hi": [3], "msg": "③ Execution: write PWM/GPIO and return the execution result"}, {"hi": [4], "msg": "④ Give the result to the model, and it will generate a natural language reply \"The light has been adjusted to 80%\""}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

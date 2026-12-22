@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第03章 量化：PTQ 与 QAT · 端侧AI部署与优化</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../edge-ai.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第03章 量化：PTQ 与 QAT · 端侧AI部署与优化">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · 端侧AI部署与优化 · 第 3 章 / 共 12 章</div>
+    <h1>量化：PTQ 与 QAT</h1>
+    <p class="sub">int8 量化把权重/激活从 32 位浮点压到 8 位整数：模型体积小 4 倍；在硬件支持 INT8 乘加时通常也更快、更省电——代价是精度可能下降（取决于模型与校准）。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>scale 与零点是怎么定的、误差从哪来</h2>
+    <p>拖 <b>scale</b> 看浮点值（橙色）被映射到 int8 刻度（蓝色）的量化台阶与误差。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="量化：PTQ 与 QAT"></svg>
+      <figcaption><span>scale 越大台阶越粗、误差越大</span><b id="cap">scale=0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>用 8 位整数代替 32 位小数</h2>
+    <p>量化把浮点 v 映射到整数 q：<b>q = round(v/scale) + zp</b>，反变换 <b>v ≈ (q−zp)·scale</b>。scale 由校准集统计（最大值/分位数/最小化误差）决定。<b>PTQ</b>（训练后量化）快，配好校准集即可；<b>QAT</b>（量化感知训练）在训练时模拟量化，精度更高但费时。误差主要来自：激活的动态范围、离群值、逐通道 vs 逐张量。</p>
+    <div class="fml">q = clip(round(v/s) + z, -128, 127)        v̂ = (q − z)·s<i>误差：统一 scale 时离群值把范围撑大，其余值分辨率变粗</i></div>
+    <ul><li>准备校准集（几百张，和真实分布一致）</li><li>配 PTQ（逐通道权重、per-tensor 激活）</li><li>对比量化前后精度（掉点 <1~2% 可接受）</li><li>掉太多 → QAT 或用 int16/混合精度</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>校准集太少或与真实场景不符：精度掉很多。</li><li>激活离群值不做截断：整层分辨率被一个值拖垮。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么校准集要与真实数据分布一致？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">scale 由校准数据统计得出；分布不符会让范围估错，导致 clip 掉有效信号或分辨率太粗。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>端侧部署</b> 的视觉/语音/VLA 部署、<b>RKNN</b> 的 int8 量化、<b>人形</b> 的端侧模型。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-formats-frameworks.html">← 上一讲 · 模型格式与推理框架</a><a class="btn" href="../edge-ai.html">返回课程目录</a><a class="btn pri" href="04-pruning-distill.html">下一讲 · 剪枝与蒸馏 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "round(x/p.s)*p.s", "xr": [-2, 2], "yr": [-2, 2], "params": [{"k": "s", "l": "量化步长 scale", "min": 0.05, "max": 0.6, "step": 0.05, "v": 0.2}], "probe": {"x": 0.55}, "xlab": "原始浮点值 x", "ylab": "量化后的值 q·s", "ro": [{"l": "量化值", "e": "round(x/p.s)*p.s", "d": 3, "c": "am"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 03 Quantification: PTQ vs. QAT · Edge AI Deployment & Optimization" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-05 · Edge AI Deployment &amp; Optimization · Chapter 3 of 12</div>
+    <h1>Quantification: PTQ vs. QAT</h1>
+    <p class="sub">INT8 quantization compresses weights and activations from 32-bit floats to 8-bit integers: the model is 4x smaller, and on hardware with INT8 multiply-add it is usually faster and more power-efficient too — at the cost of some accuracy loss (it depends on the model and the calibration data).</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>How are scale and zero point determined and where does the error come from?</h2>
+    <p>Drag <b>scale</b> to see the quantization step and error of floating point values ​​(orange) mapped to int8 scales (blue).</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Quantification: PTQ vs. QAT"></svg>
+      <figcaption><span>The larger the scale, the thicker the steps and the greater the error.</span><b id="cap_en">scale=0.20</b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Replace 32-digit decimals with 8-digit integers</h2>
+    <p>Quantization maps floating point v to integer q: <b>q = round(v/scale) + zp</b>, and the inverse transformation <b>v ≈ (q−zp)·scale</b>. The scale is determined by the calibration set statistics (max/quantile/minimize error). <b>PTQ</b> (post-training quantification) is fast and only requires a calibration set; <b>QAT</b> (quantification awareness training) simulates quantization during training, which is more accurate but time-consuming. Errors mainly come from: dynamic range of activations, outliers, per-channel vs per-tensor.</p>
+    <div class="fml">q = clip(round(v/s) + z, -128, 127)        v̂ = (q − z)·s<i>Error: When the scale is unified, outliers expand the range and the resolution of the remaining values ​​becomes coarser.</i></div>
+    <ul><li>Prepare a calibration set (several hundred images, consistent with the real distribution)</li><li>Equipped with PTQ (per-channel weight, per-tensor activation)</li><li>Compare the accuracy before and after quantization (drop points <1~2% acceptable)</li><li>Too much loss → QAT or use int16/mixed precision</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>The calibration set is too small or inconsistent with the real scene: the accuracy drops a lot.</li><li>Activate outliers without truncation: the entire layer resolution is dragged down by one value.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why should the calibration set be consistent with the real data distribution?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">Scale is derived from calibration data statistics; distribution inconsistency will lead to incorrect range estimation, resulting in clipping of effective signals or too coarse resolution.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>Vision/speech/VLA deployment of <b>Device-side deployment</b>, int8 quantization of <b>RKNN</b>, and device-side model of <b>Humanoid</b>.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="02-formats-frameworks.html">← Previous · Model format and inference framework</a><a class="btn" href="../edge-ai.html">Course outline</a><a class="btn pri" href="04-pruning-distill.html">Next · Pruning and Distillation →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "plot", "fx": "round(x/p.s)*p.s", "xr": [-2, 2], "yr": [-2, 2], "params": [{"k": "s", "l": "Quantization step size scale", "min": 0.05, "max": 0.6, "step": 0.05, "v": 0.2}], "probe": {"x": 0.55}, "xlab": "raw floating point value x", "ylab": "Quantized value q·s", "ro": [{"l": "Quantized value", "e": "round(x/p.s)*p.s", "d": 3, "c": "am"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>

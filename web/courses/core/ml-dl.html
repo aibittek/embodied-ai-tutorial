@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器学习与深度学习 · 课程目录 | Embodied AI Tutorial</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.meta-line{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+.chapter-card .foot a{color:var(--accent-blue);font-weight:500;text-decoration:none}
+.chapter-card .foot a:hover{text-decoration:underline}
+.chapter-card .foot .soon{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span>
+    <span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../../index.html#core-courses" data-zh="核心课程" data-en="Core Courses">核心课程</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="section-head">
+    <h2 data-i="0"><span class="idx">CORE-AI-01</span><span>机器学习与深度学习</span></h2>
+    <span class="sub" data-i="1">算法类 · 核心课程 · 可探索图文</span>
+  </div>
+  <p class="desc" data-i="2">建立“从数据学规律”的完整心智：回归/分类 → 神经网络 → CNN/Transformer → 训练技巧 → 模仿学习，全程配 PyTorch 小实验。</p>
+  <p class="meta-line" data-i="3">先修：人工智能数学基础、Python 基础 ｜ 后续：计算机视觉、NLP、强化学习、端侧 AI 部署 ｜ 完整大纲：docs/course-outlines/ml-dl-outline.md</p>
+  <div class="subhead" data-i="4"><span class="dot" style="background:var(--accent-blue)"></span>① 基础模型<em>第 1–5 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-01</span><span class="tag violet">核心</span></div>
+      <h3 data-i="5">机器学习是什么：从写规则到找规律</h3>
+      <p data-i="6">训练与推理</p>
+      <div class="meta" data-i="7"><span class="tag">机器学习是什么</span></div>
+      <div class="foot" data-i="8"><span>前置：无 · 场景：机器学习是什么：从写规则到找规律</span><a href="ml-dl/01-what-is-ml.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-02</span><span class="tag violet">核心</span></div>
+      <h3 data-i="9">线性回归与最小二乘</h3>
+      <p data-i="10">拟合与损失</p>
+      <div class="meta" data-i="11"><span class="tag">线性回归与最小二乘</span></div>
+      <div class="foot" data-i="12"><span>前置：CH-01 · 场景：线性回归与最小二乘</span><a href="ml-dl/02-linear-regression.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-03</span><span class="tag violet">核心</span></div>
+      <h3 data-i="13">梯度下降与训练循环</h3>
+      <p data-i="14">学习率与批次</p>
+      <div class="meta" data-i="15"><span class="tag">梯度下降与训练循环</span></div>
+      <div class="foot" data-i="16"><span>前置：CH-02 · 场景：梯度下降与训练循环</span><a href="ml-dl/03-gradient-descent-loop.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-04</span><span class="tag violet">核心</span></div>
+      <h3 data-i="17">分类与逻辑回归、交叉熵</h3>
+      <p data-i="18">Sigmoid 与损失</p>
+      <div class="meta" data-i="19"><span class="tag">分类与逻辑回归、交叉</span></div>
+      <div class="foot" data-i="20"><span>前置：CH-03 · 场景：分类与逻辑回归、交叉熵</span><a href="ml-dl/04-logistic-crossentropy.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="21"><span class="dot" style="background:var(--accent-blue)"></span>② 神经网络<em>第 6–9 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-05</span><span class="tag violet">核心</span></div>
+      <h3 data-i="22">过拟合、正则化与数据划分</h3>
+      <p data-i="23">验证集与早停</p>
+      <div class="meta" data-i="24"><span class="tag">过拟合、正则化与数据</span></div>
+      <div class="foot" data-i="25"><span>前置：CH-04 · 场景：过拟合、正则化与数据划分</span><a href="ml-dl/05-overfitting.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-06</span><span class="tag violet">核心</span></div>
+      <h3 data-i="26">神经网络：层、激活、反向传播</h3>
+      <p data-i="27">矩阵乘法+激活</p>
+      <div class="meta" data-i="28"><span class="tag">神经网络</span></div>
+      <div class="foot" data-i="29"><span>前置：CH-03 · 场景：神经网络：层、激活、反向传播</span><a href="ml-dl/06-nn-backprop.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-07</span><span class="tag violet">核心</span></div>
+      <h3 data-i="30">从零实现一个 MLP（PyTorch）</h3>
+      <p data-i="31">Dataset/Module/训练循环</p>
+      <div class="meta" data-i="32"><span class="tag">从零实现一个 MLP</span></div>
+      <div class="foot" data-i="33"><span>前置：CH-06 · 场景：从零实现一个 MLP（PyTorch）</span><a href="ml-dl/07-pytorch-mlp.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-08</span><span class="tag violet">核心</span></div>
+      <h3 data-i="34">CNN：卷积、池化、感受野</h3>
+      <p data-i="35">卷积核滑窗</p>
+      <div class="meta"><span class="tag">CNN</span></div>
+      <div class="foot" data-i="36"><span>前置：CH-06 · 场景：CNN：卷积、池化、感受野</span><a href="ml-dl/08-cnn.html">开始学习 →</a></div>
+    </article>
+  </div>
+  <div class="subhead" data-i="37"><span class="dot" style="background:var(--accent-blue)"></span>③ 注意力与模仿学习<em>第 10–12 章</em></div>
+  <div class="grid">
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-09</span><span class="tag violet">核心</span></div>
+      <h3 data-i="38">训练技巧：归一化、学习率、Adam</h3>
+      <p data-i="39">训练不收敛排查</p>
+      <div class="meta" data-i="40"><span class="tag">训练技巧</span></div>
+      <div class="foot" data-i="41"><span>前置：CH-03 · 场景：训练技巧：归一化、学习率、Adam</span><a href="ml-dl/09-training-tips.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-10</span><span class="tag violet">核心</span></div>
+      <h3 data-i="42">Transformer 与注意力入门</h3>
+      <p>Q/K/V</p>
+      <div class="meta"><span class="tag">Transforme</span></div>
+      <div class="foot" data-i="43"><span>前置：CH-03 · 场景：Transformer 与注意力入门</span><a href="ml-dl/10-transformer-attention.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-11</span><span class="tag violet">核心</span></div>
+      <h3 data-i="44">模仿学习与行为克隆</h3>
+      <p data-i="45">VLA 前置</p>
+      <div class="meta" data-i="46"><span class="tag">模仿学习与行为克隆</span></div>
+      <div class="foot" data-i="47"><span>前置：CH-02 · 场景：模仿学习与行为克隆</span><a href="ml-dl/11-imitation-learning.html">开始学习 →</a></div>
+    </article>
+    <article class="card chapter-card reveal">
+      <div class="top"><span class="code">CH-12</span><span class="tag violet">核心</span></div>
+      <h3 data-i="48">综合：从数据到部署的小模型</h3>
+      <p data-i="49">导出 ONNX</p>
+      <div class="meta" data-i="50"><span class="tag">综合</span></div>
+      <div class="foot" data-i="51"><span>前置：CH-01 · 场景：综合：从数据到部署的小模型</span><a href="ml-dl/12-ml-capstone.html">开始学习 →</a></div>
+    </article>
+  </div>
+</section>
+<footer data-i="52"><span>具身智能课程 · 机器学习与深度学习 · 共 12 章</span></footer>
+<script src="../../assets/site.js"></script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"52": "<span>Embodied Intelligence Course · Machine Learning and Deep Learning · 12 chapters in total<\/span>", "51": "<span>Prerequisite: CH-01 · Scenario: Comprehensive: small model from data to deployment<\/span><a href=\"ml-dl/12-ml-capstone.html\">Start learning →<\/a>", "50": "<span class=\"tag\">Comprehensive<\/span>", "49": "Export ONNX", "48": "Synthesis: small models from data to deployment", "47": "<span>Prerequisite: CH-02 · Scenario: Imitation Learning and Behavior Cloning<\/span><a href=\"ml-dl/11-imitation-learning.html\">Start learning →<\/a>", "46": "<span class=\"tag\">Imitation learning and behavioral cloning<\/span>", "45": "VLA front", "44": "Imitation learning and behavioral cloning", "43": "<span>Prerequisite: CH-03 · Scenario: Introduction to Transformer and Attention<\/span><a href=\"ml-dl/10-transformer-attention.html\">Start learning →<\/a>", "42": "Getting Started with Transformer and Attention", "41": "<span>Prerequisite: CH-03 · Scenario: Training techniques: normalization, learning rate, Adam<\/span><a href=\"ml-dl/09-training-tips.html\">Start learning →<\/a>", "40": "<span class=\"tag\">Training tips<\/span>", "39": "Troubleshooting when training does not converge", "38": "Training techniques: normalization, learning rate, Adam", "37": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>③ Attention and imitation learning<em>Chapter 10–12<\/em>", "36": "<span>Preface: CH-06 · Scenario: CNN: convolution, pooling, receptive field<\/span><a href=\"ml-dl/08-cnn.html\">Start learning →<\/a>", "35": "convolution kernel sliding window", "34": "CNN: convolution, pooling, receptive field", "33": "<span>Prerequisite: CH-06 · Scenario: Implementing an MLP (PyTorch) from scratch<\/span><a href=\"ml-dl/07-pytorch-mlp.html\">Start learning →<\/a>", "32": "<span class=\"tag\">Implementing an MLP from scratch<\/span>", "31": "Dataset/Module/Training Loop", "30": "Implementing an MLP from scratch (PyTorch)", "29": "<span>Preface: CH-03 · Scenario: Neural Network: Layers, Activation, Backpropagation<\/span><a href=\"ml-dl/06-nn-backprop.html\">Start learning →<\/a>", "28": "<span class=\"tag\">Neural Network<\/span>", "27": "Matrix multiplication + activation", "26": "Neural Networks: Layers, Activations, Backpropagation", "25": "<span>Prerequisite: CH-04 · Scenario: Overfitting, regularization and data partitioning<\/span><a href=\"ml-dl/05-overfitting.html\">Start learning →<\/a>", "24": "<span class=\"tag\">Overfitting, regularization and data<\/span>", "23": "Validation set and early stopping", "22": "Overfitting, regularization and data partitioning", "21": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>② Neural Network<em>Chapter 6–9<\/em>", "20": "<span>Prerequisite: CH-03 · Scenario: Classification and logistic regression, cross-entropy<\/span><a href=\"ml-dl/04-logistic-crossentropy.html\">Start learning →<\/a>", "19": "<span class=\"tag\">Classification and logistic regression, crossover<\/span>", "18": "Sigmoid and loss", "17": "Classification and logistic regression, cross entropy", "16": "<span>Prerequisite: CH-02 · Scenario: Gradient Descent and Training Loop<\/span><a href=\"ml-dl/03-gradient-descent-loop.html\">Start learning →<\/a>", "15": "<span class=\"tag\">Gradient descent and training loop<\/span>", "14": "Learning rate and batches", "13": "Gradient descent and training loops", "12": "<span>Prerequisite: CH-01 · Scenario: Linear regression and least squares<\/span><a href=\"ml-dl/02-linear-regression.html\">Start learning →<\/a>", "11": "<span class=\"tag\">Linear regression and least squares<\/span>", "10": "Fitting and Loss", "9": "Linear regression and least squares", "8": "<span>Prefix: None · Scenario: What is machine learning: from writing rules to finding patterns<\/span><a href=\"ml-dl/01-what-is-ml.html\">Start learning →<\/a>", "7": "<span class=\"tag\">What is machine learning<\/span>", "6": "training and inference", "5": "What is machine learning: from writing rules to finding patterns", "4": "<span class=\"dot\" style=\"background:var(--accent-blue)\"><\/span>① Basic Model<em>Chapter 1–5<\/em>", "3": "Prerequisites: Basics of Artificial Intelligence Mathematics, Python Basics | Follow-up: Computer Vision, NLP, Reinforcement Learning, Device-side AI Deployment | Full Outline: docs/course-outlines/ml-dl-outline.md", "2": "Establish a complete mind for \"learning rules from data\": regression/classification → neural network → CNN/Transformer → training skills → imitation learning, with PyTorch small experiments throughout.", "1": "Algorithms · Core Courses · Explorable Graphics and Text", "0": "<span class=\"idx\">CORE-AI-01<\/span><span>Machine Learning and Deep Learning<\/span>"};window.__ZH_TITLE = "机器学习与深度学习 · 课程目录 | Embodied AI Tutorial";window.__EN_TITLE = "Machine Learning and Deep Learning · Course Catalog | Embodied AI Tutorial";</script>
+<script src="../../assets/i18n-pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章 电是什么 · 电子技术基础</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../electronics.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+  <div class="hero">
+    <div class="kicker" data-i="0">FND-05 · 电子技术基础 · 第 1 章 / 共 12 章</div>
+    <h1 data-i="1">电是什么：<br>电压、电流、电阻与欧姆定律</h1>
+    <p class="sub" data-i="2">三个物理量、一个公式、两块电阻。这一章的目标很朴素：看到 <code>U = I·R</code> 不再是背下来的符号，而是能立刻在脑子里画出「水压—水流—水管粗细」的画面，并且能算出一颗 LED 该串多大的电阻。</p>
+    <div class="meta" data-i="3">建议 45 分钟 · 每节的 <b>试一试</b> 先动手，再往下读</div>
+  </div>
+
+  <section class="sec">
+    <div class="no">01</div>
+    <h2 data-i="4">先用一栋水塔理解电</h2>
+    <p data-i="5">电看不见，但水塔你看得见。把电路想成一套水路：</p>
+    <ul>
+      <li data-i="6"><b>电压 U</b>（伏特 V）＝ 水塔和地面之间的<b>高度差</b>。它推着水往下冲。高度差越大，推力越大。注意：电压永远是<b>两点之间</b>的差，不是“某一点有电压”。</li>
+      <li data-i="7"><b>电流 I</b>（安培 A）＝ 单位时间流过管子的<b>水量</b>，也就是每秒有多少电荷通过某一截面。</li>
+      <li data-i="8"><b>电阻 R</b>（欧姆 Ω）＝ <b>管子的粗细</b>。管子越细，同样的高度差也只能流过去更少的水。</li>
+    </ul>
+    <div class="why" data-i="9">这个类比只在一个地方要小心：水流会“被用掉”，电流不会——电流流过电阻只是被<b>阻碍</b>，从一头进去多少、另一头出来多少（基尔霍夫定律）。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">02</div>
+    <h2 data-i="10">欧姆定律：三者其实只差一个比例</h2>
+    <p data-i="11">把水塔类比翻译成一句公式：水量 ＝ 高度差 ÷ 管子粗细。</p>
+    <div class="fml" data-i="12">I = U / R　　⇔　　U = I · R<i>U：电压(V)　I：电流(A)　R：电阻(Ω)</i></div>
+    <p data-i="13">下面是一个最简单的闭合回路：一个电源（给 U 伏）串一个电阻 R。拖动滑块改电源电压和电阻，看电流箭头变粗变细、电阻发不发热。</p>
+    <div class="ctrls">
+      <div class="ctrl">电压 U <input type="range" id="cU" min="1" max="12" step="0.5" value="6"><span class="val" id="vU">6.0 V</span></div>
+      <div class="ctrl">电阻 R <input type="range" id="cR" min="10" max="1000" step="10" value="100"><span class="val" id="vR">100 Ω</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f1" viewBox="0 0 660 360"></svg>
+      <figcaption data-i="14"><span>拖动上面滑块</span><span>图中显示：<b>电流箭头粗细 + 电阻发热</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r1"></div>
+    <div class="try" data-i="15"><b>试一试：</b>把 R 从 100Ω 拉到 200Ω（翻倍），看电流——是不是正好减半？再把 U 拉到 12V，看电流是不是跟着翻倍？</div>
+    <div class="why" data-i="16">这就是欧姆定律的全部内容：<b>电压驱动电流，电阻阻碍电流</b>；U 或 R 改变一个，I 就按比例跟着变。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">03</div>
+    <h2 data-i="17">两个电阻：串联会加阻，并联会分流</h2>
+    <p data-i="18">真实电路里不止一个电阻。两个电阻有两种最基本的接法：</p>
+    <ul>
+      <li data-i="19"><b>串联</b>：电流必须依次穿过两个电阻，像两根细管子接在一起 → 总电阻变<b>大</b>（R = R₁ + R₂），电流变<b>小</b>。</li>
+      <li data-i="20"><b>并联</b>：电流在分岔口分成两路 → 总电阻比任何一个都<b>小</b>（1/R = 1/R₁ + 1/R₂），因为相当于“管子变粗了”。</li>
+    </ul>
+    <div class="try" data-i="21"><b>试一试：</b>切换串联 / 并联，再拖滑块改两个电阻，看电流、电压分配怎么变。</div>
+    <div class="pbtns" id="spBtns">
+      <button data-m="series" class="on" data-i="22">串联</button>
+      <button data-m="parallel" data-i="23">并联</button>
+    </div>
+    <div class="ctrls">
+      <div class="ctrl">R₁ <input type="range" id="cR1" min="10" max="400" step="10" value="100"><span class="val" id="vR1">100 Ω</span></div>
+      <div class="ctrl">R₂ <input type="range" id="cR2" min="10" max="400" step="10" value="200"><span class="val" id="vR2">200 Ω</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f2" viewBox="0 0 660 320"></svg>
+      <figcaption data-i="24"><span>切换接法 / 拖动电阻</span><span>图中显示：<b>等效电阻与各电阻电压</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r2"></div>
+    <div class="why" data-i="25">一句话记住：<b>串联分压（电流相等），并联分流（电压相等）</b>。这句话在后面的分压器、上拉电阻、多路供电里天天用。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">04</div>
+    <h2 data-i="26">分压：用两个电阻“取”一个电压</h2>
+    <p data-i="27">单片机要测电池电压，可它只能读 0~3.3V，电池有 12V。怎么办？用两个电阻把 12V「分」一份出来——这就是<b>分压器</b>，后面读电池电量就是这个电路。</p>
+    <div class="fml" data-i="28">U_out = U × R₂ / (R₁ + R₂)<i>两个电阻串联，从中间取电压；R₂ 越大，分到的电压越高</i></div>
+    <div class="try" data-i="29"><b>试一试：</b>把 U 设为 12V，拖 R₂，看输出电压；要让 12V 变成 3.3V，R₂/(R₁+R₂) 大约该是多少？</div>
+    <div class="ctrls">
+      <div class="ctrl">输入 U <input type="range" id="cV" min="1" max="12" step="0.5" value="12"><span class="val" id="vV">12.0 V</span></div>
+      <div class="ctrl">R₁ <input type="range" id="cR3" min="1" max="100" step="1" value="10"><span class="val" id="vR3">10 kΩ</span></div>
+      <div class="ctrl">R₂ <input type="range" id="cR4" min="1" max="100" step="1" value="10"><span class="val" id="vR4">10 kΩ</span></div>
+    </div>
+    <figure class="fig">
+      <svg id="f3" viewBox="0 0 660 300"></svg>
+      <figcaption data-i="30"><span>拖动电阻</span><span>图中显示：<b>中间抽头的电压</b></span></figcaption>
+    </figure>
+    <div class="readout" id="r3"></div>
+  </section>
+
+  <section class="sec">
+    <div class="no">05</div>
+    <h2 data-i="31">功率：电阻为什么会发热？</h2>
+    <p data-i="32">电阻不是“把电吃掉”，而是把电能变成热。发热的快慢叫<b>功率</b>：</p>
+    <div class="fml" data-i="33">P = U · I = I² · R = U² / R<i>P：功率(W)；1/4W 是常见小电阻的额定功率上限</i></div>
+    <p data-i="34">为什么 LED 要串电阻？因为 LED 自己有固定的正向压降（红光约 2V），如果直接接 5V，电流可能几十上百 mA，超过 20mA 就会烧。串一个电阻，把多余的电压（5V − 2V = 3V）承担掉，电流就被限制在你想要的 10mA：</p>
+    <div class="fml" data-i="35">R = (U − U_LED) / I = (5 − 2) / 0.01 = <em>300 Ω</em><i>取标准值 330Ω，实际电流约 9mA，很安全</i></div>
+    <div class="why" data-i="36">这一步是学电路最有用的“实操算式”。以后你会在电机驱动板、LED 指示灯、上拉电路里反复用它。</div>
+  </section>
+
+  <section class="sec">
+    <div class="no">06</div>
+    <h2 data-i="37">回头看：你现在能回答的四个问题</h2>
+    <ul>
+      <li data-i="38">为什么电压是“两点之差”？因为电流是靠两点之间的高度差推动的；一个点没有“差”。</li>
+      <li data-i="39">为什么串联电流处处相等、电压却分给每个电阻？因为只有一条路，电荷只能从同一条路依次通过；每过一个电阻高度就落一点。</li>
+      <li data-i="40">为什么并联总电阻比每个都小？因为多了路，水更容易流——相当于管子变粗了。</li>
+      <li data-i="41">为什么 R 翻倍 I 减半？因为 I = U / R。</li>
+    </ul>
+    <p data-i="42">下一章会把“两个电阻”的接法扩展到更多元件，并讲清「电流分流口」的规则——基尔霍夫定律。</p>
+  </section>
+
+  <div class="after">
+    <h3 data-i="43">三个最容易搞错的地方</h3>
+    <div class="grid2">
+      <div class="card warn"><span class="ct" data-i="44">电压是两点之间的差</span><span class="cx" data-i="45">说“这点有 5V”是口语；准确说是“这点比地线高 5V”。测电压一定要把红黑表笔分别接在两个点上。</span></div>
+      <div class="card warn"><span class="ct" data-i="46">电流不会被“用完”</span><span class="cx" data-i="47">流进电阻 1A，流出电阻也是 1A；电阻消耗的是电能（变成热），不是电流。</span></div>
+      <div class="card warn"><span class="ct" data-i="48">并联总电阻比最小的还小</span><span class="cx" data-i="49">100Ω 并联 100Ω 是 50Ω，不是 200Ω。想“电阻变大”才用串联。</span></div>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="50">自测（点开看答案）</h3>
+    <div class="props">
+      <button class="pcard" data-q data-i="51"><span class="pno">1</span><span class="pt">3.3V 电源接 330Ω 电阻，电流是多少 mA？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="52"><span class="pno">2</span><span class="pt">两个 1kΩ 电阻串联接 12V，中间点电压是多少？</span><span class="pn"></span></button>
+      <button class="pcard" data-q data-i="53"><span class="pno">3</span><span class="pt">一个电阻 100Ω、电流 0.1A，它的功率是多少？该选 1/4W 的还是 1W 的电阻？</span><span class="pn"></span></button>
+    </div>
+
+    <h3 style="margin-top:34px" data-i="54">下一章</h3>
+    <div class="next">
+      <div><div class="nt">CH-02</div><div class="nn" data-i="55">串联、并联与分压：电流怎么走（基尔霍夫两定律）</div></div>
+      <a href="../electronics.html">← 返回课程目录</a>
+    </div>
+  </div>
+</main>
+<footer data-i="56">具身智能课程 · 电子技术基础 · 第 1 章 / 共 12 章</footer>
+
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/explorable.js"></script>
+<script>var EN=document.documentElement.getAttribute('data-lang')==='en';function T(zh,en){return EN?en:zh;}
+
+(function(){
+var E=EX;
+
+/* ---------- 02 欧姆定律电路 ---------- */
+var C1={U:6,R:100};
+var f1=E.fig('f1',{w:660,h:360,state:C1,draw:function(S){
+ var I=S.U/S.R, P=S.U*I;
+ var x1=110,x2=550,yT=105,yB=255;
+ var s='';
+ /* 导线 */
+ s+=E.poly([[x1,yT],[x2,yT],[x2,yB],[x1,yB],[x1,yT]],'var(--text-muted)',2.2);
+ /* 电阻（上边中间） */
+ var heat=Math.min(1,P/1.2);
+ s+=E.box(268,88,124,34,'var(--bg-soft)','var(--accent-blue)',6);
+ if(heat>0.05) s+='<rect x="268" y="88" width="124" height="34" rx="6" fill="var(--accent-amber)" opacity="'+(0.12+heat*0.55).toFixed(2)+'"/>';
+ s+=E.txt(330,110,'R = '+S.R+' Ω','pri','middle',12.5);
+ /* 电池（下边中间） */
+ s+=E.line(322,236,322,274,'var(--accent-rose)',2.4);
+ s+=E.line(338,244,338,266,'var(--accent-rose)',5);
+ s+=E.txt(330,300,'U = '+S.U.toFixed(1)+' V','ro','middle',13);
+ s+=E.txt(300,244,'+','ro','end',14)+E.txt(360,278,'−','ro',null,14);
+ /* 电流方向箭头：粗细随电流变 */
+ var w=Math.max(1.4,Math.min(7,0.8+I*120));
+ s+=E.arrow(440,yT-16,500,yT-16,'var(--accent-amber)',w);
+ s+=E.txt(470,yT-28,'I = '+(I*1000).toFixed(1)+' mA','am','middle',12.5);
+ s+=E.txt(330,336, heat>0.6?T('电阻明显发热（功率 ','The resistor heats up significantly (power')+(P*1000).toFixed(0)+' mW）':T('功率 ','power')+(P*1000).toFixed(0)+' mW','muted','middle',12);
+ return s;
+}});
+function upd1(){
+ var I=C1.U/C1.R,P=C1.U*I;
+ document.getElementById('vU').textContent=C1.U.toFixed(1)+' V';
+ document.getElementById('vR').textContent=C1.R+' Ω';
+ document.getElementById('r1').innerHTML='<span class="chip am">I = U/R = <b>'+(I*1000).toFixed(1)+' mA</b></span>'+
+  '<span class="chip">U = I·R = <b>'+(I*C1.R).toFixed(1)+' V</b></span>'+
+  '<span class="chip ro">P = U·I = <b>'+(P*1000).toFixed(0)+' mW</b></span>';
+ f1.render();
+}
+document.getElementById('cU').addEventListener('input',function(e){ C1.U=+e.target.value; upd1(); });
+document.getElementById('cR').addEventListener('input',function(e){ C1.R=+e.target.value; upd1(); });
+upd1();
+
+/* ---------- 03 串并联 ---------- */
+var C2={mode:'series',r1:100,r2:200,U:5};
+var f2=E.fig('f2',{w:660,h:320,state:C2,draw:function(S){
+ var ser=S.mode==='series';
+ var Req=ser?S.r1+S.r2:(S.r1*S.r2)/(S.r1+S.r2);
+ var I=S.U/Req;
+ var s='';
+ s+=T('<text x="24" y="30" fill="var(--text-muted)" font-size="12">接法：','<text x="24" y="30" fill="var(--text-muted)" font-size="12">Connection method:')+(ser?T('串联（一条路）','Concatenation (one path)'):T('并联（两条路）','Parallel connection (two paths)'))+T('　总电压 U = 5V</text>','Total voltage U = 5V</text>');
+ if(ser){
+  s+=E.box(170,70,120,50,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(230,100,'R₁ '+S.r1+'Ω','pri','middle',12.5);
+  s+=E.box(370,70,120,50,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(430,100,'R₂ '+S.r2+'Ω','pri','middle',12.5);
+  s+=E.line(120,95,170,95,'var(--text-muted)',2)+E.line(290,95,370,95,'var(--text-muted)',2)+E.line(490,95,560,95,'var(--text-muted)',2);
+  s+=E.arrow(520,78,552,78,'var(--accent-amber)',3);
+  s+=E.txt(230,152,'U₁ = '+(I*S.r1).toFixed(2)+' V','a','middle',12.5)+E.txt(430,152,'U₂ = '+(I*S.r2).toFixed(2)+' V','a','middle',12.5);
+  s+=E.txt(330,196,T('电流处处相等：I = ','The current is equal everywhere: I =')+(I*1000).toFixed(1)+' mA','muted','middle',12.5);
+ }else{
+  s+=E.box(200,60,120,46,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(260,88,'R₁ '+S.r1+'Ω','pri','middle',12.5);
+  s+=E.box(360,60,120,46,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(420,88,'R₂ '+S.r2+'Ω','pri','middle',12.5);
+  s+=E.line(120,140,200,140,'var(--text-muted)',2)+E.line(260,140,360,140,'var(--text-muted)',2)+E.line(420,140,520,140,'var(--text-muted)',2);
+  s+=E.line(120,83,150,83,'var(--text-muted)',2)+E.line(150,83,150,140,'var(--text-muted)',2);
+  s+=E.line(520,83,560,83,'var(--text-muted)',2)+E.line(560,83,560,140,'var(--text-muted)',2);
+  s+=E.txt(260,124,'I₁ = '+(S.U/S.r1*1000).toFixed(1)+' mA','a','middle',12);
+  s+=E.txt(420,124,'I₂ = '+(S.U/S.r2*1000).toFixed(1)+' mA','a','middle',12);
+  s+=E.txt(330,184,T('两条路电压都是 5V，电流各自算：总电流 = 两路之和','The voltage of both circuits is 5V, and the current is calculated separately: total current = sum of the two circuits'),'muted','middle',12.5);
+ }
+ s+=E.txt(330,240,T('等效电阻 R = ','Equivalent resistance R =')+Req.toFixed(1)+T(' Ω　　总电流 I = ','Ω　Total current I =')+((S.U/Req)*1000).toFixed(1)+' mA', ser?'am':'b','middle',14);
+ s+=E.txt(330,280, ser?T('串联：R = R₁ + R₂，总电阻变大','Series connection: R = R₁ + R₂, the total resistance becomes larger'):T('并联：1/R = 1/R₁ + 1/R₂，总电阻比最小的还小','Parallel connection: 1/R = 1/R₁ + 1/R₂, the total resistance is smaller than the smallest one'),'muted','middle',12);
+ return s;
+}});
+function upd2(){
+ var ser=C2.mode==='series';
+ var Req=ser?C2.r1+C2.r2:(C2.r1*C2.r2)/(C2.r1+C2.r2);
+ var I=C2.U/Req;
+ document.getElementById('vR1').textContent=C2.r1+' Ω';
+ document.getElementById('vR2').textContent=C2.r2+' Ω';
+ document.getElementById('r2').innerHTML=T('<span class="chip am">等效 R = <b>','<span class="chip am">Equivalent R = <b>')+Req.toFixed(1)+' Ω</b></span>'+
+  T('<span class="chip">总电流 I = <b>','<span class="chip">Total current I = <b>')+(I*1000).toFixed(1)+' mA</b></span>'+
+  (ser?'<span class="chip t">U₁=<b>'+(I*C2.r1).toFixed(2)+'V</b>　U₂=<b>'+(I*C2.r2).toFixed(2)+'V</b></span>'
+      :'<span class="chip t">I₁=<b>'+(C2.U/C2.r1*1000).toFixed(1)+'mA</b>　I₂=<b>'+(C2.U/C2.r2*1000).toFixed(1)+'mA</b></span>');
+ f2.render();
+}
+document.querySelectorAll('#spBtns button').forEach(function(b){
+ b.addEventListener('click',function(){
+  document.querySelectorAll('#spBtns button').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on'); C2.mode=b.dataset.m; upd2();
+ });
+});
+document.getElementById('cR1').addEventListener('input',function(e){ C2.r1=+e.target.value; upd2(); });
+document.getElementById('cR2').addEventListener('input',function(e){ C2.r2=+e.target.value; upd2(); });
+upd2();
+
+/* ---------- 04 分压 ---------- */
+var C3={U:12,r1:10,r2:10};
+var f3=E.fig('f3',{w:660,h:300,state:C3,draw:function(S){
+ var out=S.U*S.r2/(S.r1+S.r2);
+ var s='';
+ s+=E.txt(60,44,'U = '+S.U.toFixed(1)+' V','ro',null,13);
+ s+=E.txt(120,44,T('⬇ （电源两端电压）','⬇ (voltage across the power supply)'),'muted',null,12);
+ s+=E.box(90,70,120,54,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(150,104,'R₁ = '+S.r1+' kΩ','pri','middle',12.5);
+ s+=E.box(90,164,120,54,'var(--bg-soft)','var(--accent-blue)',8)+E.txt(150,198,'R₂ = '+S.r2+' kΩ','pri','middle',12.5);
+ s+=E.line(150,124,150,164,'var(--text-muted)',2);
+ s+=E.line(150,54,150,70,'var(--text-muted)',2)+E.line(150,218,150,248,'var(--text-muted)',2);
+ s+=E.line(150,144,360,144,'var(--accent-amber)',2.4);
+ s+=E.txt(372,140,'U_out = '+out.toFixed(2)+' V','am',null,16);
+ s+=E.txt(372,164,'U × R₂/(R₁+R₂)','muted',null,12);
+ s+=E.txt(330,268,T('R₂ 越大 → 中间点分到的电压越高','The larger R₂ → the higher the voltage divided by the middle point'),'muted','middle',12);
+ return s;
+}});
+function upd3(){
+ C3.U=+document.getElementById('cV').value;
+ C3.r1=+document.getElementById('cR3').value;
+ C3.r2=+document.getElementById('cR4').value;
+ var out=C3.U*C3.r2/(C3.r1+C3.r2);
+ document.getElementById('vV').textContent=C3.U.toFixed(1)+' V';
+ document.getElementById('vR3').textContent=C3.r1+' kΩ';
+ document.getElementById('vR4').textContent=C3.r2+' kΩ';
+ document.getElementById('r3').innerHTML='<span class="chip am">U_out = <b>'+out.toFixed(2)+' V</b></span>'+
+  T('<span class="chip">分压比 R₂/(R₁+R₂) = <b>','<span class="chip">Pressure ratio R₂/(R₁+R₂) = <b>')+(C3.r2/(C3.r1+C3.r2)).toFixed(2)+'</b></span>';
+ f3.render();
+}
+['cV','cR3','cR4'].forEach(function(id){ document.getElementById(id).addEventListener('input',upd3); });
+upd3();
+
+/* ---------- 自测 ---------- */
+var ans=['I = U/R = 3.3 / 330 = <b>0.01 A = 10 mA</b>',
+ T('串联两个相等的电阻，各分一半：中间点 <b>6V</b>；公式 12 × 1k/(1k+1k) = 6V','Two equal resistors in series, divided in half: midpoint <b>6V</b>; formula 12 × 1k/(1k+1k) = 6V'),
+ T('P = I²R = 0.1² × 100 = <b>1 W</b>——必须选 <b>1W</b>（或更大）的电阻，1/4W 的会烧掉；这也是为什么大电流回路要选功率电阻','P = I²R = 0.1² × 100 = <b>1 W</b>——You must choose a resistor of <b>1W</b> (or larger), 1/4W will burn out; this is why you should choose a power resistor for a large current loop')];
+document.querySelectorAll('[data-q]').forEach(function(c,i){
+ c.addEventListener('click',function(){
+  c.classList.toggle('on');
+  c.querySelector('.pn').innerHTML=c.classList.contains('on')?ans[i]:'';
+ });
+});
+})();
+</script>
+<!-- en-i18n -->
+<script>window.__EN_TXT = {"56": "Embodied Intelligence Course · Basics of Electronic Technology · Chapter 1 / 12 chapters in total", "55": "Series connection, parallel connection and voltage division: how the current flows (Kirchhoff's two laws)", "54": "Next chapter", "53": "<span class=\"pno\">3<\/span><span class=\"pt\">A resistor is 100Ω and the current is 0.1A. What is its power? Should I choose a 1/4W resistor or a 1W resistor? <\/span><span class=\"pn\"><\/span>", "52": "<span class=\"pno\">2<\/span><span class=\"pt\">Two 1kΩ resistors are connected in series to 12V, what is the voltage at the midpoint? <\/span><span class=\"pn\"><\/span>", "51": "<span class=\"pno\">1<\/span><span class=\"pt\">If a 3.3V power supply is connected to a 330Ω resistor, what is the current in mA? <\/span><span class=\"pn\"><\/span>", "50": "Self-test (click to see answers)", "49": "100Ω in parallel 100Ω is 50Ω, not 200Ω. Use series connection if you want to \"increase the resistance\".", "48": "The total resistance in parallel is less than the smallest", "47": "1A flows into the resistor and 1A flows out of the resistor; the resistor consumes electrical energy (turns into heat), not current.", "46": "The current will not be \"used up\"", "45": "Saying \"this point has 5V\" is colloquial; to be precise it means \"this point has 5V above ground\". When measuring voltage, the red and black test leads must be connected to two points respectively.", "44": "Voltage is the difference between two points", "43": "The three most common mistakes", "42": "The next chapter will extend the \"two resistors\" connection method to more components, and explain the rules of the \"current shunt\" - Kirchhoff's law.", "41": "Why does R double and I halve? Because I = U/R.", "40": "Why is the total resistance of the parallel connection smaller than each? Because there are more roads, water flows more easily - equivalent to the pipe becoming thicker.", "39": "Why is the series current equal everywhere, but the voltage is divided into each resistor? Because there is only one path, the charge can only pass through the same path in sequence; each time it passes through a resistor, it will drop a little.", "38": "Why is the voltage \"the difference between two points\"? Because the current is driven by the height difference between two points; there is no \"difference\" in a point.", "37": "Looking Back: Four Questions You Can Answer Now", "36": "This step is the most useful \"practical calculation\" for learning circuits. You will use it again and again in the future in motor driver boards, LED indicators, and pull-up circuits.", "35": "R = (U − U_LED) / I = (5 − 2) / 0.01 = <em>300 Ω<\/em><i>Take the standard value of 330Ω, the actual current is about 9mA, which is very safe<\/i>", "34": "Why do LEDs need series resistors? Because the LED itself has a fixed forward voltage drop (red light is about 2V), if it is directly connected to 5V, the current may be tens or hundreds of mA, and it will burn if it exceeds 20mA. Add a resistor in series to bear the excess voltage (5V − 2V = 3V), and the current will be limited to the 10mA you want:", "33": "P = U · I = I² · R = U² / R<i>P: Power (W); 1/4W is the upper limit of the rated power of common small resistors<\/i>", "32": "Resistors don't \"eat electricity\", but turn electrical energy into heat. The speed of heating is called <b>power<\/b>:", "31": "Power: Why do resistors heat up?", "30": "<span>Drag resistor<\/span><span>The picture shows: <b>The voltage of the middle tap<\/b><\/span>", "29": "<b>Try this:<\/b> Set U to 12V, drag R₂ to see the output voltage; to change 12V to 3.3V, what is the approximate value of R₂/(R₁+R₂)?", "28": "U_out = U × R₂ / (R₁ + R₂)<i>Two resistors are connected in series and the voltage is taken from the middle; the larger R₂, the higher the voltage divided<\/i>", "27": "The microcontroller needs to measure the battery voltage, but it can only read 0~3.3V, and the battery has 12V. what to do? Use two resistors to \"divide\" one part of the 12V - this is the <b>voltage divider<\/b>. This is the circuit used to read the battery power later.", "26": "Voltage division: Use two resistors to \"take\" a voltage", "25": "One sentence to remember: <b>Voltage division in series (currents are equal), voltage division in parallel (voltages are equal)<\/b>. This sentence is used every day in the following voltage dividers, pull-up resistors, and multi-channel power supplies.", "24": "<span>Switch connection method/drag resistance<\/span><span>The picture shows: <b>Equivalent resistance and voltage of each resistor<\/b><\/span>", "23": "in parallel", "22": "series connection", "21": "<b>Try it:<\/b> Switch between series/parallel, then drag the slider to change the two resistors and see how the current and voltage distribution changes.", "20": "<b>Parallel connection<\/b>: The current is divided into two paths at the bifurcation → the total resistance is <b>smaller<\/b> than either one (1/R = 1/R₁ + 1/R₂), because it is equivalent to \"the tube becomes thicker\".", "19": "<b>Series connection<\/b>: The current must pass through two resistors in sequence, like two thin tubes connected together → the total resistance becomes <b>larger<\/b> (R = R₁ + R₂), and the current becomes <b>small<\/b>.", "18": "There is more than one resistor in a real circuit. There are two basic ways to connect two resistors:", "17": "Two resistors: connected in series will add resistance, connected in parallel will shunt", "16": "This is what Ohm's law is all about: <b>Voltage drives current, resistance resists current<\/b>; change one of U or R, and I will change proportionally.", "15": "<b>Try this:<\/b> Pull R from 100Ω to 200Ω (double it) and see the current - is it exactly halved? Pull U to 12V again and see if the current doubles?", "14": "<span>Drag the slider above<\/span><span>The picture shows: <b>Thickness of current arrow + resistance heating<\/b><\/span>", "13": "The following is the simplest closed loop: a power supply (giving U volts) in series with a resistor R. Drag the slider to change the power supply voltage and resistance, and watch the current arrow become thicker and thinner, and see whether the resistor generates heat.", "12": "I = U / R　⇔　U = I · R<i>U: Voltage (V) I: Current (A) R: Resistance (Ω)<\/i>", "11": "Translate the water tower analogy into a formula: water volume = height difference ÷ pipe thickness.", "10": "Ohm's law: The difference between the three is actually only one ratio", "9": "Be careful with this analogy only in one place: the flow of water will be \"used up\", the current will not - the flow of current through the resistor is simply <b>impeded<\/b> by how much goes in at one end and how much comes out at the other (Kirchhoff's law).", "8": "<b>Resistance R<\/b> (ohms Ω) = <b>Thickness of the tube<\/b>. The thinner the pipe, the less water can flow through the same height difference.", "7": "<b>Current I<\/b> (Ampere A) = <b>Amount of water<\/b> flowing through the tube per unit time, that is, how much charge passes through a certain section per second.", "6": "<b>Voltage U<\/b> (Volts V) = <b>Height difference<\/b> between the water tower and the ground. It pushes the water downward. The greater the height difference, the greater the thrust. Note: Voltage is always the difference between <b>two points<\/b>, not \"there is voltage at a certain point\".", "5": "You can't see the electricity, but you can see the water tower. Think of an electrical circuit as a set of waterways:", "4": "Let’s first use a water tower to understand electricity", "3": "Recommended 45 minutes · <b>Try it<\/b> for each section Do it first, then read on", "2": "Three physical quantities, a formula, and two resistors. The goal of this chapter is simple: seeing <code>U = I·R<\/code> is no longer a memorized symbol, but can immediately draw a picture of \"water pressure-water flow-water pipe thickness\" in the mind, and can calculate the resistance of an LED string.", "1": "What is electricity:<br>Voltage, current, resistance and Ohm's law", "0": "FND-05 · Basics of Electronic Technology · Chapter 1 / 12 chapters in total"};window.__ZH_TITLE = "第1章 电是什么 · 电子技术基础";window.__EN_TITLE = "Chapter 1 What is electricity · Basics of electronic technology";</script>
+<script src="../../../assets/i18n-pages.js"></script>
+</body>
+</html>

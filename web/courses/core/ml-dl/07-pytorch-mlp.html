@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="slate" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第07章 从零实现一个 MLP（PyTorch 基础） · 机器学习与深度学习</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/explorable.css">
+<style>
+  details{margin:6px 0 0}
+  details summary{list-style:none;outline:none}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="logo" href="../../../index.html" style="text-decoration:none;color:inherit"><span class="dot"></span><span data-zh="具身智能课程" data-en="Embodied AI Course">具身智能课程</span></a>
+  <nav class="nav">
+    <a href="../../../index.html" data-zh="← 返回首页" data-en="← Home">← 返回首页</a>
+    <a href="../ml-dl.html" data-zh="← 课程目录" data-en="← Course Outline">← 课程目录</a>
+  </nav>
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="风格" data-en="Theme">风格</span>
+      <div class="dd-trigger" id="themeTrigger" data-theme="slate" data-label-zh="浅色" data-label-en="Light"><span class="dd-value" data-zh="浅色" data-en="Light">浅色</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="themePanel">
+        <div class="dd-item sel" data-theme="slate" data-label-zh="浅色" data-label-en="Light">浅色</div>
+        <div class="dd-item" data-theme="midnight" data-label-zh="暗色" data-label-en="Dark">暗色</div>
+        <div class="dd-item" data-theme="cyberpunk" data-label-zh="赛博" data-label-en="Cyber">赛博</div>
+        <div class="dd-item" data-theme="aurora" data-label-zh="极光" data-label-en="Aurora">极光</div>
+        <div class="dd-item" data-theme="terminal" data-label-zh="终端" data-label-en="Terminal">终端</div>
+      </div>
+    </div>
+    <div class="ctrl-group"><span class="ctrl-label" data-zh="语言" data-en="Language">语言</span>
+      <div class="dd-trigger" id="langTrigger" data-lang="zh" data-label-zh="中文" data-label-en="English"><span class="dd-value" data-zh="中文" data-en="English">中文</span><span class="dd-arrow">▾</span></div>
+      <div class="dd-panel" id="langPanel">
+        <div class="dd-item sel" data-lang="zh" data-label-zh="中文" data-label-en="Chinese">中文</div>
+        <div class="dd-item" data-lang="en" data-label-zh="英文" data-label-en="English">English</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="ex">
+<div id="zh-root" data-title="第07章 从零实现一个 MLP（PyTorch 基础） · 机器学习与深度学习">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · 机器学习与深度学习 · 第 7 章 / 共 12 章</div>
+    <h1>从零实现一个 MLP（PyTorch 基础）</h1>
+    <p class="sub">写 PyTorch 代码有固定骨架：Dataset/DataLoader、nn.Module、loss、optimizer。记住这四件套，任何模型都能套。</p>
+    <div class="meta">建议 30–45 分钟 · <b>先动手</b> 再看结论</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>一次训练循环要写哪几行</h2>
+    <p>点「下一步」看最小可跑的 PyTorch 训练代码骨架与每行的作用。</p>
+    <figure class="fig">
+      <svg id="fg" viewBox="0 0 660 380" role="img" aria-label="从零实现一个 MLP（PyTorch 基础）"></svg>
+      <figcaption><span>拖一拖 / 点一点，看数字和图形怎么变</span><b id="cap"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro"></div>
+    <div class="ctrls" id="ctrl"></div>
+    <div class="pbtns" id="pb"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>四件套：数据、模型、损失、优化器</h2>
+    <p>训练代码骨架固定：<code>for x,y in loader: optimizer.zero_grad(); out = model(x); loss = crit(out,y); loss.backward(); optimizer.step()</code>。注意两点：<b>梯度是累加的</b>，所以每步必须先 <code>zero_grad</code>；<b>评估要 eval + no_grad</b>，否则 Dropout/BN 行为不同还会建计算图。</p>
+    <div class="fml">loss.backward() 累加梯度；optimizer.zero_grad() 清零；optimizer.step() 更新<i>nn.CrossEntropyLoss = LogSoftmax + NLLLoss（输入是 logits，不要自己再 softmax）</i></div>
+    <ul><li>定义 Dataset 与 DataLoader</li><li>定义 nn.Module（forward）</li><li>选损失与优化器</li><li>写循环、看 loss、保存权重</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>容易踩的坑</h2>
+    <ul><li>忘记 zero_grad：梯度越积越大。</li><li>给 CrossEntropyLoss 传了 softmax 之后的概率：训练变慢且可能不收敛。</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>自测一下</h2>
+    <div class="try"><b>先想再点开：</b>为什么训练循环里必须先 optimizer.zero_grad()？</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">点开看答案</summary>
+      <div class="fb good">PyTorch 的梯度默认<b>累加</b>；不清零会把上一步的梯度一起用，参数更新方向错。</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>这一讲支撑什么</h2>
+    <p><b>计算机视觉、NLP、强化学习</b> 的实验代码都是这个骨架。</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-nn-backprop.html">← 上一讲 · 神经网络：层、激活、反向传播</a><a class="btn" href="../ml-dl.html">返回课程目录</a><a class="btn pri" href="08-cnn.html">下一讲 · CNN：卷积、池化、感受野 →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "每步都要 zero_grad；评估要 model.eval() + no_grad", "nodes": [{"n": "DataLoader", "d": "批量取样"}, {"n": "model(x)", "d": "前向"}, {"n": "loss", "d": "算损失"}, {"n": "backward", "d": "反向"}, {"n": "optim.step", "d": "更新"}], "steps": [{"hi": [0], "msg": "① DataLoader 把数据集按 batch 组织，自动打乱"}, {"hi": [1], "msg": "② model(x)：一层层前向计算，得到预测"}, {"hi": [2], "msg": "③ loss = criterion(out, y)（分类用 CrossEntropyLoss 时注意它内置 softmax）"}, {"hi": [3], "msg": "④ optimizer.zero_grad() → loss.backward()：先清零再累加梯度"}, {"hi": [4], "msg": "⑤ optimizer.step()：按梯度更新参数；评估时 model.eval() + torch.no_grad()"}]};
+  try{ EXF.mount({svg:'fg', ro:'ro', ctrl:'ctrl', pb:'pb', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+<div id="en-root" data-title="Chapter 07 Implementing an MLP from scratch (PyTorch basics) · Machine Learning & Deep Learning" style="display:none">
+  <div class="hero">
+    <div class="kicker">CORE-AI-01 · Machine Learning &amp; Deep Learning · Chapter 7 of 12</div>
+    <h1>Implementing an MLP from scratch (PyTorch basics)</h1>
+    <p class="sub">There is a fixed skeleton for writing PyTorch code: Dataset/DataLoader, nn.Module, loss, and optimizer. Remember these four-piece set, any model can be used.</p>
+    <div class="meta">Suggested 30–45 min · <b>try it</b> before the conclusion</div>
+  </div>
+  <section class="sec">
+    <div class="no">01</div>
+    <h2>Which lines should be written for a training loop?</h2>
+    <p>Click "Next" to see the minimum runnable PyTorch training code skeleton and the role of each line.</p>
+    <figure class="fig">
+      <svg id="fg_en" viewBox="0 0 660 380" role="img" aria-label="Implementing an MLP from scratch (PyTorch basics)"></svg>
+      <figcaption><span>Drag / click to see numbers and shapes change</span><b id="cap_en"></b></figcaption>
+    </figure>
+    <div class="readout" id="ro_en"></div>
+    <div class="ctrls" id="ctrl_en"></div>
+    <div class="pbtns" id="pb_en"></div>
+  </section>
+  <section class="sec">
+    <div class="no">02</div>
+    <h2>Four-piece set: data, model, loss, optimizer</h2>
+    <p>The training code skeleton is fixed: <code>for x,y in loader: optimizer.zero_grad(); out = model(x); loss = crit(out,y); loss.backward(); optimizer.step()</code>. Note two points: <b>Gradient is cumulative</b>, so each step must be <code>zero_grad</code>; <b>Evaluation requires eval + no_grad</b>, otherwise the Dropout/BN behavior will be different and the calculation graph will be built.</p>
+    <div class="fml">loss.backward() accumulates gradients; optimizer.zero_grad() clears; optimizer.step() updates<i>nn.CrossEntropyLoss = LogSoftmax + NLLLoss (the input is logits, don’t softmax yourself)</i></div>
+    <ul><li>Define Dataset and DataLoader</li><li>Definition nn.Module(forward)</li><li>Choosing Loss and Optimizer</li><li>Write loop, look at loss, save weights</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">03</div>
+    <h2>Common pitfalls</h2>
+    <ul><li>Forget zero_grad: the gradients get bigger and bigger.</li><li>Probability after passing softmax to CrossEntropyLoss: training becomes slower and may not converge.</li></ul>
+  </section>
+  <section class="sec">
+    <div class="no">04</div>
+    <h2>Quick check</h2>
+    <div class="try"><b>Think first, then reveal:</b>Why must optimizer.zero_grad() be used first in the training loop?</div>
+    <details><summary style="cursor:pointer;color:var(--accent-blue);font-size:13.5px">Show answer</summary>
+      <div class="fb good">The gradient of PyTorch defaults to <b>accumulation</b>; if not cleared, the gradient of the previous step will be used together, and the parameter update direction will be wrong.</div>
+    </details>
+  </section>
+  <section class="sec" style="border-top:1px solid var(--border);padding-top:22px">
+    <div class="no">05</div>
+    <h2>Why this chapter matters</h2>
+    <p>The experimental codes of <b>Computer Vision, NLP, and Reinforcement Learning</b> are all based on this skeleton.</p>
+    <div class="pbtns" style="margin-top:16px"><a class="btn" href="06-nn-backprop.html">← Previous · Neural Networks: Layers, Activations, Backpropagation</a><a class="btn" href="../ml-dl.html">Course outline</a><a class="btn pri" href="08-cnn.html">Next · CNN: convolution, pooling, receptive field →</a></div>
+  </section>
+<script>
+(function(){
+  var CFG = {"k": "blocks", "hint": "Each step requires zero_grad; evaluation requires model.eval() + no_grad", "nodes": [{"n": "DataLoader", "d": "Batch sampling"}, {"n": "model(x)", "d": "forward"}, {"n": "loss", "d": "Calculate loss"}, {"n": "backward", "d": "reverse"}, {"n": "optim.step", "d": "renew"}], "steps": [{"hi": [0], "msg": "① DataLoader organizes data sets into batches and automatically shuffles them"}, {"hi": [1], "msg": "② model(x): forward calculation layer by layer to obtain predictions"}, {"hi": [2], "msg": "③ loss = criterion(out, y) (when using CrossEntropyLoss for classification, please note that it has built-in softmax)"}, {"hi": [3], "msg": "④ optimizer.zero_grad() → loss.backward(): Clear zero first and then accumulate gradients"}, {"hi": [4], "msg": "⑤ optimizer.step(): Update parameters according to gradient; model.eval() + torch.no_grad() during evaluation"}], "lang": "en"};
+  try{ EXF.mount({svg:'fg_en', ro:'ro_en', ctrl:'ctrl_en', pb:'pb_en', cfg:CFG}); }catch(e){ console.error(e); }
+})();
+</script>
+</div>
+</main>
+
+<script src="../../../assets/ex-engines.js"></script>
+<script src="../../../assets/site.js"></script>
+<script src="../../../assets/i18n.js"></script>
+</body>
+</html>
